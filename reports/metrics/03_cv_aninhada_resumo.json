@@ -1,0 +1,266 @@
+{
+  "etapa": "2.1",
+  "notebook": "03_tab_modelagem_cv_aninhada.ipynb",
+  "protocolo": {
+    "outer_splits": 10,
+    "outer_repeats": 3,
+    "inner_splits": 5,
+    "n_trials": 50,
+    "seed": 42,
+    "sampler": "optuna TPESampler",
+    "objetivo_interno": "AUC média nos 5 folds internos"
+  },
+  "splits_sha256": "958a3855f28f75e1002e9e5d1518081996a5f26dd563f6a73f26d55c68a647c8",
+  "splits_csv": "data/interim/splits/heart_outer_folds.csv",
+  "models": {
+    "dummy": {
+      "model": "dummy",
+      "n_folds": 30,
+      "seconds": 4.4,
+      "auc_mean": 0.5,
+      "auc_sd": 0.0,
+      "brier_mean": 0.24833136098037284,
+      "brier_sd": 0.0008781260070349972,
+      "accuracy_mean": 0.5411827956989247,
+      "accuracy_sd": 0.011024195480957694,
+      "sensitivity_mean": 0.0,
+      "sensitivity_sd": 0.0,
+      "specificity_mean": 1.0,
+      "specificity_sd": 0.0,
+      "mcc_mean": 0.0,
+      "mcc_sd": 0.0,
+      "f1_mean": 0.0,
+      "f1_sd": 0.0,
+      "auc_ci95_corrected": [
+        0.5,
+        0.5
+      ],
+      "auc_pooled_by_repeat": [
+        0.4894060361466924,
+        0.4894060361466924,
+        0.4894060361466924
+      ],
+      "train_auc_mean": 0.5
+    },
+    "lr": {
+      "model": "lr",
+      "n_folds": 30,
+      "seconds": 64.7,
+      "auc_mean": 0.9127700118508942,
+      "auc_sd": 0.049545846549137317,
+      "brier_mean": 0.12175764711861173,
+      "brier_sd": 0.030617261910027685,
+      "accuracy_mean": 0.8478136200716845,
+      "accuracy_sd": 0.07105517772653447,
+      "sensitivity_mean": 0.7912087912087912,
+      "sensitivity_sd": 0.11035332458779674,
+      "specificity_mean": 0.8957107843137256,
+      "specificity_sd": 0.07344368312076427,
+      "mcc_mean": 0.6979187181160532,
+      "mcc_sd": 0.14552931948416586,
+      "f1_mean": 0.8251622260278738,
+      "f1_sd": 0.08228957327076983,
+      "auc_ci95_corrected": [
+        0.8742576854991675,
+        0.951282338202621
+      ],
+      "auc_pooled_by_repeat": [
+        0.9080540445692226,
+        0.8967362695209686,
+        0.9080540445692226
+      ],
+      "inner_auc_mean": 0.9125677335691127,
+      "optimism_mean": -0.0002022782817813392,
+      "train_auc_mean": 0.9311763806566529,
+      "spearman_inner_outer": -0.7932339980186343
+    }
+  },
+  "lr_hiperparametros": {
+    "penalty": {
+      "l2": 29,
+      "l1": 1
+    },
+    "yeo_johnson": {
+      "False": 24,
+      "True": 6
+    },
+    "C_median": 0.16589342511571634,
+    "C_min": 0.0407455907766704,
+    "C_max": 1.3496003914383632,
+    "best_trial_median": 33,
+    "ganho_auc_interna_apos_k": {
+      "10": 0.0026929000000000167,
+      "20": 0.000618566666666683,
+      "30": 0.00022840000000001376,
+      "40": 7.140000000000294e-05
+    }
+  },
+  "lr_por_sexo": [
+    {
+      "grupo": "mulheres (sex=0)",
+      "n": 97,
+      "doentes": 25,
+      "AUC (OOF médio)": 0.9177777777777778,
+      "IC95% bootstrap": "[0,843; 0,973]",
+      "AUC por repetição": "0,916 / 0,902 / 0,924"
+    },
+    {
+      "grupo": "homens (sex=1)",
+      "n": 206,
+      "doentes": 114,
+      "AUC (OOF médio)": 0.8875858123569793,
+      "IC95% bootstrap": "[0,838; 0,930]",
+      "AUC por repetição": "0,886 / 0,879 / 0,888"
+    },
+    {
+      "grupo": "todos",
+      "n": 303,
+      "doentes": 139,
+      "AUC (OOF médio)": 0.9068696262502193,
+      "IC95% bootstrap": "[0,871; 0,938]",
+      "AUC por repetição": "0,908 / 0,897 / 0,908"
+    }
+  ],
+  "sentinel": {
+    "lr": {
+      "n_permutations": 10,
+      "outer_folds": 10,
+      "n_trials": 50,
+      "outer_auc_mean": 0.4937682813510019,
+      "outer_auc_sd": 0.042429686007078714,
+      "inner_auc_mean": 0.5403625110521662,
+      "inner_auc_sd": 0.026449463534363518,
+      "optimism_null_mean": 0.04659422970116431,
+      "real_outer_auc_rep0": 0.9140554298642533,
+      "real_inner_auc_rep0": 0.9112650044208663,
+      "p_value": 0.09090909090909091
+    }
+  },
+  "decisions": [
+    {
+      "id": "D2.1",
+      "decisao": "folds externos fixos RepeatedStratifiedKFold(10, 3, seed 42) salvos em data/interim/splits/heart_outer_folds.csv; SHA-256 conferido por todos os modelos",
+      "fonte": "Kuhn p.70, 78-79"
+    },
+    {
+      "id": "D2.2",
+      "decisao": "laço interno StratifiedKFold(5) com semente derivada de (42, repetição, fold): mesmas partições internas para todos os modelos no mesmo fold externo",
+      "fonte": "Kuhn p.79; Varma & Simon 2006"
+    },
+    {
+      "id": "D2.3",
+      "decisao": "busca Optuna/TPE, 50 tentativas, objetivo = AUC média interna; semente por fold; Dummy sem busca",
+      "fonte": "Akiba 2019; Bergstra 2011; Fawcett p.864"
+    },
+    {
+      "id": "D2.4",
+      "decisao": "LR: C log [1e-3, 1e2], L1/L2 (via l1_ratio), padronização × Yeo-Johnson; liblinear",
+      "fonte": "D1.13; Kuhn p.32"
+    },
+    {
+      "id": "D2.5",
+      "decisao": "relatar média ± dp nos 30 folds, IC95% corrigido (Nadeau-Bengio/Bouckaert-Frank) e AUC agregada por repetição; métricas com limiar 0,5 são provisórias",
+      "fonte": "Nadeau & Bengio 2003; Kuhn p.262"
+    },
+    {
+      "id": "D2.6",
+      "decisao": "predições fora-da-amostra (OOF) de cada modelo salvas em reports/metrics/tab_oof_<modelo>.csv para as etapas 2.3-2.4",
+      "fonte": "reprodutibilidade (Sculley p.8)"
+    },
+    {
+      "id": "D2.7",
+      "decisao": "sentinela da CV aninhada (rótulos embaralhados, 10 permutações × 10 folds) com controle positivo interno × externo; repetida por modelo na 2.2",
+      "fonte": "D1.16; Kuhn p.78, 500"
+    }
+  ],
+  "checks": [
+    {
+      "name": "30 folds externos",
+      "ok": true
+    },
+    {
+      "name": "cada paciente é teste 1× por repetição",
+      "ok": true
+    },
+    {
+      "name": "treino ∩ teste vazio em todos os folds",
+      "ok": true
+    },
+    {
+      "name": "estratificação: 13–14 doentes por fold",
+      "ok": true
+    },
+    {
+      "name": "repetições diferentes entre si",
+      "ok": true
+    },
+    {
+      "name": "folds salvos = folds regenerados",
+      "ok": true
+    },
+    {
+      "name": "OOF: cada paciente previsto 3× (1 por repetição)",
+      "ok": true
+    },
+    {
+      "name": "Dummy: AUC = 0,5 em todos os folds",
+      "ok": true
+    },
+    {
+      "name": "LR: AUC média na faixa esperada (0,85–0,95)",
+      "ok": true
+    },
+    {
+      "name": "LR supera a Dummy em todos os 30 folds",
+      "ok": true
+    },
+    {
+      "name": "IC corrigido contém a média e é mais largo que o ingênuo",
+      "ok": true
+    },
+    {
+      "name": "busca convergiu: ganho médio após a 30ª tentativa < 0,005",
+      "ok": true
+    },
+    {
+      "name": "C escolhido longe dos limites do espaço",
+      "ok": true
+    },
+    {
+      "name": "subgrupos por sexo somam 303",
+      "ok": true
+    },
+    {
+      "name": "sentinela: AUC externa nula ≈ 0,5 (|média − 0,5| < 0,05)",
+      "ok": true
+    },
+    {
+      "name": "controle positivo: busca interna otimista sob H0 (> externa)",
+      "ok": true
+    },
+    {
+      "name": "rótulos reais superam todas as permutações",
+      "ok": true
+    },
+    {
+      "name": "reexecução reproduz hiperparâmetros e AUC",
+      "ok": true
+    },
+    {
+      "name": "reexecução reproduz cada probabilidade",
+      "ok": true
+    },
+    {
+      "name": "3 figuras salvas",
+      "ok": true
+    },
+    {
+      "name": "dado bruto inalterado",
+      "ok": true
+    },
+    {
+      "name": "hash dos folds inalterado no fim",
+      "ok": true
+    }
+  ]
+}

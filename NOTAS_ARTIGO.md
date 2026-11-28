@@ -270,6 +270,33 @@ Código em `src/tcc_diag/tabular/preprocessing.py`; notebook `02_tab_preprocessa
 - **`restecg = 1` nos 30 folds externos:** está sempre no treino (4 pacientes em 20 folds, 3 em 8, 2 em 2).
 - **Detalhe de reprodutibilidade:** `cat_features` como tupla. O `clone` do scikit-learn 1.9 falha com lista, porque a CatBoost faz *deepcopy* dos parâmetros.
 
+### 2.9 Protocolo de CV aninhada e modelos de referência (Etapa 2.1)
+Código em `src/tcc_diag/tabular/{nested_cv,models}.py`; notebook `03_tab_modelagem_cv_aninhada.ipynb`; resumo em `reports/metrics/03_cv_aninhada_resumo.json`. As predições OOF ficam em `reports/metrics/tab_oof_{dummy,lr}.csv` e os folds em `data/interim/splits/heart_outer_folds.csv` (SHA-256 no JSON).
+- **Texto para Métodos (rascunho):** "O desempenho foi estimado por validação cruzada aninhada. O laço externo usou 10 folds estratificados repetidos 3 vezes (30 conjuntos de teste), idênticos para todos os modelos (Kuhn & Johnson 2013, p. 78–79). Em cada treino externo, os hiperparâmetros foram escolhidos por busca bayesiana (Optuna, TPE; 50 tentativas) maximizando a AUC média de uma CV estratificada interna de 5 folds. O modelo foi então reajustado no treino externo inteiro e avaliado uma única vez no fold externo. Relatamos a média e o desvio-padrão nos 30 folds e um IC 95% corrigido para a dependência entre folds (Nadeau & Bengio 2003)."
+- **Resultados de referência** (30 folds externos; métricas com limiar 0,5 provisórias):
+  - **Dummy:** AUC 0,500; Brier 0,248; acurácia 0,541. É o piso de referência.
+  - **LR, discriminação:** AUC 0,913 ± 0,050; IC95% corrigido 0,874–0,951; AUC agregada por repetição 0,897–0,908.
+  - **LR, no limiar 0,5:** acurácia 0,848 ± 0,071; sensibilidade 0,791; especificidade 0,896; MCC 0,698 ± 0,146.
+  - **LR, probabilidades e treino:** Brier 0,122; AUC no treino 0,931 (gap ≈ 0,02).
+- **Otimismo da busca ≈ 0 na LR:** melhor AUC interna 0,913 × externa 0,913, diferença de −0,0002. Isso confirma Kuhn p. 78 para n moderado e 3 hiperparâmetros. **Não generalizar** antes de ver os modelos flexíveis (2.2).
+- **Hiperparâmetros estáveis:** L2 em 29 de 30 folds; C mediano ≈ 0,17 (0,04–1,35), longe dos limites; Yeo-Johnson escolhido em 6 de 30. A busca converge: o ganho médio é de 0,0006 depois da 20ª tentativa e de 0,0002 depois da 30ª; a melhor tentativa saiu, em mediana, na 33ª.
+- **AUC interna × externa por fold: ρ de Spearman = −0,79.** Treino e teste de um fold são complementares: um fold externo "difícil" deixa o treino "fácil". O melhor valor interno de um fold não prevê o externo; só a média sobre muitos folds é confiável (bom argumento para a Discussão sobre relatar validação interna).
+- **Ruído do fold:** o dp de 0,05 da AUC entre folds de ~31 pacientes é bem maior que a variação da AUC interna (dp 0,007). Isso justifica comparações **pareadas por fold** (2.3) e o IC corrigido: o IC t ingênuo seria ~2,1× mais estreito.
+- **Por sexo (descritivo; T16):**
+  - AUC nas mulheres 0,918 (IC95% 0,843–0,973; 25 doentes) × homens 0,888 (0,838–0,930).
+  - A probabilidade média prevista nas mulheres (≈ 0,32) supera a prevalência observada (0,26), o que sugere superestimação do risco feminino. **Verificar a calibração por sexo na 2.4.**
+- **Sentinela da CV aninhada** (rótulos embaralhados; 10 permutações × 10 folds × 50 tentativas):
+  - AUC externa nula 0,494 ± 0,042 (0,44–0,57);
+  - melhor AUC interna nula 0,540 ± 0,026: é o otimismo que um estudo sem laço externo relataria sob H0;
+  - rótulos reais superam todas as permutações (p = 1/11).
+- **Comparação com a literatura:** a acurácia da LR (0,848) iguala a de Alsabhan 2025 (Tab. 2, p. 6: 0,848, split único com SMOTE antes da divisão) e supera a de Ahmadian 2025 (Tab. 8, p. 14: 0,798–0,835 em CV 10-fold com seleção ANOVA). Na LR o vazamento infla pouco; a etapa 2.6 mede a inflação nos modelos flexíveis.
+- **Detalhes de reprodutibilidade:**
+  - semente interna = 42·1000 + 100·repetição + fold;
+  - resultado idêntico com 1, 2, 3 ou 14 processos (testado);
+  - `penalty` está obsoleto no scikit-learn 1.9, por isso L1/L2 via `l1_ratio` com `liblinear`;
+  - coincidência verificada: as repetições 1 e 3 têm a mesma AUC agregada (0,90805), com exatamente 2.096 pares discordantes cada, embora as predições difiram (r = 0,984). Não é erro.
+- **Custo:** LR ~2,5 min (7.500 ajustes; ~60 ms por ajuste, dominado pelo overhead do `ColumnTransformer`); sentinela ~7 min.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -313,20 +340,21 @@ Código em `src/tcc_diag/tabular/preprocessing.py`; notebook `02_tab_preprocessa
 | Upadhyayula & Pothugunta 2025 (medRxiv) | Usa o heart.csv do Kaggle (1025 linhas, ~723 duplicatas) | Acurácia de 0,97–0,98 inflada |
 | Alsabhan & Alfadhly 2025 (Sci Rep) | SMOTE aparentemente antes do split; único split 80/20 | Inferência pelos denominadores k/204 |
 | Nissa et al. 2024 (Computation) | Não usa o Cleveland (Kaggle, 8763 linhas) | Não comparável |
-| Ahmadian et al. 2025 (Algorithms) | Hold-out de 60 linhas: 93,3%; **CV 10-fold: 86,2%** | Usar o número de CV como referência |
+| Ahmadian et al. 2025 (Algorithms) | Hold-out de 60 linhas: 93,3%; **CV 10-fold: 86,2%**; LR em CV 10-fold: 0,798–0,835 (Tab. 8, p. 14) | Usar o número de CV como referência; o *k* da seleção ANOVA foi escolhido olhando a própria CV |
 
 **Faixa honesta no Cleveland-303:** ~77–87% de acurácia (Detrano 1989: 77–81% externo; Ahmadian 2025: 86,2% em CV).
 
 ### 4.3 Referências a incluir que não estão na pasta `explore/`
 - **Visão / XAI:** Selvaraju 2017 (Grad-CAM); Adebayo 2018 (sanity checks); Guo 2017 (temperature scaling).
-- **Estatística e validação:** DeLong 1988; Nadeau & Bengio 2003; Demšar 2006; Varma & Simon 2006; Cawley & Talbot 2010; Yeo & Johnson 2000.
+- **Estatística e validação:** DeLong 1988; Nadeau & Bengio 2003; Bouckaert & Frank 2004; Demšar 2006; Varma & Simon 2006; Cawley & Talbot 2010; Yeo & Johnson 2000; Akiba et al. 2019 (Optuna); Bergstra et al. 2011 (TPE).
 - **Diretrizes e interação humano-IA:** Collins 2024 (TRIPOD+AI); CLAIM 2024; Amershi 2019 (Human-AI guidelines).
 
 ---
 
 ## 5. Figuras e tabelas planejadas
 - [ ] Fluxograma do sistema (dois módulos → serviço → interface)
-- [ ] Diagrama do protocolo de avaliação (split por paciente; CV aninhada)
+- [ ] Diagrama do protocolo de avaliação (split por paciente; CV aninhada); esboço ASCII no notebook 03 §0
+- [x] AUC nos 30 folds + busca × avaliação (`03_auc_folds_externos.png`); convergência e hiperparâmetros (`03_lr_busca_hiperparametros.png`); sentinela aninhada (`03_sentinela_aninhada.png`): suplementar
 - [ ] Tabela 1: características dos datasets (n, prevalência, população, ausentes, formato, ID de paciente disponível?)
 - [x] Tabela 1 clínica do Cleveland por classe → `reports/tables/01_tabela1_caracteristicas.csv` (etapa 1.1)
 - [x] Figuras da EDA (300 dpi) → `reports/figures/01_*.png`; candidatas ao artigo: `01_categoricas_prevalencia` e `01_associacao_univariada`
@@ -352,3 +380,4 @@ Código em `src/tcc_diag/tabular/preprocessing.py`; notebook `02_tab_preprocessa
 | 0.6 | 2026-11-26 | Benchmark de GPU; batch 32; ≤4 h de protocolo; bugs channels_last e Sysmem Fallback (§2.6) |
 | 1.1 | 2026-11-27 | EDA: amostra = Detrano Tab. I; viés de espectro; sem ausência informativa; decisões D1.1–D1.9 (§2.7; T15–T17); correção 4/2 em §2.3 |
 | 1.2 | 2026-11-28 | Pipelines por família; sentinela de rótulos embaralhados ≈ 0,50; controle positivo 0,71 × 0,49; custo das TS da CatBoost (§2.8) |
+| 2.1 | 2026-11-28 | CV aninhada 3×10/5 + Optuna 50; LR AUC 0,913 (IC corrigido 0,874–0,951); otimismo ≈ 0; sentinela aninhada nula; alerta de calibração nas mulheres (§2.9) |
