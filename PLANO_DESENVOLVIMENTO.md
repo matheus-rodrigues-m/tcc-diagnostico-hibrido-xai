@@ -11,8 +11,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 
 | Fase | Descrição | Status |
 |---|---|---|
-| 0 | Ambiente, ingestão e integridade dos dados | 🟨 (0.1–0.5 ✅) |
-| 1 | Dados tabulares: EDA, limpeza, pipelines anti-vazamento | ⬜ |
+| 0 | Ambiente, ingestão e integridade dos dados | ✅ |
+| 1 | Dados tabulares: EDA, limpeza, pipelines anti-vazamento | 🟨 (1.1 ✅) |
 | 2 | Modelagem tabular: CV aninhada, comparação, calibração | ⬜ |
 | 3 | XAI tabular: SHAP e LIME | ⬜ |
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ⬜ |
@@ -31,10 +31,10 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 - [x] 0.3 Ingestão Cleveland + sha256 (teste: `python scripts/ingest_heart.py` + `pytest tests/test_data_heart.py`) ✅
 - [x] 0.4 Download Kermany + integridade (teste: `python scripts/ingest_kermany.py` + `pytest tests/test_data_kermany.py`) ✅
 - [x] 0.5 Download RSNA + integridade (teste: `python scripts/ingest_rsna.py` + `pytest tests/test_data_rsna.py`) ✅
-- [ ] 0.6 Benchmark GPU (teste: `python scripts/benchmark_gpu.py` + `pytest tests/test_gpu_benchmark.py`) — 🟨 implementado e testado (9/9), aguardando gate
+- [x] 0.6 Benchmark GPU (teste: `python scripts/benchmark_gpu.py` + `pytest tests/test_gpu_benchmark.py`) ✅
 
 ### Fase 1 — Dados tabulares
-- [ ] 1.1 `01_tab_eda_clinica.ipynb` — EDA clínica, missingness informativa, outliers, plausibilidade
+- [x] 1.1 `01_tab_eda_clinica.ipynb` — EDA clínica, missingness informativa, outliers, plausibilidade (teste: 18 asserts no notebook + `pytest tests/test_eda_tabular.py`) ✅
 - [ ] 1.2 `02_tab_preprocessamento_pipeline.ipynb` — pipelines por família dentro do fold; teste de rótulos embaralhados (AUC≈0,5)
 
 ### Fase 2 — Modelagem tabular
@@ -43,6 +43,12 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 - [ ] 2.3 `04_tab_avaliacao_overfitting_calibracao.ipynb` — Friedman+Nemenyi, Nadeau–Bengio, regra 1-EP → campeão
 - [ ] 2.4 Overfitting, calibração (Brier/reliability), limiar por OOF, MCC
 - [ ] 2.5 Modelo final + artefato `models/heart/` (+ opcional: validação externa Hungarian)
+- [ ] 2.6 `04b_tab_replicacao_vazamento.ipynb` — **Replicação do vazamento (tabular)**: mesmos modelos (LR, RF, XGBoost) sob protocolos da literatura × protocolo correto (CV aninhada da 2.1). Δ de AUC/acurácia/MCC por protocolo, com distribuição em ≥ 30 repetições:
+  - (a) CV **não aninhada**: tuning e avaliação nos mesmos folds (viés de otimização; Varma & Simon 2006)
+  - (b) **SMOTE antes do split** + split único 80/20 (Alsabhan 2025)
+  - (c) **seleção de variáveis no conjunto inteiro** antes da CV (Ambroise & McLachlan 2002; Kuhn p.500)
+  - (d) **`heart.csv` do Kaggle (1025 linhas, ~723 duplicatas)** com split aleatório (Upadhyayula 2025) × o mesmo arquivo deduplicado
+  - (e) variabilidade do **split único** (faixa de acurácia entre 30 seeds: "split de sorte")
 
 ### Fase 3 — XAI tabular
 - [ ] 3.1 `05_tab_xai_shap.ipynb` — SHAP global (TreeSHAP), aditividade < 1e-6, estabilidade entre folds
@@ -64,6 +70,11 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 - [ ] 5.4 `11_img_avaliacao_clinica_gradcam.ipynb` — limiar + temperature scaling; avaliação única no teste; IC bootstrap, DeLong, McNemar
 - [ ] 5.5 Grad-CAM + sanity check de randomização
 - [ ] 5.6 `12_img_validacao_externa_rsna.ipynb` — zero-shot, fine-tuning curto, Grad-CAM × caixas (IoU, pointing game)
+- [ ] 5.7 `12b_img_replicacao_vazamento.ipynb` — **Replicação do vazamento (imagens)**, EfficientNet-B0 com a configuração vencedora da 5.2 (~2–3 treinos extras, ≤ 1 h de GPU):
+  - (a) **split aleatório por imagem** no Kermany reunido (mesmo paciente em treino e teste; Salehi 2021, Sebastian 2025, Kundu 2021)
+  - (b) **seleção de época/modelo pelo teste** em vez da validação (Kermany 2018, p13)
+  - (c) **augmentation/oversampling antes do split** (cópias aumentadas da mesma imagem em treino e teste; Salehi 2021)
+  - comparar com o protocolo correto (5.3/5.4); as variantes com vazamento são avaliadas também no teste limpo e no RSNA, para mostrar que o ganho aparente não generaliza
 
 ### Fase 6 — Consolidação em `src/`
 - [ ] 6.1 Refatoração para `src/tcc_diag/` (tabular, vision, inference)
@@ -110,7 +121,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | # | Notebook | Fase | Status |
 |---|---|---|---|
 | 00 | `00_ambiente_e_integridade.ipynb` | 0 | ⬜ |
-| 01 | `01_tab_eda_clinica.ipynb` | 1 | ⬜ |
+| 01 | `01_tab_eda_clinica.ipynb` | 1 | ✅ |
 | 02 | `02_tab_preprocessamento_pipeline.ipynb` | 1 | ⬜ |
 | 03 | `03_tab_modelagem_cv_aninhada.ipynb` | 2 | ⬜ |
 | 04 | `04_tab_avaliacao_overfitting_calibracao.ipynb` | 2 | ⬜ |
@@ -121,7 +132,9 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 09 | `09_img_treino_ablacao.ipynb` | 5 | ⬜ |
 | 10 | `10_img_transfer_learning_principal.ipynb` | 5 | ⬜ |
 | 11 | `11_img_avaliacao_clinica_gradcam.ipynb` | 5 | ⬜ |
+| 04b | `04b_tab_replicacao_vazamento.ipynb` | 2 | ⬜ |
 | 12 | `12_img_validacao_externa_rsna.ipynb` | 5 | ⬜ |
+| 12b | `12b_img_replicacao_vazamento.ipynb` | 5 | ⬜ |
 | 13 | `13_consolidacao_resultados_tcc.ipynb` | 8 | ⬜ |
 
 ---
@@ -142,6 +155,12 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-25 | Grupos de paciente no split = ID do nome do arquivo ∪ duplicatas exatas (SHA-256) | Duplicata com IDs diferentes encontrada (NORMAL2-IM-0095/0096) |
 | 2026-11-26 | Treino local confirmado; batch 32 nas 3 redes; AMP fp16; SEM channels_last; teto de 95% da VRAM | Benchmark: ≤4 h de GPU no protocolo; channels_last 9× mais lento; Sysmem Fallback do Windows |
 | 2026-11-26 | RSNA: só as imagens de treino rotuladas; métricas estratificadas por AP/PA | Teste da competição sem rótulo; AP 38,3% × PA 9,3% positivos |
+| 2026-11-27 | Cleveland: manter 303 pacientes; sem remoção de outliers; sem indicador de ausência; imputação dentro do fold | EDA 1.1: valores plausíveis (Kuhn p.33–34); Fisher p=0,69; indicador seria NZV (Kuhn p.44–45) |
+| 2026-11-27 | Manter as 13 variáveis; sem seleção univariada | Viés de seleção (Ambroise & McLachlan; Kuhn p.500); sem NZV; máx. ρ = 0,59 |
+| 2026-11-27 | cp/restecg/slope/thal nominais (one-hot nos lineares); restecg=1 (n=4) mantido + sensibilidade agrupando | slope não monotônico; nível raro |
+| 2026-11-27 | Métricas tabulares estratificadas por sexo | Prevalência 25,8% F × 55,3% M (TRIPOD+AI) |
+| 2026-11-27 | ruff: notebooks isentos de E501/E731 | Legibilidade das células; `src/` segue regras completas |
+| 2026-11-28 | Incluir experimentos de **replicação do vazamento** (etapas 2.6 e 5.7) | Quantifica quanto dos números da literatura vem de vazamento; converte "nossos números são menores" em resultado publicável. Aprovado pelo discente |
 | 2026-11-25 | Conversão obrigatória para tons de cinza | 283 RGB, todas em train/PNEUMONIA: atalho potencial |
 | 2026-11-25 | Arquivo vivo `NOTAS_ARTIGO.md` atualizado a cada etapa | Discente produzirá artigo após o TCC |
 | 2026-11-10 | `explore/`, `data/` e pesos de modelos fora do git | PDFs com direitos autorais; dados regeneráveis por script; arquivos grandes |
@@ -156,6 +175,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 0.3 Cleveland | 2026-11-25 | 15 testes OK; bate com heart-disease.names (seções 5, 7, 10) |
 | 0.4 Kermany | 2026-11-26 | 10 testes OK; 5.856 imagens; sem duplicatas treino↔teste; atalho RGB registrado |
 | 0.5 RSNA | 2026-11-26 | 10 testes OK; rótulos coerentes; confundidor AP/PA; sem ID de paciente real |
+| 0.6 GPU | 2026-11-27 | 9 testes OK; batch 32; ≤4 h; treino local; channels_last removido |
+| 1.1 EDA clínica | 2026-11-28 | 18 asserts + 8 testes OK; amostra = Detrano Tab. I; decisões D1.1–D1.9 aprovadas |
 
 ## Pendências do discente
 - [x] Gerar token da API do Kaggle (necessário na etapa 0.4) — em `~/.kaggle/access_token`, testado

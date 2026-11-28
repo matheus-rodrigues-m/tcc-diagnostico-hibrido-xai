@@ -29,6 +29,13 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
    - localização do Grad-CAM medida contra as caixas do RSNA.
 4. **Validação externa / mudança de domínio**: Kermany (pediátrico) → RSNA (adulto).
 5. **Ferramenta integrada** com explicações, incerteza e avisos de uso (alinhada a Abgrall 2024, Tab. 1).
+6. **Replicação do vazamento (experimento controlado):** os mesmos modelos são avaliados sob os protocolos com vazamento encontrados na literatura e sob o protocolo correto. A diferença **mede** quantos pontos percentuais dos resultados publicados vêm de vazamento. Etapas 2.6 (tabular) e 5.7 (imagens).
+   - Tabular: CV não aninhada; SMOTE antes do split; seleção de variáveis no conjunto inteiro; `heart.csv` do Kaggle com duplicatas; variabilidade de split único.
+   - Imagens: split por imagem; seleção pelo teste; augmentation antes do split. As variantes com vazamento são avaliadas também no teste limpo e no RSNA.
+   - **Mensagem:** números menores que os da literatura são esperados e são, em parte, o próprio resultado. Candidato a figura central: barras "protocolo da literatura × protocolo correto" com IC.
+
+### 1.1b Posicionamento (resposta a "replicar ou superar?")
+Não buscamos superar os números publicados nem apenas replicá-los. As **técnicas** e os **dados** são os das referências (replicação). O **protocolo de avaliação** é deliberadamente mais rigoroso, e é nele que está a contribuição. Metas declaradas *a priori* (`PLANO_DESENVOLVIMENTO.md`): tabular com acurácia de 0,83–0,87 (faixa honesta de Detrano 1989 e Ahmadian 2025); acima de 0,95, investigar vazamento.
 
 ### 1.3 Ressalva de escopo (declarar explicitamente)
 Não há dataset com raio-X e dados clínicos do mesmo paciente. A ferramenta é uma
@@ -87,7 +94,7 @@ Não há dataset com raio-X e dados clínicos do mesmo paciente. A ferramenta é
   - 303 pacientes, 13 preditores + alvo `num` (0–4).
   - Distribuição 164/55/36/35/13, **idêntica** à seção 10 do `heart-disease.names`.
 - **Alvo binário:** presença (`num` 1–4) × ausência (0), convenção da própria documentação (seção 4). Resultado: **139 positivos / 164 negativos (prevalência 45,9%)**, classes quase balanceadas, sem necessidade de reamostragem.
-- **Ausentes:** 6 células em 6 pacientes, `ca` (4) e `thal` (2). Dos 6, 5 são negativos e 1 positivo. O marcador no arquivo processado é `?`; na documentação é `-9.0`, que vale para os arquivos não processados. Verificado que não há `-9` mascarado.
+- **Ausentes:** 6 células em 6 pacientes, `ca` (4) e `thal` (2). Dos 6, **4 são negativos e 2 positivos** (corrigido na etapa 1.1; a versão anterior desta nota dizia 5/1, erro de contagem). O marcador no arquivo processado é `?`; na documentação é `-9.0`, que vale para os arquivos não processados. Verificado que não há `-9` mascarado.
 - **0 duplicatas exatas.**
 - **Faixas observadas:**
 
@@ -206,6 +213,36 @@ Não há dataset com raio-X e dados clínicos do mesmo paciente. A ferramenta é
   2. **Sysmem Fallback no Windows:** ao esgotar a VRAM, o driver NVIDIA usa a RAM do sistema em vez de lançar OOM. O treino fica ~200× mais lento, sem erro (ResNet-50, batch 64: 1 img/s). Mitigação: `torch.cuda.set_per_process_memory_fraction(0.95)` mais um detector de lentidão.
   3. O modo determinístico do cuDNN **não** teve custo mensurável aqui (22,5 img/s em todos os modos, no cenário com o bug). Reproduzibilidade sem penalidade de desempenho.
 
+### 2.7 EDA clínica do Cleveland (Etapa 1.1)
+Notebook `01_tab_eda_clinica.ipynb`; resumo em `reports/metrics/01_eda_resumo.json`; Tabela 1 em `reports/tables/01_tabela1_caracteristicas.csv`.
+- **A amostra é a de derivação de Detrano (1989), Tabela I (p. 305).** Idade média 54,4 × 54; homens 68,0% × 68; doença 45,9% × 46; PAS 131,7 × 132; MVD entre doentes 60,4% × 60. Todas as diferenças são ≤ 0,6. Vale uma frase em Métodos: poucos trabalhos verificam isso.
+  - **Achado útil:** a proporção de `num ≥ 2` entre os doentes reproduz a MVD (doença multiarterial). Isso apoia a leitura de `num` como contagem de vasos com estreitamento > 50%.
+  - A coluna "Angina 53%" da Tabela I não foi reproduzida, porque o artigo não define a categoria.
+- **Viés de espectro (Limitações):** são 303 pacientes consecutivos **encaminhados para angiografia**, sem infarto prévio, com prevalência de 46%. Detrano (p. 309) alerta que o desempenho é melhor nesse tipo de população. A ferramenta **não** se aplica à triagem populacional.
+- **Associações univariadas** (descritivas; nenhuma seleção feita com elas):
+  - AUC: `ca` 0,75, `thalach` 0,75 (↓), `oldpeak` 0,74, `slope` 0,69, `age` 0,64, `trestbps` 0,57, `chol` 0,57 (IC 0,51–0,63).
+  - V de Cramér corrigido: `thal` 0,52, `cp` 0,51, `ca` 0,48, `exang` 0,43, `slope` 0,38, `sex` 0,27, `restecg` 0,16, `fbs` 0,00.
+  - Holm (13 testes): só `fbs` (p = 0,66), `chol` e `trestbps` (p = 0,078) ficam sem significância.
+  - **Para a Discussão:** o núcleo `thal`/`cp`/`ca` coincide com o top-3 de Ahmadian 2025. É a referência para validar o SHAP na Fase 3. Nenhum preditor isolado passa de AUC 0,75, o que torna AUC multivariada > 0,95 suspeita de vazamento.
+- **Colinearidade:** a maior é `oldpeak`–`slope`, ρ = 0,59 (ambos descrevem o segmento ST), abaixo do limiar 0,75 de Kuhn (p. 47). Correlações moderadas `oldpeak`/`slope`/`thalach` podem dividir o crédito no SHAP: citar ao interpretar.
+- **Outliers:** as cercas de Tukey 1,5 sinalizam 20 valores; só `chol = 564` passa de 3 × IIQ (mulher de 67 anos, sem doença). Nenhum valor é fisiologicamente implausível. **Todos foram mantidos** (Kuhn p. 33–34: n pequeno, não remover às pressas).
+  - 66 pacientes (22%) passam de `220 − idade` em FC máxima (até 29 bpm), o que é esperado pela dispersão da fórmula.
+- **Assimetria:** `oldpeak` 1,26 (32,7% de zeros, inflada em zero) e `chol` 1,13; razão máx./mín. < 20 em todas. Box-Cox é inviável com zeros, então Yeo-Johnson fica como candidata só para LR/SVM.
+- **Ausentes:** teste exato de Fisher, ausente × doença: OR 0,58, p = 0,69. Não há evidência de ausência informativa, com baixo poder (n = 6). Um indicador de ausência seria ele próprio um preditor de variância quase nula (razão 49,5 > 20; Kuhn p. 44–45), argumento objetivo para **não** criá-lo.
+  - Mantidos os 303 (não 297). **Ao comparar com a literatura, anotar quem usa 297 (complete-case).**
+- **Nível raro:** `restecg = 1` (ST-T) tem n = 4 (1,3%). Decisão da 1.2: manter os 3 níveis, com agrupamento ST-T ∪ HVE como análise de sensibilidade.
+- **Não monotonicidade:** em `slope`, a inclinação plana (65%) supera a descendente (57%), contra 25% na ascendente. Justifica one-hot em vez de tratar `slope` como número nos modelos lineares.
+- **Subgrupo por sexo:**
+  - 97 mulheres (32%), com prevalência de 25,8%, contra 55,3% nos homens; só 25 mulheres doentes.
+  - Relatar métricas por sexo, com IC largos declarados (TRIPOD+AI).
+  - Ligação com a literatura de viés de sexo em cardiologia: as mulheres são sub-representadas nas amostras de angiografia.
+- **Testes usados (Métodos):**
+  - Mann-Whitney para as numéricas.
+  - χ² para as categóricas, com p por permutação Monte Carlo (10⁴) quando há frequência esperada < 5 (`restecg`).
+  - Holm; AUC com bootstrap estratificado (2.000).
+  - Cramér's V com correção de viés de Bergsma (2013).
+- **Decisões D1.1–D1.9** registradas no notebook e no JSON, para citar em Métodos ("Pré-processamento").
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -226,6 +263,9 @@ Não há dataset com raio-X e dados clínicos do mesmo paciente. A ferramenta é
 | T12 | Confundidor de incidência no RSNA: AP 38,3% × PA 9,3% positivos | Métricas e Grad-CAM estratificados por AP/PA |
 | T13 | Mapeamento do "No Lung Opacity / Not Normal" do RSNA para a tarefa binária | Decisão explícita na Fase 4; análise com e sem essa classe |
 | T14 | Erros de registro no RSNA (idades 148–155) | Tratar como ausentes; usados só em análises descritivas |
+| T15 | Viés de espectro no Cleveland: população encaminhada para angiografia (prevalência 46%) | Declarar o uso pretendido (pacientes com suspeita clínica); não extrapolar VPP/VPN para triagem |
+| T16 | Subgrupo feminino pequeno (97; 25 doentes) | Métricas por sexo com IC; declarar baixo poder |
+| T17 | EDA feita com o conjunto inteiro | Só descritiva: nenhuma seleção, transformação ou limiar foi decidido com base na associação com o alvo |
 
 ---
 
@@ -261,6 +301,9 @@ Não há dataset com raio-X e dados clínicos do mesmo paciente. A ferramenta é
 - [ ] Fluxograma do sistema (dois módulos → serviço → interface)
 - [ ] Diagrama do protocolo de avaliação (split por paciente; CV aninhada)
 - [ ] Tabela 1: características dos datasets (n, prevalência, população, ausentes, formato, ID de paciente disponível?)
+- [x] Tabela 1 clínica do Cleveland por classe → `reports/tables/01_tabela1_caracteristicas.csv` (etapa 1.1)
+- [x] Figuras da EDA (300 dpi) → `reports/figures/01_*.png`; candidatas ao artigo: `01_categoricas_prevalencia` e `01_associacao_univariada`
+- [ ] **Figura central candidata:** "protocolo da literatura × protocolo correto" (tabular e imagens), Δ com IC (etapas 2.6 e 5.7)
 - [ ] Figura/tabela: prevalência por incidência AP/PA no RSNA (confundidor)
 - [ ] Tabela comparativa com a literatura, com coluna "protocolo de validação"
 - [ ] ROC/PR com IC; matrizes de confusão
@@ -279,3 +322,4 @@ Não há dataset com raio-X e dados clínicos do mesmo paciente. A ferramenta é
 | 0.4 | 2026-11-25 | Kermany: cópia duplicada no .zip, IDs de paciente, duplicatas, atalho RGB (§2.4; T6–T10) |
 | 0.5 | 2026-11-26 | RSNA: rótulos coerentes, confundidor AP/PA, sem ID de paciente real (§2.5; T11–T14) |
 | 0.6 | 2026-11-26 | Benchmark de GPU; batch 32; ≤4 h de protocolo; bugs channels_last e Sysmem Fallback (§2.6) |
+| 1.1 | 2026-11-27 | EDA: amostra = Detrano Tab. I; viés de espectro; sem ausência informativa; decisões D1.1–D1.9 (§2.7; T15–T17); correção 4/2 em §2.3 |

@@ -79,3 +79,8 @@ extend-exclude = ["explore"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# Notebooks (Estágio A) priorizam legibilidade das células: linhas longas e lambdas curtas são
+# aceitas. O código que for para src/ (Fase 6) segue as regras completas.
+"notebooks/*.ipynb" = ["E501", "E731"]

@@ -1,0 +1,263 @@
+{
+  "etapa": "1.1",
+  "notebook": "01_tab_eda_clinica.ipynb",
+  "n": 303,
+  "n_neg": 164,
+  "n_pos": 139,
+  "prevalence": 0.4587,
+  "num_counts": {
+    "0": 164,
+    "1": 55,
+    "2": 36,
+    "3": 35,
+    "4": 13
+  },
+  "detrano_table1_check": {
+    "Idade média (anos)": {
+      "Detrano 1989 (Tab. I)": 54,
+      "Este arquivo": 54.44,
+      "Diferença": 0.44
+    },
+    "Homens (%)": {
+      "Detrano 1989 (Tab. I)": 68,
+      "Este arquivo": 67.99,
+      "Diferença": -0.01
+    },
+    "Doença (%)": {
+      "Detrano 1989 (Tab. I)": 46,
+      "Este arquivo": 45.87,
+      "Diferença": -0.13
+    },
+    "MVD entre doentes (%)": {
+      "Detrano 1989 (Tab. I)": 60,
+      "Este arquivo": 60.43,
+      "Diferença": 0.43
+    },
+    "PAS média (mm Hg)": {
+      "Detrano 1989 (Tab. I)": 132,
+      "Este arquivo": 131.69,
+      "Diferença": -0.31
+    }
+  },
+  "table1_p_holm": {
+    "age": 0.000196,
+    "trestbps": 0.077916,
+    "chol": 0.077916,
+    "thalach": 0.0,
+    "oldpeak": 0.0,
+    "sex": 9e-06,
+    "cp": 0.0,
+    "fbs": 0.660109,
+    "restecg": 0.015598,
+    "exang": 0.0,
+    "slope": 0.0,
+    "ca": 0.0,
+    "thal": 0.0
+  },
+  "numeric_diagnostics": {
+    "age": {
+      "mín": 29.0,
+      "máx": 77.0,
+      "assimetria": -0.21,
+      "máx/mín": 2.7,
+      "% zeros": 0.0,
+      "n Tukey 1,5": 0,
+      "n Tukey 3": 0
+    },
+    "trestbps": {
+      "mín": 94.0,
+      "máx": 200.0,
+      "assimetria": 0.7,
+      "máx/mín": 2.1,
+      "% zeros": 0.0,
+      "n Tukey 1,5": 9,
+      "n Tukey 3": 0
+    },
+    "chol": {
+      "mín": 126.0,
+      "máx": 564.0,
+      "assimetria": 1.13,
+      "máx/mín": 4.5,
+      "% zeros": 0.0,
+      "n Tukey 1,5": 5,
+      "n Tukey 3": 1
+    },
+    "thalach": {
+      "mín": 71.0,
+      "máx": 202.0,
+      "assimetria": -0.53,
+      "máx/mín": 2.8,
+      "% zeros": 0.0,
+      "n Tukey 1,5": 1,
+      "n Tukey 3": 0
+    },
+    "oldpeak": {
+      "mín": 0.0,
+      "máx": 6.2,
+      "assimetria": 1.26,
+      "máx/mín": null,
+      "% zeros": 32.7,
+      "n Tukey 1,5": 5,
+      "n Tukey 3": 0
+    }
+  },
+  "tukey_flags": {
+    "age": [],
+    "trestbps": [
+      172.0,
+      174.0,
+      178.0,
+      178.0,
+      180.0,
+      180.0,
+      180.0,
+      192.0,
+      200.0
+    ],
+    "chol": [
+      394.0,
+      407.0,
+      409.0,
+      417.0,
+      564.0
+    ],
+    "thalach": [
+      71.0
+    ],
+    "oldpeak": [
+      4.2,
+      4.2,
+      4.4,
+      5.6,
+      6.2
+    ]
+  },
+  "implausible_counts": {
+    "age": 0,
+    "trestbps": 0,
+    "chol": 0,
+    "thalach": 0,
+    "oldpeak": 0
+  },
+  "thalach_above_220_minus_age": 66,
+  "near_zero_variance": {
+    "age": false,
+    "sex": false,
+    "cp": false,
+    "trestbps": false,
+    "chol": false,
+    "fbs": false,
+    "restecg": false,
+    "thalach": false,
+    "exang": false,
+    "oldpeak": false,
+    "slope": false,
+    "ca": false,
+    "thal": false
+  },
+  "rare_levels": {
+    "restecg": {
+      "1": 4
+    }
+  },
+  "max_abs_spearman": {
+    "pair": [
+      "slope",
+      "oldpeak"
+    ],
+    "rho": 0.595
+  },
+  "univariate_auc": {
+    "chol": 0.5702,
+    "trestbps": 0.574,
+    "age": 0.637,
+    "slope": 0.6886,
+    "oldpeak": 0.7352,
+    "thalach": 0.7453,
+    "ca": 0.7504
+  },
+  "cramers_v": {
+    "fbs": 0.0,
+    "restecg": 0.1632,
+    "sex": 0.2712,
+    "slope": 0.3807,
+    "exang": 0.4288,
+    "ca": 0.4806,
+    "cp": 0.5108,
+    "thal": 0.5205
+  },
+  "missingness": {
+    "rows_with_missing": 6,
+    "ca": 4,
+    "thal": 2,
+    "pos_among_missing": 2,
+    "neg_among_missing": 4,
+    "fisher_or": 0.584,
+    "fisher_p": 0.6909,
+    "indicator_freq_ratio": 49.5
+  },
+  "prevalence_by_sex": {
+    "feminino": 0.258,
+    "masculino": 0.553
+  },
+  "n_by_sex": {
+    "feminino": 97,
+    "masculino": 206
+  },
+  "decisions": [
+    {
+      "id": "D1.1",
+      "tema": "alvo",
+      "decisao": "y = (num > 0); num nunca é preditor",
+      "fonte": "heart-disease.names §4"
+    },
+    {
+      "id": "D1.2",
+      "tema": "linhas",
+      "decisao": "manter os 303 pacientes (inclusive 6 com ausentes e outliers plausíveis)",
+      "fonte": "Kuhn & Johnson p.33-34"
+    },
+    {
+      "id": "D1.3",
+      "tema": "outliers",
+      "decisao": "sem remoção/winsorização; todos os valores fisiologicamente plausíveis (chol 564 incluso)",
+      "fonte": "Kuhn & Johnson p.33-34"
+    },
+    {
+      "id": "D1.4",
+      "tema": "ausentes",
+      "decisao": "sem evidência de ausência informativa (Fisher p≈0,69, baixo poder); imputar dentro do fold; sem indicador (seria NZV)",
+      "fonte": "Kuhn & Johnson p.41, 44-45"
+    },
+    {
+      "id": "D1.5",
+      "tema": "variáveis",
+      "decisao": "manter as 13; sem seleção univariada (viés de seleção); sem NZV; máx |ρ| = 0,59 < 0,75",
+      "fonte": "Kuhn & Johnson p.44-47, 500"
+    },
+    {
+      "id": "D1.6",
+      "tema": "codificação",
+      "decisao": "cp, restecg, slope, thal nominais (one-hot nos lineares); ca ordinal (0-3); slope não monotônico com o alvo",
+      "fonte": "heart-disease.names §7; EDA §5"
+    },
+    {
+      "id": "D1.7",
+      "tema": "nível raro",
+      "decisao": "restecg=1 (n=4): manter 3 níveis + handle_unknown; agrupar ST-T∪HVE como sensibilidade",
+      "fonte": "Kuhn & Johnson p.44"
+    },
+    {
+      "id": "D1.8",
+      "tema": "assimetria",
+      "decisao": "oldpeak (1,26; 33% zeros) e chol (1,13): Yeo-Johnson candidata só p/ LR/SVM, dentro do fold (Box-Cox inviável com zeros)",
+      "fonte": "Kuhn & Johnson p.31-32; Yeo & Johnson 2000"
+    },
+    {
+      "id": "D1.9",
+      "tema": "subgrupo",
+      "decisao": "relatar métricas estratificadas por sexo na Fase 2 (prevalência 25,8% F × 55,3% M)",
+      "fonte": "TRIPOD+AI"
+    }
+  ]
+}

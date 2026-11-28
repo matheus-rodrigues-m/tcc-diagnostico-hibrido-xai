@@ -1,0 +1,14 @@
+﻿variável,AUC,"IC 2,5%","IC 97,5%",sinal,V de Cramér
+chol,0.5702,0.5051,0.6306,↑ maior = mais doença,
+trestbps,0.574,0.5099,0.6345,↑ maior = mais doença,
+age,0.637,0.5762,0.6993,↑ maior = mais doença,
+slope,0.6886,0.6323,0.7431,↑ maior = mais doença,0.3807
+oldpeak,0.7352,0.6798,0.7899,↑ maior = mais doença,
+thalach,0.7453,0.69,0.799,↓ menor = mais doença,
+ca,0.7504,0.7007,0.7981,↑ maior = mais doença,0.4806
+fbs,,,,,0.0
+restecg,,,,,0.1632
+sex,,,,,0.2712
+exang,,,,,0.4288
+cp,,,,,0.5108
+thal,,,,,0.5205
