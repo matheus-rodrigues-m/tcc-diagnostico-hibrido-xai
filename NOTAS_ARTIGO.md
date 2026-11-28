@@ -345,6 +345,25 @@ Notebook `03b_tab_modelos_cv_aninhada.ipynb`; cálculo em `scripts/run_tab_neste
   - `SVC(probability=True)` está obsoleto no scikit-learn 1.9; usar `CalibratedClassifierCV(SVC(), ensemble=False)`.
 - **Correção registrada:** Alsabhan 2025 usa a junção dos 4 centros (p. 3), não o Cleveland-303. A comparação da etapa 2.1 foi corrigida (nota no notebook 03 e §2.9, §4.2).
 
+### 2.11 Comparação estatística e campeão (Etapa 2.3)
+Notebook `04_tab_comparacao_campeao.ipynb`; funções em `src/tcc_diag/stats.py` (testadas em `tests/test_stats.py`; DeLong conferido contra força bruta); resumo em `reports/metrics/04_comparacao_campeao_resumo.json`; tabelas `reports/tables/04_teste_t_corrigido_pares.csv` e `04_bayes_rope_vs_lr.csv`.
+- **Texto para Métodos (rascunho):** "Como os folds de validação cruzada compartilham dados de treino, as comparações entre modelos usaram o teste t pareado corrigido de Nadeau e Bengio (2003), na forma de Bouckaert e Frank (2004), com correção de Holm para os 15 pares, e o teste t bayesiano correlacionado (Corani & Benavoli 2015) com região de equivalência prática de ±0,01. O teste de Friedman com pós-teste de Nemenyi (Demšar 2006) e o teste de DeLong sobre as predições fora-da-amostra foram usados como análises complementares. O modelo final foi escolhido pela regra de um erro-padrão (Kuhn & Johnson 2013, p. 75): o modelo mais simples cuja AUC média estivesse a até um erro-padrão da melhor."
+- **Resultados:**
+  - **AUC, nenhuma diferença:** Friedman p = 0,24 (postos 2,97–3,97; CD = 1,38); t corrigido com Holm p = 1 em todos os 15 pares (p brutos 0,19–0,97); DeLong p ≥ 0,27 nas 15 comparações (5 modelos × 3 repetições).
+  - **Equivalência (ROPE ±0,01):** P(modelo supera a LR) ≤ 0,06 para todos; P(equivalentes) de 0,49 a 0,79; P(LR melhor) de 0,16 a 0,49. **Evidência positiva** de equivalência ou de vantagem da LR, e não só falta de poder.
+  - **Brier:** Friedman p = 1,6 × 10⁻⁵, com a RF pior que todos (Nemenyi p ≤ 0,015). No t corrigido, LR × RF dá Δ = 0,027, p bruto 0,007, mas p de Holm 0,098. No bayesiano, a RF é pior que a LR com P = 0,96.
+  - **Ranking entre repetições:** a LR é a 1ª nas repetições 1 e 3 e a 3ª na 2, onde a RF é a 1ª. **Uma única CV 10-fold poderia ter "eleito" a RF.** Bom argumento sobre o valor de repetir a CV.
+- **Campeão = Regressão Logística:**
+  - Tem a maior AUC média (0,913) e é o modelo mais simples.
+  - É campeã com o EP ingênuo (0,009; 5 modelos dentro de 1 EP) e com o corrigido (0,019; 6 modelos dentro).
+  - **Frase para o Resumo/Conclusão:** "No Cleveland, com protocolo livre de vazamento, nenhum dos cinco modelos de *machine learning* superou a regressão logística; a probabilidade a posteriori de qualquer um deles superá-la por mais de 0,01 de AUC foi ≤ 6%."
+- **Modelo de árvore de referência para o XAI (Fase 3): CatBoost.** Tem o 2º melhor posto médio (3,22) e Brier equivalente ao da LR. A RF foi descartada como referência por ter Brier pior; isso será reavaliado após a calibração da 2.4.
+- **Para a Discussão:** a ausência de ganho dos modelos complexos é coerente com:
+  - o sinal quase aditivo (configurações rasas escolhidas na 2.2);
+  - o n pequeno;
+  - Kuhn p. 79 ("considerar o modelo mais simples que aproxima razoavelmente o desempenho dos complexos").
+  - Contrasta com a literatura que relata boosting > LR sem laço externo (Ahmadian) ou com outra população e SMOTE antes do split (Alsabhan).
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -395,7 +414,7 @@ Notebook `03b_tab_modelos_cv_aninhada.ipynb`; cálculo em `scripts/run_tab_neste
 
 ### 4.3 Referências a incluir que não estão na pasta `explore/`
 - **Visão / XAI:** Selvaraju 2017 (Grad-CAM); Adebayo 2018 (sanity checks); Guo 2017 (temperature scaling).
-- **Estatística e validação:** DeLong 1988; Nadeau & Bengio 2003; Bouckaert & Frank 2004; Demšar 2006; Varma & Simon 2006; Cawley & Talbot 2010; Yeo & Johnson 2000; Akiba et al. 2019 (Optuna); Bergstra et al. 2011 (TPE).
+- **Estatística e validação:** DeLong 1988; Sun & Xu 2014 (DeLong rápido); Nadeau & Bengio 2003; Bouckaert & Frank 2004; Corani & Benavoli 2015; Benavoli et al. 2017 (JMLR, testes bayesianos/ROPE); Holm 1979; Demšar 2006; Varma & Simon 2006; Cawley & Talbot 2010; Yeo & Johnson 2000; Akiba et al. 2019 (Optuna); Bergstra et al. 2011 (TPE).
 - **Diretrizes e interação humano-IA:** Collins 2024 (TRIPOD+AI); CLAIM 2024; Amershi 2019 (Human-AI guidelines).
 
 ---
@@ -404,6 +423,7 @@ Notebook `03b_tab_modelos_cv_aninhada.ipynb`; cálculo em `scripts/run_tab_neste
 - [ ] Fluxograma do sistema (dois módulos → serviço → interface)
 - [ ] Diagrama do protocolo de avaliação (split por paciente; CV aninhada); esboço ASCII no notebook 03 §0
 - [x] **Candidata ao artigo:** AUC dos 6 modelos + diferença pareada para a LR (`03b_auc_modelos.png`); otimismo/sobreajuste por modelo (`03b_otimismo_sobreajuste.png`); convergência e sentinelas (`03b_convergencia_busca.png`, `03b_sentinelas.png`): suplementar
+- [x] **Candidata ao artigo:** probabilidades bayesianas de equivalência com a LR (`04_bayes_rope_vs_lr.png`); diagrama de diferença crítica (`04_diferenca_critica.png`): suplementar
 - [x] AUC nos 30 folds + busca × avaliação (`03_auc_folds_externos.png`); convergência e hiperparâmetros (`03_lr_busca_hiperparametros.png`); sentinela aninhada (`03_sentinela_aninhada.png`): suplementar
 - [ ] Tabela 1: características dos datasets (n, prevalência, população, ausentes, formato, ID de paciente disponível?)
 - [x] Tabela 1 clínica do Cleveland por classe → `reports/tables/01_tabela1_caracteristicas.csv` (etapa 1.1)
@@ -432,3 +452,4 @@ Notebook `03b_tab_modelos_cv_aninhada.ipynb`; cálculo em `scripts/run_tab_neste
 | 1.2 | 2026-11-28 | Pipelines por família; sentinela de rótulos embaralhados ≈ 0,50; controle positivo 0,71 × 0,49; custo das TS da CatBoost (§2.8) |
 | 2.1 | 2026-11-28 | CV aninhada 3×10/5 + Optuna 50; LR AUC 0,913 (IC corrigido 0,874–0,951); otimismo ≈ 0; sentinela aninhada nula; alerta de calibração nas mulheres (§2.9) |
 | 2.2 | 2026-11-28 | 5 modelos: nenhum supera a LR (0,903–0,911); otimismo e gap crescem com a flexibilidade; Ordered não ajuda; faixas ampliadas sem efeito; correção sobre Alsabhan (§2.10; T18) |
+| 2.3 | 2026-11-28 | Nenhuma diferença de AUC (t corrigido, Bayes/ROPE, Friedman, DeLong); campeão = LR; RF com Brier pior; CatBoost como árvore de referência (§2.11) |

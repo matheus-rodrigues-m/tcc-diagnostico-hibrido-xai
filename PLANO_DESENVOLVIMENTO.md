@@ -13,7 +13,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 |---|---|---|
 | 0 | Ambiente, ingestão e integridade dos dados | ✅ |
 | 1 | Dados tabulares: EDA, limpeza, pipelines anti-vazamento | ✅ |
-| 2 | Modelagem tabular: CV aninhada, comparação, calibração | 🟨 (2.1 ✅; 2.2 aguardando gate) |
+| 2 | Modelagem tabular: CV aninhada, comparação, calibração | 🟨 (2.1–2.2 ✅; 2.3 aguardando gate) |
 | 3 | XAI tabular: SHAP e LIME | ⬜ |
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ⬜ |
 | 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | ⬜ |
@@ -39,9 +39,9 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 
 ### Fase 2 — Modelagem tabular
 - [x] 2.1 `03_tab_modelagem_cv_aninhada.ipynb` + `src/tcc_diag/tabular/{nested_cv,models}.py`, `src/tcc_diag/{metrics,stats}.py` — CV aninhada (3×10 externo / 5 interno / Optuna 50) + Dummy + LR (teste: 22 asserts no notebook + `pytest tests/test_nested_cv.py`) ✅
-- [ ] 2.2 `03b_tab_modelos_cv_aninhada.ipynb` + `scripts/run_tab_nested_cv.py` (cache) — RF, SVM, XGBoost, LightGBM, CatBoost no mesmo framework (teste: 14 asserts no notebook + `pytest tests/test_nested_cv.py`) — 🟨 implementado e testado, aguardando gate
-- [ ] 2.3 `04_tab_avaliacao_overfitting_calibracao.ipynb` — Friedman+Nemenyi, Nadeau–Bengio, regra 1-EP → campeão
-- [ ] 2.4 Overfitting, calibração (Brier/reliability), limiar por OOF, MCC
+- [x] 2.2 `03b_tab_modelos_cv_aninhada.ipynb` + `scripts/run_tab_nested_cv.py` (cache) — RF, SVM, XGBoost, LightGBM, CatBoost no mesmo framework (teste: 14 asserts no notebook + `pytest tests/test_nested_cv.py`) ✅
+- [ ] 2.3 `04_tab_comparacao_campeao.ipynb` + `src/tcc_diag/stats.py` (DeLong, t corrigido, t bayesiano) — Friedman+Nemenyi, Nadeau–Bengio, ROPE, regra 1-EP → campeão = **LR** (teste: 9 asserts no notebook + `pytest tests/test_stats.py`) — 🟨 implementado e testado, aguardando gate
+- [ ] 2.4 `04a_tab_overfitting_calibracao.ipynb` — Overfitting, calibração (Brier/reliability, por sexo), limiar por OOF, MCC
 - [ ] 2.5 Modelo final + artefato `models/heart/` (+ opcional: validação externa Hungarian)
 - [ ] 2.6 `04b_tab_replicacao_vazamento.ipynb` — **Replicação do vazamento (tabular)**: mesmos modelos (LR, RF, XGBoost) sob protocolos da literatura × protocolo correto (CV aninhada da 2.1). Δ de AUC/acurácia/MCC por protocolo, com distribuição em ≥ 30 repetições:
   - (a) CV **não aninhada**: tuning e avaliação nos mesmos folds (viés de otimização; Varma & Simon 2006)
@@ -124,8 +124,9 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 01 | `01_tab_eda_clinica.ipynb` | 1 | ✅ |
 | 02 | `02_tab_preprocessamento_pipeline.ipynb` | 1 | ✅ |
 | 03 | `03_tab_modelagem_cv_aninhada.ipynb` | 2 | ✅ |
-| 03b | `03b_tab_modelos_cv_aninhada.ipynb` | 2 | 🟨 |
-| 04 | `04_tab_avaliacao_overfitting_calibracao.ipynb` | 2 | ⬜ |
+| 03b | `03b_tab_modelos_cv_aninhada.ipynb` | 2 | ✅ |
+| 04 | `04_tab_comparacao_campeao.ipynb` | 2 | 🟨 |
+| 04a | `04a_tab_overfitting_calibracao.ipynb` | 2 | ⬜ |
 | 05 | `05_tab_xai_shap.ipynb` | 3 | ⬜ |
 | 06 | `06_tab_xai_lime_concordancia.ipynb` | 3 | ⬜ |
 | 07 | `07_img_inspecao_datasets.ipynb` | 4 | ⬜ |
@@ -178,6 +179,10 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-28 | SVM via `CalibratedClassifierCV(SVC, ensemble=False)` | `SVC(probability=True)` obsoleto no scikit-learn 1.9 |
 | 2026-11-28 | Sentinela por modelo: 5 permutações × 10 folds × 20 tentativas | Custo (RF ~2 h com 10 × 50); detecção de vazamento não depende das tentativas |
 | 2026-11-28 | Alsabhan 2025 deixa de ser comparação direta | Usa a junção dos 4 centros (p. 3), não o Cleveland-303; nota de correção no notebook 03 |
+| 2026-11-28 | **Campeão tabular = Regressão Logística** | Maior AUC média e modelo mais simples (regra de 1 EP, Kuhn p.75); nenhum modelo supera a LR (t corrigido, Holm p = 1; P(modelo melhor) ≤ 0,06) |
+| 2026-11-28 | ROPE ±0,01 (AUC e Brier); bateria estatística padrão = t corrigido + Holm e t bayesiano correlacionado (principais), Friedman/Nemenyi (descritivo), DeLong (complementar) | Folds dependentes; "não significativo" ≠ "equivalente" (Benavoli 2017) |
+| 2026-11-28 | Modelo de árvore de referência da Fase 3 = CatBoost | AUC 2º posto, Brier equivalente à LR; RF com Brier pior (P = 0,96) |
+| 2026-11-28 | Etapa 2.3 em `04_tab_comparacao_campeao.ipynb` e 2.4 em `04a_…` (antes previstas juntas no 04) | Notebooks aprovados ficam intocados (atomicidade) |
 | 2026-11-25 | Conversão obrigatória para tons de cinza | 283 RGB, todas em train/PNEUMONIA: atalho potencial |
 | 2026-11-25 | Arquivo vivo `NOTAS_ARTIGO.md` atualizado a cada etapa | Discente produzirá artigo após o TCC |
 | 2026-11-10 | `explore/`, `data/` e pesos de modelos fora do git | PDFs com direitos autorais; dados regeneráveis por script; arquivos grandes |
@@ -196,6 +201,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 1.1 EDA clínica | 2026-11-28 | 18 asserts + 8 testes OK; amostra = Detrano Tab. I; decisões D1.1–D1.9 aprovadas |
 | 1.2 Pré-processamento | 2026-11-28 | 19 asserts + 19 testes OK; sentinela ≈ 0,50; decisões D1.10–D1.16 aprovadas (CatBoost `one_hot_max_size=4`) |
 | 2.1 CV aninhada | 2026-11-28 | 22 asserts + testes OK; LR AUC 0,913; decisões D2.1–D2.7 aprovadas |
+| 2.2 Cinco modelos | 2026-11-28 | 14 asserts + testes OK; nenhum supera a LR; decisões D2.8–D2.13 delegadas ao assistente e documentadas |
 
 ## Pendências do discente
 - [x] Gerar token da API do Kaggle (necessário na etapa 0.4) — em `~/.kaggle/access_token`, testado

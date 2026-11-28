@@ -1,0 +1,222 @@
+{
+  "etapa": "2.3",
+  "notebook": "04_tab_comparacao_campeao.ipynb",
+  "rope": 0.01,
+  "splits_sha256": "958a3855f28f75e1002e9e5d1518081996a5f26dd563f6a73f26d55c68a647c8",
+  "friedman": {
+    "auc": {
+      "chi2": 6.688118811881251,
+      "p": 0.2448875545771426,
+      "ranks": {
+        "lr": 2.966666666666667,
+        "svm": 3.966666666666667,
+        "rf": 3.4166666666666665,
+        "xgb": 3.533333333333333,
+        "lgbm": 3.9,
+        "cat": 3.216666666666667
+      }
+    },
+    "brier": {
+      "chi2": 29.7714285714286,
+      "p": 1.6357727183505658e-05,
+      "ranks": {
+        "lr": 2.9,
+        "svm": 2.7,
+        "rf": 5.066666666666666,
+        "xgb": 3.5,
+        "lgbm": 3.3666666666666667,
+        "cat": 3.466666666666667
+      }
+    },
+    "critical_difference": 1.3766807908879968
+  },
+  "ttest_corrigido": {
+    "auc_min_p_holm": 1.0,
+    "brier_pares_significativos": []
+  },
+  "bayes_vs_lr": [
+    {
+      "métrica": "AUC",
+      "modelo": "SVM-RBF",
+      "P(LR melhor)": 0.2656,
+      "P(equivalentes)": 0.7332,
+      "P(modelo melhor)": 0.0012
+    },
+    {
+      "métrica": "Brier",
+      "modelo": "SVM-RBF",
+      "P(LR melhor)": 0.0014,
+      "P(equivalentes)": 0.9938,
+      "P(modelo melhor)": 0.0048
+    },
+    {
+      "métrica": "AUC",
+      "modelo": "RF",
+      "P(LR melhor)": 0.1597,
+      "P(equivalentes)": 0.7923,
+      "P(modelo melhor)": 0.048
+    },
+    {
+      "métrica": "Brier",
+      "modelo": "RF",
+      "P(LR melhor)": 0.9633,
+      "P(equivalentes)": 0.0365,
+      "P(modelo melhor)": 0.0002
+    },
+    {
+      "métrica": "AUC",
+      "modelo": "XGBoost",
+      "P(LR melhor)": 0.3775,
+      "P(equivalentes)": 0.5869,
+      "P(modelo melhor)": 0.0356
+    },
+    {
+      "métrica": "Brier",
+      "modelo": "XGBoost",
+      "P(LR melhor)": 0.177,
+      "P(equivalentes)": 0.7939,
+      "P(modelo melhor)": 0.0291
+    },
+    {
+      "métrica": "AUC",
+      "modelo": "LightGBM",
+      "P(LR melhor)": 0.4925,
+      "P(equivalentes)": 0.4879,
+      "P(modelo melhor)": 0.0196
+    },
+    {
+      "métrica": "Brier",
+      "modelo": "LightGBM",
+      "P(LR melhor)": 0.1723,
+      "P(equivalentes)": 0.8014,
+      "P(modelo melhor)": 0.0264
+    },
+    {
+      "métrica": "AUC",
+      "modelo": "CatBoost",
+      "P(LR melhor)": 0.2783,
+      "P(equivalentes)": 0.6649,
+      "P(modelo melhor)": 0.0568
+    },
+    {
+      "métrica": "Brier",
+      "modelo": "CatBoost",
+      "P(LR melhor)": 0.2197,
+      "P(equivalentes)": 0.7627,
+      "P(modelo melhor)": 0.0176
+    }
+  ],
+  "delong_min_p": 0.2736538058809468,
+  "ranking_por_repeticao": {
+    "LR": {
+      "repetição 1": 1.0,
+      "repetição 2": 3.0,
+      "repetição 3": 1.0,
+      "média AUC": 0.9128
+    },
+    "SVM-RBF": {
+      "repetição 1": 4.0,
+      "repetição 2": 6.0,
+      "repetição 3": 3.0,
+      "média AUC": 0.906
+    },
+    "RF": {
+      "repetição 1": 2.0,
+      "repetição 2": 1.0,
+      "repetição 3": 2.0,
+      "média AUC": 0.9102
+    },
+    "XGBoost": {
+      "repetição 1": 6.0,
+      "repetição 2": 4.0,
+      "repetição 3": 5.0,
+      "média AUC": 0.9056
+    },
+    "LightGBM": {
+      "repetição 1": 5.0,
+      "repetição 2": 5.0,
+      "repetição 3": 6.0,
+      "média AUC": 0.9029
+    },
+    "CatBoost": {
+      "repetição 1": 3.0,
+      "repetição 2": 2.0,
+      "repetição 3": 4.0,
+      "média AUC": 0.9081
+    }
+  },
+  "campeao": {
+    "modelo": "lr",
+    "melhor_media": "lr",
+    "auc_media": 0.9127700118508942,
+    "se_ingenuo": 0.009045792595217332,
+    "se_corrigido": 0.018830318883686435,
+    "regra": "1 EP + ordem de simplicidade",
+    "mesmo_campeao_nas_duas_variantes": true
+  },
+  "decisions": [
+    {
+      "id": "D2.14",
+      "decisao": "Campeão tabular = Regressão Logística (maior AUC média e mais simples; mesmo campeão com EP ingênuo e corrigido)",
+      "fonte": "Kuhn p.75, 79"
+    },
+    {
+      "id": "D2.15",
+      "decisao": "ROPE de ±0,01 (AUC e Brier) como margem de equivalência prática",
+      "fonte": "Benavoli et al. 2017"
+    },
+    {
+      "id": "D2.16",
+      "decisao": "Bateria padrão de comparação (reusada em 2.6 e 5.x): t corrigido + Holm e t bayesiano correlacionado com ROPE (principais); Friedman/Nemenyi (descritivo); DeLong por repetição (complementar)",
+      "fonte": "Nadeau & Bengio 2003; Corani & Benavoli 2015; Demšar 2006; Kuhn p.264"
+    },
+    {
+      "id": "D2.17",
+      "decisao": "Modelo de árvore de referência para a Fase 3 = CatBoost (RF excluída por Brier pior; reavaliar após a calibração da 2.4)",
+      "fonte": "§3 e §6 deste notebook"
+    },
+    {
+      "id": "D2.18",
+      "decisao": "Etapa 2.4 em notebook próprio (04a_tab_overfitting_calibracao.ipynb); notebooks aprovados ficam intocados",
+      "fonte": "atomicidade das etapas"
+    }
+  ],
+  "checks": [
+    {
+      "name": "resultados da 2.2 conferem (hash dos folds + assinatura do código)",
+      "ok": true
+    },
+    {
+      "name": "mesmos folds em todos os modelos (repeat/fold alinhados)",
+      "ok": true
+    },
+    {
+      "name": "Friedman/Nemenyi calculados para AUC e Brier",
+      "ok": true
+    },
+    {
+      "name": "15 pares × 2 métricas testados",
+      "ok": true
+    },
+    {
+      "name": "probabilidades bayesianas somam 1",
+      "ok": true
+    },
+    {
+      "name": "DeLong: 5 modelos × 3 repetições",
+      "ok": true
+    },
+    {
+      "name": "campeão igual com EP ingênuo e corrigido",
+      "ok": true
+    },
+    {
+      "name": "Brier do campeão equivalente ao melhor Brier (ROPE)",
+      "ok": true
+    },
+    {
+      "name": "2 figuras salvas",
+      "ok": true
+    }
+  ]
+}
