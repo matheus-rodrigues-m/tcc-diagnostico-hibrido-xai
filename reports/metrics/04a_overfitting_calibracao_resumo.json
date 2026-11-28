@@ -1,0 +1,741 @@
+{
+  "etapa": "2.4",
+  "notebook": "04a_tab_overfitting_calibracao.ipynb",
+  "campeao": "lr",
+  "splits_sha256": "958a3855f28f75e1002e9e5d1518081996a5f26dd563f6a73f26d55c68a647c8",
+  "sobreajuste": {
+    "LR": {
+      "gap treino − externa (2.2)": 0.0184,
+      "curva: AUC treino (n máx.)": 0.9328,
+      "curva: AUC validação (n máx.)": 0.916,
+      "curva: gap (n máx.)": 0.0168,
+      "validação: ganho de 60% → 100% do treino": 0.0023
+    },
+    "SVM-RBF": {
+      "gap treino − externa (2.2)": 0.0244,
+      "curva: AUC treino (n máx.)": 0.9308,
+      "curva: AUC validação (n máx.)": 0.9131,
+      "curva: gap (n máx.)": 0.0177,
+      "validação: ganho de 60% → 100% do treino": -0.0039
+    },
+    "RF": {
+      "gap treino − externa (2.2)": 0.039,
+      "curva: AUC treino (n máx.)": 0.9409,
+      "curva: AUC validação (n máx.)": 0.9188,
+      "curva: gap (n máx.)": 0.0222,
+      "validação: ganho de 60% → 100% do treino": 0.0059
+    },
+    "XGBoost": {
+      "gap treino − externa (2.2)": 0.0499,
+      "curva: AUC treino (n máx.)": 0.9582,
+      "curva: AUC validação (n máx.)": 0.9134,
+      "curva: gap (n máx.)": 0.0448,
+      "validação: ganho de 60% → 100% do treino": 0.0015
+    },
+    "LightGBM": {
+      "gap treino − externa (2.2)": 0.0575,
+      "curva: AUC treino (n máx.)": 0.9599,
+      "curva: AUC validação (n máx.)": 0.9155,
+      "curva: gap (n máx.)": 0.0444,
+      "validação: ganho de 60% → 100% do treino": 0.0042
+    },
+    "CatBoost": {
+      "gap treino − externa (2.2)": 0.05,
+      "curva: AUC treino (n máx.)": 0.9464,
+      "curva: AUC validação (n máx.)": 0.9168,
+      "curva: gap (n máx.)": 0.0296,
+      "validação: ganho de 60% → 100% do treino": 0.0015
+    }
+  },
+  "learning_curve_params": {
+    "lr": {
+      "C": 0.16589342511571634,
+      "penalty": "l2",
+      "yeo_johnson": false
+    },
+    "svm": {
+      "C": 11.275835049404545,
+      "gamma": 0.0014695358644195137,
+      "yeo_johnson": false
+    },
+    "rf": {
+      "max_features": 1,
+      "min_samples_leaf": 10
+    },
+    "xgb": {
+      "colsample_bytree": 0.6152925804624088,
+      "learning_rate": 0.021276726691243072,
+      "max_depth": 2,
+      "min_child_weight": 5.079963143575389,
+      "n_estimators": 258,
+      "reg_lambda": 0.0569941320034202,
+      "subsample": 0.7286537392193453
+    },
+    "lgbm": {
+      "colsample_bytree": 0.6327781604418332,
+      "learning_rate": 0.018597173925661112,
+      "min_child_samples": 28,
+      "n_estimators": 260,
+      "num_leaves": 10,
+      "reg_lambda": 0.13894284029056408,
+      "subsample": 0.6152040432073995
+    },
+    "cat": {
+      "depth": 2,
+      "iterations": 344,
+      "l2_leaf_reg": 3.481699921022326,
+      "learning_rate": 0.010031526330088785
+    }
+  },
+  "calibracao": [
+    {
+      "modelo": "LR",
+      "variante": "sem recalibração",
+      "Brier": 0.1218,
+      "AUC": 0.9128,
+      "inclinação": 1.1223,
+      "CITL": -0.0607,
+      "p̂ mulheres": 0.3182,
+      "CITL mulheres": -0.5286,
+      "p̂ homens": 0.537,
+      "CITL homens": 0.1164
+    },
+    {
+      "modelo": "LR",
+      "variante": "Platt",
+      "Brier": 0.1184,
+      "AUC": 0.9128,
+      "inclinação": 0.9451,
+      "CITL": 0.0124,
+      "p̂ mulheres": 0.2969,
+      "CITL mulheres": -0.4131,
+      "p̂ homens": 0.5328,
+      "CITL homens": 0.1701
+    },
+    {
+      "modelo": "LR",
+      "variante": "Platt + sexo",
+      "Brier": 0.1174,
+      "AUC": 0.9151,
+      "inclinação": 0.9434,
+      "CITL": 0.0073,
+      "p̂ mulheres": 0.2539,
+      "CITL mulheres": 0.0422,
+      "p̂ homens": 0.554,
+      "CITL homens": -0.0046
+    },
+    {
+      "modelo": "SVM-RBF",
+      "variante": "sem recalibração",
+      "Brier": 0.1209,
+      "AUC": 0.906,
+      "inclinação": 0.9651,
+      "CITL": 0.0324,
+      "p̂ mulheres": 0.2905,
+      "CITL mulheres": -0.331,
+      "p̂ homens": 0.5323,
+      "CITL homens": 0.1699
+    },
+    {
+      "modelo": "SVM-RBF",
+      "variante": "Platt",
+      "Brier": 0.1211,
+      "AUC": 0.906,
+      "inclinação": 0.9406,
+      "CITL": -0.0056,
+      "p̂ mulheres": 0.2925,
+      "CITL mulheres": -0.3578,
+      "p̂ homens": 0.538,
+      "CITL homens": 0.1266
+    },
+    {
+      "modelo": "SVM-RBF",
+      "variante": "Platt + sexo",
+      "Brier": 0.1204,
+      "AUC": 0.9088,
+      "inclinação": 0.9345,
+      "CITL": -0.0072,
+      "p̂ mulheres": 0.2557,
+      "CITL mulheres": 0.0216,
+      "p̂ homens": 0.5556,
+      "CITL homens": -0.0172
+    },
+    {
+      "modelo": "RF",
+      "variante": "sem recalibração",
+      "Brier": 0.1491,
+      "AUC": 0.9102,
+      "inclinação": 2.5345,
+      "CITL": -0.0068,
+      "p̂ mulheres": 0.3742,
+      "CITL mulheres": -0.6391,
+      "p̂ homens": 0.5006,
+      "CITL homens": 0.2569
+    },
+    {
+      "modelo": "RF",
+      "variante": "Platt",
+      "Brier": 0.1205,
+      "AUC": 0.9102,
+      "inclinação": 0.9079,
+      "CITL": -0.017,
+      "p̂ mulheres": 0.2927,
+      "CITL mulheres": -0.3529,
+      "p̂ homens": 0.5397,
+      "CITL homens": 0.1193
+    },
+    {
+      "modelo": "RF",
+      "variante": "Platt + sexo",
+      "Brier": 0.1206,
+      "AUC": 0.9128,
+      "inclinação": 0.9025,
+      "CITL": -0.0146,
+      "p̂ mulheres": 0.258,
+      "CITL mulheres": -0.0024,
+      "p̂ homens": 0.5557,
+      "CITL homens": -0.0194
+    },
+    {
+      "modelo": "XGBoost",
+      "variante": "sem recalibração",
+      "Brier": 0.1253,
+      "AUC": 0.9056,
+      "inclinação": 1.0604,
+      "CITL": -0.0124,
+      "p̂ mulheres": 0.3039,
+      "CITL mulheres": -0.3828,
+      "p̂ homens": 0.5341,
+      "CITL homens": 0.1427
+    },
+    {
+      "modelo": "XGBoost",
+      "variante": "Platt",
+      "Brier": 0.1233,
+      "AUC": 0.9056,
+      "inclinação": 0.9213,
+      "CITL": -0.0028,
+      "p̂ mulheres": 0.2886,
+      "CITL mulheres": -0.3054,
+      "p̂ homens": 0.5393,
+      "CITL homens": 0.1198
+    },
+    {
+      "modelo": "XGBoost",
+      "variante": "Platt + sexo",
+      "Brier": 0.1237,
+      "AUC": 0.9098,
+      "inclinação": 0.9093,
+      "CITL": -0.0073,
+      "p̂ mulheres": 0.247,
+      "CITL mulheres": 0.1105,
+      "p̂ homens": 0.5596,
+      "CITL homens": -0.0519
+    },
+    {
+      "modelo": "LightGBM",
+      "variante": "sem recalibração",
+      "Brier": 0.1253,
+      "AUC": 0.9029,
+      "inclinação": 1.0528,
+      "CITL": 0.0006,
+      "p̂ mulheres": 0.3042,
+      "CITL mulheres": -0.3933,
+      "p̂ homens": 0.5314,
+      "CITL homens": 0.1634
+    },
+    {
+      "modelo": "LightGBM",
+      "variante": "Platt",
+      "Brier": 0.125,
+      "AUC": 0.9029,
+      "inclinação": 0.8976,
+      "CITL": 0.0143,
+      "p̂ mulheres": 0.2893,
+      "CITL mulheres": -0.3165,
+      "p̂ homens": 0.5361,
+      "CITL homens": 0.1469
+    },
+    {
+      "modelo": "LightGBM",
+      "variante": "Platt + sexo",
+      "Brier": 0.1251,
+      "AUC": 0.9067,
+      "inclinação": 0.8894,
+      "CITL": 0.0108,
+      "p̂ mulheres": 0.2503,
+      "CITL mulheres": 0.0781,
+      "p̂ homens": 0.5551,
+      "CITL homens": -0.0144
+    },
+    {
+      "modelo": "CatBoost",
+      "variante": "sem recalibração",
+      "Brier": 0.1265,
+      "AUC": 0.9081,
+      "inclinação": 1.225,
+      "CITL": -0.0108,
+      "p̂ mulheres": 0.3147,
+      "CITL mulheres": -0.435,
+      "p̂ homens": 0.5289,
+      "CITL homens": 0.161
+    },
+    {
+      "modelo": "CatBoost",
+      "variante": "Platt",
+      "Brier": 0.1207,
+      "AUC": 0.9081,
+      "inclinação": 0.9595,
+      "CITL": -0.0011,
+      "p̂ mulheres": 0.2905,
+      "CITL mulheres": -0.3204,
+      "p̂ homens": 0.5382,
+      "CITL homens": 0.125
+    },
+    {
+      "modelo": "CatBoost",
+      "variante": "Platt + sexo",
+      "Brier": 0.1208,
+      "AUC": 0.911,
+      "inclinação": 0.9507,
+      "CITL": -0.0062,
+      "p̂ mulheres": 0.2536,
+      "CITL mulheres": 0.0427,
+      "p̂ homens": 0.5564,
+      "CITL homens": -0.0242
+    }
+  ],
+  "delta_brier_platt_sexo_campeao": {
+    "delta": -0.004365529747511454,
+    "p": 0.26193721514310586
+  },
+  "diagnostico_penalizacao_sexo": [
+    {
+      "C": 0.05,
+      "coef. de sex (logit)": 0.277,
+      "p̂ mulheres": 0.3555,
+      "CITL mulheres": -0.6821,
+      "inclinação geral": 1.5889,
+      "AUC": 0.9097
+    },
+    {
+      "C": 0.17,
+      "coef. de sex (logit)": 0.5454,
+      "p̂ mulheres": 0.3134,
+      "CITL mulheres": -0.4917,
+      "inclinação geral": 1.1712,
+      "AUC": 0.9108
+    },
+    {
+      "C": 1.0,
+      "coef. de sex (logit)": 1.0974,
+      "p̂ mulheres": 0.2767,
+      "CITL mulheres": -0.2124,
+      "inclinação geral": 0.8944,
+      "AUC": 0.9072
+    },
+    {
+      "C": 10.0,
+      "coef. de sex (logit)": 1.4983,
+      "p̂ mulheres": 0.2598,
+      "CITL mulheres": -0.025,
+      "inclinação geral": 0.7889,
+      "AUC": 0.9037
+    },
+    {
+      "C": 10000.0,
+      "coef. de sex (logit)": 1.5722,
+      "p̂ mulheres": 0.2634,
+      "CITL mulheres": -0.0717,
+      "inclinação geral": 0.7591,
+      "AUC": 0.9006
+    }
+  ],
+  "limiares": [
+    {
+      "modelo": "LR",
+      "regra": "0,5",
+      "limiar": 0.5,
+      "sens": 0.8055,
+      "esp": 0.8799,
+      "VPP": 0.8566,
+      "VPN": 0.8488,
+      "acurácia": 0.8457,
+      "MCC": 0.6952,
+      "MCC IC95% corr.": "[0,599; 0,792]"
+    },
+    {
+      "modelo": "LR",
+      "regra": "Youden",
+      "limiar": 0.5155,
+      "sens": 0.794,
+      "esp": 0.8735,
+      "VPP": 0.8514,
+      "VPN": 0.8375,
+      "acurácia": 0.837,
+      "MCC": 0.6779,
+      "MCC IC95% corr.": "[0,554; 0,802]"
+    },
+    {
+      "modelo": "LR",
+      "regra": "sens ≥ 0,90",
+      "limiar": 0.2752,
+      "sens": 0.8947,
+      "esp": 0.7191,
+      "VPP": 0.7365,
+      "VPN": 0.896,
+      "acurácia": 0.7996,
+      "MCC": 0.6228,
+      "MCC IC95% corr.": "[0,534; 0,711]"
+    },
+    {
+      "modelo": "SVM-RBF",
+      "regra": "0,5",
+      "limiar": 0.5,
+      "sens": 0.7888,
+      "esp": 0.8683,
+      "VPP": 0.8418,
+      "VPN": 0.835,
+      "acurácia": 0.8316,
+      "MCC": 0.6668,
+      "MCC IC95% corr.": "[0,569; 0,765]"
+    },
+    {
+      "modelo": "SVM-RBF",
+      "regra": "Youden",
+      "limiar": 0.536,
+      "sens": 0.7797,
+      "esp": 0.8906,
+      "VPP": 0.8633,
+      "VPN": 0.8333,
+      "acurácia": 0.8393,
+      "MCC": 0.6831,
+      "MCC IC95% corr.": "[0,601; 0,765]"
+    },
+    {
+      "modelo": "SVM-RBF",
+      "regra": "sens ≥ 0,90",
+      "limiar": 0.2718,
+      "sens": 0.8971,
+      "esp": 0.7051,
+      "VPP": 0.7295,
+      "VPN": 0.9018,
+      "acurácia": 0.7931,
+      "MCC": 0.616,
+      "MCC IC95% corr.": "[0,538; 0,694]"
+    },
+    {
+      "modelo": "RF",
+      "regra": "0,5",
+      "limiar": 0.5,
+      "sens": 0.8059,
+      "esp": 0.8371,
+      "VPP": 0.8155,
+      "VPN": 0.8417,
+      "acurácia": 0.8226,
+      "MCC": 0.65,
+      "MCC IC95% corr.": "[0,536; 0,764]"
+    },
+    {
+      "modelo": "RF",
+      "regra": "Youden",
+      "limiar": 0.461,
+      "sens": 0.813,
+      "esp": 0.8229,
+      "VPP": 0.8078,
+      "VPN": 0.8504,
+      "acurácia": 0.8181,
+      "MCC": 0.6466,
+      "MCC IC95% corr.": "[0,543; 0,750]"
+    },
+    {
+      "modelo": "RF",
+      "regra": "sens ≥ 0,90",
+      "limiar": 0.2871,
+      "sens": 0.8778,
+      "esp": 0.7376,
+      "VPP": 0.75,
+      "VPN": 0.8833,
+      "acurácia": 0.8018,
+      "MCC": 0.6239,
+      "MCC IC95% corr.": "[0,535; 0,713]"
+    },
+    {
+      "modelo": "XGBoost",
+      "regra": "0,5",
+      "limiar": 0.5,
+      "sens": 0.7864,
+      "esp": 0.8594,
+      "VPP": 0.8366,
+      "VPN": 0.8302,
+      "acurácia": 0.8258,
+      "MCC": 0.6562,
+      "MCC IC95% corr.": "[0,555; 0,758]"
+    },
+    {
+      "modelo": "XGBoost",
+      "regra": "Youden",
+      "limiar": 0.515,
+      "sens": 0.7744,
+      "esp": 0.8569,
+      "VPP": 0.8388,
+      "VPN": 0.8213,
+      "acurácia": 0.8193,
+      "MCC": 0.6454,
+      "MCC IC95% corr.": "[0,540; 0,751]"
+    },
+    {
+      "modelo": "XGBoost",
+      "regra": "sens ≥ 0,90",
+      "limiar": 0.258,
+      "sens": 0.8923,
+      "esp": 0.6768,
+      "VPP": 0.7075,
+      "VPN": 0.8904,
+      "acurácia": 0.7754,
+      "MCC": 0.5831,
+      "MCC IC95% corr.": "[0,486; 0,680]"
+    },
+    {
+      "modelo": "LightGBM",
+      "regra": "0,5",
+      "limiar": 0.5,
+      "sens": 0.8013,
+      "esp": 0.8593,
+      "VPP": 0.838,
+      "VPN": 0.8436,
+      "acurácia": 0.8324,
+      "MCC": 0.6709,
+      "MCC IC95% corr.": "[0,563; 0,779]"
+    },
+    {
+      "modelo": "LightGBM",
+      "regra": "Youden",
+      "limiar": 0.5368,
+      "sens": 0.7549,
+      "esp": 0.8752,
+      "VPP": 0.8488,
+      "VPN": 0.8141,
+      "acurácia": 0.8203,
+      "MCC": 0.6461,
+      "MCC IC95% corr.": "[0,545; 0,747]"
+    },
+    {
+      "modelo": "LightGBM",
+      "regra": "sens ≥ 0,90",
+      "limiar": 0.2607,
+      "sens": 0.8828,
+      "esp": 0.7075,
+      "VPP": 0.7265,
+      "VPN": 0.8888,
+      "acurácia": 0.7875,
+      "MCC": 0.6024,
+      "MCC IC95% corr.": "[0,513; 0,691]"
+    },
+    {
+      "modelo": "CatBoost",
+      "regra": "0,5",
+      "limiar": 0.5,
+      "sens": 0.8037,
+      "esp": 0.8652,
+      "VPP": 0.8449,
+      "VPN": 0.8443,
+      "acurácia": 0.8369,
+      "MCC": 0.6788,
+      "MCC IC95% corr.": "[0,569; 0,789]"
+    },
+    {
+      "modelo": "CatBoost",
+      "regra": "Youden",
+      "limiar": 0.5045,
+      "sens": 0.7991,
+      "esp": 0.8589,
+      "VPP": 0.8403,
+      "VPN": 0.8398,
+      "acurácia": 0.8314,
+      "MCC": 0.6687,
+      "MCC IC95% corr.": "[0,545; 0,792]"
+    },
+    {
+      "modelo": "CatBoost",
+      "regra": "sens ≥ 0,90",
+      "limiar": 0.2599,
+      "sens": 0.8971,
+      "esp": 0.7031,
+      "VPP": 0.7264,
+      "VPN": 0.8989,
+      "acurácia": 0.7919,
+      "MCC": 0.6123,
+      "MCC IC95% corr.": "[0,518; 0,707]"
+    }
+  ],
+  "zona_equivoca": {
+    "LR": {
+      "t_baixo": 0.1912,
+      "t_alto": 0.5479,
+      "fração indeterminada": 0.2278,
+      "VPN (baixo risco)": 0.9278,
+      "VPP (alto risco)": 0.8795,
+      "doentes em baixo risco": 0.0645,
+      "sadios em alto risco": 0.0961
+    },
+    "SVM-RBF": {
+      "t_baixo": 0.1853,
+      "t_alto": 0.5479,
+      "fração indeterminada": 0.2367,
+      "VPN (baixo risco)": 0.9174,
+      "VPP (alto risco)": 0.872,
+      "doentes em baixo risco": 0.0742,
+      "sadios em alto risco": 0.0998
+    },
+    "RF": {
+      "t_baixo": 0.1756,
+      "t_alto": 0.6327,
+      "fração indeterminada": 0.244,
+      "VPN (baixo risco)": 0.9273,
+      "VPP (alto risco)": 0.8696,
+      "doentes em baixo risco": 0.0645,
+      "sadios em alto risco": 0.1025
+    },
+    "XGBoost": {
+      "t_baixo": 0.1585,
+      "t_alto": 0.5862,
+      "fração indeterminada": 0.2399,
+      "VPN (baixo risco)": 0.9192,
+      "VPP (alto risco)": 0.8635,
+      "doentes em baixo risco": 0.0718,
+      "sadios em alto risco": 0.1103
+    },
+    "LightGBM": {
+      "t_baixo": 0.1622,
+      "t_alto": 0.5893,
+      "fração indeterminada": 0.2518,
+      "VPN (baixo risco)": 0.9148,
+      "VPP (alto risco)": 0.8606,
+      "doentes em baixo risco": 0.0718,
+      "sadios em alto risco": 0.1104
+    },
+    "CatBoost": {
+      "t_baixo": 0.1593,
+      "t_alto": 0.5785,
+      "fração indeterminada": 0.2639,
+      "VPN (baixo risco)": 0.9246,
+      "VPP (alto risco)": 0.8668,
+      "doentes em baixo risco": 0.0597,
+      "sadios em alto risco": 0.1107
+    }
+  },
+  "metas": [
+    {
+      "meta": "AUC ≥ 0,88",
+      "resultado": "0,913 (IC corr. 0,874–0,951)",
+      "ok": true
+    },
+    {
+      "meta": "acurácia 0,83–0,87",
+      "resultado": "0,846",
+      "ok": true
+    },
+    {
+      "meta": "MCC ≥ 0,65 (limiar operacional)",
+      "resultado": "0,695 [0,599; 0,792]",
+      "ok": true
+    },
+    {
+      "meta": "gap treino − validação < ~0,05",
+      "resultado": "0,018",
+      "ok": true
+    },
+    {
+      "meta": "AUC > 0,95 seria suspeita de vazamento",
+      "resultado": "não (máx. 0,913)",
+      "ok": true
+    },
+    {
+      "meta": "calibração: inclinação ≈ 1 e CITL ≈ 0 (geral e por sexo)",
+      "resultado": "incl. 0,94; CITL 0,01; mulheres 0,04; homens -0,00",
+      "ok": true
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D2.19",
+      "decisao": "Recalibração logística com intercepto por sexo (Platt + sexo), ajustada nas predições internas e aplicada ao campeão; corrige a superestimação feminina (CITL −0,53 → 0,04) sem perder AUC",
+      "fonte": "Kuhn p.249-250; Van Calster 2019; diagnóstico §4"
+    },
+    {
+      "id": "D2.20",
+      "decisao": "Limiar binário de referência = 0,5 sobre a probabilidade calibrada (Youden não ajuda: MCC 0,678 × 0,695; derivação post hoc acrescenta ruído)",
+      "fonte": "Kuhn p.425 (Ewald 2006)"
+    },
+    {
+      "id": "D2.21",
+      "decisao": "Interface com três faixas (zona equívoca): baixo risco (sens ≥ 0,95), indeterminado, alto risco (esp ≥ 0,90); limiares finais derivados na 2.5",
+      "fonte": "Kuhn p.254; Abgrall 2024"
+    },
+    {
+      "id": "D2.22",
+      "decisao": "Calibração por subgrupo (sexo) obrigatória em toda avaliação de calibração do projeto",
+      "fonte": "§4; ameaça T16"
+    },
+    {
+      "id": "D2.23",
+      "decisao": "RF volta a ser equivalente após Platt (Brier 0,121); CatBoost segue como árvore de referência da Fase 3 (D2.17), por consistência",
+      "fonte": "§2"
+    }
+  ],
+  "checks": [
+    {
+      "name": "campeão da 2.3 = LR",
+      "ok": true
+    },
+    {
+      "name": "resultados da 2.2 conferem (hash + assinatura)",
+      "ok": true
+    },
+    {
+      "name": "gap treino − externa do campeão < 0,05 (meta do plano)",
+      "ok": true
+    },
+    {
+      "name": "predições internas nunca incluem o fold externo",
+      "ok": true
+    },
+    {
+      "name": "Platt + sexo corrige a CITL das mulheres no campeão (|CITL| < 0,15)",
+      "ok": true
+    },
+    {
+      "name": "Platt + sexo: inclinação do campeão em [0,85; 1,15]",
+      "ok": true
+    },
+    {
+      "name": "diagnóstico: coef. de sex cresce com C e a superestimação feminina some sem penalização",
+      "ok": true
+    },
+    {
+      "name": "campeão no limiar adotado (0,5 calibrado): MCC ≥ 0,65 (meta do plano)",
+      "ok": true
+    },
+    {
+      "name": "campeão no limiar adotado: acurácia em 0,83–0,87 (meta do plano)",
+      "ok": true
+    },
+    {
+      "name": "regra sens ≥ 0,90 atinge ≥ 0,85 de sensibilidade no teste externo (campeão)",
+      "ok": true
+    },
+    {
+      "name": "zona equívoca do campeão: VPN ≥ 0,90 e ≤ 1/3 indeterminado",
+      "ok": true
+    },
+    {
+      "name": "todas as metas tabulares do plano atingidas",
+      "ok": true
+    },
+    {
+      "name": "4 figuras salvas",
+      "ok": true
+    }
+  ]
+}

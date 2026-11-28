@@ -1,0 +1,175 @@
+"""Calibração, recalibração e limiares sem vazamento (etapa 2.4).
+
+Regra central (Kuhn & Johnson 2013, p. 425): o limiar de decisão deve ser derivado de dados
+**independentes** dos usados para avaliá-lo. Derivá-lo nas predições de treino dá viés otimista,
+e derivá-lo no teste destrói a avaliação (Ewald 2006). O mesmo vale para a recalibração.
+
+Solução: em cada fold externo, o modelo com os hiperparâmetros escolhidos pela busca gera
+predições fora-da-amostra **internas** (CV 5-fold só no treino externo, com as mesmas partições da
+busca). Limiares e recalibradores são ajustados nessas predições e aplicados, congelados, ao fold
+externo.
+
+Ressalva: os hiperparâmetros foram escolhidos olhando essas mesmas partições internas, então as
+predições internas são levemente otimistas. Isso afeta o limiar, mas nunca a avaliação, que
+continua no fold externo intocado.
+"""
+
+from __future__ import annotations
+
+import json
+
+import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+from joblib import Parallel, delayed
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
+
+from tcc_diag.tabular.nested_cv import SEED, ModelSpec, Split, inner_seed
+
+EPS = 1e-6
+
+
+def _logit(p) -> np.ndarray:
+    p = np.clip(np.asarray(p, dtype=float), EPS, 1 - EPS)
+    return np.log(p / (1 - p))
+
+
+def _expit(z) -> np.ndarray:
+    return 1.0 / (1.0 + np.exp(-np.asarray(z, dtype=float)))
+
+
+# ---------------------------------------------------------------- predições internas
+
+
+def _inner_oof_one(spec, X, y, split: Split, params: dict, seed: int, n_splits: int):
+    X_tr, y_tr = X.iloc[split.train], y.iloc[split.train]
+    cv = StratifiedKFold(
+        n_splits, shuffle=True, random_state=inner_seed(seed, split.repeat, split.fold)
+    )
+    p = cross_val_predict(spec.build(params), X_tr, y_tr, cv=cv, method="predict_proba")[:, 1]
+    return pd.DataFrame({
+        "repeat": split.repeat, "fold": split.fold, "row": split.train,
+        "y": y_tr.to_numpy(), "proba": p,
+    })  # fmt: skip
+
+
+def inner_oof_predictions(
+    spec: ModelSpec,
+    X: pd.DataFrame,
+    y: pd.Series,
+    splits: list[Split],
+    folds: pd.DataFrame,
+    *,
+    seed: int = SEED,
+    n_splits: int = 5,
+    n_jobs: int = -1,
+) -> pd.DataFrame:
+    """Predições fora-da-amostra internas (no treino externo) com os hiperparâmetros de cada fold.
+
+    Args:
+        folds: tabela `tab_folds_<modelo>` da CV aninhada (fornece os hiperparâmetros por fold).
+
+    Returns:
+        Uma linha por (repeat, fold, paciente do treino externo): y e probabilidade interna.
+    """
+    X = X.reset_index(drop=True)
+    y = y.reset_index(drop=True)
+    params = folds.set_index(["repeat", "fold"])["params"]
+    out = Parallel(n_jobs=n_jobs)(
+        delayed(_inner_oof_one)(
+            spec, X, y, s, json.loads(params.loc[(s.repeat, s.fold)]), seed, n_splits
+        )
+        for s in splits
+    )
+    return pd.concat(out, ignore_index=True)
+
+
+# ---------------------------------------------------------------- limiares
+
+
+def youden_threshold(y, p) -> float:
+    """Limiar que maximiza J = sensibilidade + especificidade − 1 (Youden 1950; Kuhn p. 424)."""
+    y, p = np.asarray(y), np.asarray(p, dtype=float)
+    cands = np.unique(p)
+    best_t, best_j = 0.5, -np.inf
+    for t in cands:
+        pred = p >= t
+        j = pred[y == 1].mean() + (~pred[y == 0]).mean() - 1
+        if j > best_j:
+            best_t, best_j = float(t), j
+    return best_t
+
+
+def sensitivity_threshold(y, p, target: float) -> float:
+    """Maior limiar t com sensibilidade(p ≥ t) ≥ target (maximiza a especificidade sob a meta)."""
+    y, p = np.asarray(y), np.asarray(p, dtype=float)
+    pos = np.sort(p[y == 1])
+    k = int(np.floor((1 - target) * len(pos)))  # nº máximo de positivos que podem ficar abaixo
+    return float(pos[k]) if len(pos) else 0.5
+
+
+def specificity_threshold(y, p, target: float) -> float:
+    """Menor limiar t com especificidade(p < t) ≥ target (maximiza a sensibilidade sob a meta)."""
+    y, p = np.asarray(y), np.asarray(p, dtype=float)
+    neg = np.sort(p[y == 0])
+    k = int(np.ceil(target * len(neg))) - 1  # índice do negativo que precisa ficar abaixo de t
+    return float(np.nextafter(neg[k], np.inf)) if len(neg) else 0.5
+
+
+# ---------------------------------------------------------------- calibração
+
+
+def calibration_slope_intercept(y, p) -> dict[str, float]:
+    """Inclinação de calibração e calibração-na-média (*calibration-in-the-large*).
+
+    - inclinação: coeficiente de logit(p) em logit P(y=1) = a + b·logit(p). b < 1 = predições
+      extremas demais (sobreajuste); b > 1 = predições tímidas demais.
+    - CITL: intercepto com logit(p) como *offset* (b fixo em 1). < 0 = risco superestimado.
+
+    Referência externa: Van Calster et al. 2019, BMC Medicine 17:230 (hierarquia de calibração).
+    """
+    y = np.asarray(y, dtype=float)
+    lp = _logit(p)
+    fam = sm.families.Binomial()
+    slope = sm.GLM(y, sm.add_constant(lp), family=fam).fit().params[1]
+    citl = sm.GLM(y, np.ones((len(y), 1)), family=fam, offset=lp).fit().params[0]
+    return {"slope": float(slope), "citl": float(citl), "mean_pred": float(np.mean(p)),
+            "observed": float(y.mean())}  # fmt: skip
+
+
+class LogisticRecalibrator:
+    """Recalibração logística (Platt 2000; Kuhn p. 250): logit p' = a + b·logit(p) [+ c·grupo].
+
+    Com `group` (ex.: sexo), o recalibrador também corrige a calibração-na-média por grupo.
+    """
+
+    def fit(self, p, y, group=None) -> LogisticRecalibrator:
+        Z = self._design(p, group)
+        self.with_group_ = group is not None
+        self.coef_ = sm.GLM(np.asarray(y, float), Z, family=sm.families.Binomial()).fit().params
+        return self
+
+    def transform(self, p, group=None) -> np.ndarray:
+        if self.with_group_ and group is None:
+            raise ValueError("recalibrador ajustado com grupo: informe `group`")
+        return _expit(self._design(p, group if self.with_group_ else None) @ self.coef_)
+
+    @staticmethod
+    def _design(p, group) -> np.ndarray:
+        cols = [np.ones(len(p)), _logit(p)]
+        if group is not None:
+            cols.append(np.asarray(group, dtype=float))
+        return np.column_stack(cols)
+
+
+def reliability_table(y, p, n_bins: int = 10) -> pd.DataFrame:
+    """Gráfico de calibração por quantis de p (Kuhn p. 249): média prevista × observada por bin."""
+    d = pd.DataFrame({"y": np.asarray(y), "p": np.asarray(p, float)})
+    d["bin"] = pd.qcut(d["p"].rank(method="first"), n_bins, labels=False)
+    g = d.groupby("bin").agg(pred=("p", "mean"), obs=("y", "mean"), n=("y", "size"))
+    z = 1.96
+    ph, n = g["obs"], g["n"]
+    center = (ph + z**2 / (2 * n)) / (1 + z**2 / n)
+    half = z * np.sqrt(ph * (1 - ph) / n + z**2 / (4 * n**2)) / (1 + z**2 / n)
+    g["lo"], g["hi"] = center - half, center + half  # IC de Wilson
+    return g.reset_index()

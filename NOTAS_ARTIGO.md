@@ -364,6 +364,31 @@ Notebook `04_tab_comparacao_campeao.ipynb`; funções em `src/tcc_diag/stats.py`
   - Kuhn p. 79 ("considerar o modelo mais simples que aproxima razoavelmente o desempenho dos complexos").
   - Contrasta com a literatura que relata boosting > LR sem laço externo (Ahmadian) ou com outra população e SMOTE antes do split (Alsabhan).
 
+### 2.12 Sobreajuste, calibração e limiar (Etapa 2.4)
+Notebook `04a_tab_overfitting_calibracao.ipynb`; código em `src/tcc_diag/tabular/evaluation.py`; resumo em `reports/metrics/04a_overfitting_calibracao_resumo.json`; tabelas `reports/tables/04a_calibracao_recalibracao.csv` e `04a_limiares_aninhados.csv`.
+- **Texto para Métodos (rascunho):** "Limiares de decisão e recalibração foram derivados sem acesso aos dados de avaliação (Kuhn & Johnson 2013, p. 425). Em cada fold externo, o modelo com os hiperparâmetros selecionados gerou predições fora-da-amostra por validação cruzada interna de 5 folds no conjunto de treino. Nessas predições foram ajustados um recalibrador logístico com intercepto por sexo (Platt 2000) e os limiares, que então foram aplicados, congelados, ao fold externo. A calibração foi avaliada pela inclinação e pela calibração-na-média (Van Calster et al. 2019), no geral e por sexo."
+- **Sobreajuste:**
+  - O gap treino − validação da LR é de 0,018; nos boostings, de 0,03 a 0,06.
+  - **Curvas de aprendizado em platô:** a AUC de validação sobe ≤ 0,006 de 60% para 100% do treino, ficando em ~0,91–0,92 para todos.
+  - O teto é a informação das 13 variáveis, não o n. **Frase para a Discussão:** ganhar desempenho exigiria variáveis novas (por exemplo, imagem), e não modelos mais flexíveis nem mais pacientes da mesma população.
+- **Achado principal (calibração por sexo):**
+  - Todos os modelos superestimavam o risco feminino (CITL das mulheres de −0,33 a −0,64).
+  - **Diagnóstico:** a penalização L2 escolhida pela busca (C ≈ 0,17) encolhe o coeficiente de `sex` (0,55 contra 1,57 sem penalização) e puxa as mulheres (26%) para a prevalência geral (46%).
+  - Sem penalização, a superestimação some (CITL −0,03), mas a inclinação geral cai para 0,76 (sobreajuste).
+  - **A recalibração Platt + sexo resolve os dois:** na LR, a CITL das mulheres vai de −0,53 para 0,04, a inclinação fica em 0,94 e o Brier cai de 0,122 para 0,117, com a AUC preservada (0,915).
+  - **Mensagem:** a calibração geral da LR parecia perfeita (CITL −0,06) e escondia o erro no subgrupo. Avaliar a calibração por subgrupo é necessário (TRIPOD+AI; justiça algorítmica).
+- **RF:** muito "tímida" sem recalibração (inclinação 2,53; Brier 0,149). Com Platt, fica com Brier 0,121, equivalente aos demais. O Brier ruim da 2.2/2.3 era um problema de calibração, não de discriminação.
+- **Limiar:**
+  - Youden não melhora o 0,5 na probabilidade calibrada (MCC 0,678 × 0,695), o que confirma o alerta de Kuhn p. 425 / Ewald 2006.
+  - **Desempenho de referência da LR no limiar 0,5 (calibrado):** sensibilidade 0,805, especificidade 0,880, VPP 0,857, VPN 0,849, acurácia 0,846, MCC 0,695 (IC corrigido 0,599–0,792).
+  - A regra sensibilidade ≥ 0,90 dá 0,895 de sensibilidade, mas só 0,719 de especificidade (MCC 0,623).
+- **Zona equívoca (Kuhn p. 254), com limiares aninhados:**
+  - baixo risco (p < ~0,19; VPN 0,93; 6,4% dos doentes);
+  - indeterminado (23%);
+  - alto risco (p ≥ ~0,55; VPP 0,88; 9,6% dos sadios).
+  - Com o limiar único 0,5, ~20% dos doentes seriam "negativos". **Desenho proposto para a interface.**
+- **Metas do plano (§5) atingidas:** AUC 0,913 ≥ 0,88; acurácia 0,846; MCC 0,695 ≥ 0,65; gap 0,018 < 0,05; nenhuma AUC > 0,95.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -385,7 +410,7 @@ Notebook `04_tab_comparacao_campeao.ipynb`; funções em `src/tcc_diag/stats.py`
 | T13 | Mapeamento do "No Lung Opacity / Not Normal" do RSNA para a tarefa binária | Decisão explícita na Fase 4; análise com e sem essa classe |
 | T14 | Erros de registro no RSNA (idades 148–155) | Tratar como ausentes; usados só em análises descritivas |
 | T15 | Viés de espectro no Cleveland: população encaminhada para angiografia (prevalência 46%) | Declarar o uso pretendido (pacientes com suspeita clínica); não extrapolar VPP/VPN para triagem |
-| T16 | Subgrupo feminino pequeno (97; 25 doentes) | Métricas por sexo com IC; declarar baixo poder |
+| T16 | Subgrupo feminino pequeno (97; 25 doentes) | Métricas por sexo com IC; declarar baixo poder. Calibração por sexo corrigida por recalibração aninhada (Platt + sexo; §2.12) |
 | T18 | Comparações com a literatura misturam populações (Cleveland × junção de 4 centros × arquivo com duplicatas) | Comparar só com trabalhos que usam o Cleveland-303 (Ahmadian, Detrano); os demais apenas como contexto, com a população declarada |
 | T17 | EDA feita com o conjunto inteiro | Só descritiva: nenhuma seleção, transformação ou limiar foi decidido com base na associação com o alvo |
 
@@ -424,6 +449,7 @@ Notebook `04_tab_comparacao_campeao.ipynb`; funções em `src/tcc_diag/stats.py`
 - [ ] Diagrama do protocolo de avaliação (split por paciente; CV aninhada); esboço ASCII no notebook 03 §0
 - [x] **Candidata ao artigo:** AUC dos 6 modelos + diferença pareada para a LR (`03b_auc_modelos.png`); otimismo/sobreajuste por modelo (`03b_otimismo_sobreajuste.png`); convergência e sentinelas (`03b_convergencia_busca.png`, `03b_sentinelas.png`): suplementar
 - [x] **Candidata ao artigo:** probabilidades bayesianas de equivalência com a LR (`04_bayes_rope_vs_lr.png`); diagrama de diferença crítica (`04_diferenca_critica.png`): suplementar
+- [x] **Candidatas ao artigo:** calibração por sexo antes/depois (`04a_calibracao_sexo.png`); zona equívoca (`04a_zona_equivoca.png`); calibração dos 6 modelos e curvas de aprendizado (`04a_calibracao_modelos.png`, `04a_curvas_aprendizado.png`): suplementar
 - [x] AUC nos 30 folds + busca × avaliação (`03_auc_folds_externos.png`); convergência e hiperparâmetros (`03_lr_busca_hiperparametros.png`); sentinela aninhada (`03_sentinela_aninhada.png`): suplementar
 - [ ] Tabela 1: características dos datasets (n, prevalência, população, ausentes, formato, ID de paciente disponível?)
 - [x] Tabela 1 clínica do Cleveland por classe → `reports/tables/01_tabela1_caracteristicas.csv` (etapa 1.1)
@@ -453,3 +479,4 @@ Notebook `04_tab_comparacao_campeao.ipynb`; funções em `src/tcc_diag/stats.py`
 | 2.1 | 2026-11-28 | CV aninhada 3×10/5 + Optuna 50; LR AUC 0,913 (IC corrigido 0,874–0,951); otimismo ≈ 0; sentinela aninhada nula; alerta de calibração nas mulheres (§2.9) |
 | 2.2 | 2026-11-28 | 5 modelos: nenhum supera a LR (0,903–0,911); otimismo e gap crescem com a flexibilidade; Ordered não ajuda; faixas ampliadas sem efeito; correção sobre Alsabhan (§2.10; T18) |
 | 2.3 | 2026-11-28 | Nenhuma diferença de AUC (t corrigido, Bayes/ROPE, Friedman, DeLong); campeão = LR; RF com Brier pior; CatBoost como árvore de referência (§2.11) |
+| 2.4 | 2026-11-28 | Curvas em platô (teto = informação); L2 superestima o risco feminino → Platt + sexo corrige; limiar 0,5 calibrado; zona equívoca com 23% indeterminados (§2.12) |
