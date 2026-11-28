@@ -13,7 +13,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 |---|---|---|
 | 0 | Ambiente, ingestão e integridade dos dados | ✅ |
 | 1 | Dados tabulares: EDA, limpeza, pipelines anti-vazamento | ✅ |
-| 2 | Modelagem tabular: CV aninhada, comparação, calibração | 🟨 (2.1–2.3 ✅; 2.4 aguardando gate) |
+| 2 | Modelagem tabular: CV aninhada, comparação, calibração | 🟨 (2.1–2.4 ✅; 2.5 aguardando gate) |
 | 3 | XAI tabular: SHAP e LIME | ⬜ |
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ⬜ |
 | 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | ⬜ |
@@ -41,8 +41,9 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 - [x] 2.1 `03_tab_modelagem_cv_aninhada.ipynb` + `src/tcc_diag/tabular/{nested_cv,models}.py`, `src/tcc_diag/{metrics,stats}.py` — CV aninhada (3×10 externo / 5 interno / Optuna 50) + Dummy + LR (teste: 22 asserts no notebook + `pytest tests/test_nested_cv.py`) ✅
 - [x] 2.2 `03b_tab_modelos_cv_aninhada.ipynb` + `scripts/run_tab_nested_cv.py` (cache) — RF, SVM, XGBoost, LightGBM, CatBoost no mesmo framework (teste: 14 asserts no notebook + `pytest tests/test_nested_cv.py`) ✅
 - [x] 2.3 `04_tab_comparacao_campeao.ipynb` + `src/tcc_diag/stats.py` (DeLong, t corrigido, t bayesiano) — Friedman+Nemenyi, Nadeau–Bengio, ROPE, regra 1-EP → campeão = **LR** (teste: 9 asserts no notebook + `pytest tests/test_stats.py`) ✅
-- [ ] 2.4 `04a_tab_overfitting_calibracao.ipynb` + `src/tcc_diag/tabular/evaluation.py` — curvas de aprendizado, calibração aninhada (Platt + sexo), limiar 0,5 calibrado, zona equívoca, MCC (teste: 13 asserts no notebook + `pytest tests/test_tabular_evaluation.py`) — 🟨 implementado e testado, aguardando gate
-- [ ] 2.5 Modelo final + artefato `models/heart/` (+ opcional: validação externa Hungarian)
+- [x] 2.4 `04a_tab_overfitting_calibracao.ipynb` + `src/tcc_diag/tabular/evaluation.py` — curvas de aprendizado, calibração aninhada (Platt + sexo), limiar 0,5 calibrado, zona equívoca, MCC (teste: 13 asserts no notebook + `pytest tests/test_tabular_evaluation.py`) ✅
+- [ ] 2.5 `04c_tab_modelo_final.ipynb` + `src/tcc_diag/tabular/final_model.py` + `scripts/train_heart_final.py` — modelo final (LR + Platt + sexo + 3 faixas), artefato `models/heart/` com manifesto/SHA-256/predições de referência/model card; teste de estresse em Hungria/VA/Suíça (teste: 9 asserts no notebook + `pytest tests/test_heart_final_model.py`) — 🟨 implementado e testado, aguardando gate
+- [ ] 2.5b `04d_tab_modelo_reduzido.ipynb` — **(nova, proposta na 2.5)** modelo sem `ca`/`thal`/`slope` para pacientes sem fluoroscopia/cintilografia, avaliado pela mesma CV aninhada + recalibração + faixas; a interface escolhe o modelo conforme os exames disponíveis
 - [ ] 2.6 `04b_tab_replicacao_vazamento.ipynb` — **Replicação do vazamento (tabular)**: mesmos modelos (LR, RF, XGBoost) sob protocolos da literatura × protocolo correto (CV aninhada da 2.1). Δ de AUC/acurácia/MCC por protocolo, com distribuição em ≥ 30 repetições:
   - (a) CV **não aninhada**: tuning e avaliação nos mesmos folds (viés de otimização; Varma & Simon 2006)
   - (b) **SMOTE antes do split** + split único 80/20 (Alsabhan 2025)
@@ -126,7 +127,9 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 03 | `03_tab_modelagem_cv_aninhada.ipynb` | 2 | ✅ |
 | 03b | `03b_tab_modelos_cv_aninhada.ipynb` | 2 | ✅ |
 | 04 | `04_tab_comparacao_campeao.ipynb` | 2 | ✅ |
-| 04a | `04a_tab_overfitting_calibracao.ipynb` | 2 | 🟨 |
+| 04a | `04a_tab_overfitting_calibracao.ipynb` | 2 | ✅ |
+| 04c | `04c_tab_modelo_final.ipynb` | 2 | 🟨 |
+| 04d | `04d_tab_modelo_reduzido.ipynb` | 2 | ⬜ |
 | 05 | `05_tab_xai_shap.ipynb` | 3 | ⬜ |
 | 06 | `06_tab_xai_lime_concordancia.ipynb` | 3 | ⬜ |
 | 07 | `07_img_inspecao_datasets.ipynb` | 4 | ⬜ |
@@ -187,6 +190,10 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-28 | Limiar binário de referência = 0,5 na probabilidade calibrada | Youden não melhora (MCC 0,678 × 0,695); derivação post hoc acrescenta ruído (Kuhn p.425) |
 | 2026-11-28 | Interface com 3 faixas (zona equívoca): baixo risco (sens ≥ 0,95) / indeterminado / alto risco (esp ≥ 0,90) | Kuhn p.254; LR: 23% indeterminados, VPN 0,93, VPP 0,88, só 6,4% dos doentes em "baixo risco" |
 | 2026-11-28 | Calibração por subgrupo (sexo) obrigatória em toda avaliação de calibração | Calibração geral aparentemente perfeita escondia o erro por sexo |
+| 2026-11-28 | Artefato cardíaco final por script, com manifesto (SHA-256, versões, desempenho esperado), predições de referência versionadas e model card (Abgrall Tab. 1) | Reprodutibilidade (Sculley p.8); retreino reproduz até 1e-12 |
+| 2026-11-28 | `ca` e `thal` obrigatórios no modelo completo; proibida a imputação silenciosa | A moda (`ca` = 0, `thal` normal) = valores de paciente saudável → risco subestimado (CITL +1,18; doentes em "baixo risco" 5% → 20%) |
+| 2026-11-28 | Nova etapa 2.5b: modelo reduzido sem `ca`/`thal`/`slope` | Pacientes sem fluoroscopia/cintilografia; mesmo protocolo aninhado |
+| 2026-11-28 | Hungria/VA/Suíça tratados como teste de estresse, não validação externa | `ca`/`thal` ausentes em 83–99%; populações de espectro diferente |
 | 2026-11-25 | Conversão obrigatória para tons de cinza | 283 RGB, todas em train/PNEUMONIA: atalho potencial |
 | 2026-11-25 | Arquivo vivo `NOTAS_ARTIGO.md` atualizado a cada etapa | Discente produzirá artigo após o TCC |
 | 2026-11-10 | `explore/`, `data/` e pesos de modelos fora do git | PDFs com direitos autorais; dados regeneráveis por script; arquivos grandes |
@@ -205,6 +212,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 1.1 EDA clínica | 2026-11-28 | 18 asserts + 8 testes OK; amostra = Detrano Tab. I; decisões D1.1–D1.9 aprovadas |
 | 1.2 Pré-processamento | 2026-11-28 | 19 asserts + 19 testes OK; sentinela ≈ 0,50; decisões D1.10–D1.16 aprovadas (CatBoost `one_hot_max_size=4`) |
 | 2.1 CV aninhada | 2026-11-28 | 22 asserts + testes OK; LR AUC 0,913; decisões D2.1–D2.7 aprovadas |
+| 2.4 Calibração e limiar | 2026-11-28 | 13 asserts + testes OK; Platt + sexo; limiar 0,5 calibrado; zona equívoca; decisões D2.19–D2.23 aprovadas |
 | 2.3 Campeão | 2026-11-28 | 9 asserts + testes OK; campeão = LR; decisões D2.14–D2.18 aprovadas |
 | 2.2 Cinco modelos | 2026-11-28 | 14 asserts + testes OK; nenhum supera a LR; decisões D2.8–D2.13 delegadas ao assistente e documentadas |
 

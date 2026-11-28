@@ -1,0 +1,97 @@
+{
+  "model": "regressão logística (campeão da etapa 2.3)",
+  "created": "2026-11-28",
+  "artifact": {
+    "file": "heart_lr.joblib",
+    "sha256": "b703b7ed39779be04c187057136ddf4e2116ef3c945c8694f5d629807135d492"
+  },
+  "data": {
+    "file": "processed.cleveland.data",
+    "sha256": "a74b7efa387bc9d108d7d0115d831fe9b414b29ae7124f331b622b4efa0427c8",
+    "n": 303,
+    "prevalence": 0.45874587458745875
+  },
+  "target": "num > 0 (estenose > 50% em ≥ 1 vaso)",
+  "features": [
+    "age",
+    "sex",
+    "cp",
+    "trestbps",
+    "chol",
+    "fbs",
+    "restecg",
+    "thalach",
+    "exang",
+    "oldpeak",
+    "slope",
+    "ca",
+    "thal"
+  ],
+  "spec_signature": "de9e882d02f4f5f5",
+  "splits_sha256_avaliacao": "958a3855f28f75e1002e9e5d1518081996a5f26dd563f6a73f26d55c68a647c8",
+  "hyperparameters": {
+    "C": 0.18252318932148642,
+    "penalty": "l2",
+    "yeo_johnson": true
+  },
+  "inner_auc_full_data": 0.918689624418791,
+  "recalibration": {
+    "tipo": "Platt + sexo: logit p' = a + b·logit(p) + c·sexo",
+    "coef": {
+      "a": -0.44133682489847176,
+      "b": 1.144982308025093,
+      "c": 0.583541166888614
+    },
+    "ajustada_em": "predições OOF de CV estratificada 5-fold × 10 nos 303"
+  },
+  "thresholds": {
+    "binario": 0.5,
+    "t_low": 0.18022968367654685,
+    "t_high": 0.5398540914687832,
+    "regra_t_low": "sensibilidade ≥ 0.95 nas predições OOF calibradas",
+    "regra_t_high": "especificidade ≥ 0.9 nas predições OOF calibradas"
+  },
+  "expected_performance": {
+    "fonte": "CV aninhada 10×3 / 5 (notebooks 03 e 04a)",
+    "auc_mean": 0.9127700118508942,
+    "auc_ci95_corrected": [
+      0.8742576854991675,
+      0.951282338202621
+    ],
+    "brier_recalibrado": 0.1174,
+    "calibracao": {
+      "inclinação": 0.9434,
+      "CITL": 0.0073,
+      "CITL mulheres": 0.0422,
+      "CITL homens": -0.0046
+    },
+    "limiar_0_5": {
+      "sens": 0.8055,
+      "esp": 0.8799,
+      "VPP": 0.8566,
+      "VPN": 0.8488,
+      "acurácia": 0.8457,
+      "MCC": 0.6952
+    },
+    "zona_equivoca": {
+      "t_baixo": 0.1912,
+      "t_alto": 0.5479,
+      "fração indeterminada": 0.2278,
+      "VPN (baixo risco)": 0.9278,
+      "VPP (alto risco)": 0.8795,
+      "doentes em baixo risco": 0.0645,
+      "sadios em alto risco": 0.0961
+    }
+  },
+  "seed": 42,
+  "versions": {
+    "python": "3.12.16",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "optuna": "5.0.0",
+    "joblib": "1.6.0",
+    "statsmodels": "0.15.0",
+    "scipy": "1.18.1"
+  }
+}

@@ -1,0 +1,359 @@
+{
+  "etapa": "2.5",
+  "notebook": "04c_tab_modelo_final.ipynb",
+  "artifact_sha256": "b703b7ed39779be04c187057136ddf4e2116ef3c945c8694f5d629807135d492",
+  "hiperparametros_finais": {
+    "C": 0.18252318932148642,
+    "penalty": "l2",
+    "yeo_johnson": true
+  },
+  "coeficientes": {
+    "thal_3.0": {
+      "coef": -0.691,
+      "IC 2,5%": -0.96,
+      "IC 97,5%": -0.4518,
+      "OR": 0.5011,
+      "fração bootstrap com mesmo sinal": 1.0
+    },
+    "cp_3.0": {
+      "coef": -0.5339,
+      "IC 2,5%": -0.8425,
+      "IC 97,5%": -0.2625,
+      "OR": 0.5863,
+      "fração bootstrap com mesmo sinal": 1.0
+    },
+    "slope_1.0": {
+      "coef": -0.4622,
+      "IC 2,5%": -0.7136,
+      "IC 97,5%": -0.2042,
+      "OR": 0.6299,
+      "fração bootstrap com mesmo sinal": 0.998
+    },
+    "thalach": {
+      "coef": -0.3629,
+      "IC 2,5%": -0.6774,
+      "IC 97,5%": -0.0904,
+      "OR": 0.6957,
+      "fração bootstrap com mesmo sinal": 0.996
+    },
+    "restecg_0.0": {
+      "coef": -0.3407,
+      "IC 2,5%": -0.6317,
+      "IC 97,5%": -0.0733,
+      "OR": 0.7112,
+      "fração bootstrap com mesmo sinal": 0.996
+    },
+    "cp_1.0": {
+      "coef": -0.3386,
+      "IC 2,5%": -0.6477,
+      "IC 97,5%": 0.0569,
+      "OR": 0.7127,
+      "fração bootstrap com mesmo sinal": 0.954
+    },
+    "fbs": {
+      "coef": -0.1651,
+      "IC 2,5%": -0.4888,
+      "IC 97,5%": 0.1724,
+      "OR": 0.8478,
+      "fração bootstrap com mesmo sinal": 0.83
+    },
+    "cp_2.0": {
+      "coef": -0.1374,
+      "IC 2,5%": -0.504,
+      "IC 97,5%": 0.1964,
+      "OR": 0.8716,
+      "fração bootstrap com mesmo sinal": 0.818
+    },
+    "thal_6.0": {
+      "coef": -0.1294,
+      "IC 2,5%": -0.3852,
+      "IC 97,5%": 0.1812,
+      "OR": 0.8787,
+      "fração bootstrap com mesmo sinal": 0.78
+    },
+    "age": {
+      "coef": -0.0976,
+      "IC 2,5%": -0.3296,
+      "IC 97,5%": 0.1621,
+      "OR": 0.907,
+      "fração bootstrap com mesmo sinal": 0.802
+    },
+    "slope_3.0": {
+      "coef": -0.0468,
+      "IC 2,5%": -0.342,
+      "IC 97,5%": 0.2323,
+      "OR": 0.9543,
+      "fração bootstrap com mesmo sinal": 0.618
+    },
+    "restecg_1.0": {
+      "coef": 0.0183,
+      "IC 2,5%": -0.086,
+      "IC 97,5%": 0.115,
+      "OR": 1.0185,
+      "fração bootstrap com mesmo sinal": 0.6667
+    },
+    "restecg_2.0": {
+      "coef": 0.0195,
+      "IC 2,5%": -0.2259,
+      "IC 97,5%": 0.2824,
+      "OR": 1.0197,
+      "fração bootstrap com mesmo sinal": 0.586
+    },
+    "chol": {
+      "coef": 0.1415,
+      "IC 2,5%": -0.0749,
+      "IC 97,5%": 0.4191,
+      "OR": 1.152,
+      "fração bootstrap com mesmo sinal": 0.896
+    },
+    "slope_2.0": {
+      "coef": 0.2061,
+      "IC 2,5%": -0.0713,
+      "IC 97,5%": 0.4886,
+      "OR": 1.2288,
+      "fração bootstrap com mesmo sinal": 0.922
+    },
+    "trestbps": {
+      "coef": 0.2606,
+      "IC 2,5%": -0.0146,
+      "IC 97,5%": 0.5202,
+      "OR": 1.2977,
+      "fração bootstrap com mesmo sinal": 0.968
+    },
+    "oldpeak": {
+      "coef": 0.2744,
+      "IC 2,5%": 0.0234,
+      "IC 97,5%": 0.5649,
+      "OR": 1.3157,
+      "fração bootstrap com mesmo sinal": 0.984
+    },
+    "exang": {
+      "coef": 0.5128,
+      "IC 2,5%": 0.1909,
+      "IC 97,5%": 0.8758,
+      "OR": 1.67,
+      "fração bootstrap com mesmo sinal": 0.996
+    },
+    "thal_7.0": {
+      "coef": 0.5174,
+      "IC 2,5%": 0.2515,
+      "IC 97,5%": 0.8041,
+      "OR": 1.6776,
+      "fração bootstrap com mesmo sinal": 1.0
+    },
+    "sex": {
+      "coef": 0.5816,
+      "IC 2,5%": 0.2731,
+      "IC 97,5%": 0.9357,
+      "OR": 1.7889,
+      "fração bootstrap com mesmo sinal": 1.0
+    },
+    "cp_4.0": {
+      "coef": 0.707,
+      "IC 2,5%": 0.3767,
+      "IC 97,5%": 0.9891,
+      "OR": 2.0279,
+      "fração bootstrap com mesmo sinal": 1.0
+    },
+    "ca": {
+      "coef": 0.8625,
+      "IC 2,5%": 0.5594,
+      "IC 97,5%": 1.2003,
+      "OR": 2.3691,
+      "fração bootstrap com mesmo sinal": 1.0
+    }
+  },
+  "oof_final": {
+    "calibracao": [
+      {
+        "": "antes da recalibração",
+        "AUC": 0.9098455869450781,
+        "Brier": 0.11786549035957945,
+        "inclinação": 1.1821700672827287,
+        "CITL": -0.047612464127939264,
+        "CITL mulheres": -0.5068106684691492,
+        "CITL homens": 0.12866653229022712
+      },
+      {
+        "": "Platt + sexo",
+        "AUC": 0.9125719424460432,
+        "Brier": 0.11532194283559427,
+        "inclinação": 1.0000000000000007,
+        "CITL": -1.8680803431925241e-16,
+        "CITL mulheres": 3.7990444123892075e-16,
+        "CITL homens": -3.5805776746333784e-16
+      }
+    ],
+    "zonas": {
+      "alto risco": {
+        "fração": 0.4145,
+        "prevalência": 0.8694
+      },
+      "baixo risco": {
+        "fração": 0.3525,
+        "prevalência": 0.0646
+      },
+      "indeterminado": {
+        "fração": 0.233,
+        "prevalência": 0.3244
+      }
+    }
+  },
+  "estresse": [
+    {
+      "cenário": "Cleveland OOF, completo",
+      "n": 3030,
+      "prevalência": 0.4587,
+      "ausentes (ca/thal/slope)": "—",
+      "AUC": 0.9126,
+      "AUC IC95%": "[0,902; 0,922]",
+      "p̂ média": 0.4587,
+      "CITL": -0.0,
+      "inclinação": 1.0,
+      "% indeterminado": 0.233,
+      "VPN baixo risco": 0.9354,
+      "VPP alto risco": 0.8694,
+      "% doentes em baixo risco": 0.0496
+    },
+    {
+      "cenário": "Cleveland OOF, sem ca e thal",
+      "n": 3030,
+      "prevalência": 0.4587,
+      "ausentes (ca/thal/slope)": "apagados no teste",
+      "AUC": 0.8674,
+      "AUC IC95%": "[0,855; 0,880]",
+      "p̂ média": 0.2808,
+      "CITL": 1.1802,
+      "inclinação": 1.1791,
+      "% indeterminado": 0.2891,
+      "VPN baixo risco": 0.8175,
+      "VPP alto risco": 0.9208,
+      "% doentes em baixo risco": 0.2
+    },
+    {
+      "cenário": "Cleveland OOF, sem ca, thal e slope",
+      "n": 3030,
+      "prevalência": 0.4587,
+      "ausentes (ca/thal/slope)": "apagados no teste",
+      "AUC": 0.855,
+      "AUC IC95%": "[0,841; 0,868]",
+      "p̂ média": 0.2652,
+      "CITL": 1.2131,
+      "inclinação": 1.2562,
+      "% indeterminado": 0.3122,
+      "VPN baixo risco": 0.7971,
+      "VPP alto risco": 0.9291,
+      "% doentes em baixo risco": 0.2281
+    },
+    {
+      "cenário": "Hungria (modelo final)",
+      "n": 294,
+      "prevalência": 0.3605,
+      "ausentes (ca/thal/slope)": "ca 99%, thal 90%, slope 65%",
+      "AUC": 0.8926,
+      "AUC IC95%": "[0,853; 0,931]",
+      "p̂ média": 0.2819,
+      "CITL": 0.6137,
+      "inclinação": 1.1639,
+      "% indeterminado": 0.2245,
+      "VPN baixo risco": 0.8896,
+      "VPP alto risco": 0.8923,
+      "% doentes em baixo risco": 0.1698
+    },
+    {
+      "cenário": "VA Long Beach (modelo final)",
+      "n": 200,
+      "prevalência": 0.745,
+      "ausentes (ca/thal/slope)": "ca 99%, thal 83%, slope 51%",
+      "AUC": 0.7055,
+      "AUC IC95%": "[0,619; 0,785]",
+      "p̂ média": 0.4382,
+      "CITL": 1.8698,
+      "inclinação": 0.5517,
+      "% indeterminado": 0.35,
+      "VPN baixo risco": 0.4894,
+      "VPP alto risco": 0.8675,
+      "% doentes em baixo risco": 0.1611
+    },
+    {
+      "cenário": "Suíça (modelo final)",
+      "n": 123,
+      "prevalência": 0.935,
+      "ausentes (ca/thal/slope)": "ca 96%, thal 42%, slope 14%",
+      "AUC": 0.7293,
+      "AUC IC95%": "[0,551; 0,885]",
+      "p̂ média": 0.5222,
+      "CITL": 3.9405,
+      "inclinação": 0.3345,
+      "% indeterminado": 0.3577,
+      "VPN baixo risco": 0.1364,
+      "VPP alto risco": 0.9825,
+      "% doentes em baixo risco": 0.1652
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D2.24",
+      "decisao": "Artefato final = LR (C 0,183, L2, Yeo-Johnson) + Platt + sexo + limiares t_baixo 0,180 / t_alto 0,540, gerado por scripts/train_heart_final.py; manifesto com SHA-256 e predições de referência versionadas; model card com a estrutura de Abgrall (Tab. 1)",
+      "fonte": "Sculley p.5, 8; Abgrall Tab.1 p.5"
+    },
+    {
+      "id": "D2.25",
+      "decisao": "Desempenho esperado do modelo final = o da CV aninhada (AUC 0,913; MCC 0,695), nunca o do ajuste nos 303",
+      "fonte": "Varma & Simon 2006; Cawley & Talbot 2010"
+    },
+    {
+      "id": "D2.26",
+      "decisao": "Interface: ca e thal obrigatórios para o modelo completo; nada de imputação silenciosa (a moda = valores de paciente saudável subestima o risco: CITL +1,18; 20% dos doentes em baixo risco)",
+      "fonte": "§5 deste notebook"
+    },
+    {
+      "id": "D2.27",
+      "decisao": "Nova etapa 2.5b proposta: modelo reduzido sem ca/thal/slope, avaliado pela mesma CV aninhada, para pacientes sem esses exames",
+      "fonte": "§5; D2.26"
+    },
+    {
+      "id": "D2.28",
+      "decisao": "Hungria/VA/Suíça = teste de estresse (exames ausentes + outra população), não validação externa do modelo como especificado; resultados no model card",
+      "fonte": "Detrano 1989 p.306"
+    }
+  ],
+  "checks": [
+    {
+      "name": "artefato confere com o SHA-256 do manifesto",
+      "ok": true
+    },
+    {
+      "name": "retreino do zero reproduz o artefato (parâmetros, limiares e cada probabilidade)",
+      "ok": true
+    },
+    {
+      "name": "artefato reproduz as predições de referência versionadas",
+      "ok": true
+    },
+    {
+      "name": "C final dentro da faixa dos 30 folds",
+      "ok": true
+    },
+    {
+      "name": "direções clínicas esperadas (ca, oldpeak, exang, thal 7, cp 4, sexo masculino > 0)",
+      "ok": true
+    },
+    {
+      "name": "limiares do modelo final perto das medianas aninhadas (|Δ| < 0,05)",
+      "ok": true
+    },
+    {
+      "name": "teste de estresse executado (3 cenários Cleveland + 3 centros)",
+      "ok": true
+    },
+    {
+      "name": "model card gerado com os 9 grupos de Abgrall (Tab. 1)",
+      "ok": true
+    },
+    {
+      "name": "2 figuras salvas",
+      "ok": true
+    }
+  ]
+}

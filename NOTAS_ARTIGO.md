@@ -33,6 +33,19 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
    - Tabular: CV não aninhada; SMOTE antes do split; seleção de variáveis no conjunto inteiro; `heart.csv` do Kaggle com duplicatas; variabilidade de split único.
    - Imagens: split por imagem; seleção pelo teste; augmentation antes do split. As variantes com vazamento são avaliadas também no teste limpo e no RSNA.
    - **Mensagem:** números menores que os da literatura são esperados e são, em parte, o próprio resultado. Candidato a figura central: barras "protocolo da literatura × protocolo correto" com IC.
+7. **[Confirmada, etapas 2.2–2.3] A complexidade não se paga no Cleveland.**
+   - Nenhum dos 5 modelos de ML (RF, SVM, XGBoost, LightGBM, CatBoost) supera a regressão logística.
+   - A probabilidade a posteriori de algum superá-la por > 0,01 de AUC é ≤ 6%.
+   - Sem o laço externo, a ordenação se inverteria: pela AUC da busca, o LightGBM empataria com a LR; na avaliação independente, é o pior.
+   - Detalhes em §2.10–§2.11.
+8. **[Confirmada, etapa 2.4] A regularização otimizada para a AUC descalibra subgrupos.**
+   - A penalização L2 encolhe o efeito do sexo, e **todos** os modelos superestimavam o risco das mulheres (CITL −0,33 a −0,64), embora a calibração geral parecesse perfeita.
+   - O diagnóstico foi comprovado variando a penalização. A correção é uma recalibração aninhada com intercepto por sexo, que leva a CITL feminina de −0,53 para +0,04 sem perder AUC.
+   - **Mensagem:** a calibração precisa ser avaliada por subgrupo, um ponto de justiça algorítmica alinhado ao TRIPOD+AI. Detalhes em §2.12.
+9. **[Confirmada, etapa 2.4] Saída em três faixas (zona equívoca) em vez de sim/não.**
+   - Com limiares aninhados: 23% indeterminados, VPN 0,93 na faixa de baixo risco, só 6,4% dos doentes classificados como "baixo risco".
+   - Com o limiar único, ~20% dos doentes seriam "negativos".
+   - Desenho de interface fundamentado (Kuhn p. 254; Abgrall 2024).
 
 ### 1.1b Posicionamento (resposta a "replicar ou superar?")
 Não buscamos superar os números publicados nem apenas replicá-los. As **técnicas** e os **dados** são os das referências (replicação). O **protocolo de avaliação** é deliberadamente mais rigoroso, e é nele que está a contribuição. Metas declaradas *a priori* (`PLANO_DESENVOLVIMENTO.md`): tabular com acurácia de 0,83–0,87 (faixa honesta de Detrano 1989 e Ahmadian 2025); acima de 0,95, investigar vazamento.
@@ -389,6 +402,29 @@ Notebook `04a_tab_overfitting_calibracao.ipynb`; código em `src/tcc_diag/tabula
   - Com o limiar único 0,5, ~20% dos doentes seriam "negativos". **Desenho proposto para a interface.**
 - **Metas do plano (§5) atingidas:** AUC 0,913 ≥ 0,88; acurácia 0,846; MCC 0,695 ≥ 0,65; gap 0,018 < 0,05; nenhuma AUC > 0,95.
 
+### 2.13 Modelo final, artefato e teste de estresse (Etapa 2.5)
+Notebook `04c_tab_modelo_final.ipynb`; código em `src/tcc_diag/tabular/final_model.py`; script `scripts/train_heart_final.py`; artefatos em `models/heart/` (`manifest.json`, `golden_predictions.csv`, `model_card.md` versionados; `.joblib` regenerável).
+- **Texto para Métodos (rascunho):** "O modelo final foi obtido aplicando aos 303 pacientes o mesmo procedimento avaliado pela validação cruzada aninhada: busca de hiperparâmetros, ajuste, recalibração logística com intercepto por sexo e derivação dos limiares, estes dois últimos em predições fora-da-amostra de uma validação cruzada 5-fold repetida 10 vezes. O desempenho esperado do modelo é o estimado pela validação aninhada (Varma & Simon 2006)."
+- **Modelo final:**
+  - LR com C = 0,183, L2 e Yeo-Johnson; C no percentil 53 dos 30 folds.
+  - Recalibração: logit p' = −0,441 + 1,145·logit(p) + 0,584·sexo.
+  - Faixas: baixo risco p < 0,180; alto risco p ≥ 0,540, próximos das medianas aninhadas (0,19 e 0,55).
+- **Reprodutibilidade:** o retreino do zero reproduz parâmetros, limiares e cada probabilidade (≤ 1e-12, testado). O artefato é conferido por SHA-256 antes de carregar.
+- **Coeficientes** (IC bootstrap, 500 reamostras):
+  - Efeitos estáveis: `ca` (+0,86/dp; OR 2,4), `cp` = 4 (+0,71), sexo masculino (+0,58), `thal` = 7 (+0,52), `exang` (+0,51), `oldpeak` (+0,27); `thal` = 3 (−0,69), `cp` = 3 (−0,53), `slope` = 1 (−0,46), `thalach` (−0,36), `restecg` = 0 (−0,34).
+  - Instáveis: idade, colesterol, pressão, `fbs`.
+  - Todas as direções são clinicamente plausíveis (teste automático).
+- **Achado do teste de estresse (importante para a interface e a Discussão):**
+  - Sem `ca` e `thal` no próprio Cleveland, a AUC cai de 0,913 para 0,867, mas, **pior, o risco é subestimado**: risco médio previsto de 0,28 contra 0,46 (CITL +1,18), e os doentes em "baixo risco" vão de 5% para 20%.
+  - Causa: a imputação pela moda usa os valores de um paciente saudável.
+  - **Mensagem:** imputação "neutra" não é neutra quando a moda é o valor normal. A ferramenta exige esses exames ou usa um modelo próprio sem eles (etapa 2.5b).
+- **Outros centros** (modelo sem ajuste; `ca`/`thal` quase sempre ausentes):
+  - Hungria: AUC 0,893 (0,853–0,931), com risco subestimado (0,28 contra 0,36).
+  - VA: 0,705. Suíça: 0,729 (IC 0,55–0,89; só 8 sadios).
+  - Coerente com Detrano 1989 (p. 306). Tratado como **teste de estresse**, não como validação externa.
+- **Model card** com os 9 grupos da Tabela 1 de Abgrall et al. 2024 (p. 5), gerado a partir do manifesto para que os números não divirjam.
+- **Citação para a Discussão (Abgrall et al. 2024, p. 6):** "em IA médica, quando os modelos se baseiam em dados estruturados e fundamentados na fisiopatologia, a diferença de desempenho entre modelos interpretáveis e complexos costuma ser mínima." Sustenta diretamente o resultado das etapas 2.2–2.3.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -412,6 +448,7 @@ Notebook `04a_tab_overfitting_calibracao.ipynb`; código em `src/tcc_diag/tabula
 | T15 | Viés de espectro no Cleveland: população encaminhada para angiografia (prevalência 46%) | Declarar o uso pretendido (pacientes com suspeita clínica); não extrapolar VPP/VPN para triagem |
 | T16 | Subgrupo feminino pequeno (97; 25 doentes) | Métricas por sexo com IC; declarar baixo poder. Calibração por sexo corrigida por recalibração aninhada (Platt + sexo; §2.12) |
 | T18 | Comparações com a literatura misturam populações (Cleveland × junção de 4 centros × arquivo com duplicatas) | Comparar só com trabalhos que usam o Cleveland-303 (Ahmadian, Detrano); os demais apenas como contexto, com a população declarada |
+| T19 | Transportabilidade: exames ausentes e outras populações | Teste de estresse (§2.13): sem `ca`/`thal` o risco é subestimado; a interface exige esses exames ou usa o modelo reduzido (2.5b); o model card recomenda recalibração local |
 | T17 | EDA feita com o conjunto inteiro | Só descritiva: nenhuma seleção, transformação ou limiar foi decidido com base na associação com o alvo |
 
 ---
@@ -450,6 +487,7 @@ Notebook `04a_tab_overfitting_calibracao.ipynb`; código em `src/tcc_diag/tabula
 - [x] **Candidata ao artigo:** AUC dos 6 modelos + diferença pareada para a LR (`03b_auc_modelos.png`); otimismo/sobreajuste por modelo (`03b_otimismo_sobreajuste.png`); convergência e sentinelas (`03b_convergencia_busca.png`, `03b_sentinelas.png`): suplementar
 - [x] **Candidata ao artigo:** probabilidades bayesianas de equivalência com a LR (`04_bayes_rope_vs_lr.png`); diagrama de diferença crítica (`04_diferenca_critica.png`): suplementar
 - [x] **Candidatas ao artigo:** calibração por sexo antes/depois (`04a_calibracao_sexo.png`); zona equívoca (`04a_zona_equivoca.png`); calibração dos 6 modelos e curvas de aprendizado (`04a_calibracao_modelos.png`, `04a_curvas_aprendizado.png`): suplementar
+- [x] **Candidatas ao artigo:** coeficientes da LR com IC bootstrap (`04c_coeficientes_lr.png`); teste de estresse com exames ausentes e outros centros (`04c_estresse_ausentes_centros.png`)
 - [x] AUC nos 30 folds + busca × avaliação (`03_auc_folds_externos.png`); convergência e hiperparâmetros (`03_lr_busca_hiperparametros.png`); sentinela aninhada (`03_sentinela_aninhada.png`): suplementar
 - [ ] Tabela 1: características dos datasets (n, prevalência, população, ausentes, formato, ID de paciente disponível?)
 - [x] Tabela 1 clínica do Cleveland por classe → `reports/tables/01_tabela1_caracteristicas.csv` (etapa 1.1)
@@ -480,3 +518,4 @@ Notebook `04a_tab_overfitting_calibracao.ipynb`; código em `src/tcc_diag/tabula
 | 2.2 | 2026-11-28 | 5 modelos: nenhum supera a LR (0,903–0,911); otimismo e gap crescem com a flexibilidade; Ordered não ajuda; faixas ampliadas sem efeito; correção sobre Alsabhan (§2.10; T18) |
 | 2.3 | 2026-11-28 | Nenhuma diferença de AUC (t corrigido, Bayes/ROPE, Friedman, DeLong); campeão = LR; RF com Brier pior; CatBoost como árvore de referência (§2.11) |
 | 2.4 | 2026-11-28 | Curvas em platô (teto = informação); L2 superestima o risco feminino → Platt + sexo corrige; limiar 0,5 calibrado; zona equívoca com 23% indeterminados (§2.12) |
+| 2.5 | 2026-11-28 | Modelo final reprodutível (≤ 1e-12) + model card; sem `ca`/`thal` o risco é subestimado (CITL +1,18); outros centros como teste de estresse; propõe a 2.5b (§2.13; T19) |
