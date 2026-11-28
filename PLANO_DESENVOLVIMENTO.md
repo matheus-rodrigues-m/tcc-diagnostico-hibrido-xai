@@ -12,7 +12,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | Fase | Descrição | Status |
 |---|---|---|
 | 0 | Ambiente, ingestão e integridade dos dados | ✅ |
-| 1 | Dados tabulares: EDA, limpeza, pipelines anti-vazamento | 🟨 (1.1 ✅) |
+| 1 | Dados tabulares: EDA, limpeza, pipelines anti-vazamento | 🟨 (1.1 ✅; 1.2 aguardando gate) |
 | 2 | Modelagem tabular: CV aninhada, comparação, calibração | ⬜ |
 | 3 | XAI tabular: SHAP e LIME | ⬜ |
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ⬜ |
@@ -35,7 +35,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 
 ### Fase 1 — Dados tabulares
 - [x] 1.1 `01_tab_eda_clinica.ipynb` — EDA clínica, missingness informativa, outliers, plausibilidade (teste: 18 asserts no notebook + `pytest tests/test_eda_tabular.py`) ✅
-- [ ] 1.2 `02_tab_preprocessamento_pipeline.ipynb` — pipelines por família dentro do fold; teste de rótulos embaralhados (AUC≈0,5)
+- [ ] 1.2 `02_tab_preprocessamento_pipeline.ipynb` + `src/tcc_diag/tabular/preprocessing.py` — pipelines por família dentro do fold; teste de rótulos embaralhados (AUC≈0,5) (teste: 19 asserts no notebook + `pytest tests/test_tabular_preprocessing.py`) — 🟨 implementado e testado (19/19), aguardando gate
 
 ### Fase 2 — Modelagem tabular
 - [ ] 2.1 `03_tab_modelagem_cv_aninhada.ipynb` — CV aninhada (3×10 externo / 5 interno / Optuna 50) + Dummy + LR
@@ -122,7 +122,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 |---|---|---|---|
 | 00 | `00_ambiente_e_integridade.ipynb` | 0 | ⬜ |
 | 01 | `01_tab_eda_clinica.ipynb` | 1 | ✅ |
-| 02 | `02_tab_preprocessamento_pipeline.ipynb` | 1 | ⬜ |
+| 02 | `02_tab_preprocessamento_pipeline.ipynb` | 1 | 🟨 |
 | 03 | `03_tab_modelagem_cv_aninhada.ipynb` | 2 | ⬜ |
 | 04 | `04_tab_avaliacao_overfitting_calibracao.ipynb` | 2 | ⬜ |
 | 05 | `05_tab_xai_shap.ipynb` | 3 | ⬜ |
@@ -161,6 +161,11 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-27 | Métricas tabulares estratificadas por sexo | Prevalência 25,8% F × 55,3% M (TRIPOD+AI) |
 | 2026-11-27 | ruff: notebooks isentos de E501/E731 | Legibilidade das células; `src/` segue regras completas |
 | 2026-11-28 | Incluir experimentos de **replicação do vazamento** (etapas 2.6 e 5.7) | Quantifica quanto dos números da literatura vem de vazamento; converte "nossos números são menores" em resultado publicável. Aprovado pelo discente |
+| 2026-11-28 | Pipelines de pré-processamento em `src/tcc_diag/tabular/preprocessing.py` já na Fase 1 (desvio do Estágio A) | Reuso sem cópia nos notebooks 03–06 e na interface; evita *training-serving skew* (Sculley p.5) |
+| 2026-11-28 | 4 famílias: linear (padronização/YJ + one-hot), rf (one-hot), gbm (NaN nativo + one-hot), catboost (categorias nativas) | Kuhn p.42, 400; Chen & Guestrin §3.4; Prokhorenkova §3.2 |
+| 2026-11-28 | Yeo-Johnson × padronização = hiperparâmetro da CV interna (LR/SVM) | Efeito empírico; Kuhn p.32 |
+| 2026-11-28 | CatBoost: proposta `one_hot_max_size=4`; `boosting_type` decidido na 2.2 | TS custam ~10–15 h na CV aninhada sem ganho de AUC; TS são para alta cardinalidade (Prokhorenkova §3.1) |
+| 2026-11-28 | Sentinela de rótulos embaralhados + controle positivo em toda avaliação nova | Kuhn p.500; Ojala & Garriga 2010 |
 | 2026-11-25 | Conversão obrigatória para tons de cinza | 283 RGB, todas em train/PNEUMONIA: atalho potencial |
 | 2026-11-25 | Arquivo vivo `NOTAS_ARTIGO.md` atualizado a cada etapa | Discente produzirá artigo após o TCC |
 | 2026-11-10 | `explore/`, `data/` e pesos de modelos fora do git | PDFs com direitos autorais; dados regeneráveis por script; arquivos grandes |

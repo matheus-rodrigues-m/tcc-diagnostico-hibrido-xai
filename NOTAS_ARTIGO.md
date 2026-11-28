@@ -243,6 +243,33 @@ Notebook `01_tab_eda_clinica.ipynb`; resumo em `reports/metrics/01_eda_resumo.js
   - Cramér's V com correção de viés de Bergsma (2013).
 - **Decisões D1.1–D1.9** registradas no notebook e no JSON, para citar em Métodos ("Pré-processamento").
 
+### 2.8 Pré-processamento e sentinelas de vazamento (Etapa 1.2)
+Código em `src/tcc_diag/tabular/preprocessing.py`; notebook `02_tab_preprocessamento_pipeline.ipynb`; resumo em `reports/metrics/02_preprocessamento_resumo.json`.
+- **Texto para Métodos (rascunho):** "Todo o pré-processamento (imputação por mediana/moda, padronização ou transformação de Yeo-Johnson, codificação one-hot) foi encapsulado em *pipelines* do scikit-learn e reajustado em cada fold de treino, de modo que nenhuma estatística do fold de teste influenciou o modelo (Kuhn & Johnson 2013, p. 42)."
+- **Famílias:**
+  - LR/SVM: padronização (ou Yeo-Johnson) + one-hot.
+  - RF: one-hot, sem escala.
+  - XGBoost/LightGBM: NaN nativo nas numéricas e em `ca`, one-hot nas nominais.
+  - CatBoost: categorias nativas.
+  - 22 colunas comuns às 5 primeiras famílias, o que facilita comparar o SHAP entre modelos.
+- **One-hot nas árvores:** justificar com Kuhn p. 400 (categorias agrupadas × independentes, sem diferença prática).
+- **Sentinela de rótulos embaralhados** (100 permutações, CV 10-fold, hiperparâmetros padrão):
+  - AUC nula média entre 0,497 e 0,503 nos 6 modelos (dp ~0,05; p95 ≈ 0,57–0,59);
+  - p = 1/101 em todos.
+  - **Relatar como evidência de ausência de vazamento.** Figura `02_rotulos_embaralhados.png` (candidata a material suplementar).
+- **Controle positivo** (Ambroise & McLachlan em miniatura: 500 variáveis de ruído, rótulos embaralhados, 30 repetições):
+  - seleção das 10 "melhores" variáveis **fora** da CV: AUC = 0,714 ± 0,015;
+  - **dentro** da CV: 0,488 ± 0,048.
+  - **Dado de impacto para a Introdução/Discussão:** com dados sem nenhum sinal, o vazamento por seleção "cria" um modelo com AUC ~0,71. Figura `02_controle_positivo_selecao.png`. Prévia da etapa 2.6.
+- **Achado de engenharia (CatBoost):** com as categorias tratadas por *target statistics*, um ajuste em 303 pacientes leva ~4,6–7 s, contra ~0,15 s com one-hot interno (`one_hot_max_size=4`), com AUC equivalente (0,904–0,913).
+  - Na CV aninhada, a diferença é de ~10–15 h contra ~0,3 h.
+  - O *ordered boosting* sozinho multiplica o custo por ~15.
+  - Prokhorenkova (§3.1) motiva as TS para alta cardinalidade; aqui todas as categóricas têm ≤ 4 níveis.
+  - Mencionar ao justificar a configuração da CatBoost.
+- **Yeo-Johnson** (lambdas no fold de treino): assimetria de `chol` 1,23 → −0,01 e de `oldpeak` 1,28 → 0,13. Em `oldpeak` não chega a zero por causa do pico de 33% de zeros.
+- **`restecg = 1` nos 30 folds externos:** está sempre no treino (4 pacientes em 20 folds, 3 em 8, 2 em 2).
+- **Detalhe de reprodutibilidade:** `cat_features` como tupla. O `clone` do scikit-learn 1.9 falha com lista, porque a CatBoost faz *deepcopy* dos parâmetros.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -304,6 +331,7 @@ Notebook `01_tab_eda_clinica.ipynb`; resumo em `reports/metrics/01_eda_resumo.js
 - [x] Tabela 1 clínica do Cleveland por classe → `reports/tables/01_tabela1_caracteristicas.csv` (etapa 1.1)
 - [x] Figuras da EDA (300 dpi) → `reports/figures/01_*.png`; candidatas ao artigo: `01_categoricas_prevalencia` e `01_associacao_univariada`
 - [ ] **Figura central candidata:** "protocolo da literatura × protocolo correto" (tabular e imagens), Δ com IC (etapas 2.6 e 5.7)
+- [x] Sentinela de rótulos embaralhados (`02_rotulos_embaralhados.png`) e controle positivo (`02_controle_positivo_selecao.png`): suplementar ou Métodos
 - [ ] Figura/tabela: prevalência por incidência AP/PA no RSNA (confundidor)
 - [ ] Tabela comparativa com a literatura, com coluna "protocolo de validação"
 - [ ] ROC/PR com IC; matrizes de confusão
@@ -323,3 +351,4 @@ Notebook `01_tab_eda_clinica.ipynb`; resumo em `reports/metrics/01_eda_resumo.js
 | 0.5 | 2026-11-26 | RSNA: rótulos coerentes, confundidor AP/PA, sem ID de paciente real (§2.5; T11–T14) |
 | 0.6 | 2026-11-26 | Benchmark de GPU; batch 32; ≤4 h de protocolo; bugs channels_last e Sysmem Fallback (§2.6) |
 | 1.1 | 2026-11-27 | EDA: amostra = Detrano Tab. I; viés de espectro; sem ausência informativa; decisões D1.1–D1.9 (§2.7; T15–T17); correção 4/2 em §2.3 |
+| 1.2 | 2026-11-28 | Pipelines por família; sentinela de rótulos embaralhados ≈ 0,50; controle positivo 0,71 × 0,49; custo das TS da CatBoost (§2.8) |

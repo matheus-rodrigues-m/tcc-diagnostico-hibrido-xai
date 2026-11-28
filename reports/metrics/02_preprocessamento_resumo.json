@@ -1,0 +1,198 @@
+{
+  "etapa": "1.2",
+  "notebook": "02_tab_preprocessamento_pipeline.ipynb",
+  "n_columns": {
+    "linear": 22,
+    "rf": 22,
+    "gbm": 22,
+    "catboost": 13
+  },
+  "columns_onehot": [
+    "age",
+    "trestbps",
+    "chol",
+    "thalach",
+    "oldpeak",
+    "sex",
+    "fbs",
+    "exang",
+    "cp_1.0",
+    "cp_2.0",
+    "cp_3.0",
+    "cp_4.0",
+    "restecg_0.0",
+    "restecg_1.0",
+    "restecg_2.0",
+    "slope_1.0",
+    "slope_2.0",
+    "slope_3.0",
+    "thal_3.0",
+    "thal_6.0",
+    "thal_7.0",
+    "ca"
+  ],
+  "restecg1_outer_folds": {
+    "min_in_train": 2,
+    "folds_with_level_in_test": 10
+  },
+  "skewness_train_fold": {
+    "age": {
+      "assimetria original": -0.1682,
+      "após padronização": -0.1682,
+      "após Yeo-Johnson": -0.0427,
+      "lambda (treino)": 1.337
+    },
+    "trestbps": {
+      "assimetria original": 0.7541,
+      "após padronização": 0.7541,
+      "após Yeo-Johnson": 0.0025,
+      "lambda (treino)": -0.8892
+    },
+    "chol": {
+      "assimetria original": 1.2311,
+      "após padronização": 1.2311,
+      "após Yeo-Johnson": -0.0111,
+      "lambda (treino)": -0.2605
+    },
+    "thalach": {
+      "assimetria original": -0.5222,
+      "após padronização": -0.5222,
+      "após Yeo-Johnson": -0.062,
+      "lambda (treino)": 2.183
+    },
+    "oldpeak": {
+      "assimetria original": 1.2806,
+      "após padronização": 1.2806,
+      "após Yeo-Johnson": 0.1344,
+      "lambda (treino)": -0.5335
+    }
+  },
+  "shuffled_labels": {
+    "Regressão logística": {
+      "família": "linear",
+      "AUC rótulos verdadeiros": 0.912,
+      "AUC nula (média)": 0.5005,
+      "AUC nula (p95)": 0.5766,
+      "p-valor": 0.0099,
+      "tempo (s)": 17.7941
+    },
+    "SVM (RBF)": {
+      "família": "linear",
+      "AUC rótulos verdadeiros": 0.8963,
+      "AUC nula (média)": 0.4988,
+      "AUC nula (p95)": 0.5855,
+      "p-valor": 0.0099,
+      "tempo (s)": 6.3302
+    },
+    "Random Forest": {
+      "família": "rf",
+      "AUC rótulos verdadeiros": 0.915,
+      "AUC nula (média)": 0.4966,
+      "AUC nula (p95)": 0.5905,
+      "p-valor": 0.0099,
+      "tempo (s)": 52.9959
+    },
+    "XGBoost": {
+      "família": "gbm",
+      "AUC rótulos verdadeiros": 0.8755,
+      "AUC nula (média)": 0.5029,
+      "AUC nula (p95)": 0.5706,
+      "p-valor": 0.0099,
+      "tempo (s)": 9.5878
+    },
+    "LightGBM": {
+      "família": "gbm",
+      "AUC rótulos verdadeiros": 0.8676,
+      "AUC nula (média)": 0.5008,
+      "AUC nula (p95)": 0.582,
+      "p-valor": 0.0099,
+      "tempo (s)": 6.6638
+    },
+    "CatBoost": {
+      "família": "catboost",
+      "AUC rótulos verdadeiros": 0.9126,
+      "AUC nula (média)": 0.501,
+      "AUC nula (p95)": 0.5824,
+      "p-valor": 0.0099,
+      "tempo (s)": 25.3017
+    }
+  },
+  "positive_control": {
+    "leaky_mean_auc": 0.7142,
+    "correct_mean_auc": 0.4882,
+    "n_noise": 500,
+    "k": 10,
+    "reps": 30
+  },
+  "catboost_cost": [
+    {
+      "one_hot_max_size": 2,
+      "boosting_type": "Ordered",
+      "categorias tratadas por": "TS (ordered)",
+      "1 ajuste (s)": 6.7853,
+      "AUC CV 10-fold": 0.904,
+      "CV aninhada estimada (h)": 14.1361
+    },
+    {
+      "one_hot_max_size": 2,
+      "boosting_type": "Plain",
+      "categorias tratadas por": "TS (ordered)",
+      "1 ajuste (s)": 4.9874,
+      "AUC CV 10-fold": 0.9092,
+      "CV aninhada estimada (h)": 10.3904
+    },
+    {
+      "one_hot_max_size": 4,
+      "boosting_type": "Ordered",
+      "categorias tratadas por": "one-hot interno",
+      "1 ajuste (s)": 2.2156,
+      "AUC CV 10-fold": 0.9062,
+      "CV aninhada estimada (h)": 4.6158
+    },
+    {
+      "one_hot_max_size": 4,
+      "boosting_type": "Plain",
+      "categorias tratadas por": "one-hot interno",
+      "1 ajuste (s)": 0.1333,
+      "AUC CV 10-fold": 0.9126,
+      "CV aninhada estimada (h)": 0.2778
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1.10",
+      "decisao": "4 famílias de pré-processamento (linear, rf, gbm, catboost) em src/tcc_diag/tabular/preprocessing.py",
+      "fonte": "Kuhn p.42; Sculley 2015 p.5"
+    },
+    {
+      "id": "D1.11",
+      "decisao": "imputação: mediana (numéricas) e moda (categóricas), ajustadas no fold de treino; NaN nativo em XGB/LGBM/CatBoost onde possível",
+      "fonte": "Kuhn p.42; Chen & Guestrin §3.4"
+    },
+    {
+      "id": "D1.12",
+      "decisao": "one-hot (independent categories) também nas árvores: 22 colunas comuns a LR/SVM/RF/XGB/LGBM",
+      "fonte": "Kuhn p.400"
+    },
+    {
+      "id": "D1.13",
+      "decisao": "padronização só na família linear; Yeo-Johnson × padronização vira hiperparâmetro da CV interna (Fase 2)",
+      "fonte": "Kuhn p.30-32, 347"
+    },
+    {
+      "id": "D1.14",
+      "decisao": "handle_unknown='ignore' no one-hot; restecg=1 presente no treino em 30/30 folds externos",
+      "fonte": "EDA 1.1 (D1.7)"
+    },
+    {
+      "id": "D1.15",
+      "decisao": "CatBoost: categorias nativas como texto; proposta one_hot_max_size=4 (≤4 níveis); boosting_type decidido na 2.2 pelo custo",
+      "fonte": "Prokhorenkova §3.1-3.2"
+    },
+    {
+      "id": "D1.16",
+      "decisao": "sentinela de rótulos embaralhados (permutation_test_score) e controle positivo obrigatórios em toda avaliação nova",
+      "fonte": "Kuhn p.500; Ojala & Garriga 2010"
+    }
+  ]
+}
