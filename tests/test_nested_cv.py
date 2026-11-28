@@ -196,3 +196,66 @@ def test_notebook_results_are_consistent(xy, splits):
     assert 0.85 <= s["models"]["lr"]["auc_mean"] <= 0.95
     assert abs(s["sentinel"]["lr"]["outer_auc_mean"] - 0.5) < 0.05
     assert all(c["ok"] for c in s["checks"])
+
+
+# ------------------------------------------------------------------ etapa 2.2: receitas e cache
+
+
+@pytest.mark.parametrize("name", ["rf", "svm", "xgb", "lgbm", "cat"])
+def test_all_specs_fit_and_predict_probabilities(xy, splits, name):
+    from tcc_diag.tabular.models import SPECS
+
+    X, y = xy
+    s = splits[0]
+    model = SPECS[name].build({}).fit(X.iloc[s.train], y.iloc[s.train])
+    p = model.predict_proba(X.iloc[s.test])[:, 1]
+    assert p.shape == (len(s.test),) and np.all((p >= 0) & (p <= 1))
+    assert roc_auc_score(y.iloc[s.test], p) > 0.7  # sinal real com hiperparâmetros padrão
+
+
+def test_spec_signature_tracks_recipe_changes():
+    from tcc_diag.tabular.models import SPECS
+    from tcc_diag.tabular.nested_cv import spec_signature
+
+    sigs = {k: spec_signature(v) for k, v in SPECS.items()}
+    assert len(set(sigs.values())) == len(sigs)  # receitas distintas → assinaturas distintas
+    assert spec_signature(SPECS["xgb"]) == sigs["xgb"]  # estável
+    changed = ModelSpec("lr", SPECS["lr"].build, space=lambda t: {"C": t.suggest_float("C", 1, 2)})
+    assert spec_signature(changed) != sigs["lr"]
+
+
+def test_run_or_load_uses_cache_only_when_protocol_matches(xy, splits, tmp_path):
+    from tcc_diag.tabular.nested_cv import run_or_load
+
+    X, y = xy
+    a, cached_a = run_or_load(LR, X, y, splits[:2], tmp_path, n_trials=2, n_jobs=1)
+    b, cached_b = run_or_load(LR, X, y, splits[:2], tmp_path, n_trials=2, n_jobs=1)
+    assert not cached_a and cached_b
+    cols = [c for c in a.folds.columns if c != "seconds"]
+    pd.testing.assert_frame_equal(a.folds[cols], b.folds[cols], check_dtype=False)
+    _, cached_c = run_or_load(LR, X, y, splits[:2], tmp_path, n_trials=3, n_jobs=1)
+    assert not cached_c  # protocolo diferente (n_trials) → reexecuta
+    _, cached_d = run_or_load(LR, X, y, splits[:2], tmp_path, n_trials=3, n_jobs=1, force=True)
+    assert not cached_d
+
+
+def test_sentinel_or_load_cache(xy, tmp_path):
+    from tcc_diag.tabular.nested_cv import sentinel_or_load
+
+    X, y = xy
+    kw = {"n_permutations": 1, "n_trials": 2, "n_splits": 3, "n_jobs": 1}
+    a, ca = sentinel_or_load(LR, X, y, tmp_path, **kw)
+    b, cb = sentinel_or_load(LR, X, y, tmp_path, **kw)
+    assert not ca and cb and len(a) == len(b) == 3
+
+
+def test_notebook_03b_results_are_consistent(xy, splits):
+    path = METRICS_DIR / "03b_cv_aninhada_modelos_resumo.json"
+    if not path.is_file():
+        pytest.skip("execute o notebook 03b para gerar o resumo")
+    _, y = xy
+    s = json.loads(path.read_text(encoding="utf-8"))
+    assert s["splits_sha256"] == splits_hash(splits, len(y))
+    for m in ("lr", "svm", "rf", "xgb", "lgbm", "cat"):
+        assert 0.85 <= s["models"][m]["auc_mean"] <= 0.95
+    assert all(c["ok"] for c in s["checks"])

@@ -17,10 +17,13 @@ reprodutível.
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from importlib.metadata import version
+from pathlib import Path
 
 import numpy as np
 import optuna
@@ -77,20 +80,27 @@ def outer_splits(
     ]
 
 
-def splits_table(splits: list[Split], n: int) -> pd.DataFrame:
-    """Uma linha por paciente; coluna `rep{r}` = fold de teste do paciente na repetição r."""
+def splits_table(splits: list[Split], n: int, *, require_complete: bool = True) -> pd.DataFrame:
+    """Uma linha por paciente; coluna `rep{r}` = fold de teste do paciente na repetição r.
+
+    Com `require_complete=False`, pacientes fora dos folds dados ficam com -1 (subconjunto de
+    folds, usado em testes e execuções parciais).
+    """
     n_rep = max(s.repeat for s in splits) + 1
     table = np.full((n, n_rep), -1, dtype=int)
     for s in splits:
         table[s.test, s.repeat] = s.fold
-    if (table < 0).any():
+    if require_complete and (table < 0).any():
         raise ValueError("há pacientes fora de todos os folds de teste em alguma repetição")
     return pd.DataFrame(table, columns=[f"rep{r}" for r in range(n_rep)]).rename_axis("row")
 
 
 def splits_hash(splits: list[Split], n: int) -> str:
-    """SHA-256 da atribuição paciente → fold. Prova que todos os modelos usam os mesmos folds."""
-    arr = splits_table(splits, n).to_numpy(dtype=np.int16)
+    """SHA-256 da atribuição paciente → fold. Prova que todos os modelos usam os mesmos folds.
+
+    Aceita subconjuntos de folds: subconjuntos diferentes têm hashes diferentes.
+    """
+    arr = splits_table(splits, n, require_complete=False).to_numpy(dtype=np.int16)
     return hashlib.sha256(arr.tobytes() + str(arr.shape).encode()).hexdigest()
 
 
@@ -281,3 +291,131 @@ def shuffled_label_sentinel(
     rows = pd.DataFrame([r for r, _ in out]).rename(columns={"repeat": "permutation"})
     cols = ["permutation", "fold", "auc", "inner_auc", "train_auc", "params", "seconds"]
     return rows[cols].sort_values(["permutation", "fold"], ignore_index=True)
+
+
+# ---------------------------------------------------------------- cache de resultados
+# A CV aninhada dos modelos caros leva de minutos a ~1 h. Os resultados são gravados em disco
+# com metadados (hash dos folds, receita do modelo, protocolo, versões) e só são reaproveitados
+# se TODOS conferirem. Qualquer mudança na receita ou nos folds força uma nova execução.
+
+_LIBS = ("scikit-learn", "optuna", "xgboost", "lightgbm", "catboost", "numpy", "pandas")
+
+
+def spec_signature(spec: ModelSpec) -> str:
+    """Hash do código da receita (build + space) e das constantes globais simples que ela usa."""
+    parts = []
+    for fn in (spec.build, spec.space):
+        if fn is None:
+            continue
+        parts.append(inspect.getsource(fn))
+        for name in sorted(fn.__code__.co_names):
+            value = fn.__globals__.get(name)
+            if isinstance(value, (int, float, str, tuple)):
+                parts.append(f"{name}={value!r}")
+            elif inspect.isfunction(value) and value.__module__ == fn.__module__:
+                parts.append(inspect.getsource(value))  # auxiliares (ex.: espaço comum)
+    return hashlib.sha256("\n".join(parts).encode()).hexdigest()[:16]
+
+
+def _protocol_meta(spec, splits_sha256, n_trials, inner_splits, seed, extra=None) -> dict:
+    return {
+        "model": spec.name,
+        "spec_signature": spec_signature(spec),
+        "splits_sha256": splits_sha256,
+        "n_trials": n_trials if spec.space else 0,
+        "inner_splits": inner_splits,
+        "seed": seed,
+        **(extra or {}),
+    }
+
+
+def _versions() -> dict:
+    return {lib: version(lib) for lib in _LIBS}
+
+
+def _cache_valid(meta_path: Path, expected: dict) -> bool:
+    if not meta_path.is_file():
+        return False
+    saved = json.loads(meta_path.read_text(encoding="utf-8"))
+    return all(saved.get(k) == v for k, v in expected.items())
+
+
+def run_or_load(
+    spec: ModelSpec,
+    X: pd.DataFrame,
+    y: pd.Series,
+    splits: list[Split],
+    directory: Path,
+    *,
+    seed: int = SEED,
+    n_trials: int = N_TRIALS,
+    inner_splits: int = INNER_SPLITS,
+    n_jobs: int = -1,
+    force: bool = False,
+) -> tuple[NestedCVResult, bool]:
+    """CV aninhada com cache em `directory` (tab_folds_/tab_oof_/tab_meta_<modelo>).
+
+    Returns:
+        (resultado, veio_do_cache).
+    """
+    directory = Path(directory)
+    expected = _protocol_meta(spec, splits_hash(splits, len(y)), n_trials, inner_splits, seed)
+    folds_p = directory / f"tab_folds_{spec.name}.csv"
+    oof_p = directory / f"tab_oof_{spec.name}.csv"
+    meta_p = directory / f"tab_meta_{spec.name}.json"
+
+    if not force and _cache_valid(meta_p, expected) and folds_p.is_file() and oof_p.is_file():
+        saved = json.loads(meta_p.read_text(encoding="utf-8"))
+        res = NestedCVResult(
+            spec.name, pd.read_csv(folds_p), pd.read_csv(oof_p), saved["seconds"], saved
+        )
+        return res, True
+
+    res = run_nested_cv(
+        spec, X, y, splits, seed=seed, n_trials=n_trials, inner_splits=inner_splits, n_jobs=n_jobs
+    )
+    directory.mkdir(parents=True, exist_ok=True)
+    res.folds.to_csv(folds_p, index=False)
+    res.oof.to_csv(oof_p, index=False)
+    meta = {**expected, "seconds": round(res.seconds, 1), "versions": _versions()}
+    meta_p.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    res.meta = meta
+    return res, False
+
+
+def sentinel_or_load(
+    spec: ModelSpec,
+    X: pd.DataFrame,
+    y: pd.Series,
+    directory: Path,
+    *,
+    n_permutations: int,
+    n_trials: int,
+    n_splits: int = OUTER_SPLITS,
+    seed: int = SEED,
+    inner_splits: int = INNER_SPLITS,
+    n_jobs: int = -1,
+    force: bool = False,
+) -> tuple[pd.DataFrame, bool]:
+    """`shuffled_label_sentinel` com cache (tab_sentinela_<modelo>.csv + _meta.json)."""
+    directory = Path(directory)
+    y_sha = hashlib.sha256(np.asarray(y).astype(np.int8).tobytes()).hexdigest()[:16]
+    expected = _protocol_meta(
+        spec, None, n_trials, inner_splits, seed,
+        {"n_permutations": n_permutations, "n_splits": n_splits, "y_sha256": y_sha},
+    )  # fmt: skip
+    data_p = directory / f"tab_sentinela_{spec.name}.csv"
+    meta_p = directory / f"tab_sentinela_{spec.name}_meta.json"
+    if not force and _cache_valid(meta_p, expected) and data_p.is_file():
+        return pd.read_csv(data_p), True
+
+    t0 = time.perf_counter()
+    out = shuffled_label_sentinel(
+        spec, X, y, n_permutations=n_permutations, n_splits=n_splits, seed=seed,
+        n_trials=n_trials, inner_splits=inner_splits, n_jobs=n_jobs,
+    )  # fmt: skip
+    directory.mkdir(parents=True, exist_ok=True)
+    out.to_csv(data_p, index=False)
+    meta = {**expected, "seconds": round(time.perf_counter() - t0, 1), "versions": _versions()}
+    meta_p.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    return out, False

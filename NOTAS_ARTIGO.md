@@ -289,13 +289,61 @@ Código em `src/tcc_diag/tabular/{nested_cv,models}.py`; notebook `03_tab_modela
   - AUC externa nula 0,494 ± 0,042 (0,44–0,57);
   - melhor AUC interna nula 0,540 ± 0,026: é o otimismo que um estudo sem laço externo relataria sob H0;
   - rótulos reais superam todas as permutações (p = 1/11).
-- **Comparação com a literatura:** a acurácia da LR (0,848) iguala a de Alsabhan 2025 (Tab. 2, p. 6: 0,848, split único com SMOTE antes da divisão) e supera a de Ahmadian 2025 (Tab. 8, p. 14: 0,798–0,835 em CV 10-fold com seleção ANOVA). Na LR o vazamento infla pouco; a etapa 2.6 mede a inflação nos modelos flexíveis.
+- **Comparação com a literatura:** a acurácia da LR (0,848) supera um pouco a de Ahmadian 2025 (Tab. 8, p. 14: 0,798–0,835 em CV 10-fold com seleção ANOVA, mesmos dados). **[Corrigido na etapa 2.2]** Alsabhan 2025 (0,848) **não** é comparável: usa a junção dos 4 centros (p. 3), com ~1.020 linhas.
 - **Detalhes de reprodutibilidade:**
   - semente interna = 42·1000 + 100·repetição + fold;
   - resultado idêntico com 1, 2, 3 ou 14 processos (testado);
   - `penalty` está obsoleto no scikit-learn 1.9, por isso L1/L2 via `l1_ratio` com `liblinear`;
   - coincidência verificada: as repetições 1 e 3 têm a mesma AUC agregada (0,90805), com exatamente 2.096 pares discordantes cada, embora as predições difiram (r = 0,984). Não é erro.
 - **Custo:** LR ~2,5 min (7.500 ajustes; ~60 ms por ajuste, dominado pelo overhead do `ColumnTransformer`); sentinela ~7 min.
+
+### 2.10 Cinco modelos na CV aninhada (Etapa 2.2)
+Notebook `03b_tab_modelos_cv_aninhada.ipynb`; cálculo em `scripts/run_tab_nested_cv.py` (cache validado); resumo em `reports/metrics/03b_cv_aninhada_modelos_resumo.json`; tabela em `reports/tables/03b_cv_aninhada_modelos.csv`.
+- **Resultado central: nenhum modelo supera a LR.**
+
+  | modelo | AUC (IC95% corrigido) | Δ vs LR [IC] | Brier | acurácia@0,5 | MCC@0,5 |
+  |---|---|---|---|---|---|
+  | LR | 0,913 (0,874–0,951) | — | 0,122 | 0,848 | 0,698 |
+  | SVM-RBF | 0,906 (0,867–0,945) | −0,007 [−0,017; 0,004] | 0,121 | 0,837 | 0,676 |
+  | RF | 0,910 (0,870–0,950) | −0,003 [−0,018; 0,012] | 0,149 | 0,832 | 0,668 |
+  | XGBoost | 0,906 (0,863–0,949) | −0,007 [−0,026; 0,012] | 0,125 | 0,832 | 0,669 |
+  | LightGBM | 0,903 (0,859–0,947) | −0,010 [−0,029; 0,009] | 0,125 | 0,831 | 0,668 |
+  | CatBoost | 0,908 (0,869–0,947) | −0,005 [−0,023; 0,014] | 0,127 | 0,838 | 0,679 |
+
+  A amplitude entre os modelos (0,01) é 5× menor que o dp entre folds (0,05). **Mensagem para o artigo:** no Cleveland, com protocolo limpo, os modelos de boosting e a RF **não** superam a regressão logística. Isso concorda com Kuhn p. 79 e contrasta com a literatura que relata o contrário.
+- **Otimismo cresce com a flexibilidade:** LR −0,000; RF 0,004; CatBoost 0,005; XGBoost 0,007; SVM 0,008; LightGBM 0,011.
+  - Pela AUC **interna** (o que um estudo sem laço externo relataria), todos empatam em 0,913–0,915, e o LightGBM pareceria igual à LR.
+  - Pela **externa**, o LightGBM é o pior. **O laço externo muda a ordenação.** Bom argumento para a Discussão.
+- **Gap treino − externa:** LR 0,018; SVM 0,024; RF 0,039; XGBoost e CatBoost 0,050; LightGBM 0,058. O boosting fica no limite de 0,05 do plano ou acima dele; detalhar na 2.4.
+- **Os modelos escolhem configurações quase aditivas:**
+  - XGBoost e CatBoost com profundidade mediana de 2,5 e learning rate de ~0,01–0,02;
+  - SVM com γ ≈ 0,001 (kernel quase linear);
+  - RF com `mtry` = 1 em 18 de 30 folds.
+  - O sinal do Cleveland é aproximadamente aditivo e linear, o que explica a LR.
+- **Limites do espaço (decisão D2.9):**
+  - Na 1ª rodada, `mtry` = 2 (limite) em 21 de 30 folds e a profundidade da CatBoost = 2 em 15 de 30. As faixas foram ampliadas até o mínimo natural.
+  - A AUC não mudou: RF Δ −0,001 [−0,007; 0,004]; CatBoost Δ −0,002 [−0,011; 0,008]. A superfície é plana.
+  - A 1ª rodada está guardada em `reports/metrics/rodada1_faixa_estreita/`. Relatar como análise de robustez.
+- **CatBoost Ordered × Plain** (sensibilidade pareada com os hiperparâmetros do Plain):
+  - ΔAUC −0,002 [−0,009; 0,005]; Ordered melhor em 11, pior em 14 e empate em 5 dos folds; Wilcoxon p = 0,28.
+  - Não confirma o ganho "em datasets pequenos" de Prokhorenkova (p. 8), cujos "pequenos" têm < 40 mil exemplos.
+  - Decisão: Plain (12× mais barato).
+- **Sentinelas** (5 permutações × 10 folds × 20 tentativas):
+  - AUC externa nula de 0,472 a 0,516; interna nula de 0,527 a 0,567; real (0,903–0,913) muito acima do máximo nulo (≤ 0,58).
+  - A CatBoost fica levemente abaixo de 0,5 (0,472), dentro da tolerância; o vazamento puxaria a AUC para cima.
+- **Por sexo:**
+  - Todos discriminam um pouco melhor nas mulheres (AUC 0,918–0,933 × 0,877–0,888).
+  - **Todos superestimam o risco feminino:** p̂ média de 0,29 (SVM) a 0,37 (RF) contra prevalência de 0,26; os homens ficam levemente subestimados.
+  - É um padrão dos dados, não de um modelo. Calibração por sexo obrigatória na 2.4 (T16).
+- **Literatura (mesmos dados):**
+  - Ahmadian: RF e SVM em 0,80–0,83 batem com os nossos.
+  - O XGBoost deles (0,862, Tab. 13, p. 15), com hiperparâmetros "re-tuned" na mesma CV, fica 3 pontos acima do nosso (0,832). Isso ilustra o otimismo sem laço externo; a etapa 2.6(a) mede essa diferença.
+- **Engenharia e reprodutibilidade:**
+  - Dummy e LR foram refeitos pelo script e saíram **idênticos** aos do notebook 03 (hiperparâmetros, métricas e cada probabilidade).
+  - Cache validado por SHA-256 dos folds + assinatura do código da receita + protocolo.
+  - Custo da CV aninhada: RF 19 min (1.000 árvores); CatBoost 3,5; SVM 1,7; XGBoost 1,2; LightGBM 0,8; LR 1,2.
+  - `SVC(probability=True)` está obsoleto no scikit-learn 1.9; usar `CalibratedClassifierCV(SVC(), ensemble=False)`.
+- **Correção registrada:** Alsabhan 2025 usa a junção dos 4 centros (p. 3), não o Cleveland-303. A comparação da etapa 2.1 foi corrigida (nota no notebook 03 e §2.9, §4.2).
 
 ---
 
@@ -319,6 +367,7 @@ Código em `src/tcc_diag/tabular/{nested_cv,models}.py`; notebook `03_tab_modela
 | T14 | Erros de registro no RSNA (idades 148–155) | Tratar como ausentes; usados só em análises descritivas |
 | T15 | Viés de espectro no Cleveland: população encaminhada para angiografia (prevalência 46%) | Declarar o uso pretendido (pacientes com suspeita clínica); não extrapolar VPP/VPN para triagem |
 | T16 | Subgrupo feminino pequeno (97; 25 doentes) | Métricas por sexo com IC; declarar baixo poder |
+| T18 | Comparações com a literatura misturam populações (Cleveland × junção de 4 centros × arquivo com duplicatas) | Comparar só com trabalhos que usam o Cleveland-303 (Ahmadian, Detrano); os demais apenas como contexto, com a população declarada |
 | T17 | EDA feita com o conjunto inteiro | Só descritiva: nenhuma seleção, transformação ou limiar foi decidido com base na associação com o alvo |
 
 ---
@@ -338,7 +387,7 @@ Código em `src/tcc_diag/tabular/{nested_cv,models}.py`; notebook `03_tab_modela
 | Trabalho | Achado | Observação |
 |---|---|---|
 | Upadhyayula & Pothugunta 2025 (medRxiv) | Usa o heart.csv do Kaggle (1025 linhas, ~723 duplicatas) | Acurácia de 0,97–0,98 inflada |
-| Alsabhan & Alfadhly 2025 (Sci Rep) | SMOTE aparentemente antes do split; único split 80/20 | Inferência pelos denominadores k/204 |
+| Alsabhan & Alfadhly 2025 (Sci Rep) | **Usa a junção dos 4 centros** (Cleveland, Hungria, Suíça, VA; p. 3), ~1.020 linhas, não o Cleveland-303; SMOTE antes do split; único split 80/20 | Teste com denominador 204. Flexíveis 2–5 pontos acima da LR (Tab. 2, p. 6): LR 0,848, RF 0,878, LightGBM 0,882, CatBoost 0,897. **Não comparar diretamente** |
 | Nissa et al. 2024 (Computation) | Não usa o Cleveland (Kaggle, 8763 linhas) | Não comparável |
 | Ahmadian et al. 2025 (Algorithms) | Hold-out de 60 linhas: 93,3%; **CV 10-fold: 86,2%**; LR em CV 10-fold: 0,798–0,835 (Tab. 8, p. 14) | Usar o número de CV como referência; o *k* da seleção ANOVA foi escolhido olhando a própria CV |
 
@@ -354,6 +403,7 @@ Código em `src/tcc_diag/tabular/{nested_cv,models}.py`; notebook `03_tab_modela
 ## 5. Figuras e tabelas planejadas
 - [ ] Fluxograma do sistema (dois módulos → serviço → interface)
 - [ ] Diagrama do protocolo de avaliação (split por paciente; CV aninhada); esboço ASCII no notebook 03 §0
+- [x] **Candidata ao artigo:** AUC dos 6 modelos + diferença pareada para a LR (`03b_auc_modelos.png`); otimismo/sobreajuste por modelo (`03b_otimismo_sobreajuste.png`); convergência e sentinelas (`03b_convergencia_busca.png`, `03b_sentinelas.png`): suplementar
 - [x] AUC nos 30 folds + busca × avaliação (`03_auc_folds_externos.png`); convergência e hiperparâmetros (`03_lr_busca_hiperparametros.png`); sentinela aninhada (`03_sentinela_aninhada.png`): suplementar
 - [ ] Tabela 1: características dos datasets (n, prevalência, população, ausentes, formato, ID de paciente disponível?)
 - [x] Tabela 1 clínica do Cleveland por classe → `reports/tables/01_tabela1_caracteristicas.csv` (etapa 1.1)
@@ -381,3 +431,4 @@ Código em `src/tcc_diag/tabular/{nested_cv,models}.py`; notebook `03_tab_modela
 | 1.1 | 2026-11-27 | EDA: amostra = Detrano Tab. I; viés de espectro; sem ausência informativa; decisões D1.1–D1.9 (§2.7; T15–T17); correção 4/2 em §2.3 |
 | 1.2 | 2026-11-28 | Pipelines por família; sentinela de rótulos embaralhados ≈ 0,50; controle positivo 0,71 × 0,49; custo das TS da CatBoost (§2.8) |
 | 2.1 | 2026-11-28 | CV aninhada 3×10/5 + Optuna 50; LR AUC 0,913 (IC corrigido 0,874–0,951); otimismo ≈ 0; sentinela aninhada nula; alerta de calibração nas mulheres (§2.9) |
+| 2.2 | 2026-11-28 | 5 modelos: nenhum supera a LR (0,903–0,911); otimismo e gap crescem com a flexibilidade; Ordered não ajuda; faixas ampliadas sem efeito; correção sobre Alsabhan (§2.10; T18) |

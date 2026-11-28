@@ -13,7 +13,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 |---|---|---|
 | 0 | Ambiente, ingestão e integridade dos dados | ✅ |
 | 1 | Dados tabulares: EDA, limpeza, pipelines anti-vazamento | ✅ |
-| 2 | Modelagem tabular: CV aninhada, comparação, calibração | 🟨 (2.1 aguardando gate) |
+| 2 | Modelagem tabular: CV aninhada, comparação, calibração | 🟨 (2.1 ✅; 2.2 aguardando gate) |
 | 3 | XAI tabular: SHAP e LIME | ⬜ |
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ⬜ |
 | 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | ⬜ |
@@ -38,8 +38,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 - [x] 1.2 `02_tab_preprocessamento_pipeline.ipynb` + `src/tcc_diag/tabular/preprocessing.py` — pipelines por família dentro do fold; teste de rótulos embaralhados (AUC≈0,5) (teste: 19 asserts no notebook + `pytest tests/test_tabular_preprocessing.py`) ✅
 
 ### Fase 2 — Modelagem tabular
-- [ ] 2.1 `03_tab_modelagem_cv_aninhada.ipynb` + `src/tcc_diag/tabular/{nested_cv,models}.py`, `src/tcc_diag/{metrics,stats}.py` — CV aninhada (3×10 externo / 5 interno / Optuna 50) + Dummy + LR (teste: 22 asserts no notebook + `pytest tests/test_nested_cv.py`) — 🟨 implementado e testado, aguardando gate
-- [ ] 2.2 RF, SVM, XGBoost, LightGBM, CatBoost no mesmo framework
+- [x] 2.1 `03_tab_modelagem_cv_aninhada.ipynb` + `src/tcc_diag/tabular/{nested_cv,models}.py`, `src/tcc_diag/{metrics,stats}.py` — CV aninhada (3×10 externo / 5 interno / Optuna 50) + Dummy + LR (teste: 22 asserts no notebook + `pytest tests/test_nested_cv.py`) ✅
+- [ ] 2.2 `03b_tab_modelos_cv_aninhada.ipynb` + `scripts/run_tab_nested_cv.py` (cache) — RF, SVM, XGBoost, LightGBM, CatBoost no mesmo framework (teste: 14 asserts no notebook + `pytest tests/test_nested_cv.py`) — 🟨 implementado e testado, aguardando gate
 - [ ] 2.3 `04_tab_avaliacao_overfitting_calibracao.ipynb` — Friedman+Nemenyi, Nadeau–Bengio, regra 1-EP → campeão
 - [ ] 2.4 Overfitting, calibração (Brier/reliability), limiar por OOF, MCC
 - [ ] 2.5 Modelo final + artefato `models/heart/` (+ opcional: validação externa Hungarian)
@@ -123,7 +123,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 00 | `00_ambiente_e_integridade.ipynb` | 0 | ⬜ |
 | 01 | `01_tab_eda_clinica.ipynb` | 1 | ✅ |
 | 02 | `02_tab_preprocessamento_pipeline.ipynb` | 1 | ✅ |
-| 03 | `03_tab_modelagem_cv_aninhada.ipynb` | 2 | 🟨 |
+| 03 | `03_tab_modelagem_cv_aninhada.ipynb` | 2 | ✅ |
+| 03b | `03b_tab_modelos_cv_aninhada.ipynb` | 2 | 🟨 |
 | 04 | `04_tab_avaliacao_overfitting_calibracao.ipynb` | 2 | ⬜ |
 | 05 | `05_tab_xai_shap.ipynb` | 3 | ⬜ |
 | 06 | `06_tab_xai_lime_concordancia.ipynb` | 3 | ⬜ |
@@ -171,6 +172,12 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-28 | LR: C log [1e-3, 1e2], L1/L2 via `l1_ratio` (sklearn 1.9), padronização × Yeo-Johnson | `penalty` obsoleto no sklearn 1.9; D1.13 |
 | 2026-11-28 | Relato: média ± dp em 30 folds + IC95% corrigido (Nadeau–Bengio) + AUC agregada por repetição; limiar 0,5 provisório | Folds dependentes; limiar escolhido na 2.4 |
 | 2026-11-28 | Sentinela da CV aninhada (10 permutações × 10 folds) repetida para cada modelo da 2.2 | D1.16; controle positivo do laço externo |
+| 2026-11-28 | Notebook 03b separado para a 2.2; cálculo pesado em `scripts/run_tab_nested_cv.py` com cache validado (hash dos folds + assinatura do código + protocolo) | Notebook 03 aprovado fica intocado; ~2 h de CPU não cabem num "Run All"; interrupção perde só um modelo |
+| 2026-11-28 | Ampliar faixa quando ≥ 1/3 dos folds encostam num limite não natural: RF `mtry` 1–22; CatBoost `depth` 1–6, lr 0,003–0,3 | 1ª rodada: mtry=2 em 21/30, depth=2 em 15/30; AUC inalterada após ampliar |
+| 2026-11-28 | CatBoost `boosting_type="Plain"` | Ordered: ΔAUC −0,002 [−0,009; 0,005], 12× mais caro (Prokhorenkova p.8 testado) |
+| 2026-11-28 | SVM via `CalibratedClassifierCV(SVC, ensemble=False)` | `SVC(probability=True)` obsoleto no scikit-learn 1.9 |
+| 2026-11-28 | Sentinela por modelo: 5 permutações × 10 folds × 20 tentativas | Custo (RF ~2 h com 10 × 50); detecção de vazamento não depende das tentativas |
+| 2026-11-28 | Alsabhan 2025 deixa de ser comparação direta | Usa a junção dos 4 centros (p. 3), não o Cleveland-303; nota de correção no notebook 03 |
 | 2026-11-25 | Conversão obrigatória para tons de cinza | 283 RGB, todas em train/PNEUMONIA: atalho potencial |
 | 2026-11-25 | Arquivo vivo `NOTAS_ARTIGO.md` atualizado a cada etapa | Discente produzirá artigo após o TCC |
 | 2026-11-10 | `explore/`, `data/` e pesos de modelos fora do git | PDFs com direitos autorais; dados regeneráveis por script; arquivos grandes |
@@ -188,6 +195,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 0.6 GPU | 2026-11-27 | 9 testes OK; batch 32; ≤4 h; treino local; channels_last removido |
 | 1.1 EDA clínica | 2026-11-28 | 18 asserts + 8 testes OK; amostra = Detrano Tab. I; decisões D1.1–D1.9 aprovadas |
 | 1.2 Pré-processamento | 2026-11-28 | 19 asserts + 19 testes OK; sentinela ≈ 0,50; decisões D1.10–D1.16 aprovadas (CatBoost `one_hot_max_size=4`) |
+| 2.1 CV aninhada | 2026-11-28 | 22 asserts + testes OK; LR AUC 0,913; decisões D2.1–D2.7 aprovadas |
 
 ## Pendências do discente
 - [x] Gerar token da API do Kaggle (necessário na etapa 0.4) — em `~/.kaggle/access_token`, testado

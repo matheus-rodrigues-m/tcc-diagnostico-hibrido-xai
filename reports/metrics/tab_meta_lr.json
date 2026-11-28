@@ -1,0 +1,18 @@
+{
+  "model": "lr",
+  "spec_signature": "de9e882d02f4f5f5",
+  "splits_sha256": "958a3855f28f75e1002e9e5d1518081996a5f26dd563f6a73f26d55c68a647c8",
+  "n_trials": 50,
+  "inner_splits": 5,
+  "seed": 42,
+  "seconds": 74.7,
+  "versions": {
+    "scikit-learn": "1.9.1",
+    "optuna": "5.0.0",
+    "xgboost": "3.4.1",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1"
+  }
+}
