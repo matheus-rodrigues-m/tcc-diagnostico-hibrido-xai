@@ -902,6 +902,87 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 
 **Texto para Resultados (rascunho):** "Na validação, a EfficientNet-B0 e a DenseNet-121 empataram (AUC média 0,9991), e a ResNet-50 ficou ligeiramente abaixo (0,9984). Embora a AUC variasse pouco entre sementes (desvio-padrão ≤ 0,0006), 0,9–1,7% das predições individuais mudaram de classe entre sementes da mesma arquitetura."
 
+### 2.26 Avaliação clínica única no teste oficial do Kermany (Etapa 5.4)
+- **Artefatos:**
+  - notebook `11_img_avaliacao_clinica`;
+  - código: `src/tcc_diag/vision/evaluation.py`, `scripts/run_xray_test.py`, `tests/test_vision_evaluation.py` (17 testes);
+  - arquivos congelados: `reports/metrics/11_pontos_operacao.json`, `11_teste_manifesto.json`;
+  - resumo: `11_avaliacao_resumo.json`;
+  - tabelas: `11_teste_predicoes.csv` (margens dos 9 modelos nas 624 imagens), `11_teste_modelos.csv`, `11_teste_ic.csv`, `11_comparacoes.csv`, `11_calibracao.csv`, `11_limiares.csv`, `11_diagnostico_area.csv`, `11_diagnostico_proporcao.csv`, `11_contrafactual_validacao.csv`, `11_contrafactual_resumo.csv`, `11_literatura.csv`;
+  - figuras: `11_roc_pr_teste.png`, `11_confusao_calibracao.png`, `11_atalho_geometria.png`, `11_contrafactual_exemplo.png`.
+- **Pré-registro (para Métodos):**
+  - temperatura (Guo et al. 2017) e limiar de Youden ajustados **só na validação** para os 9 modelos e os 3 ensembles;
+  - o protocolo inteiro (modelo principal, limiar principal, métricas, IC, comparações, diagnósticos) foi gravado com data e hora em `11_pontos_operacao.json`; o script **só então** leu o teste (18:29:18 → 18:33:41), e o manifesto guarda os hashes;
+  - o notebook não gera predições do teste: confere horários e hashes e recalcula os pontos de operação.
+- **Escolhas pré-registradas:**
+  - modelo principal = média das margens das 3 sementes da EfficientNet-B0;
+  - limiar principal = margem 0 (p calibrada 0,5): os pesos de classe tornam a margem 0 a fronteira de "classes igualmente prováveis"; mesmo critério do módulo tabular (etapa 2.4); Youden só secundário (instável: −2,3 a +1,9 entre sementes);
+  - IC 95% por **bootstrap de pacientes** (2.000; 426 grupos; 624 imagens): imagens do mesmo paciente não são independentes;
+  - DeLong com Holm e McNemar exato entre os ensembles das arquiteturas.
+- **Resultado principal (D5.22):**
+
+  | métrica | teste (IC 95%) | meta |
+  |---|---|---|
+  | AUC | 0,974 (0,960–0,985) | ≥ 0,95 ✅ |
+  | PR-AUC | 0,980 (0,965–0,991) | — |
+  | sensibilidade | 0,992 (0,982–1,000) | ≥ 0,95 ✅ |
+  | especificidade | 0,714 (0,651–0,766) | ≥ 0,80 ❌ |
+  | acurácia | 0,888 (0,859–0,913) | ≥ 0,90 ❌ |
+  | VPP / VPN | 0,852 / 0,982 | — |
+  | MCC / F1 | 0,768 / 0,917 | — |
+
+  - Matriz de confusão: VP 387, FN 3, VN 167, FP 67. Quase todos os erros são falsos-positivos.
+- **Todos os modelos:**
+  - 9 execuções com AUC 0,964–0,981 e sensibilidade 0,987–1,000;
+  - especificidade de **0,645 a 0,821**, variando com a semente (dp 0,04–0,09): T28 no teste;
+  - ensembles: EfficientNet-B0 0,974 / 0,714; DenseNet-121 0,976 / 0,718; ResNet-50 0,982 / 0,731 (AUC / especificidade).
+- **Comparações (D5.23):**
+  - a ResNet-50 tem AUC maior que a EfficientNet-B0 (Δ 0,008; IC por paciente 0,003–0,014; DeLong-Holm p = 0,014) e que a DenseNet-121 (Δ 0,006; Holm p = 0,026);
+  - as decisões no limiar 0 não diferem (McNemar-Holm p ≥ 0,79);
+  - a validação, no teto, não antecipou a ordem (ResNet-50 ligeiramente abaixo na 5.3). Junto com o RSNA (T27), é a segunda evidência de que a validação interna no teto não ordena a generalização;
+  - a escolha de referência é mantida: trocar agora seria escolher pelo teste.
+- **Calibração (D5.26):**
+  - T entre 1,16 e 2,57 (todos confiantes demais; ResNet-50 a mais);
+  - no teste, a log-loss cai de 0,69 para 0,48 com a temperatura, mas o ECE fica em ≈ 0,105, porque a probabilidade média (0,73) supera a prevalência (0,625);
+  - a calibração não se transfere sob mudança de distribuição.
+- **Limiar:**
+  - Youden piora a especificidade da EfficientNet-B0 (0,714 → 0,671), o que confirma a etapa 2.4 e Kuhn p. 425;
+  - o limiar oráculo (só diagnóstico) daria especificidade de 0,88–0,93 com sensibilidade de 0,95: a rede **ordena** bem, mas as normais do teste se deslocaram (margem mediana −10,7 na validação × −4,5 no teste);
+  - o ponto de Kermany 2018 (0,932 / 0,901) cai sobre a nossa curva ROC: a diferença é de limiar, que eles escolheram no teste.
+- **Diagnósticos de atalho (D4.14, pré-registrados):**
+  - especificidade validação → teste de 0,99 → 0,71, com a sensibilidade estável;
+  - a área original sozinha dá AUC 0,939 no teste (menor = pneumonia). Tercis de área: 98% / 76% / 13% de pneumonias; AUC dentro dos tercis de 0,72 / 0,93 / 0,96, menor que a geral; no tercil das maiores (180 normais), especificidade 0,85;
+  - sem duplicatas (618), métricas iguais; sensibilidade de 0,996 nas bacterianas e de 0,986 nas virais.
+- **Achado central: o atalho geométrico (D5.24, T29).**
+  - **Proporção:** só ela separa as classes com AUC de 0,87 no desenvolvimento (pneumonias mais largas: mediana 1,49 × 1,22). As normais do teste são mais largas que as do desenvolvimento (1,35 × 1,22).
+  - **Especificidade nas normais do teste por tercil de proporção:** 0,92 / 0,79 / 0,42; correlação margem × proporção r = 0,60. No terço mais estreito, a meta é atingida.
+  - **Intervenções contrafactuais na validação** (193 normais; 9 modelos; nenhum dado do teste):
+
+    | variante | especificidade (EfficientNet-B0 / DenseNet-121 / ResNet-50) | margem mediana das normais (EfficientNet-B0) |
+    |---|---|---|
+    | original | 0,99 / 0,99 / 0,98 | −10,7 |
+    | JPEG 75 (compressão do teste) | 0,99 / 0,98 / 0,98 | −10,6 |
+    | resolução das pneumonias | 0,99 / 0,99 / 0,98 | −10,7 |
+    | **proporção das pneumonias (recorte vertical)** | **0,55 / 0,54 / 0,61** | **−1,0** |
+    | controle: mesmas faixas em preto, sem mudar a geometria | 0,85 / 0,79 / 0,89 | −4,5 |
+    | proporção inversa (tórax alargado) | 1,00 / 1,00 / 1,00 | −13,0 (pneumonias: 16,7 → 6,9; sens 0,86) |
+
+  - **Conclusões:**
+    - o atalho de compressão (hipótese da Fase 4, D4.10) foi **neutralizado** pelo cache por área;
+    - a rede responde à **geometria** do tórax no quadrado de 256 px, que codifica a proporção da imagem original;
+    - parte do efeito do recorte é perda de conteúdo (controle de faixas), mas a maior parte é geometria;
+    - as três arquiteturas reagem igual: o problema é dos dados e do pré-processamento.
+  - **Para a Discussão:** é um caso concreto e **intervencional** de aprendizado por atalho (Geirhos et al. 2020), escondido por uma validação no teto. Redimensionar sem preservar a proporção é a prática comum (Buriboev 2025, p. 5), então o atalho provavelmente atua em outros trabalhos. A literatura costuma atribuir a especificidade baixa no teste do Kermany ao desbalanceamento.
+  - **Ressalvas:** a análise foi desenhada depois do teste, embora use só a validação; o correlato clínico da proporção (idade, posicionamento, protocolo do aparelho) é desconhecido.
+- **Desacordo entre sementes (D5.27):**
+  - EfficientNet-B0: 34 imagens (5,4%), 30 normais; erro de 47% com desacordo × 9,2% com acordo; cobre 23% dos erros (ResNet-50: 41%);
+  - sinal de incerteza útil, mas incompleto, porque os falsos-positivos do atalho são confiantes e unânimes.
+- **Literatura (tabela `11_literatura.csv`):** só Kermany 2018 e este trabalho usam o teste oficial. Os 96–99% de acurácia vêm de divisões por imagem. Correção de citação: Sebastian 2025, Tab. 6, p. 14 — os 65,4% são da ResNet-50 padrão **com** tratamento do desbalanceamento (D5.28).
+
+**Texto para Métodos (rascunho):** "A avaliação no conjunto de teste oficial foi realizada uma única vez, segundo um protocolo registrado antes do acesso aos dados de teste. A temperatura de calibração (Guo et al., 2017) e os limiares de decisão foram ajustados exclusivamente nas predições de validação e gravados, com o protocolo de análise, num arquivo com data e hora; somente então o conjunto de teste foi processado. O modelo principal foi a média das margens de três sementes da arquitetura de referência; o limiar principal foi a probabilidade calibrada de 0,5. Os intervalos de confiança de 95% foram obtidos por *bootstrap* reamostrando pacientes (2.000 reamostragens), porque o teste contém várias imagens por paciente. As AUCs foram comparadas pelo teste de DeLong com correção de Holm, e as decisões, pelo teste exato de McNemar."
+
+**Texto para Resultados (rascunho):** "No teste oficial, o modelo principal obteve AUC de 0,974 (IC 95% 0,960–0,985), sensibilidade de 0,992 (0,982–1,000) e especificidade de 0,714 (0,651–0,766). Intervenções na validação mostraram que a recompressão JPEG e a redução de resolução não alteraram as predições, ao passo que recortar as radiografias normais até a proporção típica das pneumonias reduziu a especificidade de 0,99 para 0,55. No teste, a especificidade caiu de 0,92 para 0,42 entre o terço mais estreito e o mais largo das radiografias normais."
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -935,6 +1016,7 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 | T25 | Dependência da incidência fora do domínio: no RSNA equilibrado, AP normal recebe pontuação maior que PA com opacidade (incidência → margem: AUC 0,89–0,92) | Achado relatado (5.2); auditoria do Grad-CAM (5.5); RSNA por incidência e ajuste fino equilibrado (5.6); a interface deve informar a incidência como limitação |
 | T26 | Validação no teto (AUC ≈ 0,999): baixo poder para distinguir modos de contraste na ablação | Conclusão redigida como "sem ganho mensurável"; RSNA descritivo como segunda leitura |
 | T27 | A ordem das arquiteturas muda fora do domínio: empate na validação do Kermany, mas a escolhida (EfficientNet-B0) tem a menor AUC no RSNA (0,745 × 0,78) | Regra fixada antes (D5.17); RSNA só descritivo (D5.19); reavaliação das três na 5.6; diferença discutida como limite da validação interna |
+| T29 | **Atalho geométrico:** a proporção da imagem original (pneumonias mais largas no desenvolvimento) fica codificada na forma do tórax ao esticar para 256×256; as normais do teste são mais largas e viram falsos-positivos (especificidade 0,92 → 0,42 por tercil de proporção) | Evidência intervencional na validação (§2.26); resultado relatado sem ajuste; remediação proposta (5.4b: augmentation de proporção) com aceitação pela invariância na validação e pelo RSNA; Grad-CAM (5.5) |
 | T28 | Instabilidade de predição: 0,9–1,7% das imagens trocam de classe entre sementes, algumas com p > 0,99 num dos modelos | Calibração e limiar na validação (5.4); ensemble de sementes descritivo; zona de incerteza na interface; declarar que o modelo distribuído é uma de várias realizações possíveis |
 
 ---
@@ -946,7 +1028,7 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 |---|---|---|
 | Kermany et al. 2018 (Cell) | Teste usado para selecionar o modelo ("best performing model was kept") | p13 |
 | Salehi et al. 2021 (BJR) | SMOTE/augmentation **antes** do split 80/20; os autores admitem o mesmo paciente em treino e teste | p3, p6 |
-| Sebastian & Ankayarkanni 2025 | Re-split 70/15/15 **por imagem**, sem agrupar por paciente; ResNet-50 sem tratamento de desbalanceamento tem especificidade de 65,4% | p6–7, Tab. 6 |
+| Sebastian & Ankayarkanni 2025 | Re-split 70/15/15 **por imagem**, sem agrupar por paciente; a ResNet-50 padrão, **mesmo com** tratamento do desbalanceamento, tem especificidade de 65,4% (Variante 1; corrigido na etapa 5.4: antes estava citado como "sem tratamento") | p6–7; Tab. 6, p. 14 |
 | Kundu et al. 2021 (PLOS ONE) | CV 5-fold por imagem; sem conjunto de validação separado | p13–15 |
 | Buriboev et al. 2025 (Sensors) | Splits inconsistentes (4173/624/1066 × 70/20/10); CL do CLAHE em escala [0,1] ≠ `clipLimit` do OpenCV | p4, p20; p5–9 |
 
@@ -963,6 +1045,7 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 ### 4.3 Referências a incluir que não estão na pasta `explore/`
 - **Tabular / XAI:** Diamond & Forrester 1979 (probabilidade pré-teste; NEJM 300:1350); Apley & Zhu 2020 (ALE); Ribeiro, Singh & Guestrin 2016 (LIME; está em `explore/`, arXiv 1602.04938); Kish 1965 (tamanho efetivo da amostra).
 - **Ablação e atalhos (etapa 5.2):** Geirhos et al. 2020 (*Shortcut learning in deep neural networks*, Nature Machine Intelligence); Zech et al. 2018 (PLOS Medicine; CNNs de raio-X de tórax que generalizam mal entre hospitais). Conferir as referências antes de citar.
+- **Avaliação e calibração (etapa 5.4):** Guo et al. 2017 (*On calibration of modern neural networks*, ICML; temperature scaling e ECE); Ewald 2006 (limiar *post hoc*; citado em Kuhn p. 425); Holm 1979; DeLong et al. 1988. Conferir antes de citar.
 - **Arquiteturas e variabilidade (etapa 5.3):** Milani Fard et al. 2016 (*Launch and iterate: reducing prediction churn*, NeurIPS); Summers & Dinneen 2021 (*Nondeterminism and instability in neural network optimization*, ICML). Conferir antes de citar.
 - **Treino de redes (etapa 5.1):** Goodfellow, Bengio & Courville 2016 (*Deep Learning*, MIT Press; §7.8 early stopping, §11.5 depuração; a pasta tem só os links); Zhang et al. 2017 (*Understanding deep learning requires rethinking generalization*, ICLR; rótulos aleatórios); Kolesnikov et al. 2020 (BiT, ECCV; cabeça zerada); Loshchilov & Hutter 2019 (AdamW, ICLR); Micikevicius et al. 2018 (precisão mista, ICLR).
 - **Visão / XAI:** Breiman 2001b (*Statistical Modeling: The Two Cultures*, efeito Rashomon); Selvaraju 2017 (Grad-CAM); Adebayo 2018 (sanity checks); Guo 2017 (temperature scaling).
@@ -993,13 +1076,14 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 - [x] Sentinela de rótulos embaralhados (`02_rotulos_embaralhados.png`) e controle positivo (`02_controle_positivo_selecao.png`): suplementar ou Métodos
 - [x] Figura/tabela: prevalência por incidência AP/PA no RSNA (confundidor): tabela em `07_img_inspecao_datasets` §5 e figura `07b_divisoes.png` (completo × equilibrado)
 - [x] **Candidatas ao artigo (Fase 4):** compressão por classe e parte (`07_kermany_compressao.png`), sonda de metadados (`07_sonda_metadados.csv`), atalho residual × domínio (`08_atalho_dominio.png`), divisões (`07b_divisoes.png`); suplementar: `07_kermany_geometria.png`, `07_amostras.png`, `07_rsna_caixas.png`, `08_contraste_modos.png`, `08b_augmentation.png`
-- [ ] Tabela comparativa com a literatura, com coluna "protocolo de validação"
+- [x] Tabela comparativa com a literatura, com coluna "protocolo de validação" (`11_literatura.csv`)
 - [x] Ablação (`09b_ablacao_validacao.png`) e curvas treino × validação (`09b_curvas_treino_val.png`): Resultados/fundamentos (viés × variância)
 - [x] Kermany × RSNA por configuração (`09b_rsna_descritivo.png`): suplementar; tabela de margem por incidência × rótulo na Discussão
 - [x] Comparação das arquiteturas na validação (`10_validacao_arquiteturas.png`) e curvas treino × validação (`10_curvas_treino_val.png`): Resultados (viés × variância, excesso de confiança)
 - [x] RSNA por arquitetura e incidência (`10_rsna_incidencia.png`): Discussão (T25, T27); tabela de instabilidade entre sementes: Resultados/Discussão
 - [x] Teste de sanidade do loop: decorar 1 lote com rótulos reais, sorteados e backbone congelado (`09_overfit_lote.png`): suplementar ou seção de fundamentos
-- [ ] ROC/PR com IC; matrizes de confusão
+- [x] ROC/PR no teste com o ponto de Kermany 2018 (`11_roc_pr_teste.png`) e matriz de confusão + confiabilidade (`11_confusao_calibracao.png`): Resultados
+- [x] **Atalho geométrico** (`11_atalho_geometria.png`) e exemplo contrafactual (`11_contrafactual_exemplo.png`): figura central da Discussão de visão
 - [x] SHAP beeswarm + waterfall (etapas 3.1 e 3.3); estabilidade do LIME (etapa 3.4)
 - [ ] Grad-CAM: exemplos VP/FP/FN + IoU com as caixas do RSNA
 - [ ] Captura da interface
@@ -1037,3 +1121,4 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 | 5.1 | 2026-11-29 | Loop em dois estágios; perda inicial = ln 2 (cabeça zerada; N(0; 0,01²) falhou pela norma das características); decora 1 lote, inclusive com rótulos sorteados; reprodutível bit a bit na GPU; ≤ 4,7 h para 5.2 + 5.3 (§2.23) |
 | 5.2 | 2026-11-29 | 20 treinos (2,1 h): rede inteira > linear probe (ΔAUC 0,006); contraste sem ganho mensurável → rede inteira sem realce; regra 1 EP (o IC pareado não é monotônico); RSNA: AP normal > PA com opacidade (T25); AUC sobre a margem (§2.24) |
 | 5.3 | 2026-11-29 | 9 treinos (2 copiados, 7 novos, 1,2 h): EfficientNet-B0 = DenseNet-121 (0,9991) > ResNet-50 (0,9984) → referência EfficientNet-B0; viés baixo, variância e excesso de confiança crescem com o tamanho; 0,9–1,7% das predições mudam com a semente (T28); no RSNA a ordem se inverte (T27); glossário criado (§2.25) |
+| 5.4 | 2026-11-29 | Teste oficial, avaliação única pré-registrada: AUC 0,974, sens 0,992, esp 0,714 (meta não atingida); ResNet-50 com AUC maior no teste (Δ 0,008), escolha mantida; intervenções na validação: compressão neutralizada, **atalho geométrico** (proporção) explica a especificidade baixa (T29); desacordo entre sementes como sinal de incerteza; citação de Sebastian corrigida (§2.26) |

@@ -1,0 +1,21 @@
+{
+  "pontos_operacao": "11_pontos_operacao.json",
+  "pontos_operacao_sha256": "b06944856ea8b8de1a60eb648690729c20185fed991e2f519bc45de7ab22dcc0",
+  "pontos_operacao_criado_em": "2026-11-29T18:29:18",
+  "teste_iniciado_em": "2026-11-29T18:29:18",
+  "teste_concluido_em": "2026-11-29T18:33:41",
+  "n_imagens": 624,
+  "modelos": [
+    "efficientnet_b0_s42",
+    "densenet121_s42",
+    "resnet50_s42",
+    "efficientnet_b0_s43",
+    "densenet121_s43",
+    "resnet50_s43",
+    "efficientnet_b0_s44",
+    "densenet121_s44",
+    "resnet50_s44"
+  ],
+  "predicoes": "11_teste_predicoes.csv",
+  "predicoes_sha256": "1e9655f0063323193ee5b3adf4dac7e3701aeff09d5bc06fd359c5c8465cf3a3"
+}

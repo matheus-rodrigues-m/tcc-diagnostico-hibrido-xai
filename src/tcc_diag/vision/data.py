@@ -15,8 +15,8 @@ artificial), e o vertical não ocorre na prática clínica.
 média e o desvio do ImageNet, como os pesos esperam.
 
 **Desbalanceamento** (~3:1 pneumonia:normal no treino do Kermany): pesos por classe na perda,
-w_c = n / (K · n_c). Sebastian et al. 2025 (Tab. 6, p. 14–15): sem tratamento, a especificidade
-cai para 65,4%.
+w_c = n / (K · n_c). Sebastian et al. 2025 (Tab. 6, p. 14): mesmo com tratamento do
+desbalanceamento, a ResNet-50 padrão tem especificidade de 65,4%.
 """
 
 from __future__ import annotations

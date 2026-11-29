@@ -6,7 +6,7 @@ Termos técnicos, siglas, conjuntos de dados, modelos e referências que aparece
 explicados para quem não é da área. Quando ajuda, há uma nota **no projeto** com o uso concreto.
 
 > **Manutenção:** o glossário é atualizado a cada etapa com os termos novos. Última atualização:
-> **etapa 5.3**.
+> **etapa 5.4**.
 
 **Seções:**
 1. [Contexto clínico](#1-contexto-clínico)
@@ -229,7 +229,8 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   teste o detectaria.
 - **Atalho (*shortcut learning*)** — o modelo acerta por um motivo errado, correlacionado com o
   rótulo na base, mas não causal.
-  - **No projeto:** compressão do JPEG, imagens coloridas, incidência AP, marcadores de texto.
+  - **No projeto:** compressão do JPEG, imagens coloridas, incidência AP, marcadores de texto e,
+    o mais forte, a **proporção da imagem** (atalho geométrico, etapa 5.4).
 - **Confundidor** — fator ligado à causa e ao rótulo ao mesmo tempo (por exemplo, a incidência AP
   no RSNA), que cria uma associação enganosa.
 - **Mudança de domínio (*domain shift*)** — os dados de uso diferem dos de treino: outro hospital,
@@ -237,6 +238,21 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Validação externa** — avaliar o modelo em dados de outra origem. É a melhor prova de
   generalização.
 - **Zero-shot** — avaliar em outro domínio **sem** nenhum ajuste a ele.
+- **Mudança de distribuição (*dataset shift*)** — os dados de teste ou de uso não seguem a mesma
+  distribuição dos de treino, como prevalência diferente ou imagens com outras características. O
+  modelo pode continuar ordenando bem os casos e mesmo assim errar o limiar e a probabilidade.
+  - **No projeto (5.4):** as normais do teste do Kermany são mais largas que as do treino, e a
+    especificidade cai de 0,99 para 0,71.
+- **Intervenção contrafactual** — modificar de propósito uma característica da entrada, mantendo o
+  resto, e medir a mudança na saída do modelo. Testa se o modelo **usa** aquela característica.
+  - **No projeto (5.4):** recomprimir, reduzir ou recortar as radiografias da validação.
+- **Pré-registro** — fixar por escrito, antes de ver os resultados, o que será medido, como e com
+  qual critério. Impede escolher a análise depois de olhar os dados.
+  - **No projeto (5.4):** o protocolo do teste foi gravado com data e hora antes da leitura.
+- **Avaliação única** — o teste é usado uma vez, depois de todas as escolhas. Usá-lo para escolher
+  algo transforma o teste em validação e infla o resultado.
+- **Limiar oráculo** — limiar escolhido no próprio teste. Serve só como diagnóstico, nunca como
+  resultado (Ewald 2006).
 - **Otimismo da seleção** — ao escolher a melhor de várias opções pelo mesmo dado, o valor da
   vencedora tende a ser superestimado (a "maldição do vencedor").
 
@@ -361,6 +377,10 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   calibração.
 - **Temperature scaling** — divide os logits da rede por um número (a "temperatura") ajustado na
   validação, para calibrar as probabilidades (Guo et al. 2017; etapa 5.4).
+  - T > 1 indica excesso de confiança. Não muda a ordem dos casos, então AUC e decisões em p = 0,5
+    ficam iguais.
+- **ECE (erro de calibração esperado)** — divide as previsões em faixas de probabilidade (0–10%,
+  10–20%…) e mede a distância média entre o previsto e o observado em cada faixa. 0 é o ideal.
 
 ## 8. Estatística
 
@@ -384,6 +404,9 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Bootstrap** — reamostrar os dados com reposição milhares de vezes para estimar a incerteza.
   - **Estratificado:** mantém a proporção das classes.
   - **Pareado:** usa os mesmos sorteios para todos os modelos comparados.
+  - **Por paciente (por grupo):** sorteia pacientes inteiros, com todas as suas imagens. Usado quando
+    um paciente tem várias imagens, que não são independentes (teste do Kermany: 624 imagens de 427
+    pacientes).
 - **Teste de hipótese, H0, p-valor** — H0 é a hipótese de "nenhum efeito". O p-valor é a chance de
   ver um resultado tão extremo se H0 fosse verdadeira. p pequeno = evidência contra H0.
 - **Teste de permutação** — embaralha os rótulos muitas vezes para obter a distribuição sob H0.
@@ -558,6 +581,12 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   (branco). **RGB**: três valores (vermelho, verde, azul).
   - **No projeto:** todas as imagens são convertidas para cinza.
 - **8 bits** — cada pixel guarda 256 níveis.
+- **Proporção (*aspect ratio*)** — largura dividida pela altura da imagem.
+  - **No projeto:** as pneumonias do Kermany são mais largas (mediana 1,49) que as normais (1,22).
+    Como toda imagem é esticada para um quadrado de 256×256, a proporção vira a **forma** do tórax
+    que a rede vê.
+- ***Letterbox*** — preservar a proporção preenchendo as sobras com faixas pretas. Evita a
+  distorção, mas a largura das faixas também revela a proporção.
 - **DICOM** — formato padrão de imagens médicas, com a imagem e os metadados do exame. O RSNA usa
   esse formato.
   - **MONOCHROME2:** convenção do DICOM em que o maior valor é o branco.
@@ -669,6 +698,8 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Guo et al. (2017)** — o *temperature scaling*.
 - **Van Calster et al. (2019)** — como medir a calibração.
 - **Holm (1979)** — a correção para múltiplos testes.
+- **Ewald (2006)** — mostrou por simulação que escolher o limiar depois de ver os dados exagera o
+  desempenho (citado por Kuhn & Johnson, p. 425).
 - **Bergsma (2013)** — a correção do V de Cramér.
 - **Yeo & Johnson (2000)** — a transformação Yeo-Johnson.
 - **TRIPOD+AI** — diretriz de como relatar modelos de predição clínica.
@@ -746,6 +777,11 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **`ft_val`, `ft_train`** — partes de validação e de treino do RSNA para o ajuste fino.
 - **Atalho de compressão (T22, T24)** — as imagens normais do treino do Kermany foram comprimidas de
   forma diferente das de pneumonia. A rede poderia classificar pela compressão, e não pelo pulmão.
+- **Atalho geométrico (T29)** — achado da etapa 5.4: a rede usa a forma do tórax no quadrado de
+  256 px, que depende da proporção da imagem original. Normais "largas" viram pneumonia. É a causa
+  principal da especificidade baixa no teste.
+- **`11_pontos_operacao.json`** — o arquivo congelado com temperatura, limiares e protocolo do
+  teste, gravado antes da leitura do teste.
 - **Dependência da incidência (T25)** — no RSNA, o modelo dá nota maior a radiografias AP mesmo
   sem doença (achado da etapa 5.2).
 - **Arquitetura de referência** — a rede escolhida pela validação para ir para a interface (etapa

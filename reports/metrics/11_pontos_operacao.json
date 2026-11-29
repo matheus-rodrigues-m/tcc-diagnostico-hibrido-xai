@@ -1,0 +1,142 @@
+{
+  "criado_em": "2026-11-29T18:29:18",
+  "val_sha256": "331d08059dcbdc6b792a760d264742edcab62c59882a8726ed9b4e6ba5c39304",
+  "protocolo": {
+    "modelo_principal": "ens_efficientnet_b0",
+    "modelo_principal_descricao": "média das margens das 3 sementes da EfficientNet-B0 (arquitetura de referência, D5.17), com a temperatura ajustada sobre a margem média",
+    "limiar_principal": "margem 0 (p calibrada = 0,5)",
+    "limiar_secundario": "Youden J na validação de cada modelo",
+    "metricas": [
+      "auc",
+      "pr_auc",
+      "accuracy",
+      "sensitivity",
+      "specificity",
+      "ppv",
+      "npv",
+      "f1",
+      "mcc",
+      "brier",
+      "ece"
+    ],
+    "ic": "bootstrap por grupo de paciente, 2000 reamostragens, percentis 2,5–97,5",
+    "comparacoes": "DeLong (Holm) e McNemar exato entre os ensembles das 3 arquiteturas; ensemble × sementes isoladas só descritivo",
+    "diagnosticos": "especificidade validação × teste; tercis de tamanho original; teste deduplicado (618); sensibilidade por subtipo; desacordo entre sementes",
+    "metas_plano": {
+      "auc": 0.95,
+      "sensitivity": 0.95,
+      "accuracy": 0.9,
+      "specificity": 0.8
+    }
+  },
+  "modelos": {
+    "efficientnet_b0_s42": {
+      "T": 1.6342286611366383,
+      "thr_principal": 0.0,
+      "thr_youden": -1.0703125,
+      "val_nll_antes": 0.04487376728442521,
+      "val_nll_depois": 0.03862346251776556,
+      "val_ece_antes": 0.01556802008119033,
+      "val_ece_depois": 0.01526356440797063
+    },
+    "efficientnet_b0_s43": {
+      "T": 1.3586437527010697,
+      "thr_principal": 0.0,
+      "thr_youden": 0.4013672,
+      "val_nll_antes": 0.04263930873218984,
+      "val_nll_depois": 0.039980924550101715,
+      "val_ece_antes": 0.012137491372645068,
+      "val_ece_depois": 0.011465806113769727
+    },
+    "efficientnet_b0_s44": {
+      "T": 1.7062595725304053,
+      "thr_principal": 0.0,
+      "thr_youden": -1.4902344,
+      "val_nll_antes": 0.060758988673649456,
+      "val_nll_depois": 0.05051603214641822,
+      "val_ece_antes": 0.01831144312610885,
+      "val_ece_depois": 0.020405419765308488
+    },
+    "densenet121_s42": {
+      "T": 1.546720437641159,
+      "thr_principal": 0.0,
+      "thr_youden": -0.1270752,
+      "val_nll_antes": 0.04198273087792115,
+      "val_nll_depois": 0.03741165870404364,
+      "val_ece_antes": 0.011663908267389802,
+      "val_ece_depois": 0.012560389214931996
+    },
+    "densenet121_s43": {
+      "T": 1.1620271449937425,
+      "thr_principal": 0.0,
+      "thr_youden": -2.3144531,
+      "val_nll_antes": 0.06810563963655204,
+      "val_nll_depois": 0.06710649034518852,
+      "val_ece_antes": 0.028382763282208838,
+      "val_ece_depois": 0.02983664491035893
+    },
+    "densenet121_s44": {
+      "T": 1.4012270082144054,
+      "thr_principal": 0.0,
+      "thr_youden": -1.8867188,
+      "val_nll_antes": 0.033239201572874535,
+      "val_nll_depois": 0.030874376321570213,
+      "val_ece_antes": 0.009602456129904765,
+      "val_ece_depois": 0.008215485068227979
+    },
+    "resnet50_s42": {
+      "T": 1.7932169337492119,
+      "thr_principal": 0.0,
+      "thr_youden": 1.9101562,
+      "val_nll_antes": 0.05416602800955009,
+      "val_nll_depois": 0.04323094047841303,
+      "val_ece_antes": 0.009220311859262708,
+      "val_ece_depois": 0.009084428027503939
+    },
+    "resnet50_s43": {
+      "T": 2.2971325208116693,
+      "thr_principal": 0.0,
+      "thr_youden": -1.5732422,
+      "val_nll_antes": 0.060614285696300146,
+      "val_nll_depois": 0.040954738257560325,
+      "val_ece_antes": 0.013820082393188233,
+      "val_ece_depois": 0.011257934092809434
+    },
+    "resnet50_s44": {
+      "T": 2.570552764389078,
+      "thr_principal": 0.0,
+      "thr_youden": -1.4580078,
+      "val_nll_antes": 0.10477649326769128,
+      "val_nll_depois": 0.06481856066019251,
+      "val_ece_antes": 0.024513813983289112,
+      "val_ece_depois": 0.022413148654469712
+    },
+    "ens_efficientnet_b0": {
+      "T": 1.5240883456828545,
+      "thr_principal": 0.0,
+      "thr_youden": -1.2425130333333334,
+      "val_nll_antes": 0.04245603183365702,
+      "val_nll_depois": 0.03759553250799142,
+      "val_ece_antes": 0.014009717582120424,
+      "val_ece_depois": 0.013872929044844615
+    },
+    "ens_densenet121": {
+      "T": 1.2996147209083644,
+      "thr_principal": 0.0,
+      "thr_youden": -0.16153972333333336,
+      "val_nll_antes": 0.034768600810427853,
+      "val_nll_depois": 0.03321576837725288,
+      "val_ece_antes": 0.010375148050320903,
+      "val_ece_depois": 0.012984569383573077
+    },
+    "ens_resnet50": {
+      "T": 2.1120668636843973,
+      "thr_principal": 0.0,
+      "thr_youden": 0.1324869666666665,
+      "val_nll_antes": 0.05461594288767223,
+      "val_nll_depois": 0.0394832581035908,
+      "val_ece_antes": 0.012562104241489291,
+      "val_ece_depois": 0.007811942098003199
+    }
+  }
+}

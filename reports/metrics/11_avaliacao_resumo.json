@@ -1,0 +1,1248 @@
+{
+  "etapa": "5.4",
+  "notebook": "11_img_avaliacao_clinica.ipynb",
+  "protocolo": {
+    "modelo_principal": "ens_efficientnet_b0",
+    "modelo_principal_descricao": "média das margens das 3 sementes da EfficientNet-B0 (arquitetura de referência, D5.17), com a temperatura ajustada sobre a margem média",
+    "limiar_principal": "margem 0 (p calibrada = 0,5)",
+    "limiar_secundario": "Youden J na validação de cada modelo",
+    "metricas": [
+      "auc",
+      "pr_auc",
+      "accuracy",
+      "sensitivity",
+      "specificity",
+      "ppv",
+      "npv",
+      "f1",
+      "mcc",
+      "brier",
+      "ece"
+    ],
+    "ic": "bootstrap por grupo de paciente, 2000 reamostragens, percentis 2,5–97,5",
+    "comparacoes": "DeLong (Holm) e McNemar exato entre os ensembles das 3 arquiteturas; ensemble × sementes isoladas só descritivo",
+    "diagnosticos": "especificidade validação × teste; tercis de tamanho original; teste deduplicado (618); sensibilidade por subtipo; desacordo entre sementes",
+    "metas_plano": {
+      "auc": 0.95,
+      "sensitivity": 0.95,
+      "accuracy": 0.9,
+      "specificity": 0.8
+    }
+  },
+  "ordem": {
+    "congelado_em": "2026-11-29T18:29:18",
+    "teste_iniciado_em": "2026-11-29T18:29:18"
+  },
+  "pontos_operacao": {
+    "efficientnet_b0_s42": {
+      "T": 1.6342286611366383,
+      "thr_principal": 0.0,
+      "thr_youden": -1.0703125,
+      "val_nll_antes": 0.04487376728442521,
+      "val_nll_depois": 0.03862346251776556,
+      "val_ece_antes": 0.01556802008119033,
+      "val_ece_depois": 0.01526356440797063
+    },
+    "efficientnet_b0_s43": {
+      "T": 1.3586437527010697,
+      "thr_principal": 0.0,
+      "thr_youden": 0.4013672,
+      "val_nll_antes": 0.04263930873218984,
+      "val_nll_depois": 0.039980924550101715,
+      "val_ece_antes": 0.012137491372645068,
+      "val_ece_depois": 0.011465806113769727
+    },
+    "efficientnet_b0_s44": {
+      "T": 1.7062595725304053,
+      "thr_principal": 0.0,
+      "thr_youden": -1.4902344,
+      "val_nll_antes": 0.060758988673649456,
+      "val_nll_depois": 0.05051603214641822,
+      "val_ece_antes": 0.01831144312610885,
+      "val_ece_depois": 0.020405419765308488
+    },
+    "densenet121_s42": {
+      "T": 1.546720437641159,
+      "thr_principal": 0.0,
+      "thr_youden": -0.1270752,
+      "val_nll_antes": 0.04198273087792115,
+      "val_nll_depois": 0.03741165870404364,
+      "val_ece_antes": 0.011663908267389802,
+      "val_ece_depois": 0.012560389214931996
+    },
+    "densenet121_s43": {
+      "T": 1.1620271449937425,
+      "thr_principal": 0.0,
+      "thr_youden": -2.3144531,
+      "val_nll_antes": 0.06810563963655204,
+      "val_nll_depois": 0.06710649034518852,
+      "val_ece_antes": 0.028382763282208838,
+      "val_ece_depois": 0.02983664491035893
+    },
+    "densenet121_s44": {
+      "T": 1.4012270082144054,
+      "thr_principal": 0.0,
+      "thr_youden": -1.8867188,
+      "val_nll_antes": 0.033239201572874535,
+      "val_nll_depois": 0.030874376321570213,
+      "val_ece_antes": 0.009602456129904765,
+      "val_ece_depois": 0.008215485068227979
+    },
+    "resnet50_s42": {
+      "T": 1.7932169337492119,
+      "thr_principal": 0.0,
+      "thr_youden": 1.9101562,
+      "val_nll_antes": 0.05416602800955009,
+      "val_nll_depois": 0.04323094047841303,
+      "val_ece_antes": 0.009220311859262708,
+      "val_ece_depois": 0.009084428027503939
+    },
+    "resnet50_s43": {
+      "T": 2.2971325208116693,
+      "thr_principal": 0.0,
+      "thr_youden": -1.5732422,
+      "val_nll_antes": 0.060614285696300146,
+      "val_nll_depois": 0.040954738257560325,
+      "val_ece_antes": 0.013820082393188233,
+      "val_ece_depois": 0.011257934092809434
+    },
+    "resnet50_s44": {
+      "T": 2.570552764389078,
+      "thr_principal": 0.0,
+      "thr_youden": -1.4580078,
+      "val_nll_antes": 0.10477649326769128,
+      "val_nll_depois": 0.06481856066019251,
+      "val_ece_antes": 0.024513813983289112,
+      "val_ece_depois": 0.022413148654469712
+    },
+    "ens_efficientnet_b0": {
+      "T": 1.5240883456828545,
+      "thr_principal": 0.0,
+      "thr_youden": -1.2425130333333334,
+      "val_nll_antes": 0.04245603183365702,
+      "val_nll_depois": 0.03759553250799142,
+      "val_ece_antes": 0.014009717582120424,
+      "val_ece_depois": 0.013872929044844615
+    },
+    "ens_densenet121": {
+      "T": 1.2996147209083644,
+      "thr_principal": 0.0,
+      "thr_youden": -0.16153972333333336,
+      "val_nll_antes": 0.034768600810427853,
+      "val_nll_depois": 0.03321576837725288,
+      "val_ece_antes": 0.010375148050320903,
+      "val_ece_depois": 0.012984569383573077
+    },
+    "ens_resnet50": {
+      "T": 2.1120668636843973,
+      "thr_principal": 0.0,
+      "thr_youden": 0.1324869666666665,
+      "val_nll_antes": 0.05461594288767223,
+      "val_nll_depois": 0.0394832581035908,
+      "val_ece_antes": 0.012562104241489291,
+      "val_ece_depois": 0.007811942098003199
+    }
+  },
+  "principal": {
+    "modelo": "ens_efficientnet_b0",
+    "metricas": [
+      {
+        "index": "auc",
+        "estimativa": 0.9739864124479509,
+        "ic_inf": 0.9599672485355457,
+        "ic_sup": 0.9852138124275973,
+        "meta": 0.95,
+        "atinge": true
+      },
+      {
+        "index": "pr_auc",
+        "estimativa": 0.9800979148329269,
+        "ic_inf": 0.9652828780244362,
+        "ic_sup": 0.9910712684177939,
+        "meta": NaN,
+        "atinge": null
+      },
+      {
+        "index": "accuracy",
+        "estimativa": 0.8878205128205128,
+        "ic_inf": 0.8586185870479395,
+        "ic_sup": 0.9132507984100164,
+        "meta": 0.9,
+        "atinge": false
+      },
+      {
+        "index": "sensitivity",
+        "estimativa": 0.9923076923076923,
+        "ic_inf": 0.9822470150714425,
+        "ic_sup": 1.0,
+        "meta": 0.95,
+        "atinge": true
+      },
+      {
+        "index": "specificity",
+        "estimativa": 0.7136752136752137,
+        "ic_inf": 0.6512580613640805,
+        "ic_sup": 0.7663966021520907,
+        "meta": 0.8,
+        "atinge": false
+      },
+      {
+        "index": "ppv",
+        "estimativa": 0.8524229074889867,
+        "ic_inf": 0.8120477398315065,
+        "ic_sup": 0.8866804101499378,
+        "meta": NaN,
+        "atinge": null
+      },
+      {
+        "index": "npv",
+        "estimativa": 0.9823529411764705,
+        "ic_inf": 0.9606686028058148,
+        "ic_sup": 1.0,
+        "meta": NaN,
+        "atinge": null
+      },
+      {
+        "index": "f1",
+        "estimativa": 0.9170616113744076,
+        "ic_inf": 0.892669056440197,
+        "ic_sup": 0.9377112961334919,
+        "meta": NaN,
+        "atinge": null
+      },
+      {
+        "index": "mcc",
+        "estimativa": 0.7676831895288486,
+        "ic_inf": 0.7178615484389136,
+        "ic_sup": 0.8107228395465222,
+        "meta": NaN,
+        "atinge": null
+      },
+      {
+        "index": "brier",
+        "estimativa": 0.09262399738330078,
+        "ic_inf": 0.0723618666968014,
+        "ic_sup": 0.11672597705379607,
+        "meta": NaN,
+        "atinge": null
+      },
+      {
+        "index": "ece",
+        "estimativa": 0.10470495691532447,
+        "ic_inf": 0.08301953718757875,
+        "ic_sup": 0.13163649440727504,
+        "meta": NaN,
+        "atinge": null
+      }
+    ],
+    "confusao": {
+      "tp": 387,
+      "fn": 3,
+      "tn": 167,
+      "fp": 67
+    }
+  },
+  "modelos": [
+    {
+      "modelo": "efficientnet_b0_s42",
+      "arch": "efficientnet_b0",
+      "tipo": "semente",
+      "auc": 0.971772956388341,
+      "pr_auc": 0.978785958484558,
+      "accuracy": 0.8942307692307693,
+      "sensitivity": 0.9923076923076923,
+      "specificity": 0.7307692307692307,
+      "ppv": 0.86,
+      "npv": 0.9827586206896551,
+      "f1": 0.9214285714285714,
+      "mcc": 0.7806275106251558,
+      "brier": 0.09022328126336629,
+      "ece": 0.1010022477029389
+    },
+    {
+      "modelo": "efficientnet_b0_s43",
+      "arch": "efficientnet_b0",
+      "tipo": "semente",
+      "auc": 0.9637519175980714,
+      "pr_auc": 0.965945941153366,
+      "accuracy": 0.8717948717948718,
+      "sensitivity": 0.9923076923076923,
+      "specificity": 0.6709401709401709,
+      "ppv": 0.834051724137931,
+      "npv": 0.98125,
+      "f1": 0.9063231850117096,
+      "mcc": 0.7353551022715363,
+      "brier": 0.1117670447179967,
+      "ece": 0.1270987403870518
+    },
+    {
+      "modelo": "efficientnet_b0_s44",
+      "arch": "efficientnet_b0",
+      "tipo": "semente",
+      "auc": 0.9760355029585799,
+      "pr_auc": 0.9840570098780134,
+      "accuracy": 0.9006410256410257,
+      "sensitivity": 0.9871794871794872,
+      "specificity": 0.7564102564102564,
+      "ppv": 0.8710407239819005,
+      "npv": 0.9725274725274725,
+      "f1": 0.9254807692307693,
+      "mcc": 0.7920029412463485,
+      "brier": 0.07805241524293101,
+      "ece": 0.08683103090436116
+    },
+    {
+      "modelo": "densenet121_s42",
+      "arch": "densenet121",
+      "tipo": "semente",
+      "auc": 0.9664913434144203,
+      "pr_auc": 0.9689052696534909,
+      "accuracy": 0.8782051282051282,
+      "sensitivity": 0.9974358974358974,
+      "specificity": 0.6794871794871795,
+      "ppv": 0.8383620689655172,
+      "npv": 0.99375,
+      "f1": 0.9110070257611241,
+      "mcc": 0.7505170631431144,
+      "brier": 0.10596964407092237,
+      "ece": 0.12246305350069492
+    },
+    {
+      "modelo": "densenet121_s43",
+      "arch": "densenet121",
+      "tipo": "semente",
+      "auc": 0.9742493973263204,
+      "pr_auc": 0.9769064242758905,
+      "accuracy": 0.9166666666666666,
+      "sensitivity": 0.9923076923076923,
+      "specificity": 0.7905982905982906,
+      "ppv": 0.8876146788990825,
+      "npv": 0.9840425531914894,
+      "f1": 0.937046004842615,
+      "mcc": 0.8260905894918412,
+      "brier": 0.07029031170148553,
+      "ece": 0.07871471483106245
+    },
+    {
+      "modelo": "densenet121_s44",
+      "arch": "densenet121",
+      "tipo": "semente",
+      "auc": 0.9747370151216305,
+      "pr_auc": 0.9792690334506282,
+      "accuracy": 0.8862179487179487,
+      "sensitivity": 0.9948717948717949,
+      "specificity": 0.7051282051282052,
+      "ppv": 0.849015317286652,
+      "npv": 0.9880239520958084,
+      "f1": 0.9161747343565525,
+      "mcc": 0.7654590051516295,
+      "brier": 0.0974322704572885,
+      "ece": 0.11245744716597729
+    },
+    {
+      "modelo": "resnet50_s42",
+      "arch": "resnet50",
+      "tipo": "semente",
+      "auc": 0.9686828840674996,
+      "pr_auc": 0.9711797207249345,
+      "accuracy": 0.8669871794871795,
+      "sensitivity": 1.0,
+      "specificity": 0.6452991452991453,
+      "ppv": 0.8245243128964059,
+      "npv": 1.0,
+      "f1": 0.9038238702201622,
+      "mcc": 0.7294277444616538,
+      "brier": 0.1131712929957743,
+      "ece": 0.14275821457175786
+    },
+    {
+      "modelo": "resnet50_s43",
+      "arch": "resnet50",
+      "tipo": "semente",
+      "auc": 0.9809883848345388,
+      "pr_auc": 0.9838323149216776,
+      "accuracy": 0.9038461538461539,
+      "sensitivity": 0.9974358974358974,
+      "specificity": 0.7478632478632479,
+      "ppv": 0.8683035714285714,
+      "npv": 0.9943181818181818,
+      "f1": 0.9284009546539379,
+      "mcc": 0.8018174701334808,
+      "brier": 0.07774089396000775,
+      "ece": 0.09655768967559611
+    },
+    {
+      "modelo": "resnet50_s44",
+      "arch": "resnet50",
+      "tipo": "semente",
+      "auc": 0.9808240192855577,
+      "pr_auc": 0.9819296210491333,
+      "accuracy": 0.9278846153846154,
+      "sensitivity": 0.9923076923076923,
+      "specificity": 0.8205128205128205,
+      "ppv": 0.9020979020979021,
+      "npv": 0.9846153846153847,
+      "f1": 0.945054945054945,
+      "mcc": 0.8489633375070187,
+      "brier": 0.059761888133610434,
+      "ece": 0.07254377814534593
+    },
+    {
+      "modelo": "ens_efficientnet_b0",
+      "arch": "efficientnet_b0",
+      "tipo": "ensemble",
+      "auc": 0.9739864124479509,
+      "pr_auc": 0.9800979148329269,
+      "accuracy": 0.8878205128205128,
+      "sensitivity": 0.9923076923076923,
+      "specificity": 0.7136752136752137,
+      "ppv": 0.8524229074889867,
+      "npv": 0.9823529411764705,
+      "f1": 0.9170616113744076,
+      "mcc": 0.7676831895288486,
+      "brier": 0.09262399738330078,
+      "ece": 0.10470495691532447
+    },
+    {
+      "modelo": "ens_densenet121",
+      "arch": "densenet121",
+      "tipo": "ensemble",
+      "auc": 0.9757834757834758,
+      "pr_auc": 0.9762759448149593,
+      "accuracy": 0.8910256410256411,
+      "sensitivity": 0.9948717948717949,
+      "specificity": 0.717948717948718,
+      "ppv": 0.8546255506607929,
+      "npv": 0.9882352941176471,
+      "f1": 0.919431279620853,
+      "mcc": 0.775118377805157,
+      "brier": 0.09383233571320938,
+      "ece": 0.1079390971206816
+    },
+    {
+      "modelo": "ens_resnet50",
+      "arch": "resnet50",
+      "tipo": "ensemble",
+      "auc": 0.9821608590839359,
+      "pr_auc": 0.9830920020104257,
+      "accuracy": 0.8974358974358975,
+      "sensitivity": 0.9974358974358974,
+      "specificity": 0.7307692307692307,
+      "ppv": 0.8606194690265486,
+      "npv": 0.9941860465116279,
+      "f1": 0.9239904988123515,
+      "mcc": 0.7889700628242675,
+      "brier": 0.07893033696128554,
+      "ece": 0.10119701493617475
+    }
+  ],
+  "comparacoes": [
+    {
+      "A": "EfficientNet-B0",
+      "B": "DenseNet-121",
+      "AUC A": 0.973986412447951,
+      "AUC B": 0.9757834757834757,
+      "Δ (A − B)": -0.0017970633355246513,
+      "IC Δ inf (paciente)": -0.008113664131843109,
+      "IC Δ sup (paciente)": 0.004465054119322907,
+      "p DeLong": 0.5674784913906159,
+      "p DeLong (Holm)": 0.5674784913906159,
+      "só A acerta": 11,
+      "só B acerta": 13,
+      "p McNemar": 0.8388197422027588,
+      "p McNemar (Holm)": 0.847900390625
+    },
+    {
+      "A": "EfficientNet-B0",
+      "B": "ResNet-50",
+      "AUC A": 0.973986412447951,
+      "AUC B": 0.9821608590839359,
+      "Δ (A − B)": -0.008174446635984878,
+      "IC Δ inf (paciente)": -0.014031161120405412,
+      "IC Δ sup (paciente)": -0.002962181440302512,
+      "p DeLong": 0.004552247490150577,
+      "p DeLong (Holm)": 0.013656742470451731,
+      "só A acerta": 7,
+      "só B acerta": 13,
+      "p McNemar": 0.26317596435546875,
+      "p McNemar (Holm)": 0.7895278930664062
+    },
+    {
+      "A": "DenseNet-121",
+      "B": "ResNet-50",
+      "AUC A": 0.9757834757834757,
+      "AUC B": 0.9821608590839359,
+      "Δ (A − B)": -0.0063773833004602265,
+      "IC Δ inf (paciente)": -0.01187210753866765,
+      "IC Δ sup (paciente)": -0.0016661012880687211,
+      "p DeLong": 0.013160044995786548,
+      "p DeLong (Holm)": 0.026320089991573096,
+      "só A acerta": 5,
+      "só B acerta": 9,
+      "p McNemar": 0.4239501953125,
+      "p McNemar (Holm)": 0.847900390625
+    }
+  ],
+  "ensemble_x_sementes": [
+    {
+      "rede": "EfficientNet-B0",
+      "AUC sementes (média)": 0.9705201256483308,
+      "AUC sementes (mín–máx)": "0,964–0,976",
+      "AUC ensemble": 0.9739864124479509,
+      "esp. sementes (média)": 0.7193732193732193,
+      "esp. ensemble": 0.7136752136752137
+    },
+    {
+      "rede": "DenseNet-121",
+      "AUC sementes (média)": 0.9718259186207904,
+      "AUC sementes (mín–máx)": "0,966–0,975",
+      "AUC ensemble": 0.9757834757834758,
+      "esp. sementes (média)": 0.7250712250712251,
+      "esp. ensemble": 0.717948717948718
+    },
+    {
+      "rede": "ResNet-50",
+      "AUC sementes (média)": 0.9768317627291987,
+      "AUC sementes (mín–máx)": "0,969–0,981",
+      "AUC ensemble": 0.9821608590839359,
+      "esp. sementes (média)": 0.7378917378917379,
+      "esp. ensemble": 0.7307692307692307
+    }
+  ],
+  "calibracao": [
+    {
+      "modelo": "EfficientNet-B0 (3 sementes)",
+      "parte": "validação",
+      "versão": "sem temperatura",
+      "T": 1.0,
+      "Brier": 0.012570826315201287,
+      "ECE": 0.014009717582120424,
+      "log-loss": 0.04245603183365702,
+      "p média": 0.7303040718032123,
+      "prevalência": 0.7416331994645248
+    },
+    {
+      "modelo": "EfficientNet-B0 (3 sementes)",
+      "parte": "validação",
+      "versão": "com temperatura",
+      "T": 1.5240883456828545,
+      "Brier": 0.011667993345299492,
+      "ECE": 0.013872929044844615,
+      "log-loss": 0.03759553250799142,
+      "p média": 0.7289321339192126,
+      "prevalência": 0.7416331994645248
+    },
+    {
+      "modelo": "EfficientNet-B0 (3 sementes)",
+      "parte": "teste",
+      "versão": "sem temperatura",
+      "T": 1.0,
+      "Brier": 0.09820891711767611,
+      "ECE": 0.10604522674269148,
+      "log-loss": 0.6936918851928764,
+      "p média": 0.7279633044213109,
+      "prevalência": 0.625
+    },
+    {
+      "modelo": "EfficientNet-B0 (3 sementes)",
+      "parte": "teste",
+      "versão": "com temperatura",
+      "T": 1.5240883456828545,
+      "Brier": 0.09262399738330078,
+      "ECE": 0.10470495691532447,
+      "log-loss": 0.478663527022231,
+      "p média": 0.7297049569153246,
+      "prevalência": 0.625
+    },
+    {
+      "modelo": "DenseNet-121 (3 sementes)",
+      "parte": "validação",
+      "versão": "sem temperatura",
+      "T": 1.0,
+      "Brier": 0.010393116863456276,
+      "ECE": 0.010375148050320903,
+      "log-loss": 0.034768600810427853,
+      "p média": 0.7330824158833413,
+      "prevalência": 0.7416331994645248
+    },
+    {
+      "modelo": "DenseNet-121 (3 sementes)",
+      "parte": "validação",
+      "versão": "com temperatura",
+      "T": 1.2996147209083644,
+      "Brier": 0.010118563880646666,
+      "ECE": 0.012984569383573077,
+      "log-loss": 0.03321576837725288,
+      "p média": 0.7318973078193817,
+      "prevalência": 0.7416331994645248
+    },
+    {
+      "modelo": "DenseNet-121 (3 sementes)",
+      "parte": "teste",
+      "versão": "sem temperatura",
+      "T": 1.0,
+      "Brier": 0.09687629172872865,
+      "ECE": 0.10635527839432035,
+      "log-loss": 0.6280361140640038,
+      "p média": 0.7313552783943204,
+      "prevalência": 0.625
+    },
+    {
+      "modelo": "DenseNet-121 (3 sementes)",
+      "parte": "teste",
+      "versão": "com temperatura",
+      "T": 1.2996147209083644,
+      "Brier": 0.09383233571320938,
+      "ECE": 0.1079390971206816,
+      "log-loss": 0.4983218577973973,
+      "p média": 0.7329390971206816,
+      "prevalência": 0.625
+    },
+    {
+      "modelo": "ResNet-50 (3 sementes)",
+      "parte": "validação",
+      "versão": "sem temperatura",
+      "T": 1.0,
+      "Brier": 0.011606836503789512,
+      "ECE": 0.012562104241489291,
+      "log-loss": 0.05461594288767223,
+      "p média": 0.7377018587013299,
+      "prevalência": 0.7416331994645248
+    },
+    {
+      "modelo": "ResNet-50 (3 sementes)",
+      "parte": "validação",
+      "versão": "com temperatura",
+      "T": 2.1120668636843973,
+      "Brier": 0.01139765833600486,
+      "ECE": 0.007811942098003199,
+      "log-loss": 0.0394832581035908,
+      "p média": 0.735073276515996,
+      "prevalência": 0.7416331994645248
+    },
+    {
+      "modelo": "ResNet-50 (3 sementes)",
+      "parte": "teste",
+      "versão": "sem temperatura",
+      "T": 1.0,
+      "Brier": 0.08817706292321462,
+      "ECE": 0.09628377050711776,
+      "log-loss": 0.654930981436598,
+      "p média": 0.7212837705071176,
+      "prevalência": 0.625
+    },
+    {
+      "modelo": "ResNet-50 (3 sementes)",
+      "parte": "teste",
+      "versão": "com temperatura",
+      "T": 2.1120668636843973,
+      "Brier": 0.07893033696128554,
+      "ECE": 0.10119701493617475,
+      "log-loss": 0.3489259246804732,
+      "p média": 0.7261970149361746,
+      "prevalência": 0.625
+    }
+  ],
+  "limiares": [
+    {
+      "modelo": "EfficientNet-B0 (3 sementes)",
+      "limiar": "principal (margem 0)",
+      "margem": 0.0,
+      "sens": 0.9923076923076923,
+      "esp": 0.7136752136752137,
+      "acurácia": 0.8878205128205128,
+      "MCC": 0.7676831895288486
+    },
+    {
+      "modelo": "EfficientNet-B0 (3 sementes)",
+      "limiar": "Youden (validação)",
+      "margem": -1.2425130333333334,
+      "sens": 0.9948717948717949,
+      "esp": 0.6709401709401709,
+      "acurácia": 0.8733974358974359,
+      "MCC": 0.7397190266632394
+    },
+    {
+      "modelo": "EfficientNet-B0 (3 sementes)",
+      "limiar": "oráculo no teste (sens ≥ 0,95) — NÃO é resultado",
+      "margem": 5.904948,
+      "sens": 0.9538461538461539,
+      "esp": 0.8803418803418803,
+      "acurácia": 0.9262820512820513,
+      "MCC": 0.8418799823976721
+    },
+    {
+      "modelo": "DenseNet-121 (3 sementes)",
+      "limiar": "principal (margem 0)",
+      "margem": 0.0,
+      "sens": 0.9948717948717949,
+      "esp": 0.717948717948718,
+      "acurácia": 0.8910256410256411,
+      "MCC": 0.775118377805157
+    },
+    {
+      "modelo": "DenseNet-121 (3 sementes)",
+      "limiar": "Youden (validação)",
+      "margem": -0.16153972333333336,
+      "sens": 0.9974358974358974,
+      "esp": 0.7008547008547008,
+      "acurácia": 0.8862179487179487,
+      "MCC": 0.7665281563605599
+    },
+    {
+      "modelo": "DenseNet-121 (3 sementes)",
+      "limiar": "oráculo no teste (sens ≥ 0,95) — NÃO é resultado",
+      "margem": 6.285807666666667,
+      "sens": 0.9615384615384616,
+      "esp": 0.9145299145299145,
+      "acurácia": 0.9439102564102564,
+      "MCC": 0.8799580059091974
+    },
+    {
+      "modelo": "ResNet-50 (3 sementes)",
+      "limiar": "principal (margem 0)",
+      "margem": 0.0,
+      "sens": 0.9974358974358974,
+      "esp": 0.7307692307692307,
+      "acurácia": 0.8974358974358975,
+      "MCC": 0.7889700628242675
+    },
+    {
+      "modelo": "ResNet-50 (3 sementes)",
+      "limiar": "Youden (validação)",
+      "margem": 0.1324869666666665,
+      "sens": 0.9974358974358974,
+      "esp": 0.7350427350427351,
+      "acurácia": 0.8990384615384616,
+      "MCC": 0.7921799931154951
+    },
+    {
+      "modelo": "ResNet-50 (3 sementes)",
+      "limiar": "oráculo no teste (sens ≥ 0,95) — NÃO é resultado",
+      "margem": 7.873698,
+      "sens": 0.9564102564102565,
+      "esp": 0.9316239316239316,
+      "acurácia": 0.9471153846153846,
+      "MCC": 0.8872810091506741
+    }
+  ],
+  "validacao_x_teste": [
+    {
+      "modelo": "EfficientNet-B0 (3 sementes)",
+      "esp. validação": 0.9896373056994818,
+      "esp. teste": 0.7136752136752137,
+      "sens. validação": 0.9783393501805054,
+      "sens. teste": 0.9923076923076923,
+      "AUC validação": 0.9993359645348946,
+      "AUC teste": 0.9739864124479509,
+      "margem mediana normais (val)": -10.6953125,
+      "margem mediana normais (teste)": -4.458333666666667
+    },
+    {
+      "modelo": "DenseNet-121 (3 sementes)",
+      "esp. validação": 0.9896373056994818,
+      "esp. teste": 0.717948717948718,
+      "sens. validação": 0.9873646209386282,
+      "sens. teste": 0.9948717948717949,
+      "AUC validação": 0.999438843268925,
+      "AUC teste": 0.9757834757834758,
+      "margem mediana normais (val)": -10.638020833333334,
+      "margem mediana normais (teste)": -3.7011719999999997
+    },
+    {
+      "modelo": "ResNet-50 (3 sementes)",
+      "esp. validação": 0.9792746113989638,
+      "esp. teste": 0.7307692307692307,
+      "sens. validação": 0.9909747292418772,
+      "sens. teste": 0.9974358974358974,
+      "AUC validação": 0.9988496287012963,
+      "AUC teste": 0.9821608590839359,
+      "margem mediana normais (val)": -14.424479166666666,
+      "margem mediana normais (teste)": -5.191731666666667
+    }
+  ],
+  "tercis_area": [
+    {
+      "tercil de área": "menores",
+      "n": 209,
+      "normais": 4,
+      "prevalência": 0.9808612440191388,
+      "área (Mpx)": "0,27–0,82",
+      "AUC": 0.7219512195121951,
+      "sens": 1.0,
+      "esp": 0.0
+    },
+    {
+      "tercil de área": "médias",
+      "n": 207,
+      "normais": 50,
+      "prevalência": 0.7584541062801933,
+      "área (Mpx)": "0,83–1,55",
+      "AUC": 0.9326114649681528,
+      "sens": 1.0,
+      "esp": 0.28
+    },
+    {
+      "tercil de área": "maiores",
+      "n": 208,
+      "normais": 180,
+      "prevalência": 0.1346153846153846,
+      "área (Mpx)": "1,55–6,83",
+      "AUC": 0.957936507936508,
+      "sens": 0.8928571428571429,
+      "esp": 0.85
+    }
+  ],
+  "auc_area_teste": 0.9388888888888889,
+  "proporcao": {
+    "quartis": [
+      {
+        "parte": "desenvolvimento",
+        "label": "NORMAL",
+        "25%": 1.1385083713850837,
+        "50%": 1.2230769230769232,
+        "75%": 1.3112094395280236
+      },
+      {
+        "parte": "desenvolvimento",
+        "label": "PNEUMONIA",
+        "25%": 1.3523809523809525,
+        "50%": 1.4875478927203065,
+        "75%": 1.6432604409392364
+      },
+      {
+        "parte": "teste",
+        "label": "NORMAL",
+        "25%": 1.2130802306673596,
+        "50%": 1.3530994271137573,
+        "75%": 1.5177627715795654
+      },
+      {
+        "parte": "teste",
+        "label": "PNEUMONIA",
+        "25%": 1.3817594834543987,
+        "50%": 1.5062509767151118,
+        "75%": 1.6573297894091188
+      }
+    ],
+    "auc_dev": 0.8656403089095861,
+    "auc_teste": 0.7044378698224852,
+    "tercis_normais_teste": [
+      {
+        "tercil_proporcao": "mais estreitas",
+        "n": 78,
+        "proporcao": "0,93–1,25",
+        "especificidade": 0.9230769230769231,
+        "margem_mediana": -6.8346355
+      },
+      {
+        "tercil_proporcao": "intermediárias",
+        "n": 78,
+        "proporcao": "1,25–1,44",
+        "especificidade": 0.7948717948717948,
+        "margem_mediana": -4.358072833333333
+      },
+      {
+        "tercil_proporcao": "mais largas",
+        "n": 78,
+        "proporcao": "1,44–2,11",
+        "especificidade": 0.4230769230769231,
+        "margem_mediana": 1.5687661666666668
+      }
+    ],
+    "r_margem_proporcao_normais_teste": 0.5967934221734765
+  },
+  "contrafactual": {
+    "fator": 0.6462747736829813,
+    "proporcao_alvo": 1.4930555555555556,
+    "resumo": [
+      {
+        "variante": "original",
+        "modelo": "EfficientNet-B0 (3 sementes)",
+        "margem normais": -10.695313333333333,
+        "esp": 0.9896373056994818,
+        "margem pneumonias": 16.73047,
+        "sens": 0.9783393501805054
+      },
+      {
+        "variante": "original",
+        "modelo": "DenseNet-121 (3 sementes)",
+        "margem normais": -10.638023333333335,
+        "esp": 0.9896373056994818,
+        "margem pneumonias": 14.84375,
+        "sens": 0.9873646209386282
+      },
+      {
+        "variante": "original",
+        "modelo": "ResNet-50 (3 sementes)",
+        "margem normais": -14.424483333333335,
+        "esp": 0.9792746113989638,
+        "margem pneumonias": 20.39974,
+        "sens": 0.9909747292418772
+      },
+      {
+        "variante": "jpeg75",
+        "modelo": "EfficientNet-B0 (3 sementes)",
+        "margem normais": -10.585936666666667,
+        "esp": 0.9896373056994818,
+        "margem pneumonias": 16.69401166666667,
+        "sens": 0.9783393501805054
+      },
+      {
+        "variante": "jpeg75",
+        "modelo": "DenseNet-121 (3 sementes)",
+        "margem normais": -10.471353333333333,
+        "esp": 0.9844559585492227,
+        "margem pneumonias": 14.873696666666667,
+        "sens": 0.9873646209386282
+      },
+      {
+        "variante": "jpeg75",
+        "modelo": "ResNet-50 (3 sementes)",
+        "margem normais": -14.20052,
+        "esp": 0.9792746113989638,
+        "margem pneumonias": 20.391928333333333,
+        "sens": 0.9909747292418772
+      },
+      {
+        "variante": "resolucao",
+        "modelo": "EfficientNet-B0 (3 sementes)",
+        "margem normais": -10.739583333333334,
+        "esp": 0.9896373056994818,
+        "margem pneumonias": 16.764319999999998,
+        "sens": 0.98014440433213
+      },
+      {
+        "variante": "resolucao",
+        "modelo": "DenseNet-121 (3 sementes)",
+        "margem normais": -10.546873333333332,
+        "esp": 0.9896373056994818,
+        "margem pneumonias": 14.79427,
+        "sens": 0.9855595667870036
+      },
+      {
+        "variante": "resolucao",
+        "modelo": "ResNet-50 (3 sementes)",
+        "margem normais": -14.671876666666668,
+        "esp": 0.9792746113989638,
+        "margem pneumonias": 20.378906666666666,
+        "sens": 0.9891696750902527
+      },
+      {
+        "variante": "proporcao",
+        "modelo": "EfficientNet-B0 (3 sementes)",
+        "margem normais": -0.9720266666666667,
+        "esp": 0.5544041450777202,
+        "margem pneumonias": 18.91146,
+        "sens": 0.9963898916967509
+      },
+      {
+        "variante": "proporcao",
+        "modelo": "DenseNet-121 (3 sementes)",
+        "margem normais": -0.7244466666666668,
+        "esp": 0.5440414507772021,
+        "margem pneumonias": 17.412108333333336,
+        "sens": 0.9963898916967509
+      },
+      {
+        "variante": "proporcao",
+        "modelo": "ResNet-50 (3 sementes)",
+        "margem normais": -2.903646666666667,
+        "esp": 0.6062176165803109,
+        "margem pneumonias": 22.86849,
+        "sens": 0.9963898916967509
+      },
+      {
+        "variante": "faixas",
+        "modelo": "EfficientNet-B0 (3 sementes)",
+        "margem normais": -4.51302,
+        "esp": 0.8497409326424871,
+        "margem pneumonias": 17.86198166666667,
+        "sens": 0.9945848375451264
+      },
+      {
+        "variante": "faixas",
+        "modelo": "DenseNet-121 (3 sementes)",
+        "margem normais": -3.5322266666666664,
+        "esp": 0.7927461139896373,
+        "margem pneumonias": 16.554686666666665,
+        "sens": 0.9963898916967509
+      },
+      {
+        "variante": "faixas",
+        "modelo": "ResNet-50 (3 sementes)",
+        "margem normais": -5.31234,
+        "esp": 0.8911917098445595,
+        "margem pneumonias": 21.153645,
+        "sens": 0.9963898916967509
+      },
+      {
+        "variante": "proporcao_inversa",
+        "modelo": "EfficientNet-B0 (3 sementes)",
+        "margem normais": -12.994793333333334,
+        "esp": 1.0,
+        "margem pneumonias": 6.915366666666667,
+        "sens": 0.8628158844765343
+      },
+      {
+        "variante": "proporcao_inversa",
+        "modelo": "DenseNet-121 (3 sementes)",
+        "margem normais": -14.41146,
+        "esp": 1.0,
+        "margem pneumonias": 6.525718333333334,
+        "sens": 0.8700361010830325
+      },
+      {
+        "variante": "proporcao_inversa",
+        "modelo": "ResNet-50 (3 sementes)",
+        "margem normais": -17.278646666666667,
+        "esp": 1.0,
+        "margem pneumonias": 10.521486666666668,
+        "sens": 0.9115523465703971
+      },
+      {
+        "variante": "combinada",
+        "modelo": "EfficientNet-B0 (3 sementes)",
+        "margem normais": -1.1251633333333333,
+        "esp": 0.5595854922279793,
+        "margem pneumonias": 19.014321666666667,
+        "sens": 0.9963898916967509
+      },
+      {
+        "variante": "combinada",
+        "modelo": "DenseNet-121 (3 sementes)",
+        "margem normais": -0.7703433333333333,
+        "esp": 0.538860103626943,
+        "margem pneumonias": 17.720053333333333,
+        "sens": 0.9945848375451264
+      },
+      {
+        "variante": "combinada",
+        "modelo": "ResNet-50 (3 sementes)",
+        "margem normais": -2.447266666666667,
+        "esp": 0.616580310880829,
+        "margem pneumonias": 22.86718666666667,
+        "sens": 0.9963898916967509
+      }
+    ]
+  },
+  "sem_duplicatas": [
+    {
+      "modelo": "EfficientNet-B0 (3 sementes)",
+      "auc": 0.9735785317180667,
+      "sensitivity": 0.9922480620155039,
+      "specificity": 0.7142857142857143,
+      "accuracy": 0.8883495145631068
+    },
+    {
+      "modelo": "DenseNet-121 (3 sementes)",
+      "auc": 0.9754130451804871,
+      "sensitivity": 0.9948320413436692,
+      "specificity": 0.7142857142857143,
+      "accuracy": 0.889967637540453
+    },
+    {
+      "modelo": "ResNet-50 (3 sementes)",
+      "auc": 0.9818785865297494,
+      "sensitivity": 0.9974160206718347,
+      "specificity": 0.7272727272727273,
+      "accuracy": 0.8964401294498382
+    }
+  ],
+  "subtipo": [
+    {
+      "subtype": "bacteria",
+      "n": 242.0,
+      "EfficientNet-B0 (3 sementes)": 0.9958677685950413,
+      "DenseNet-121 (3 sementes)": 0.9917355371900827,
+      "ResNet-50 (3 sementes)": 0.9958677685950413
+    },
+    {
+      "subtype": "virus",
+      "n": 148.0,
+      "EfficientNet-B0 (3 sementes)": 0.9864864864864865,
+      "DenseNet-121 (3 sementes)": 1.0,
+      "ResNet-50 (3 sementes)": 1.0
+    }
+  ],
+  "desacordo_sementes": [
+    {
+      "rede": "EfficientNet-B0",
+      "imagens com desacordo": 34,
+      "% do teste": 5.448717948717949,
+      "erro com desacordo": 0.47058823529411764,
+      "erro com acordo": 0.09152542372881356,
+      "% dos erros que têm desacordo": 22.857142857142858,
+      "normais entre os desacordos": 30
+    },
+    {
+      "rede": "DenseNet-121",
+      "imagens com desacordo": 38,
+      "% do teste": 6.089743589743589,
+      "erro com desacordo": 0.5526315789473685,
+      "erro com acordo": 0.08020477815699659,
+      "% dos erros que têm desacordo": 30.88235294117647,
+      "normais entre os desacordos": 36
+    },
+    {
+      "rede": "ResNet-50",
+      "imagens com desacordo": 51,
+      "% do teste": 8.173076923076923,
+      "erro com desacordo": 0.5098039215686274,
+      "erro com acordo": 0.06631762652705062,
+      "% dos erros que têm desacordo": 40.625,
+      "normais entre os desacordos": 48
+    }
+  ],
+  "literatura": [
+    {
+      "trabalho": "Kermany et al. 2018",
+      "teste": "oficial (624)",
+      "acurácia": 0.928,
+      "sens": 0.932,
+      "esp": 0.901,
+      "AUC": 0.968,
+      "protocolo": "modelo escolhido pelo teste (p. 13)",
+      "fonte": "p. 7"
+    },
+    {
+      "trabalho": "Salehi et al. 2021 (DenseNet-121)",
+      "teste": "80/20 por imagem",
+      "acurácia": 0.868,
+      "sens": NaN,
+      "esp": NaN,
+      "AUC": 0.86,
+      "protocolo": "SMOTE/augmentation antes da divisão; mesmo paciente nos dois lados (p. 3, 6)",
+      "fonte": "p. 1 (sens > 0,91)"
+    },
+    {
+      "trabalho": "Kundu et al. 2021 (ensemble)",
+      "teste": "CV 5-fold por imagem",
+      "acurácia": 0.9881,
+      "sens": 0.988,
+      "esp": NaN,
+      "AUC": NaN,
+      "protocolo": "divisão por imagem; sem validação separada (p. 13–15)",
+      "fonte": "p. 1"
+    },
+    {
+      "trabalho": "Sebastian et al. 2025 (ResNet-50 padrão)",
+      "teste": "15% por imagem (878)",
+      "acurácia": 0.859,
+      "sens": 0.982,
+      "esp": 0.654,
+      "AUC": 0.949,
+      "protocolo": "redivisão por imagem (p. 6–7)",
+      "fonte": "Tab. 6, p. 14"
+    },
+    {
+      "trabalho": "Sebastian et al. 2025 (melhor variante)",
+      "teste": "15% por imagem (878)",
+      "acurácia": 0.9608,
+      "sens": 0.9595,
+      "esp": 0.9496,
+      "AUC": 0.985,
+      "protocolo": "redivisão por imagem (p. 6–7)",
+      "fonte": "Tab. 6, p. 14"
+    },
+    {
+      "trabalho": "Buriboev et al. 2025 (CLAHE)",
+      "teste": "redivisão (1.066)",
+      "acurácia": 0.987,
+      "sens": 0.986,
+      "esp": NaN,
+      "AUC": NaN,
+      "protocolo": "divisões inconsistentes (p. 4, 20)",
+      "fonte": "p. 1, 15"
+    },
+    {
+      "trabalho": "Este trabalho (EfficientNet-B0, 3 sementes)",
+      "teste": "oficial (624), intocado",
+      "acurácia": 0.8878205128205128,
+      "sens": 0.9923076923076923,
+      "esp": 0.7136752136752137,
+      "AUC": 0.9739864124479509,
+      "protocolo": "divisão por paciente; tudo escolhido na validação; avaliação única pré-registrada",
+      "fonte": "esta etapa"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D5.22",
+      "decisão": "Resultado principal (pré-registrado): EfficientNet-B0, ensemble de 3 sementes, limiar 0 — AUC 0,974 (0,960–0,985), sens 0,992, esp 0,714 (0,651–0,766), acurácia 0,888",
+      "justificativa": "Metas de AUC e sensibilidade atingidas; especificidade e acurácia não. Relatado como está; nada foi ajustado depois do teste (Kuhn & Johnson 2013, p. 425)"
+    },
+    {
+      "id": "D5.23",
+      "decisão": "Arquitetura de referência mantida (EfficientNet-B0), embora a ResNet-50 tenha AUC maior no teste",
+      "justificativa": "Δ 0,008 (IC por paciente 0,003–0,014; DeLong-Holm p = 0,014), mas as decisões no limiar 0 não diferem (McNemar-Holm p ≥ 0,79); trocar agora seria escolher pelo teste. Reavaliação legítima só com dado novo (RSNA, 5.6). T27 reforçada"
+    },
+    {
+      "id": "D5.24",
+      "decisão": "Causa principal da queda de especificidade: atalho geométrico (proporção da imagem original codificada no redimensionamento para o quadrado); a compressão foi neutralizada pelo cache",
+      "justificativa": "Intervenções na validação: JPEG 75 e resolução sem efeito; recorte de proporção derruba a especificidade de 0,99 para 0,55–0,61 nas 3 redes, com o controle de faixas em 0,79–0,89. No teste, especificidade de 0,92 / 0,79 / 0,42 por tercil de proporção das normais. Nova ameaça T29"
+    },
+    {
+      "id": "D5.25",
+      "decisão": "Proposta para o gate: etapa 5.4b de remediação (augmentation que varia a proporção no treino), com critério de aceitação sem o teste",
+      "justificativa": "Critério: invariância às intervenções de proporção na validação e desempenho no RSNA; a releitura do teste do Kermany fica rotulada como não independente. Precisa vir antes do Grad-CAM (5.5) e do RSNA (5.6), que devem usar o modelo final"
+    },
+    {
+      "id": "D5.26",
+      "decisão": "Temperatura mantida na interface, com aviso de que a probabilidade é calibrada para a população de validação",
+      "justificativa": "Melhora a log-loss na validação e no teste (0,69 → 0,48), mas o ECE do teste continua em 0,105: probabilidade média de 0,73 × prevalência de 0,625; a calibração não se transfere sob mudança de distribuição"
+    },
+    {
+      "id": "D5.27",
+      "decisão": "Ferramenta com o ensemble de 3 sementes; desacordo entre elas exibido como aviso de incerteza",
+      "justificativa": "Com desacordo, erro de 47%; com acordo, de 9% (EfficientNet-B0). Remove a loteria da semente na especificidade (0,67–0,76 entre sementes); custo de 12 M parâmetros, menos que uma ResNet-50"
+    },
+    {
+      "id": "D5.28",
+      "decisão": "Correção de citação: em Sebastian et al. 2025 (Tab. 6, p. 14), os 65,4% de especificidade são da ResNet-50 padrão COM tratamento do desbalanceamento",
+      "justificativa": "Estava citado como 'sem tratamento' em data.py, no notebook 07 e nas notas; corrigido nos três"
+    }
+  ],
+  "checks": [
+    {
+      "name": "protocolo congelado antes da leitura do teste (horários e hashes conferem)",
+      "ok": true
+    },
+    {
+      "name": "temperaturas e limiares recalculados da validação = congelados; protocolo = o do código",
+      "ok": true
+    },
+    {
+      "name": "624 imagens, 426 grupos de paciente, margens dos 9 modelos",
+      "ok": true
+    },
+    {
+      "name": "IC por bootstrap de pacientes contém a estimativa pontual (3 ensembles, todas as métricas)",
+      "ok": true
+    },
+    {
+      "name": "Holm aplicado às 3 comparações (p ajustado ≥ p bruto)",
+      "ok": true
+    },
+    {
+      "name": "a temperatura não muda a AUC nem as decisões no limiar 0",
+      "ok": true
+    },
+    {
+      "name": "a intervenção 'original' reproduz as margens de validação dos 9 modelos (≤ 1e-3)",
+      "ok": true
+    },
+    {
+      "name": "teste sem duplicatas com 618 imagens",
+      "ok": true
+    },
+    {
+      "name": "sensibilidade por subtipo cobre as 390 pneumonias (bactéria + vírus)",
+      "ok": true
+    },
+    {
+      "name": "4 figuras salvas",
+      "ok": true
+    }
+  ]
+}
