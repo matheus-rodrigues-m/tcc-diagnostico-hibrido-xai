@@ -538,6 +538,35 @@ Notebook `05_tab_xai_shap.ipynb`; código em `src/tcc_diag/tabular/explain.py`; 
 - **Correção de páginas do plano original:** Carriero 2025 → p. 2–3 (não p. 6); Cinà 2022 → p. 7 (não p. 5).
 - **Detalhe técnico:** a CatBoost exige rótulos nos `Pool`s mesmo para o SHAP interventional, mas eles não entram no cálculo (verificado: rótulos diferentes dão valores idênticos; teste automático).
 
+### 2.18 Concordância das explicações entre os seis modelos (Etapa 3.2)
+Notebook `05b_tab_xai_shap_modelos.ipynb`; resumo em `reports/metrics/05b_shap_modelos_resumo.json`; tabela `reports/tables/05b_shap_importancia_modelos.csv`.
+- **Desenho:**
+  - Os 6 modelos são explicados na mesma escala (log-odds, sem recalibração) e com o mesmo conjunto de referência (100 pacientes).
+  - Hiperparâmetros: as medianas dos folds.
+  - Métodos: LR exato, XGBoost/LightGBM/CatBoost com TreeSHAP *interventional*, SVM e RF por permutação.
+  - A soma das contribuições fecha em < 10⁻⁶ em todos (XGBoost em float32: 2 × 10⁻⁶).
+- **Concordância global:**
+  - W de Kendall = 0,92; ρ entre pares de 0,84 a 0,98.
+  - **`ca`, `thal` e `cp` formam o top-3 em 5 dos 6 modelos** e respondem por 45–63% da importância.
+  - As famílias se agrupam: LR × SVM com ρ = 0,98 (a SVM com γ pequeno é quase linear); XGBoost × LightGBM com ρ = 0,98.
+- **Achado — a importância depende da codificação (RF):**
+  - Na RF, `ca` cai para 4º (10% da importância, contra ~20%) e `slope` sobe.
+  - Hipótese plausível: com `mtry` = 1, cada divisão sorteia **uma** das 22 colunas do one-hot. Variáveis com mais dummies (`cp` 4, `thal`/`slope`/`restecg` 3) são sorteadas mais vezes que as de uma coluna (`ca`, `oldpeak`, `thalach`), que de fato perdem peso.
+  - Mensagem: a importância de um modelo reflete escolhas de codificação e de hiperparâmetros, não só os dados.
+- **Concordância local (por paciente, contra a LR):**
+  - SVM quase idêntica: Jaccard do top-3 de 0,91; mesmo top-1 em 91% dos pacientes.
+  - Boostings: Jaccard de 0,70–0,74; top-3 idêntico em 43–49% dos pacientes; mesmo top-1 em 63–73%.
+  - RF: Jaccard de 0,49; mesmo top-1 em 38%.
+  - O ρ mediano entre os vetores de contribuição fica em 0,90–0,92 em todos: o padrão é parecido, mas a **ordem** das 2–3 principais varia.
+- **Direção:** em `ca`, `thal`, `cp`, `exang` e `slope`, o sinal concorda com a LR em 93–100% dos pacientes, em todos os modelos. As menores concordâncias são `oldpeak` (90%) e FC máxima (85%) no XGBoost (degraus das árvores perto da média).
+- **Mensagem para o artigo/Discussão:**
+  - Modelos igualmente precisos concordam sobre **quais** variáveis importam e **em que direção** (robusto), mas discordam sobre **quanto** e sobre a **ordem fina**, sobretudo paciente a paciente.
+  - Uma explicação é fiel ao modelo que a produz, não "a verdade sobre o paciente". Ligação com o efeito Rashomon (Breiman 2001b, externo).
+  - **Decisão de interface (D3.8):** mostrar as 3 maiores contribuições com valor e sinal, sem eleger um único "fator principal".
+- **Detalhe técnico (reprodutibilidade):**
+  - O TreeSHAP *interventional* do `shap` 0.54 não fecha a soma na RF do scikit-learn 1.9: o erro cresce quando há menos árvores (6 × 10⁻³ com 10 árvores), o que aponta para uma incompatibilidade no formato dos valores das folhas.
+  - O método de permutação fecha a soma exatamente e reproduz o SHAP exato na LR (diferença de 10⁻¹⁵; teste automático).
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -588,7 +617,7 @@ Notebook `05_tab_xai_shap.ipynb`; código em `src/tcc_diag/tabular/explain.py`; 
 **Faixa honesta no Cleveland-303:** ~77–87% de acurácia (Detrano 1989: 77–81% externo; Ahmadian 2025: 86,2% em CV).
 
 ### 4.3 Referências a incluir que não estão na pasta `explore/`
-- **Visão / XAI:** Selvaraju 2017 (Grad-CAM); Adebayo 2018 (sanity checks); Guo 2017 (temperature scaling).
+- **Visão / XAI:** Breiman 2001b (*Statistical Modeling: The Two Cultures*, efeito Rashomon); Selvaraju 2017 (Grad-CAM); Adebayo 2018 (sanity checks); Guo 2017 (temperature scaling).
 - **Estatística e validação:** Hastie, Tibshirani & Friedman 2009 (ESL, §7.2–7.3, viés-variância); Peduzzi et al. 1996 e Riley et al. 2020 (eventos por variável / tamanho amostral); Hawkins et al. 2003 (holdout × CV); DeLong 1988; Sun & Xu 2014 (DeLong rápido); Nadeau & Bengio 2003; Bouckaert & Frank 2004; Corani & Benavoli 2015; Benavoli et al. 2017 (JMLR, testes bayesianos/ROPE); Holm 1979; Demšar 2006; Varma & Simon 2006; Cawley & Talbot 2010; Yeo & Johnson 2000; Akiba et al. 2019 (Optuna); Bergstra et al. 2011 (TPE).
 - **Diretrizes e interação humano-IA:** Collins 2024 (TRIPOD+AI); CLAIM 2024; Amershi 2019 (Human-AI guidelines).
 
@@ -609,6 +638,7 @@ Notebook `05_tab_xai_shap.ipynb`; código em `src/tcc_diag/tabular/explain.py`; 
 - [x] Figuras da EDA (300 dpi) → `reports/figures/01_*.png`; candidatas ao artigo: `01_categoricas_prevalencia` e `01_associacao_univariada`
 - [x] **Figura central (parte tabular pronta):** "protocolo da literatura × protocolo correto" → `reports/figures/04b_vazamento_protocolos.png` (etapa 2.6); a parte de imagens vem da etapa 5.7
 - [x] **Candidatas ao artigo:** importância SHAP LR × CatBoost (`05_shap_importancia.png`); beeswarm da LR recalibrada (`05_shap_beeswarm_lr.png`); estabilidade entre folds (`05_shap_estabilidade.png`); interações e dependência (`05_shap_interacoes_dependencia.png`): suplementar
+- [x] **Candidatas ao artigo:** concordância global entre os 6 modelos (`05b_shap_concordancia_global.png`) e local por paciente (`05b_shap_concordancia_local.png`)
 - [x] Sentinela de rótulos embaralhados (`02_rotulos_embaralhados.png`) e controle positivo (`02_controle_positivo_selecao.png`): suplementar ou Métodos
 - [ ] Figura/tabela: prevalência por incidência AP/PA no RSNA (confundidor)
 - [ ] Tabela comparativa com a literatura, com coluna "protocolo de validação"
@@ -639,3 +669,4 @@ Notebook `05_tab_xai_shap.ipynb`; código em `src/tcc_diag/tabular/explain.py`; 
 | 2.5b | 2026-11-28 | Modelo reduzido sem `ca`/`thal` (`slope` mantido): AUC 0,877, calibrado, 6% dos doentes em baixo risco contra 20% da imputação; `ca` + `thal` valem +0,035 de AUC; regra da interface (§2.15; contribuição 10) |
 | 2.6 | 2026-11-28 | Replicação do vazamento: duplicatas +17–19 p.p. (RF/XGBoost), split único de 0,67 a 0,95, SMOTE +1,5–2,5, seleção +1,0–1,7, não aninhada +0,003–0,010 de AUC; todos favorecem os modelos flexíveis; `heart.csv` do Kaggle = Cleveland duplicado com alvo invertido (§2.16) |
 | 3.1 | 2026-11-28 | SHAP exato (erro ~1e-15) da LR recalibrada e da CatBoost; top-3 `ca`/`thal`/`cp` = literatura; estável (ρ 0,91–0,92); interações = 11,7%; sexo inclui o termo de recalibração; idade como exemplo de não causalidade (§2.17) |
+| 3.2 | 2026-11-29 | Concordância: global alta (W 0,92; top-3 `ca`/`thal`/`cp` em 5 de 6), local moderada (top-1 igual em 63–73% nos boostings), direções robustas; RF afetada pela codificação one-hot com `mtry` = 1 (§2.18) |

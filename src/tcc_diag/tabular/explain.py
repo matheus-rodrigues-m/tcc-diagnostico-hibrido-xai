@@ -140,3 +140,75 @@ def rank_stability(importances: pd.DataFrame) -> dict[str, float]:
     W = 12 * S / (m**2 * (n**3 - n))
     return {"rho_median": float(np.median(rhos)), "rho_min": float(np.min(rhos)),
             "rho_p5": float(np.percentile(rhos, 5)), "kendall_w": float(W)}  # fmt: skip
+
+
+# ---------------------------------------------------------------- etapa 3.2: demais modelos
+
+
+def logit_of(pipeline):
+    """f(X) = logit da probabilidade prevista (escala comum de log-odds para qualquer modelo)."""
+
+    def f(A):
+        X = A if isinstance(A, pd.DataFrame) else pd.DataFrame(A, columns=FEATURES)
+        p = np.clip(pipeline.predict_proba(X[FEATURES])[:, 1], 1e-12, 1 - 1e-12)
+        return np.log(p / (1 - p))
+
+    return f
+
+
+def permutation_shap(pipeline, X: pd.DataFrame, background: pd.DataFrame, *, seed: int = 0,
+                     max_evals: int = 2 * 13 * 10 + 1):  # fmt: skip
+    """SHAP *interventional* agnóstico pelo método de permutação (Molnar, `shap.qmd` l. 251–282).
+
+    Usado na SVM (sem algoritmo exato) e na RF (o TreeSHAP interventional do `shap` 0.54 erra a
+    soma com o scikit-learn 1.9; ver notebook 05b). A acurácia local é exata por construção, e
+    para modelos aditivos o resultado é o Shapley exato (verificado na LR).
+
+    Returns:
+        (phi: DataFrame n × 13 variáveis originais, base: ndarray n, margin: ndarray n).
+    """
+    import shap
+
+    f = logit_of(pipeline)
+    masker = shap.maskers.Independent(background[FEATURES], max_samples=len(background))
+    ex = shap.PermutationExplainer(lambda A: f(A), masker, seed=seed)
+    sv = ex(X[FEATURES], max_evals=max_evals, silent=True)
+    phi = pd.DataFrame(sv.values, columns=FEATURES, index=X.index)
+    return phi, np.asarray(sv.base_values, float), f(X)
+
+
+def tree_shap(pipeline, X: pd.DataFrame, background: pd.DataFrame):
+    """TreeSHAP *interventional* (XGBoost, LightGBM) na margem, sobre as colunas pré-processadas.
+
+    O XGBoost armazena valores em float32: a soma tem erro ~1e-6 (aritmética da biblioteca).
+    """
+    import shap
+
+    prep, model = pipeline.named_steps["prep"], pipeline.named_steps["model"]
+    Z, Zb = prep.transform(X), prep.transform(background)
+    te = shap.TreeExplainer(model, data=Zb, feature_perturbation="interventional",
+                            model_output="raw")  # fmt: skip
+    sv = te(Z, check_additivity=False)
+    name = type(model).__name__
+    margin = (model.predict(Z, output_margin=True) if name == "XGBClassifier"
+              else model.predict(Z, raw_score=True))  # fmt: skip
+    phi = pd.DataFrame(sv.values, columns=Z.columns, index=X.index)
+    return phi, float(np.ravel(sv.base_values)[0]), np.asarray(margin, float)
+
+
+def additivity_error_vec(phi: pd.DataFrame, base, margin) -> float:
+    """Como `additivity_error`, mas aceita um valor base por paciente."""
+    return float(np.abs(phi.to_numpy().sum(axis=1) + np.asarray(base) - np.asarray(margin)).max())
+
+
+def topk_agreement(phi_a: pd.DataFrame, phi_b: pd.DataFrame, k: int = 3) -> pd.DataFrame:
+    """Concordância LOCAL entre dois modelos, por paciente: Jaccard do top-k (|φ|), mesmo top-1 e
+    ρ de Spearman entre os vetores de contribuição (com sinal)."""
+    A, B = phi_a[FEATURES].to_numpy(), phi_b[FEATURES].to_numpy()
+    rows = []
+    for a, b in zip(A, B, strict=True):
+        ta, tb = set(np.argsort(-np.abs(a))[:k]), set(np.argsort(-np.abs(b))[:k])
+        rows.append({"jaccard_topk": len(ta & tb) / len(ta | tb),
+                     "same_top1": int(np.argmax(np.abs(a)) == np.argmax(np.abs(b))),
+                     "spearman": stats.spearmanr(a, b).statistic})  # fmt: skip
+    return pd.DataFrame(rows, index=phi_a.index)

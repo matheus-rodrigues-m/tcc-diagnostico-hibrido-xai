@@ -1,0 +1,355 @@
+{
+  "etapa": "3.2",
+  "notebook": "05b_tab_xai_shap_modelos.ipynb",
+  "background_n": 100,
+  "params": {
+    "lr": {
+      "C": 0.16589342511571634,
+      "penalty": "l2",
+      "yeo_johnson": false
+    },
+    "svm": {
+      "C": 11.275835049404545,
+      "gamma": 0.0014695358644195137,
+      "yeo_johnson": false
+    },
+    "rf": {
+      "max_features": 1,
+      "min_samples_leaf": 10
+    },
+    "xgb": {
+      "colsample_bytree": 0.6152925804624088,
+      "learning_rate": 0.021276726691243072,
+      "max_depth": 2,
+      "min_child_weight": 5.079963143575389,
+      "n_estimators": 258,
+      "reg_lambda": 0.0569941320034202,
+      "subsample": 0.7286537392193453
+    },
+    "lgbm": {
+      "colsample_bytree": 0.6327781604418332,
+      "learning_rate": 0.018597173925661112,
+      "min_child_samples": 28,
+      "n_estimators": 260,
+      "num_leaves": 10,
+      "reg_lambda": 0.13894284029056408,
+      "subsample": 0.6152040432073995
+    },
+    "cat": {
+      "depth": 2,
+      "iterations": 344,
+      "l2_leaf_reg": 3.481699921022326,
+      "learning_rate": 0.010031526330088785
+    }
+  },
+  "aditividade": {
+    "LR": 1.3322676295501878e-15,
+    "SVM-RBF": 1.1546319456101628e-14,
+    "RF": 3.3306690738754696e-15,
+    "XGBoost": 2.045383558968439e-06,
+    "LightGBM": 3.2231403324090024e-08,
+    "CatBoost": 3.1086244689504383e-15
+  },
+  "global": {
+    "rho_min": 0.8351648351648352,
+    "rho_median": 0.9120879120879121,
+    "kendall_w": 0.9157509157509157,
+    "top3": {
+      "LR": [
+        "ca",
+        "thal",
+        "cp"
+      ],
+      "SVM-RBF": [
+        "ca",
+        "thal",
+        "cp"
+      ],
+      "RF": [
+        "thal",
+        "cp",
+        "slope"
+      ],
+      "XGBoost": [
+        "ca",
+        "cp",
+        "thal"
+      ],
+      "LightGBM": [
+        "ca",
+        "cp",
+        "thal"
+      ],
+      "CatBoost": [
+        "ca",
+        "thal",
+        "cp"
+      ]
+    },
+    "share": {
+      "lr": {
+        "ca": 0.1947,
+        "thal": 0.1483,
+        "cp": 0.1435,
+        "slope": 0.0805,
+        "oldpeak": 0.0846,
+        "thalach": 0.0811,
+        "exang": 0.0565,
+        "sex": 0.061,
+        "restecg": 0.0479,
+        "chol": 0.0241,
+        "age": 0.017,
+        "trestbps": 0.05,
+        "fbs": 0.0109
+      },
+      "svm": {
+        "ca": 0.1979,
+        "thal": 0.1602,
+        "cp": 0.1493,
+        "slope": 0.0712,
+        "oldpeak": 0.0852,
+        "thalach": 0.0816,
+        "exang": 0.0674,
+        "sex": 0.0626,
+        "restecg": 0.0426,
+        "chol": 0.0031,
+        "age": 0.0266,
+        "trestbps": 0.0441,
+        "fbs": 0.0083
+      },
+      "rf": {
+        "ca": 0.1036,
+        "thal": 0.1871,
+        "cp": 0.1595,
+        "slope": 0.1155,
+        "oldpeak": 0.0695,
+        "thalach": 0.0727,
+        "exang": 0.0705,
+        "sex": 0.0599,
+        "restecg": 0.0564,
+        "chol": 0.0356,
+        "age": 0.0473,
+        "trestbps": 0.0183,
+        "fbs": 0.0041
+      },
+      "xgb": {
+        "ca": 0.2013,
+        "thal": 0.1582,
+        "cp": 0.178,
+        "slope": 0.0782,
+        "oldpeak": 0.0854,
+        "thalach": 0.0491,
+        "exang": 0.0555,
+        "sex": 0.068,
+        "restecg": 0.027,
+        "chol": 0.05,
+        "age": 0.0329,
+        "trestbps": 0.0165,
+        "fbs": 0.0
+      },
+      "lgbm": {
+        "ca": 0.1926,
+        "thal": 0.1651,
+        "cp": 0.1676,
+        "slope": 0.0666,
+        "oldpeak": 0.0884,
+        "thalach": 0.0611,
+        "exang": 0.0501,
+        "sex": 0.0641,
+        "restecg": 0.0338,
+        "chol": 0.0589,
+        "age": 0.0408,
+        "trestbps": 0.0111,
+        "fbs": 0.0
+      },
+      "cat": {
+        "ca": 0.2209,
+        "thal": 0.2076,
+        "cp": 0.2022,
+        "slope": 0.0959,
+        "oldpeak": 0.0741,
+        "thalach": 0.0314,
+        "exang": 0.061,
+        "sex": 0.0389,
+        "restecg": 0.0271,
+        "chol": 0.013,
+        "age": 0.0192,
+        "trestbps": 0.0084,
+        "fbs": 0.0004
+      }
+    }
+  },
+  "local_vs_lr": {
+    "SVM-RBF": {
+      "Jaccard top-3 (média)": 0.9059,
+      "% pacientes com top-3 idêntico": 81.1881,
+      "% mesmo top-1": 91.4191,
+      "ρ mediano dos vetores SHAP": 0.989
+    },
+    "RF": {
+      "Jaccard top-3 (média)": 0.4861,
+      "% pacientes com top-3 idêntico": 12.8713,
+      "% mesmo top-1": 37.6238,
+      "ρ mediano dos vetores SHAP": 0.9066
+    },
+    "XGBoost": {
+      "Jaccard top-3 (média)": 0.7069,
+      "% pacientes com top-3 idêntico": 44.5545,
+      "% mesmo top-1": 70.9571,
+      "ρ mediano dos vetores SHAP": 0.9011
+    },
+    "LightGBM": {
+      "Jaccard top-3 (média)": 0.698,
+      "% pacientes com top-3 idêntico": 42.5743,
+      "% mesmo top-1": 72.6073,
+      "ρ mediano dos vetores SHAP": 0.9066
+    },
+    "CatBoost": {
+      "Jaccard top-3 (média)": 0.736,
+      "% pacientes com top-3 idêntico": 49.1749,
+      "% mesmo top-1": 63.3663,
+      "ρ mediano dos vetores SHAP": 0.9176
+    }
+  },
+  "jaccard_pares": {
+    "LR": {
+      "LR": 1.0,
+      "SVM-RBF": 0.9059,
+      "RF": 0.4861,
+      "XGBoost": 0.7069,
+      "LightGBM": 0.698,
+      "CatBoost": 0.736
+    },
+    "SVM-RBF": {
+      "LR": 0.9059,
+      "SVM-RBF": 1.0,
+      "RF": 0.5254,
+      "XGBoost": 0.77,
+      "LightGBM": 0.7551,
+      "CatBoost": 0.8079
+    },
+    "RF": {
+      "LR": 0.4861,
+      "SVM-RBF": 0.5254,
+      "RF": 1.0,
+      "XGBoost": 0.5855,
+      "LightGBM": 0.5792,
+      "CatBoost": 0.5871
+    },
+    "XGBoost": {
+      "LR": 0.7069,
+      "SVM-RBF": 0.77,
+      "RF": 0.5855,
+      "XGBoost": 1.0,
+      "LightGBM": 0.934,
+      "CatBoost": 0.9125
+    },
+    "LightGBM": {
+      "LR": 0.698,
+      "SVM-RBF": 0.7551,
+      "RF": 0.5792,
+      "XGBoost": 0.934,
+      "LightGBM": 1.0,
+      "CatBoost": 0.9026
+    },
+    "CatBoost": {
+      "LR": 0.736,
+      "SVM-RBF": 0.8079,
+      "RF": 0.5871,
+      "XGBoost": 0.9125,
+      "LightGBM": 0.9026,
+      "CatBoost": 1.0
+    }
+  },
+  "direcao_vs_lr_pct": {
+    "SVM-RBF": {
+      "ca": 100.0,
+      "thal": 100.0,
+      "cp": 100.0,
+      "slope": 100.0,
+      "oldpeak": 100.0,
+      "thalach": 100.0,
+      "exang": 100.0
+    },
+    "RF": {
+      "ca": 100.0,
+      "thal": 100.0,
+      "cp": 100.0,
+      "slope": 99.65,
+      "oldpeak": 99.26,
+      "thalach": 100.0,
+      "exang": 100.0
+    },
+    "XGBoost": {
+      "ca": 100.0,
+      "thal": 100.0,
+      "cp": 100.0,
+      "slope": 100.0,
+      "oldpeak": 90.37,
+      "thalach": 85.42,
+      "exang": 100.0
+    },
+    "LightGBM": {
+      "ca": 100.0,
+      "thal": 100.0,
+      "cp": 100.0,
+      "slope": 100.0,
+      "oldpeak": 92.67,
+      "thalach": 96.52,
+      "exang": 100.0
+    },
+    "CatBoost": {
+      "ca": 100.0,
+      "thal": 99.34,
+      "cp": 100.0,
+      "slope": 93.07,
+      "oldpeak": 99.63,
+      "thalach": 100.0,
+      "exang": 100.0
+    }
+  },
+  "decisions": [
+    {
+      "id": "D3.5",
+      "decisao": "Comparação entre modelos na mesma escala (log-odds sem recalibração), mesmo conjunto de referência (100 pacientes) e hiperparâmetros medianos dos folds",
+      "fonte": "comparabilidade"
+    },
+    {
+      "id": "D3.6",
+      "decisao": "RF e SVM explicados pelo método de permutação (soma exata; Shapley interventional estimado); TreeSHAP interventional do shap 0.54 descartado na RF por erro sistemático de soma com o scikit-learn 1.9",
+      "fonte": "Molnar shap.qmd l.251–282; diagnóstico §0"
+    },
+    {
+      "id": "D3.7",
+      "decisao": "XGBoost: tolerância de aditividade 1e-5 (float32 interno); demais modelos 1e-6",
+      "fonte": "§0"
+    },
+    {
+      "id": "D3.8",
+      "decisao": "Interface mostra as 3 maiores contribuições com valor e sinal, sem eleger um único 'fator principal' (top-1 coincide entre modelos em só 63–73% dos pacientes)",
+      "fonte": "§2"
+    }
+  ],
+  "checks": [
+    {
+      "name": "aditividade dentro da tolerância nos 6 modelos",
+      "ok": true
+    },
+    {
+      "name": "top-3 = {ca, thal, cp} em pelo menos 5 dos 6 modelos",
+      "ok": true
+    },
+    {
+      "name": "concordância local calculada para os 5 modelos × LR",
+      "ok": true
+    },
+    {
+      "name": "direção concordante com a LR em ≥ 85% dos pacientes para ca, thal e cp (todos os modelos)",
+      "ok": true
+    },
+    {
+      "name": "2 figuras salvas",
+      "ok": true
+    }
+  ]
+}

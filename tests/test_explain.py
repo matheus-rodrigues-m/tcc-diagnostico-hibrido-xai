@@ -86,3 +86,50 @@ def test_notebook_05_results():
     assert all(c["ok"] for c in s["checks"])
     assert s["top3"]["LR"] == s["top3"]["CatBoost"] == ["ca", "thal", "cp"]
     assert all(v["rho_median"] >= 0.8 for v in s["estabilidade"].values())
+
+
+# ------------------------------------------------------------------ etapa 3.2
+
+
+def test_permutation_shap_matches_exact_linear_shap(xy):
+    """Na LR (aditiva), o método de permutação reproduz o Linear SHAP exato."""
+    X, y = xy
+    pipe = SPECS["lr"].build({"C": 0.2}).fit(X, y)
+    bg = X.sample(40, random_state=0)
+    phi_p, base_p, m_p = E.permutation_shap(pipe, X.head(15), bg)
+    phi_e, base_e, m_e = E.lr_shap(pipe, X.head(15), bg)
+    assert E.additivity_error_vec(phi_p, base_p, m_p) < 1e-10
+    np.testing.assert_allclose(phi_p.to_numpy(), E.group_by_feature(phi_e).to_numpy(), atol=1e-9)
+    np.testing.assert_allclose(m_p, m_e, atol=1e-9)
+
+
+@pytest.mark.parametrize(("name", "tol"), [("lgbm", 1e-6), ("xgb", 1e-5)])
+def test_tree_shap_additivity(xy, name, tol):
+    """XGBoost guarda valores em float32: tolerância de 1e-5 (aritmética da biblioteca)."""
+    X, y = xy
+    pipe = SPECS[name].build({"n_estimators": 60}).fit(X, y)
+    phi, base, margin = E.tree_shap(pipe, X, X.sample(50, random_state=0))
+    assert E.additivity_error(phi, base, margin) < tol
+
+
+def test_topk_agreement():
+    a = pd.DataFrame(np.tile(np.arange(13, dtype=float), (4, 1)), columns=FEATURES)
+    r = E.topk_agreement(a, a.copy(), k=3)
+    assert (r["jaccard_topk"] == 1).all() and (r["same_top1"] == 1).all()
+    assert np.allclose(r["spearman"], 1)
+    reversed_order = pd.DataFrame(a.to_numpy()[:, ::-1], columns=FEATURES)
+    r2 = E.topk_agreement(a, reversed_order, k=3)
+    assert (r2["jaccard_topk"] == 0).all()
+
+
+def test_notebook_05b_results():
+    import json
+
+    from tcc_diag.paths import METRICS_DIR
+
+    path = METRICS_DIR / "05b_shap_modelos_resumo.json"
+    if not path.is_file():
+        pytest.skip("execute o notebook 05b para gerar o resumo")
+    s = json.loads(path.read_text(encoding="utf-8"))
+    assert all(c["ok"] for c in s["checks"])
+    assert s["global"]["kendall_w"] > 0.85

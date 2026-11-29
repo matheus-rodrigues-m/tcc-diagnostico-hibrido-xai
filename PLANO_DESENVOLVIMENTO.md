@@ -14,7 +14,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 0 | Ambiente, ingestão e integridade dos dados | ✅ |
 | 1 | Dados tabulares: EDA, limpeza, pipelines anti-vazamento | ✅ |
 | 2 | Modelagem tabular: CV aninhada, comparação, calibração | ✅ |
-| 3 | XAI tabular: SHAP e LIME | 🟨 (3.1 aguardando gate) |
+| 3 | XAI tabular: SHAP e LIME | 🟨 (3.1 ✅; 3.2 aguardando gate) |
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ⬜ |
 | 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | ⬜ |
 | 6 | Consolidação em `src/` + pytest | ⬜ |
@@ -53,8 +53,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
   - (e) variabilidade do **split único** (faixa de acurácia entre 30 seeds: "split de sorte")
 
 ### Fase 3 — XAI tabular
-- [ ] 3.1 `05_tab_xai_shap.ipynb` + `src/tcc_diag/tabular/explain.py` — SHAP exato da LR campeã (saída recalibrada da ferramenta) e da CatBoost (TreeSHAP interventional), dummies agrupadas, interações, estabilidade entre 30 folds (teste: 8 asserts + `pytest tests/test_explain.py`) — 🟨 implementado e testado, aguardando gate
-- [ ] 3.2 SHAP para SVM/LR + concordância entre modelos
+- [x] 3.1 `05_tab_xai_shap.ipynb` + `src/tcc_diag/tabular/explain.py` — SHAP exato da LR campeã (saída recalibrada da ferramenta) e da CatBoost (TreeSHAP interventional), dummies agrupadas, interações, estabilidade entre 30 folds (teste: 8 asserts + `pytest tests/test_explain.py`) ✅
+- [ ] 3.2 `05b_tab_xai_shap_modelos.ipynb` — SHAP dos 6 modelos (mesma escala e referência; permutação na SVM/RF, TreeSHAP no XGBoost/LightGBM) + concordância global, local e de direção (teste: 5 asserts + `pytest tests/test_explain.py`) — 🟨 implementado e testado, aguardando gate
 - [ ] 3.3 Explicações locais (waterfall) VP/VN/FP/FN
 - [ ] 3.4 `06_tab_xai_lime_concordancia.ipynb` — LIME: kernel, 10 seeds, fidelidade, Kendall τ SHAP×LIME
 - [ ] 3.5 Interpretação clínica × literatura, ALE, ressalvas de não causalidade
@@ -132,7 +132,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 04c | `04c_tab_modelo_final.ipynb` | 2 | ✅ |
 | 04d | `04d_tab_modelo_reduzido.ipynb` | 2 | ✅ |
 | 04e | `04e_tab_vies_variancia.ipynb` | 2 | ✅ |
-| 05 | `05_tab_xai_shap.ipynb` | 3 | 🟨 |
+| 05 | `05_tab_xai_shap.ipynb` | 3 | ✅ |
+| 05b | `05b_tab_xai_shap_modelos.ipynb` | 3 | 🟨 |
 | 06 | `06_tab_xai_lime_concordancia.ipynb` | 3 | ⬜ |
 | 07 | `07_img_inspecao_datasets.ipynb` | 4 | ⬜ |
 | 08 | `08_img_preprocessamento_clahe_augmentation.ipynb` | 4 | ⬜ |
@@ -208,6 +209,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-28 | SHAP da LR na saída recalibrada (o número exibido), Linear SHAP exato; a contribuição do sexo inclui o termo de recalibração | Explica exatamente o que o usuário vê (reconstrução da probabilidade com erro de 2e-16) |
 | 2026-11-28 | CatBoost: TreeSHAP interventional com o treino como referência; path-dependent só para interações | Lundberg 2020 p.59; Molnar `shap.qmd` l.149–159 |
 | 2026-11-28 | Interpretar só o grupo do topo e as direções, não a ordem fina das intermediárias; SHAP = descrição do modelo, não causa | Estabilidade (ρ mín. 0,64–0,67); Carriero 2025 p.2–3; Cinà 2022 p.7 |
+| 2026-11-29 | SVM e RF explicados por permutação; TreeSHAP interventional do `shap` 0.54 descartado na RF | Erro sistemático de soma com o scikit-learn 1.9 (cresce com menos árvores); a permutação fecha a soma e reproduz o SHAP exato na LR |
+| 2026-11-29 | Interface mostra as 3 maiores contribuições (valor e sinal), sem eleger "o" fator principal | Top-1 coincide entre modelos em só 63–73% dos pacientes; o top-3 e as direções são robustos |
 | 2026-11-25 | Conversão obrigatória para tons de cinza | 283 RGB, todas em train/PNEUMONIA: atalho potencial |
 | 2026-11-25 | Arquivo vivo `NOTAS_ARTIGO.md` atualizado a cada etapa | Discente produzirá artigo após o TCC |
 | 2026-11-10 | `explore/`, `data/` e pesos de modelos fora do git | PDFs com direitos autorais; dados regeneráveis por script; arquivos grandes |
@@ -228,6 +231,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2.1 CV aninhada | 2026-11-28 | 22 asserts + testes OK; LR AUC 0,913; decisões D2.1–D2.7 aprovadas |
 | 2.5b Modelo reduzido | 2026-11-28 | 12 asserts + testes OK; reduzido sem `ca`/`thal`; regra da interface; decisões D2.29–D2.32 aprovadas |
 | 2.6 Vazamento | 2026-11-28 | 6 asserts + testes OK; figura central; Kaggle = Cleveland duplicado; decisões D2.33–D2.36 aprovadas |
+| 3.1 SHAP | 2026-11-29 | 8 asserts + testes OK; SHAP exato e estável; top-3 = literatura; decisões D3.1–D3.4 aprovadas |
 | 2.5c Viés-variância | 2026-11-28 | 8 asserts + testes OK; ótimo viés-variância confirmado; sem holdout fixo no tabular; Q&A em PERGUNTAS_E_RESPOSTAS.md |
 | 2.5 Modelo final | 2026-11-28 | 9 asserts + testes OK; artefato reprodutível + model card; decisões D2.24–D2.28 aprovadas (inclui a criação da 2.5b) |
 | 2.4 Calibração e limiar | 2026-11-28 | 13 asserts + testes OK; Platt + sexo; limiar 0,5 calibrado; zona equívoca; decisões D2.19–D2.23 aprovadas |
