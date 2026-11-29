@@ -754,6 +754,45 @@ Notebooks `07_img_inspecao_datasets`, `07b_img_divisoes`, `08_img_preprocessamen
 
 **Texto para Métodos (rascunho):** "As radiografias foram convertidas para tons de cinza, redimensionadas para 256×256 pixels por interpolação de área e armazenadas sem perdas; o realce de contraste (equalização global ou CLAHE com 8×8 regiões e *clip limit* de 1 a 3) foi aplicado na leitura. O conjunto de desenvolvimento do Kermany foi dividido por paciente (validação de 14%), mantendo intocado o teste oficial. O RSNA foi dividido em 60/10/30% estratificado por classe e incidência, e o ajuste fino usou um subconjunto em que cada incidência tem o mesmo número de imagens com e sem opacidade."
 
+### 2.23 Loop de treino e testes de sanidade (Etapa 5.1)
+Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`; testes `tests/test_vision_train.py` (15); resumo `reports/metrics/09_treino_loop_resumo.json`; tabelas `09_overfit_lote.csv`, `09_tempo_epoca.csv`; figura `09_overfit_lote.png`.
+
+- **Protocolo de treino** (texto para Métodos; todas as fontes estão em `explore/`, salvo indicação):
+
+  | item | valor | fonte |
+  |---|---|---|
+  | cabeça | Dropout 0,3 → Linear(d, 2), pesos e viés **zerados** | Ennab 2025, p. 5; Kolesnikov 2020 (BiT, externa) |
+  | estágio 1 | 3 épocas, backbone congelado (BatchNorm em modo de avaliação), taxa 1e-3 | Kermany 2018, p. 13; Ennab 2025, p. 4 |
+  | estágio 2 | rede inteira; AdamW, backbone 1e-4 e cabeça 1e-3; aquecimento de 1 época + cosseno até 0 no teto | Kundu 2021, Tab. 2 (p. 12) e p. 15; Sebastian 2025, p. 14 |
+  | regularização | *weight decay* 1e-4 (não em vieses/BN), dropout 0,3, augmentation (4.4), early stopping | He 2016, p. 4; Huang 2017, p. 5 |
+  | parada | AUC de validação (empate → perda de validação), paciência 7, teto 30; só no estágio 2; pesos da melhor época | Goodfellow 2016, §7.8, Alg. 7.1; Ennab 2025, p. 4 |
+  | lote, perda, precisão | 32; entropia cruzada com pesos de classe 1,94/0,67; AMP fp16 + `GradScaler`; cuDNN determinístico | Sebastian 2025, p. 14; etapas 0.6 e 4.4 |
+
+  - As páginas exatas do livro de Goodfellow, Bengio & Courville (2016) não foram conferidas: a pasta tem só os links. **Citar por seção** (§7.8 early stopping, Alg. 7.1; §11.5 "fit a tiny dataset") ou conferir na redação.
+- **Testes de sanidade (todos aprovados):**
+  1. **Perda inicial = ln 2** (0,6931) nas três redes, com p = 0,5 para toda imagem.
+  2. **Decorar um lote de 32 imagens:** a rede inteira chega a perda < 0,1 em 7–10 passos e a ~1e-5 ao fim, com acurácia de 100% também em modo de avaliação. Com o backbone congelado, leva 27–43 passos até perda ~0,02.
+  3. **Rótulos sorteados também são decorados** (9–15 passos). É a observação de Zhang et al. 2017 em miniatura: a capacidade excede o necessário, o risco é de **variância**, e acertar o treino não informa a generalização. Gancho para a seção de fundamentos (viés × variância).
+  4. **Execução curta do protocolo** (4 épocas): estágios e taxas corretos; checkpoint recarregado reproduz os logits salvos (2,5e-7); 3 passos pulados pelo `GradScaler`, só no descongelamento.
+  5. **Reprodutibilidade bit a bit na GPU:** mesma semente → perdas e todos os pesos idênticos (Δ = 0,0), mesmo com AMP e 4 processos de leitura. Outra semente → pesos diferem em até 0,027. **Vale uma frase de reprodutibilidade no artigo** (é uma garantia mais forte que a usual).
+- **Achado de engenharia (nota curta ou suplementar):** a inicialização "pequena" N(0; 0,01²) da cabeça **não** é neutra.
+  - A norma média das características que chegam à cabeça é ≈ 14 (ResNet-50), 18 (EfficientNet-B0) e 31 (DenseNet-121).
+  - Com esses pesos, as probabilidades iniciais variaram de 0,31 a 0,56; na EfficientNet-B0, todas ficaram abaixo de 0,5.
+  - Zerar a cabeça elimina a dependência da escala.
+- **BatchNorm com backbone congelado:** congelar só os pesos (`requires_grad=False`) deixa a média e a variância acumuladas da BN mudarem com as radiografias. No estágio 1 e no *linear probe*, o backbone fica em modo de avaliação; há teste automático. Detalhe que costuma faltar nos métodos de trabalhos de transfer learning.
+- **Primeiros números (execução curta de 4 épocas; não são resultados):**
+  - EfficientNet-B0: AUC de validação 0,997, sensibilidade 0,96 e especificidade 0,995 no limiar provisório.
+  - ResNet-50: 0,995; DenseNet-121: 0,997.
+  - A validação herda o atalho de compressão (T24), então esses números **não** estimam o teste. A diferença validação × teste é diagnóstico obrigatório na 5.4 (D4.14).
+- **Distância treino × validação** (subconjunto fixo de 1.000 imagens do treino, avaliado sem augmentation nem dropout a cada época): AUC 0,999 × 0,997 após 4 épocas. Fica registrada em todas as execuções (`trainsub_*` no histórico).
+- **Custo real:**
+  - em regime, 96–97% da velocidade do benchmark sintético (EfficientNet-B0 311, ResNet-50 190, DenseNet-121 172 img/s);
+  - estágio de cabeça 3–4× mais rápido;
+  - partida de 43–54 s por execução (criação de processos no Windows);
+  - **limite superior da 5.2 + 5.3: 4,7 h de GPU** (29 execuções, 30 épocas sempre).
+
+**Texto para Métodos (rascunho):** "As redes foram inicializadas com os pesos do ImageNet, com a camada de classificação substituída por *dropout* (0,3) e uma camada linear inicializada com zeros. O treino teve dois estágios: três épocas apenas da cabeça, com o extrator congelado (inclusive as estatísticas da normalização em lote), e depois a rede inteira, com AdamW (taxa de 10⁻⁴ no extrator e 10⁻³ na cabeça, *weight decay* de 10⁻⁴), aquecimento linear de uma época e decaimento em cosseno, lote de 32, precisão mista e entropia cruzada ponderada pelo inverso da frequência das classes. O treino foi interrompido quando a AUC de validação não melhorou por sete épocas (máximo de 30), mantendo-se os pesos da melhor época. O conjunto de teste não foi usado em nenhuma decisão de treino."
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -810,6 +849,7 @@ Notebooks `07_img_inspecao_datasets`, `07b_img_divisoes`, `08_img_preprocessamen
 
 ### 4.3 Referências a incluir que não estão na pasta `explore/`
 - **Tabular / XAI:** Diamond & Forrester 1979 (probabilidade pré-teste; NEJM 300:1350); Apley & Zhu 2020 (ALE); Ribeiro, Singh & Guestrin 2016 (LIME; está em `explore/`, arXiv 1602.04938); Kish 1965 (tamanho efetivo da amostra).
+- **Treino de redes (etapa 5.1):** Goodfellow, Bengio & Courville 2016 (*Deep Learning*, MIT Press; §7.8 early stopping, §11.5 depuração; a pasta tem só os links); Zhang et al. 2017 (*Understanding deep learning requires rethinking generalization*, ICLR; rótulos aleatórios); Kolesnikov et al. 2020 (BiT, ECCV; cabeça zerada); Loshchilov & Hutter 2019 (AdamW, ICLR); Micikevicius et al. 2018 (precisão mista, ICLR).
 - **Visão / XAI:** Breiman 2001b (*Statistical Modeling: The Two Cultures*, efeito Rashomon); Selvaraju 2017 (Grad-CAM); Adebayo 2018 (sanity checks); Guo 2017 (temperature scaling).
 - **Estatística e validação:** Hastie, Tibshirani & Friedman 2009 (ESL, §7.2–7.3, viés-variância); Peduzzi et al. 1996 e Riley et al. 2020 (eventos por variável / tamanho amostral); Hawkins et al. 2003 (holdout × CV); DeLong 1988; Sun & Xu 2014 (DeLong rápido); Nadeau & Bengio 2003; Bouckaert & Frank 2004; Corani & Benavoli 2015; Benavoli et al. 2017 (JMLR, testes bayesianos/ROPE); Holm 1979; Demšar 2006; Varma & Simon 2006; Cawley & Talbot 2010; Yeo & Johnson 2000; Akiba et al. 2019 (Optuna); Bergstra et al. 2011 (TPE).
 - **Diretrizes e interação humano-IA:** Collins 2024 (TRIPOD+AI); CLAIM 2024; Amershi 2019 (Human-AI guidelines).
@@ -839,6 +879,7 @@ Notebooks `07_img_inspecao_datasets`, `07b_img_divisoes`, `08_img_preprocessamen
 - [x] Figura/tabela: prevalência por incidência AP/PA no RSNA (confundidor): tabela em `07_img_inspecao_datasets` §5 e figura `07b_divisoes.png` (completo × equilibrado)
 - [x] **Candidatas ao artigo (Fase 4):** compressão por classe e parte (`07_kermany_compressao.png`), sonda de metadados (`07_sonda_metadados.csv`), atalho residual × domínio (`08_atalho_dominio.png`), divisões (`07b_divisoes.png`); suplementar: `07_kermany_geometria.png`, `07_amostras.png`, `07_rsna_caixas.png`, `08_contraste_modos.png`, `08b_augmentation.png`
 - [ ] Tabela comparativa com a literatura, com coluna "protocolo de validação"
+- [x] Teste de sanidade do loop: decorar 1 lote com rótulos reais, sorteados e backbone congelado (`09_overfit_lote.png`): suplementar ou seção de fundamentos
 - [ ] ROC/PR com IC; matrizes de confusão
 - [x] SHAP beeswarm + waterfall (etapas 3.1 e 3.3); estabilidade do LIME (etapa 3.4)
 - [ ] Grad-CAM: exemplos VP/FP/FN + IoU com as caixas do RSNA
@@ -874,3 +915,4 @@ Notebooks `07_img_inspecao_datasets`, `07b_img_divisoes`, `08_img_preprocessamen
 | 4.2 | 2026-11-29 | Divisão por paciente (validação 747; 0 sobreposição); a divisão por imagem vaza 56% do teste; RSNA 60/10/30 e subconjunto equilibrado por incidência (AUC 0,795 → 0,50) (§2.22) |
 | 4.3 | 2026-11-29 | Cache 256 px por área reprodutível; reduz a assinatura de compressão (0,985 → 0,667); recompressão inútil; HE aproxima os histogramas dos domínios; bug do OpenCV com caminho não-ASCII corrigido (§2.22) |
 | 4.4 | 2026-11-29 | DataLoader reprodutível, augmentation sem espelhamento, pesos 1,94/0,67, 4 workers (~700–950 img/s) (§2.22) |
+| 5.1 | 2026-11-29 | Loop em dois estágios; perda inicial = ln 2 (cabeça zerada; N(0; 0,01²) falhou pela norma das características); decora 1 lote, inclusive com rótulos sorteados; reprodutível bit a bit na GPU; ≤ 4,7 h para 5.2 + 5.3 (§2.23) |

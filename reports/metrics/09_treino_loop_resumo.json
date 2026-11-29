@@ -1,0 +1,484 @@
+{
+  "etapa": "5.1",
+  "notebook": "09_img_treino_loop.ipynb",
+  "config_base": {
+    "arch": "efficientnet_b0",
+    "contrast": "raw",
+    "seed": 42,
+    "batch_size": 32,
+    "head_epochs": 3,
+    "max_epochs": 30,
+    "finetune": true,
+    "lr_head": 0.001,
+    "lr_backbone": 0.0001,
+    "weight_decay": 0.0001,
+    "warmup_epochs": 1,
+    "patience": 7,
+    "min_delta": 0.0001,
+    "dropout": 0.3,
+    "class_weighted": true,
+    "amp": true,
+    "grad_clip": null,
+    "num_workers": 4,
+    "split_col": "split",
+    "limit_train_batches": null
+  },
+  "inicial": [
+    {
+      "rede": "ResNet-50",
+      "parâmetros (M)": 23.51213,
+      "dimensão d": 2048,
+      "parâmetros da cabeça": 4098,
+      "norma média das características": 13.537909507751465,
+      "perda inicial": 0.6931471824645996,
+      "p mín": 0.5,
+      "p máx": 0.5,
+      "p mín com N(0; 0,01²)": 0.4327981770038605,
+      "p máx com N(0; 0,01²)": 0.5552203059196472
+    },
+    {
+      "rede": "DenseNet-121",
+      "parâmetros (M)": 6.955906,
+      "dimensão d": 1024,
+      "parâmetros da cabeça": 2050,
+      "norma média das características": 30.749942779541016,
+      "perda inicial": 0.6931471824645996,
+      "p mín": 0.5,
+      "p máx": 0.5,
+      "p mín com N(0; 0,01²)": 0.34236258268356323,
+      "p máx com N(0; 0,01²)": 0.5364086031913757
+    },
+    {
+      "rede": "EfficientNet-B0",
+      "parâmetros (M)": 4.01011,
+      "dimensão d": 1280,
+      "parâmetros da cabeça": 2562,
+      "norma média das características": 17.99828338623047,
+      "perda inicial": 0.6931471824645996,
+      "p mín": 0.5,
+      "p máx": 0.5,
+      "p mín com N(0; 0,01²)": 0.3112666606903076,
+      "p máx com N(0; 0,01²)": 0.4940311908721924
+    }
+  ],
+  "overfit_lote": [
+    {
+      "rede": "ResNet-50",
+      "condição": "rede inteira",
+      "perda inicial": 0.6931471824645996,
+      "perda final (treino)": 2.3871605435488163e-06,
+      "passos até perda < 0,1": 9,
+      "acurácia final (treino)": 1.0,
+      "perda (avaliação)": 2.168115315726027e-06,
+      "acurácia (avaliação)": 1.0,
+      "s": 24.354214199993294
+    },
+    {
+      "rede": "ResNet-50",
+      "condição": "backbone congelado",
+      "perda inicial": 0.6931471824645996,
+      "perda final (treino)": 0.02281787358224392,
+      "passos até perda < 0,1": 43,
+      "acurácia final (treino)": 1.0,
+      "perda (avaliação)": 0.018547063693404198,
+      "acurácia (avaliação)": 1.0,
+      "s": 8.36172539999825
+    },
+    {
+      "rede": "ResNet-50",
+      "condição": "rede inteira, rótulos sorteados",
+      "perda inicial": 0.6931471824645996,
+      "perda final (treino)": 2.6646956484910334e-06,
+      "passos até perda < 0,1": 10,
+      "acurácia final (treino)": 1.0,
+      "perda (avaliação)": 2.402809286650154e-06,
+      "acurácia (avaliação)": 1.0,
+      "s": 24.24641160000465
+    },
+    {
+      "rede": "DenseNet-121",
+      "condição": "rede inteira",
+      "perda inicial": 0.6931471824645996,
+      "perda final (treino)": 1.1378438102838118e-05,
+      "passos até perda < 0,1": 7,
+      "acurácia final (treino)": 1.0,
+      "perda (avaliação)": 9.8011896625394e-06,
+      "acurácia (avaliação)": 1.0,
+      "s": 27.53382060000149
+    },
+    {
+      "rede": "DenseNet-121",
+      "condição": "backbone congelado",
+      "perda inicial": 0.6931471824645996,
+      "perda final (treino)": 0.022429646085947753,
+      "passos até perda < 0,1": 27,
+      "acurácia final (treino)": 1.0,
+      "perda (avaliação)": 0.013104576617479324,
+      "acurácia (avaliação)": 1.0,
+      "s": 9.226308800003608
+    },
+    {
+      "rede": "DenseNet-121",
+      "condição": "rede inteira, rótulos sorteados",
+      "perda inicial": 0.6931471824645996,
+      "perda final (treino)": 2.326145568076754e-05,
+      "passos até perda < 0,1": 9,
+      "acurácia final (treino)": 1.0,
+      "perda (avaliação)": 2.109609340550378e-05,
+      "acurácia (avaliação)": 1.0,
+      "s": 27.339129700005287
+    },
+    {
+      "rede": "EfficientNet-B0",
+      "condição": "rede inteira",
+      "perda inicial": 0.6931471824645996,
+      "perda final (treino)": 8.433080874965526e-05,
+      "passos até perda < 0,1": 10,
+      "acurácia final (treino)": 1.0,
+      "perda (avaliação)": 2.1792640836792998e-05,
+      "acurácia (avaliação)": 1.0,
+      "s": 23.76445849999436
+    },
+    {
+      "rede": "EfficientNet-B0",
+      "condição": "backbone congelado",
+      "perda inicial": 0.6931471824645996,
+      "perda final (treino)": 0.025630419515073298,
+      "passos até perda < 0,1": 41,
+      "acurácia final (treino)": 1.0,
+      "perda (avaliação)": 0.01973169669508934,
+      "acurácia (avaliação)": 1.0,
+      "s": 4.280492299993057
+    },
+    {
+      "rede": "EfficientNet-B0",
+      "condição": "rede inteira, rótulos sorteados",
+      "perda inicial": 0.6931471824645996,
+      "perda final (treino)": 0.00015774167841300368,
+      "passos até perda < 0,1": 15,
+      "acurácia final (treino)": 1.0,
+      "perda (avaliação)": 5.145101749803871e-05,
+      "acurácia (avaliação)": 1.0,
+      "s": 14.925768599990988
+    }
+  ],
+  "smoke_effnet": {
+    "history": [
+      {
+        "epoch": 1,
+        "stage": "head",
+        "lr_backbone": 0.0,
+        "lr_head": 0.001,
+        "train_loss": 0.2790732615933636,
+        "trainsub_loss": 0.16977331042289734,
+        "val_loss": 0.20729731023311615,
+        "trainsub_auc": 0.9857106291397647,
+        "val_auc": 0.9790361197882569,
+        "val_sensitivity": 0.8646209386281588,
+        "val_specificity": 0.9637305699481865,
+        "grad_norm": 1.6235783708856462,
+        "skipped_steps": 0,
+        "train_s": 27.044625199996517,
+        "eval_s": 34.040999000004376,
+        "train_img_s": 165.83701814438817,
+        "vram_peak_gb": 0.4437294006347656,
+        "improved": true
+      },
+      {
+        "epoch": 2,
+        "stage": "head",
+        "lr_backbone": 0.0,
+        "lr_head": 0.001,
+        "train_loss": 0.18637920001743896,
+        "trainsub_loss": 0.1403045356273651,
+        "val_loss": 0.1721438765525818,
+        "trainsub_auc": 0.9894351114732861,
+        "val_auc": 0.9842689063055312,
+        "val_sensitivity": 0.8989169675090253,
+        "val_specificity": 0.9533678756476683,
+        "grad_norm": 1.3544879230201667,
+        "skipped_steps": 0,
+        "train_s": 5.094033000001218,
+        "eval_s": 1.8670753000042168,
+        "train_img_s": 880.4418817072695,
+        "vram_peak_gb": 0.4437294006347656,
+        "improved": true
+      },
+      {
+        "epoch": 3,
+        "stage": "full",
+        "lr_backbone": 0.0001,
+        "lr_head": 0.001,
+        "train_loss": 0.24031415465500708,
+        "trainsub_loss": 0.07095244526863098,
+        "val_loss": 0.10244154930114746,
+        "trainsub_auc": 0.9979497064293027,
+        "val_auc": 0.995253549316324,
+        "val_sensitivity": 0.9404332129963899,
+        "val_specificity": 0.9948186528497409,
+        "grad_norm": 5.151176749796107,
+        "skipped_steps": 3,
+        "train_s": 20.522801099999924,
+        "eval_s": 2.1239286000054562,
+        "train_img_s": 218.53741982618624,
+        "vram_peak_gb": 1.487593650817871,
+        "improved": true
+      },
+      {
+        "epoch": 4,
+        "stage": "full",
+        "lr_backbone": 1.2410336637047605e-08,
+        "lr_head": 1.2410336637047603e-07,
+        "train_loss": 0.10165965401649542,
+        "trainsub_loss": 0.037654753774404526,
+        "val_loss": 0.06451260298490524,
+        "trainsub_auc": 0.9990649616582044,
+        "val_auc": 0.9972129215689942,
+        "val_sensitivity": 0.9638989169675091,
+        "val_specificity": 0.9948186528497409,
+        "grad_norm": 3.6939939262596426,
+        "skipped_steps": 0,
+        "train_s": 14.428840799999307,
+        "eval_s": 1.7991179999953602,
+        "train_img_s": 310.83578106982895,
+        "vram_peak_gb": 1.4879326820373535,
+        "improved": true
+      }
+    ],
+    "best": {
+      "epoch": 4,
+      "stage": "full",
+      "val_loss": 0.06451260298490524,
+      "val_auc": 0.9972129215689942,
+      "val_brier": 0.021900974784292912,
+      "val_log_loss": 0.08145273480151499,
+      "val_accuracy": 0.9718875502008032,
+      "val_sensitivity": 0.9638989169675091,
+      "val_specificity": 0.9948186528497409,
+      "val_ppv": 0.9981308411214953,
+      "val_npv": 0.9056603773584906,
+      "val_f1": 0.9807162534435262,
+      "val_mcc": 0.9308493544088127
+    },
+    "reload_max_diff": 2.499999993688107e-07,
+    "total_s": 107.33112429999164
+  },
+  "tempos": [
+    {
+      "rede": "EfficientNet-B0",
+      "estágio": "cabeça",
+      "treino (s)": 5.094033000001218,
+      "avaliação (s)": 1.8670753000042168,
+      "época (s)": 6.961108300005435,
+      "img/s treino": 880.4418817072695,
+      "img/s benchmark 0.6": 324.5,
+      "VRAM pico (GB)": 0.4437294006347656,
+      "partida (s)": 54.12451589999546,
+      "AUC val": 0.9842689063055312
+    },
+    {
+      "rede": "EfficientNet-B0",
+      "estágio": "rede inteira",
+      "treino (s)": 14.428840799999307,
+      "avaliação (s)": 1.7991179999953602,
+      "época (s)": 16.227958799994667,
+      "img/s treino": 310.83578106982895,
+      "img/s benchmark 0.6": 324.5,
+      "VRAM pico (GB)": 1.4879326820373535,
+      "partida (s)": 54.12451589999546,
+      "AUC val": 0.9972129215689942
+    },
+    {
+      "rede": "ResNet-50",
+      "estágio": "cabeça",
+      "treino (s)": 8.29691059999459,
+      "avaliação (s)": 3.3262284000084037,
+      "época (s)": 11.623139000002993,
+      "img/s treino": 540.5626523206029,
+      "img/s benchmark 0.6": 197.2,
+      "VRAM pico (GB)": 0.5861525535583496,
+      "partida (s)": 45.500582100008614,
+      "AUC val": 0.9876732571407194
+    },
+    {
+      "rede": "ResNet-50",
+      "estágio": "rede inteira",
+      "treino (s)": 23.57726220000768,
+      "avaliação (s)": 3.384931799999322,
+      "época (s)": 26.962194000007003,
+      "img/s treino": 190.2256488456297,
+      "img/s benchmark 0.6": 197.2,
+      "VRAM pico (GB)": 1.7841129302978516,
+      "partida (s)": 45.500582100008614,
+      "AUC val": 0.9950852022970015
+    },
+    {
+      "rede": "DenseNet-121",
+      "estágio": "cabeça",
+      "treino (s)": 8.967965900010313,
+      "avaliação (s)": 3.5800853000109782,
+      "época (s)": 12.548051200021291,
+      "img/s treino": 500.11340921745057,
+      "img/s benchmark 0.6": 178.5,
+      "VRAM pico (GB)": 0.6505794525146484,
+      "partida (s)": 42.56273799999326,
+      "AUC val": 0.9891649987841604
+    },
+    {
+      "rede": "DenseNet-121",
+      "estágio": "rede inteira",
+      "treino (s)": 26.04289759999665,
+      "avaliação (s)": 3.587815499995486,
+      "época (s)": 29.630713099992136,
+      "img/s treino": 172.21585972831906,
+      "img/s benchmark 0.6": 178.5,
+      "VRAM pico (GB)": 2.396137237548828,
+      "partida (s)": 42.56273799999326,
+      "AUC val": 0.9974327079553319
+    }
+  ],
+  "orcamento": [
+    {
+      "etapa": "5.2 ablação",
+      "rede": "EfficientNet-B0",
+      "execuções": 20,
+      "h por execução (teto)": 0.1425452023332966,
+      "h total (teto)": 2.850904046665932
+    },
+    {
+      "etapa": "5.3 principal",
+      "rede": "ResNet-50",
+      "execuções": 3,
+      "h por execução (teto)": 0.2245414547500574,
+      "h total (teto)": 0.6736243642501722
+    },
+    {
+      "etapa": "5.3 principal",
+      "rede": "DenseNet-121",
+      "execuções": 3,
+      "h por execução (teto)": 0.244510040361068,
+      "h total (teto)": 0.7335301210832039
+    },
+    {
+      "etapa": "5.3 principal",
+      "rede": "EfficientNet-B0",
+      "execuções": 3,
+      "h por execução (teto)": 0.1425452023332966,
+      "h total (teto)": 0.4276356069998898
+    }
+  ],
+  "reprodutibilidade": {
+    "mesma semente (42 × 42)": {
+      "máx. |Δ perda treino|": 0.0,
+      "máx. |Δ perda val|": 0.0,
+      "máx. |Δ peso|": 0.0,
+      "históricos idênticos": true
+    },
+    "semente diferente (42 × 43)": {
+      "máx. |Δ perda treino|": 0.01619068533182144,
+      "máx. |Δ perda val|": 0.01606518030166626,
+      "máx. |Δ peso|": 0.026591196656227112,
+      "históricos idênticos": false
+    }
+  },
+  "decisions": [
+    {
+      "id": "D5.1",
+      "decisao": "Protocolo em dois estágios: 3 épocas só da cabeça (backbone congelado, taxa 1e-3) e depois a rede inteira (AdamW; backbone 1e-4, cabeça 1e-3; aquecimento de 1 época + cosseno até 0 no teto de 30 épocas; weight decay 1e-4; lote 32)",
+      "fonte": "Kermany 2018 p.13; Kundu 2021 Tab.2 p.12 e p.15; Sebastian 2025 p.14; Ennab 2025 p.4; He 2016 p.4; Huang 2017 p.5"
+    },
+    {
+      "id": "D5.2",
+      "decisao": "Com o backbone congelado (estágio 1 e linear probe da 5.2), a BatchNorm do backbone fica em modo de avaliação: congelar só os pesos deixaria as estatísticas acumuladas mudarem",
+      "fonte": "teste test_frozen_backbone_keeps_batchnorm_statistics"
+    },
+    {
+      "id": "D5.3",
+      "decisao": "Early stopping pela AUC de validação, com empate desfeito pela perda de validação (a AUC pode saturar pelo atalho de compressão, D4.10); paciência 7; interrupção só no estágio 2; guarda-se a melhor época",
+      "fonte": "Goodfellow 2016 §7.8 (Alg. 7.1); Ennab 2025 p.4"
+    },
+    {
+      "id": "D5.4",
+      "decisao": "Cabeça Dropout(0,3) → Linear(d, 2) com pesos e viés zerados nas três redes (a EfficientNet-B0 tinha dropout 0,2): mesma regularização e perda inicial exatamente ln 2. A alternativa N(0; 0,01²) foi descartada: depende da norma das características, que varia entre as redes (§1)",
+      "fonte": "Ennab 2025 p.5; Kolesnikov 2020 (BiT, externa)"
+    },
+    {
+      "id": "D5.5",
+      "decisao": "Sem weight decay em vieses e parâmetros de normalização (vetores 1-D)",
+      "fonte": "convenção do AdamW; Loshchilov & Hutter 2019 (externa)"
+    },
+    {
+      "id": "D5.6",
+      "decisao": "O loop não recebe o teste: fit() só conhece treino e validação. Salvam-se os logits de validação do melhor checkpoint para o limiar e o temperature scaling da 5.4",
+      "fonte": "Kermany 2018 p.13 (seleção pelo teste); D2.x do tabular"
+    },
+    {
+      "id": "D5.7",
+      "decisao": "A cada época avaliam-se, sem augmentation nem dropout, a validação e um subconjunto fixo estratificado de 1.000 imagens do treino (distância treino × validação = diagnóstico de sobreajuste)",
+      "fonte": "fundamentos: viés × variância"
+    },
+    {
+      "id": "D5.8",
+      "decisao": "Saídas por execução em models/xray/runs/<nome>/ (history.csv, best.pt, val_preds.csv, run.json; fora do git por serem pesadas); tabelas e figuras de síntese vão para reports/",
+      "fonte": "Sculley 2015 p.8"
+    }
+  ],
+  "checks": [
+    {
+      "name": "perda inicial = ln 2 nas três redes (|Δ| < 1e-4)",
+      "ok": true
+    },
+    {
+      "name": "probabilidade inicial = 0,5 para todas as imagens",
+      "ok": true
+    },
+    {
+      "name": "rede inteira decora o lote (perda < 0,05; acurácia 100% em avaliação) nas três redes",
+      "ok": true
+    },
+    {
+      "name": "rótulos sorteados também são decorados (acurácia de treino ≥ 95%)",
+      "ok": true
+    },
+    {
+      "name": "estágios na ordem cabeça → rede inteira; backbone com taxa 0 no estágio 1",
+      "ok": true
+    },
+    {
+      "name": "aquecimento termina na taxa-base e o cosseno leva a ~0 no teto",
+      "ok": true
+    },
+    {
+      "name": "checkpoint recarregado reproduz as predições salvas (≤ 1e-4)",
+      "ok": true
+    },
+    {
+      "name": "sem passos pulados por inf/NaN além do ajuste inicial do GradScaler (≤ 5)",
+      "ok": true
+    },
+    {
+      "name": "pico de VRAM < 3,5 GB (sem transbordo para a RAM)",
+      "ok": true
+    },
+    {
+      "name": "AUC de validação > 0,9 já na execução curta",
+      "ok": true
+    },
+    {
+      "name": "três redes treinam com dados reais sem estourar a memória (< 3,5 GB)",
+      "ok": true
+    },
+    {
+      "name": "velocidade em regime (última época de rede inteira) ≥ 70% do benchmark nas três redes",
+      "ok": true
+    },
+    {
+      "name": "mesma semente: diferença ≤ 1e-4 na perda e ≥ 100× menor que entre sementes",
+      "ok": true
+    },
+    {
+      "name": "1 figuras salvas",
+      "ok": true
+    }
+  ]
+}
