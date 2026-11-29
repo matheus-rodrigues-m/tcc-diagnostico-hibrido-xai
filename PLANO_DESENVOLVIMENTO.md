@@ -16,7 +16,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2 | Modelagem tabular: CV aninhada, comparação, calibração | ✅ |
 | 3 | XAI tabular: SHAP e LIME | ✅ |
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ✅ |
-| 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | 🟨 (5.1 ✅; 5.2 implementada e testada, aguardando revisão) |
+| 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | 🟨 (5.1–5.2 ✅; 5.3 implementada e testada, aguardando revisão) |
 | 6 | Consolidação em `src/` + pytest | ⬜ |
 | 7 | Integração: serviços + Streamlit | ⬜ |
 | 8 | Consolidação científica para o texto do TCC | ⬜ |
@@ -67,8 +67,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 
 ### Fase 5 — Transfer learning e avaliação clínica
 - [x] 5.1 `09_img_treino_loop.ipynb` + `src/tcc_diag/vision/{models,train}.py` — loop em dois estágios (cabeça → rede inteira), AMP, early stopping pela AUC de validação, checkpoint e histórico; perda inicial = ln 2, decorar 1 lote (inclusive com rótulos sorteados), execução curta das 3 redes, tempo real por época e reprodutibilidade bit a bit na GPU (14 asserts + `pytest tests/test_vision_train.py`) ✅
-- [ ] 5.2 `09b_img_ablacao.ipynb` + `src/tcc_diag/vision/ablation.py` + `scripts/run_xray_ablation.py` — Ablações (EfficientNet-B0): 5 modos de contraste × {linear probe, rede inteira} × 2 sementes = 20 treinos (2,1 h); escolha pela validação com regra de 1 EP + simplicidade → **rede inteira, sem realce**; RSNA só descritivo (dependência da incidência encontrada) (12 asserts + `pytest tests/test_vision_ablation.py`) — 🟨 implementado e testado, aguardando revisão
-- [ ] 5.3 `10_img_transfer_learning_principal.ipynb` — 3 arquiteturas × 3 seeds
+- [x] 5.2 `09b_img_ablacao.ipynb` + `src/tcc_diag/vision/ablation.py` + `scripts/run_xray_ablation.py` — Ablações (EfficientNet-B0): 5 modos de contraste × {linear probe, rede inteira} × 2 sementes = 20 treinos (2,1 h); escolha pela validação com regra de 1 EP + simplicidade → **rede inteira, sem realce**; RSNA só descritivo (dependência da incidência encontrada) (12 asserts + `pytest tests/test_vision_ablation.py`) ✅
+- [ ] 5.3 `10_img_transfer_learning_principal.ipynb` + `src/tcc_diag/vision/experiment.py` + `scripts/run_xray_main.py` — 3 arquiteturas × 3 sementes com o protocolo da 5.2 (2 execuções copiadas da ablação + 7 novas, 1,2 h); EfficientNet-B0 e DenseNet-121 empatam (AUC val 0,9991), ResNet-50 abaixo do limiar de 1 EP → **arquitetura de referência: EfficientNet-B0**; instabilidade de predição entre sementes (0,9–1,7%); no RSNA a ordem se inverte (descritivo) (12 asserts + `pytest tests/test_vision_experiment.py`) — 🟨 implementado e testado, aguardando revisão
 - [ ] 5.4 `11_img_avaliacao_clinica_gradcam.ipynb` — limiar + temperature scaling; avaliação única no teste; IC bootstrap, DeLong, McNemar
   - **Diagnósticos de atalho obrigatórios (D4.14):** diferença de especificidade validação × teste; métricas do teste por tercil de tamanho original; RSNA por incidência; teste deduplicado (618) como sensibilidade
 - [ ] 5.5 Grad-CAM + sanity check de randomização
@@ -144,8 +144,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 08 | `08_img_preprocessamento_contraste.ipynb` | 4 | ✅ |
 | 08b | `08b_img_dataloader.ipynb` | 4 | ✅ |
 | 09 | `09_img_treino_loop.ipynb` | 5 | ✅ |
-| 09b | `09b_img_ablacao.ipynb` | 5 | 🟨 |
-| 10 | `10_img_transfer_learning_principal.ipynb` | 5 | ⬜ |
+| 09b | `09b_img_ablacao.ipynb` | 5 | ✅ |
+| 10 | `10_img_transfer_learning_principal.ipynb` | 5 | 🟨 |
 | 11 | `11_img_avaliacao_clinica_gradcam.ipynb` | 5 | ⬜ |
 | 04b | `04b_tab_replicacao_vazamento.ipynb` | 2 | ✅ |
 | 12 | `12_img_validacao_externa_rsna.ipynb` | 5 | ⬜ |
@@ -229,6 +229,9 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-29 | Kermany: teste oficial intocado; desenvolvimento redividido por paciente (StratifiedGroupKFold 7; validação 747) | A divisão por imagem põe 56% do teste com o paciente no treino |
 | 2026-11-29 | RSNA: tarefa principal opacidade × normal; 60/10/30 por classe × incidência; ajuste fino só no subconjunto equilibrado por incidência | A incidência sozinha dá AUC 0,795 na tarefa principal |
 | 2026-11-29 | Augmentation sem espelhamento; pesos de classe na perda; 4 workers | Lateralidade clínica (mais opacidades no pulmão direito); leitura ≥ 2,2× a GPU |
+| 2026-11-29 | **Arquitetura de referência: EfficientNet-B0**; as três redes seguem para o teste único (5.4) | Empate com a DenseNet-121 na validação (AUC 0,9991) e menor tamanho (4,0 M); ResNet-50 abaixo do limiar de 1 EP (Δ 0,0007); regra fixada antes dos resultados |
+| 2026-11-29 | A pior AUC da EfficientNet-B0 no RSNA (0,745 × 0,78) não altera a escolha | Regra fixada antes; `ft_val` do RSNA é a validação da 5.6; reavaliação das três na 5.6 (T27) |
+| 2026-11-29 | Instabilidade entre sementes levada à 5.4 (ensemble de sementes descritivo) e à interface (zona de incerteza) | 0,9–1,7% das imagens trocam de classe entre sementes, algumas com p > 0,99 (T28) |
 | 2026-11-29 | Protocolo da Fase 5: rede inteira (dois estágios), **sem realce de contraste**; HE/CLAHE e linear probe descartados | Ablação 5.2: rede inteira > linear probe (ΔAUC 0,006, IC 0,003–0,010); contraste sem ganho mensurável (amplitude 0,0006 ≈ 2,4× o ruído entre sementes); regra de 1 EP (Kuhn p.75) + simplicidade |
 | 2026-11-29 | Regra de escolha da ablação: 1 EP de bootstrap (monotônica) em vez de IC pareado | O IC pareado não é monotônico (teste a seco com dados sintéticos); mudança feita antes dos resultados reais |
 | 2026-11-29 | Treino em dois estágios: 3 épocas só da cabeça (backbone congelado com BN em modo de avaliação) e depois a rede inteira (AdamW; backbone 1e-4, cabeça 1e-3; aquecimento + cosseno; teto 30; paciência 7 pela AUC de validação, empate pela perda) | Kermany 2018 p.13; Kundu 2021 Tab.2 e p.15; Sebastian 2025 p.14; Ennab 2025 p.4–5; Goodfellow 2016 §7.8 |
@@ -264,6 +267,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 4.3 Pré-processamento | 2026-11-29 | 5 asserts OK; cache 256 px por área reprodutível; atalho residual 0,985 → 0,667; decisões D4.11–D4.14 |
 | 4.4 DataLoader | 2026-11-29 | 8 asserts + testes OK; augmentation sem espelhamento; pesos 1,94/0,67; 4 workers; decisões D4.15–D4.18 |
 | 5.1 Loop de treino | 2026-11-29 | 14 asserts + 15 testes OK; perda inicial = ln 2 (cabeça zerada); decora 1 lote; reprodutível bit a bit; decisões D5.1–D5.8 |
+| 5.2 Ablação | 2026-11-29 | 12 asserts + testes OK; 20 treinos; rede inteira sem realce; regra de 1 EP; dependência da incidência no RSNA (T25); decisões D5.9–D5.16 |
 | 2.5c Viés-variância | 2026-11-28 | 8 asserts + testes OK; ótimo viés-variância confirmado; sem holdout fixo no tabular; Q&A em PERGUNTAS_E_RESPOSTAS.md |
 | 2.5 Modelo final | 2026-11-28 | 9 asserts + testes OK; artefato reprodutível + model card; decisões D2.24–D2.28 aprovadas (inclui a criação da 2.5b) |
 | 2.4 Calibração e limiar | 2026-11-28 | 13 asserts + testes OK; Platt + sexo; limiar 0,5 calibrado; zona equívoca; decisões D2.19–D2.23 aprovadas |

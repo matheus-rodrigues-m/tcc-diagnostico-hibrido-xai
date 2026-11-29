@@ -848,6 +848,60 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 
 **Texto para Métodos (rascunho):** "O pré-processamento e a estratégia de ajuste foram escolhidos numa ablação com a EfficientNet-B0: cinco modos de realce de contraste (nenhum, equalização global e CLAHE com *clip limit* 1, 2 e 3) × duas estratégias (apenas a camada de classificação, com o extrator congelado, ou a rede inteira) × duas sementes. A escolha usou exclusivamente a AUC de validação, com a regra de um erro-padrão (erro-padrão por *bootstrap* estratificado, 2.000 reamostragens) e a preferência, entre as configurações equivalentes, pela mais simples, numa ordem definida antes da execução. O conjunto de teste não foi consultado."
 
+### 2.25 Experimento principal: 3 arquiteturas × 3 sementes (Etapa 5.3)
+- **Artefatos:**
+  - notebook `10_img_transfer_learning_principal`;
+  - código: `src/tcc_diag/vision/experiment.py`, `scripts/run_xray_main.py`, `tests/test_vision_experiment.py`;
+  - resumo: `reports/metrics/10_principal_resumo.json`;
+  - tabelas: `10_principal_execucoes.csv`, `10_principal_historicos.csv`, `10_escolha_arquitetura.csv`, `10_rsna_descritivo.csv`;
+  - figuras: `10_validacao_arquiteturas.png`, `10_curvas_treino_val.png`, `10_rsna_incidencia.png`.
+- **Desenho:**
+  - ResNet-50 (He 2016), DenseNet-121 (Huang 2017) e EfficientNet-B0 (Tan & Le 2019), sementes 42, 43 e 44, todas com o protocolo vencedor da 5.2 (rede inteira em dois estágios, sem realce).
+  - Mesmos hiperparâmetros para as três (D5.21): comparação justa e sem ajuste por rede numa validação no teto.
+  - As execuções da EfficientNet-B0 com sementes 42 e 43 foram **copiadas** da ablação: a configuração foi conferida campo a campo e o treino é reprodutível bit a bit. 7 treinos novos, 1,22 h de GPU.
+- **Regra de escolha (fixada antes dos resultados):**
+  - a mesma regra de 1 EP da 5.2, com a simplicidade dada pelo número de parâmetros: EfficientNet-B0 4,0 M < DenseNet-121 7,0 M < ResNet-50 23,5 M;
+  - a função `ablation.one_se_rule` passou a ser genérica e reproduz exatamente a escolha da 5.2.
+- **Resultados (validação do Kermany, 747 imagens; média de 3 sementes):**
+
+  | rede | AUC | dp | perda | sens. (0,5) | esp. (0,5) | Brier | min/execução |
+  |---|---|---|---|---|---|---|---|
+  | EfficientNet-B0 | 0,9991 | 0,0002 | 0,047 | 0,981 | 0,988 | 0,0137 | 7,8 |
+  | DenseNet-121 | 0,9991 | 0,0002 | 0,045 | 0,981 | 0,986 | 0,0137 | 9,9 |
+  | ResNet-50 | 0,9984 | 0,0006 | 0,085 | 0,983 | 0,974 | 0,0154 | 11,9 |
+
+  - Limiar de equivalência: 0,9987. Equivalentes: EfficientNet-B0 e DenseNet-121. ResNet-50: Δ 0,0007 (IC 0,0001–0,0017).
+  - **Arquitetura de referência: EfficientNet-B0 (D5.17)**, estável à semente do bootstrap.
+  - **Redação:** "a ResNet-50 não trouxe ganho e ficou ligeiramente abaixo"; não "é pior". Uma execução dela (0,9989) supera execuções das outras.
+  - A melhor época varia muito entre sementes (6–17 na DenseNet-121; 15–25 na EfficientNet-B0): é o efeito do teto (T26).
+- **Viés × variância (figura `10_curvas_treino_val.png`):**
+  - as três decoram o treino (AUC ≈ 1,000; perda 0,003–0,011), então o **viés é baixo**;
+  - o erro é de **variância**, e cresce com a capacidade (gap de perda: DenseNet-121 0,034; EfficientNet-B0 0,044; ResNet-50 0,082);
+  - depois do mínimo, a perda de validação **sobe** com a AUC parada (EfficientNet-B0 0,046 → 0,058; ResNet-50 0,066 → 0,091). É o padrão de **excesso de confiança**: as predições continuam ordenadas, mas as probabilidades ficam extremas. Motiva o temperature scaling na 5.4 (Guo et al. 2017).
+  - Literatura: mais parâmetros não ajudam com poucos dados (He et al. 2016, p. 8: a rede de 1202 camadas sobreajusta no CIFAR-10); DenseNet e EfficientNet são eficientes em parâmetros (Huang et al. 2017, p. 6–7; Tan & Le 2019, p. 6, Tab. 2).
+- **Instabilidade entre sementes (achado para a Discussão e a interface; T28):**
+  - dp da AUC entre sementes de 0,0002–0,0006; amplitude entre redes só 2× esse ruído;
+  - **0,9% (EfficientNet-B0) a 1,7% (DenseNet-121, ResNet-50)** das imagens de validação trocam de classe entre duas sementes; 10, 19 e 19 imagens com algum desacordo; **34 imagens (4,6%)** com desacordo entre as 9 redes, quase todas de pneumonia;
+  - em várias, uma das sementes tinha margem de 5 a 11 (p > 0,99). Ou seja, uma probabilidade extrema de um único modelo não garante concordância com um "irmão" treinado com a mesma receita;
+  - a média das margens das 3 sementes dá AUC 0,9993 (EfficientNet-B0) e 0,9994 (DenseNet-121); fica descritiva para a 5.4;
+  - literatura externa: *prediction churn* (Milani Fard et al. 2016); instabilidade de redes neurais à aleatoriedade do treino (Summers & Dinneen 2021). Conferir antes de citar.
+- **RSNA descritivo (598 imagens equilibradas por incidência; não entra na escolha):**
+
+  | rede | AUC conjunta | AUC só AP | AUC só PA | incidência → margem | esp. (0,5) |
+  |---|---|---|---|---|---|
+  | EfficientNet-B0 | 0,745 (0,724–0,769) | 0,855 | 0,842 | 0,90 | 0,50 |
+  | DenseNet-121 | 0,783 (0,773–0,803) | 0,893 | 0,850 | 0,87 | 0,63 |
+  | ResNet-50 | 0,785 (0,764–0,803) | 0,896 | 0,866 | 0,87 | 0,50 |
+
+  - **A dependência da incidência (T25) aparece nas três redes**: vem do treino no Kermany, não da arquitetura.
+  - **A ordem se inverte fora do domínio:** a arquitetura de referência é a pior no RSNA (T27). A escolha não muda (D5.19), porque a regra foi fixada antes, o `ft_val` é a validação da 5.6, e a 5.6 reavalia as três antes e depois do ajuste fino.
+  - Mensagem para o artigo: uma validação interna no teto não separa a capacidade de generalizar (Zech et al. 2018; Geirhos et al. 2020). É um argumento a favor de relatar validação externa sempre.
+- **Custo:** a EfficientNet-B0 é a mais rápida e leve (16 s por época, VRAM 1,5 GB), contra 30 s da DenseNet-121 e 27 s da ResNet-50. A DenseNet é lenta apesar de menor, pelo custo das concatenações. Menor latência na interface.
+
+**Texto para Métodos (rascunho):** "As três arquiteturas (ResNet-50, DenseNet-121 e EfficientNet-B0, pesos ImageNet do torchvision) foram treinadas com o mesmo protocolo, escolhido na ablação, e três sementes cada. A arquitetura usada na ferramenta foi escolhida exclusivamente pela AUC média de validação, com a regra de um erro-padrão e a preferência, entre as equivalentes, pela de menor número de parâmetros, numa ordem definida antes da execução. As três arquiteturas foram avaliadas no conjunto de teste uma única vez, após essa escolha."
+
+**Texto para Resultados (rascunho):** "Na validação, a EfficientNet-B0 e a DenseNet-121 empataram (AUC média 0,9991), e a ResNet-50 ficou ligeiramente abaixo (0,9984). Embora a AUC variasse pouco entre sementes (desvio-padrão ≤ 0,0006), 0,9–1,7% das predições individuais mudaram de classe entre sementes da mesma arquitetura."
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -880,6 +934,8 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 | T24 | A validação do Kermany herda o atalho de compressão: a seleção de época e de modo por ela não o detecta | Mitigação no pré-processamento; diferença de especificidade validação × teste relatada (D4.10) |
 | T25 | Dependência da incidência fora do domínio: no RSNA equilibrado, AP normal recebe pontuação maior que PA com opacidade (incidência → margem: AUC 0,89–0,92) | Achado relatado (5.2); auditoria do Grad-CAM (5.5); RSNA por incidência e ajuste fino equilibrado (5.6); a interface deve informar a incidência como limitação |
 | T26 | Validação no teto (AUC ≈ 0,999): baixo poder para distinguir modos de contraste na ablação | Conclusão redigida como "sem ganho mensurável"; RSNA descritivo como segunda leitura |
+| T27 | A ordem das arquiteturas muda fora do domínio: empate na validação do Kermany, mas a escolhida (EfficientNet-B0) tem a menor AUC no RSNA (0,745 × 0,78) | Regra fixada antes (D5.17); RSNA só descritivo (D5.19); reavaliação das três na 5.6; diferença discutida como limite da validação interna |
+| T28 | Instabilidade de predição: 0,9–1,7% das imagens trocam de classe entre sementes, algumas com p > 0,99 num dos modelos | Calibração e limiar na validação (5.4); ensemble de sementes descritivo; zona de incerteza na interface; declarar que o modelo distribuído é uma de várias realizações possíveis |
 
 ---
 
@@ -907,6 +963,7 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 ### 4.3 Referências a incluir que não estão na pasta `explore/`
 - **Tabular / XAI:** Diamond & Forrester 1979 (probabilidade pré-teste; NEJM 300:1350); Apley & Zhu 2020 (ALE); Ribeiro, Singh & Guestrin 2016 (LIME; está em `explore/`, arXiv 1602.04938); Kish 1965 (tamanho efetivo da amostra).
 - **Ablação e atalhos (etapa 5.2):** Geirhos et al. 2020 (*Shortcut learning in deep neural networks*, Nature Machine Intelligence); Zech et al. 2018 (PLOS Medicine; CNNs de raio-X de tórax que generalizam mal entre hospitais). Conferir as referências antes de citar.
+- **Arquiteturas e variabilidade (etapa 5.3):** Milani Fard et al. 2016 (*Launch and iterate: reducing prediction churn*, NeurIPS); Summers & Dinneen 2021 (*Nondeterminism and instability in neural network optimization*, ICML). Conferir antes de citar.
 - **Treino de redes (etapa 5.1):** Goodfellow, Bengio & Courville 2016 (*Deep Learning*, MIT Press; §7.8 early stopping, §11.5 depuração; a pasta tem só os links); Zhang et al. 2017 (*Understanding deep learning requires rethinking generalization*, ICLR; rótulos aleatórios); Kolesnikov et al. 2020 (BiT, ECCV; cabeça zerada); Loshchilov & Hutter 2019 (AdamW, ICLR); Micikevicius et al. 2018 (precisão mista, ICLR).
 - **Visão / XAI:** Breiman 2001b (*Statistical Modeling: The Two Cultures*, efeito Rashomon); Selvaraju 2017 (Grad-CAM); Adebayo 2018 (sanity checks); Guo 2017 (temperature scaling).
 - **Estatística e validação:** Hastie, Tibshirani & Friedman 2009 (ESL, §7.2–7.3, viés-variância); Peduzzi et al. 1996 e Riley et al. 2020 (eventos por variável / tamanho amostral); Hawkins et al. 2003 (holdout × CV); DeLong 1988; Sun & Xu 2014 (DeLong rápido); Nadeau & Bengio 2003; Bouckaert & Frank 2004; Corani & Benavoli 2015; Benavoli et al. 2017 (JMLR, testes bayesianos/ROPE); Holm 1979; Demšar 2006; Varma & Simon 2006; Cawley & Talbot 2010; Yeo & Johnson 2000; Akiba et al. 2019 (Optuna); Bergstra et al. 2011 (TPE).
@@ -939,6 +996,8 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 - [ ] Tabela comparativa com a literatura, com coluna "protocolo de validação"
 - [x] Ablação (`09b_ablacao_validacao.png`) e curvas treino × validação (`09b_curvas_treino_val.png`): Resultados/fundamentos (viés × variância)
 - [x] Kermany × RSNA por configuração (`09b_rsna_descritivo.png`): suplementar; tabela de margem por incidência × rótulo na Discussão
+- [x] Comparação das arquiteturas na validação (`10_validacao_arquiteturas.png`) e curvas treino × validação (`10_curvas_treino_val.png`): Resultados (viés × variância, excesso de confiança)
+- [x] RSNA por arquitetura e incidência (`10_rsna_incidencia.png`): Discussão (T25, T27); tabela de instabilidade entre sementes: Resultados/Discussão
 - [x] Teste de sanidade do loop: decorar 1 lote com rótulos reais, sorteados e backbone congelado (`09_overfit_lote.png`): suplementar ou seção de fundamentos
 - [ ] ROC/PR com IC; matrizes de confusão
 - [x] SHAP beeswarm + waterfall (etapas 3.1 e 3.3); estabilidade do LIME (etapa 3.4)
@@ -977,3 +1036,4 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 | 4.4 | 2026-11-29 | DataLoader reprodutível, augmentation sem espelhamento, pesos 1,94/0,67, 4 workers (~700–950 img/s) (§2.22) |
 | 5.1 | 2026-11-29 | Loop em dois estágios; perda inicial = ln 2 (cabeça zerada; N(0; 0,01²) falhou pela norma das características); decora 1 lote, inclusive com rótulos sorteados; reprodutível bit a bit na GPU; ≤ 4,7 h para 5.2 + 5.3 (§2.23) |
 | 5.2 | 2026-11-29 | 20 treinos (2,1 h): rede inteira > linear probe (ΔAUC 0,006); contraste sem ganho mensurável → rede inteira sem realce; regra 1 EP (o IC pareado não é monotônico); RSNA: AP normal > PA com opacidade (T25); AUC sobre a margem (§2.24) |
+| 5.3 | 2026-11-29 | 9 treinos (2 copiados, 7 novos, 1,2 h): EfficientNet-B0 = DenseNet-121 (0,9991) > ResNet-50 (0,9984) → referência EfficientNet-B0; viés baixo, variância e excesso de confiança crescem com o tamanho; 0,9–1,7% das predições mudam com a semente (T28); no RSNA a ordem se inverte (T27); glossário criado (§2.25) |

@@ -206,34 +206,47 @@ def auc_rows(y_rows: np.ndarray, s_rows: np.ndarray) -> np.ndarray:
     return ((r * y_rows).sum(axis=1) - n1 * (n1 + 1) / 2) / (n1 * n0)
 
 
-def select_config(margins: dict, *, n_boot: int = 2000, seed: int = 0,
-                  order: list[tuple[str, str]] = SIMPLICITY,
-                  candidates: list[tuple[str, str]] | None = None) -> pd.DataFrame:
-    """Aplica a regra de escolha (docstring do módulo). `margins`: saída de `collect`."""
-    y = margins["y"]
-    keys = sorted({k[:2] for k in margins if k != "y"}, key=order.index)
-    if candidates is not None:
-        keys = [k for k in keys if k in candidates]
+def one_se_rule(groups: dict, y: np.ndarray, *, order: list, n_boot: int = 2000,
+                seed: int = 0) -> pd.DataFrame:
+    """Regra de 1 erro-padrão com preferência pela opção mais simples (genérica).
+
+    `groups`: chave → lista de margens de validação (uma por semente). `order`: chaves da mais
+    simples para a mais complexa. Devolve uma linha por chave, na ordem de `order`, com a
+    pontuação (AUC média nas sementes), o IC 95% pareado da diferença para a melhor (descritivo),
+    o limiar `melhor − EP(melhor)`, `equivalent` e `chosen`.
+    """
+    keys = [k for k in order if k in groups]
     idx = _boot_indices(y, n_boot, seed)
     yb = y[idx]
     point, boot = {}, {}
     for k in keys:
-        seeds = sorted(s for (st, c, s) in (kk for kk in margins if kk != "y") if (st, c) == k)
-        ms = [margins[(*k, s)] for s in seeds]
-        point[k] = float(np.mean([roc_auc_score(y, m) for m in ms]))
-        boot[k] = np.mean([auc_rows(yb, m[idx]) for m in ms], axis=0)
+        point[k] = float(np.mean([roc_auc_score(y, m) for m in groups[k]]))
+        boot[k] = np.mean([auc_rows(yb, m[idx]) for m in groups[k]], axis=0)
     best = max(keys, key=lambda k: point[k])
     se_best = float(boot[best].std(ddof=1))
     out = []
     for k in keys:
-        delta = boot[best] - boot[k]
-        lo, hi = np.percentile(delta, [2.5, 97.5])
-        out.append({"strategy": k[0], "contrast": k[1], "score": point[k],
-                    "delta": point[best] - point[k], "delta_lo": lo, "delta_hi": hi,
-                    "boot_se": float(boot[k].std(ddof=1)), "threshold": point[best] - se_best,
-                    "best": k == best, "equivalent": bool(point[k] >= point[best] - se_best)})
+        lo, hi = np.percentile(boot[best] - boot[k], [2.5, 97.5])
+        out.append({"key": k, "score": point[k], "delta": point[best] - point[k],
+                    "delta_lo": lo, "delta_hi": hi, "boot_se": float(boot[k].std(ddof=1)),
+                    "threshold": point[best] - se_best, "best": k == best,
+                    "equivalent": bool(point[k] >= point[best] - se_best)})
     res = pd.DataFrame(out)
-    eq = [k for k in order if k in keys and res.loc[
-        (res["strategy"] == k[0]) & (res["contrast"] == k[1]), "equivalent"].item()]
-    res["chosen"] = [(r.strategy, r.contrast) == eq[0] for r in res.itertuples()]
+    first = res.index[res["equivalent"]][0]  # `keys` já está na ordem de simplicidade
+    res["chosen"] = res.index == first
     return res
+
+
+def select_config(margins: dict, *, n_boot: int = 2000, seed: int = 0,
+                  order: list[tuple[str, str]] = SIMPLICITY,
+                  candidates: list[tuple[str, str]] | None = None) -> pd.DataFrame:
+    """Aplica a regra de escolha da ablação (docstring do módulo). `margins`: saída de `collect`."""
+    runs = [k for k in margins if k != "y"]
+    keys = {k[:2] for k in runs}
+    if candidates is not None:
+        keys &= set(candidates)
+    groups = {k: [margins[r] for r in sorted(runs) if r[:2] == k] for k in keys}
+    res = one_se_rule(groups, margins["y"], order=order, n_boot=n_boot, seed=seed)
+    res.insert(0, "strategy", [k[0] for k in res["key"]])
+    res.insert(1, "contrast", [k[1] for k in res["key"]])
+    return res.drop(columns="key")

@@ -846,7 +846,7 @@
     "contrast": "raw",
     "finetune": true,
     "val_auc_media": 0.9990834440059109,
-    "regra": "1-EP por bootstrap pareado; mais simples entre as equivalentes"
+    "regra": "1 EP (bootstrap estratificado da validação); mais simples entre as equivalentes"
   },
   "gap": {
     "lp": {

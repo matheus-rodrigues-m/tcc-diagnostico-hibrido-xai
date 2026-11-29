@@ -1,0 +1,589 @@
+{
+  "etapa": "5.3",
+  "notebook": "10_img_transfer_learning_principal.ipynb",
+  "protocolo": {
+    "strategy": "ft",
+    "contrast": "raw",
+    "finetune": true,
+    "val_auc_media": 0.9990834440059109,
+    "regra": "1 EP (bootstrap estratificado da validação); mais simples entre as equivalentes"
+  },
+  "arquiteturas": [
+    "efficientnet_b0",
+    "densenet121",
+    "resnet50"
+  ],
+  "sementes": [
+    {
+      "rede": "EfficientNet-B0",
+      "dp da AUC entre sementes": 0.00022762293181030925,
+      "amplitude da AUC": 0.0004489253848598551,
+      "% de imagens que mudam de classe (média dos pares)": 0.892458723784025,
+      "correlação das margens entre sementes": 0.9612519148302416,
+      "AUC da média das 3 sementes": 0.9993359645348946
+    },
+    {
+      "rede": "DenseNet-121",
+      "dp da AUC entre sementes": 0.00023881231804125818,
+      "amplitude da AUC": 0.0004676306092291638,
+      "% de imagens que mudam de classe (média dos pares)": 1.6956715751896476,
+      "correlação das margens entre sementes": 0.9503624367421931,
+      "AUC da média das 3 sementes": 0.999438843268925
+    },
+    {
+      "rede": "ResNet-50",
+      "dp da AUC entre sementes": 0.0006072959644431404,
+      "amplitude da AUC": 0.0011971343596266504,
+      "% de imagens que mudam de classe (média dos pares)": 1.6956715751896474,
+      "correlação das margens entre sementes": 0.9336876805378473,
+      "AUC da média das 3 sementes": 0.9988496287012963
+    }
+  ],
+  "parametros_M": {
+    "efficientnet_b0": 4.01011,
+    "densenet121": 6.955906,
+    "resnet50": 23.51213
+  },
+  "execucoes": [
+    {
+      "arch": "efficientnet_b0",
+      "seed": 42,
+      "origin": "copiada de ft_raw_s42 (ablação 5.2)",
+      "epochs_run": 30,
+      "stopped_early": false,
+      "best_epoch": 25,
+      "val_auc": 0.9993079066983408,
+      "val_loss": 0.041811879724264145,
+      "val_sensitivity": 0.98014440433213,
+      "val_specificity": 0.9896373056994818,
+      "val_brier": 0.012917827624164978,
+      "trainsub_auc": 1.0,
+      "trainsub_loss": 0.0018776600481942296,
+      "skipped_steps": 5,
+      "vram_peak_gb": 1.4725604057312012,
+      "total_min": 9.210717695000008,
+      "val_reload_maxdiff": 4.999999987376214e-07,
+      "rsna_n": 598,
+      "rsna_auc": 0.768554043019653,
+      "rsna_auc_ap": 0.8740147233789411,
+      "rsna_auc_pa": 0.8739094650205762
+    },
+    {
+      "arch": "densenet121",
+      "seed": 42,
+      "origin": "treinada na 5.3",
+      "epochs_run": 20,
+      "stopped_early": true,
+      "best_epoch": 13,
+      "val_auc": 0.9991395596790184,
+      "val_loss": 0.04094872996211052,
+      "val_sensitivity": 0.9873646209386282,
+      "val_specificity": 0.9896373056994818,
+      "val_brier": 0.01063497492515155,
+      "trainsub_auc": 1.0,
+      "trainsub_loss": 0.0015123708872124553,
+      "skipped_steps": 3,
+      "vram_peak_gb": 2.1623053550720215,
+      "total_min": 10.533384188333246,
+      "val_reload_maxdiff": 4.999999987376214e-07,
+      "rsna_n": 598,
+      "rsna_auc": 0.7726199930649545,
+      "rsna_auc_ap": 0.8979588042831647,
+      "rsna_auc_pa": 0.8452949245541838
+    },
+    {
+      "arch": "resnet50",
+      "seed": 42,
+      "origin": "treinada na 5.3",
+      "epochs_run": 24,
+      "stopped_early": true,
+      "best_epoch": 17,
+      "val_auc": 0.9985035820504666,
+      "val_loss": 0.08726569265127182,
+      "val_sensitivity": 0.9945848375451264,
+      "val_specificity": 0.9637305699481865,
+      "val_brier": 0.01087727116685753,
+      "trainsub_auc": 1.0,
+      "trainsub_loss": 0.0014586277538910508,
+      "skipped_steps": 6,
+      "vram_peak_gb": 1.7226276397705078,
+      "total_min": 11.405015603333352,
+      "val_reload_maxdiff": 2.499999993688107e-07,
+      "rsna_n": 598,
+      "rsna_auc": 0.8032180848088947,
+      "rsna_auc_ap": 0.9030710886377157,
+      "rsna_auc_pa": 0.8833196159122085
+    },
+    {
+      "arch": "efficientnet_b0",
+      "seed": 43,
+      "origin": "copiada de ft_raw_s43 (ablação 5.2)",
+      "epochs_run": 22,
+      "stopped_early": true,
+      "best_epoch": 15,
+      "val_auc": 0.9988589813134809,
+      "val_loss": 0.049984607845544815,
+      "val_sensitivity": 0.9873646209386282,
+      "val_specificity": 0.9844559585492227,
+      "val_brier": 0.012135401308940575,
+      "trainsub_auc": 1.0,
+      "trainsub_loss": 0.0022378989960998297,
+      "skipped_steps": 5,
+      "vram_peak_gb": 1.4725604057312012,
+      "total_min": 6.744517783333382,
+      "val_reload_maxdiff": 4.999999987376214e-07,
+      "rsna_n": 598,
+      "rsna_auc": 0.7435655082157918,
+      "rsna_auc_ap": 0.8706313206424747,
+      "rsna_auc_pa": 0.8428257887517147
+    },
+    {
+      "arch": "densenet121",
+      "seed": 43,
+      "origin": "treinada na 5.3",
+      "epochs_run": 13,
+      "stopped_early": true,
+      "best_epoch": 6,
+      "val_auc": 0.9988215708647425,
+      "val_loss": 0.053804315626621246,
+      "val_sensitivity": 0.9657039711191335,
+      "val_specificity": 0.9896373056994818,
+      "val_brier": 0.02068169637080991,
+      "trainsub_auc": 0.9996865793267724,
+      "trainsub_loss": 0.03082376904785633,
+      "skipped_steps": 4,
+      "vram_peak_gb": 2.1670565605163574,
+      "total_min": 6.9602442999998555,
+      "val_reload_maxdiff": 4.999999987376214e-07,
+      "rsna_n": 598,
+      "rsna_auc": 0.8033523114953972,
+      "rsna_auc_ap": 0.892846519928614,
+      "rsna_auc_pa": 0.8618106995884773
+    },
+    {
+      "arch": "resnet50",
+      "seed": 43,
+      "origin": "treinada na 5.3",
+      "epochs_run": 29,
+      "stopped_early": true,
+      "best_epoch": 22,
+      "val_auc": 0.9989244495987729,
+      "val_loss": 0.06403147429227829,
+      "val_sensitivity": 0.983754512635379,
+      "val_specificity": 0.9792746113989638,
+      "val_brier": 0.012779827576112016,
+      "trainsub_auc": 1.0,
+      "trainsub_loss": 0.0006668131682090461,
+      "skipped_steps": 6,
+      "vram_peak_gb": 1.7226276397705078,
+      "total_min": 13.57494325000007,
+      "val_reload_maxdiff": 4.999999987376214e-07,
+      "rsna_n": 598,
+      "rsna_auc": 0.7890403910470801,
+      "rsna_auc_ap": 0.902736466389054,
+      "rsna_auc_pa": 0.8711111111111113
+    },
+    {
+      "arch": "efficientnet_b0",
+      "seed": 44,
+      "origin": "treinada na 5.3",
+      "epochs_run": 22,
+      "stopped_early": true,
+      "best_epoch": 15,
+      "val_auc": 0.999148912291203,
+      "val_loss": 0.04829024150967598,
+      "val_sensitivity": 0.9765342960288809,
+      "val_specificity": 0.9896373056994818,
+      "val_brier": 0.016040697399396415,
+      "trainsub_auc": 1.0,
+      "trainsub_loss": 0.00407935818657279,
+      "skipped_steps": 5,
+      "vram_peak_gb": 1.4717555046081543,
+      "total_min": 7.5813443450000095,
+      "val_reload_maxdiff": 4.999999987376214e-07,
+      "rsna_n": 598,
+      "rsna_auc": 0.7241697520161967,
+      "rsna_auc_ap": 0.8199174598453302,
+      "rsna_auc_pa": 0.8092729766803841
+    },
+    {
+      "arch": "densenet121",
+      "seed": 44,
+      "origin": "treinada na 5.3",
+      "epochs_run": 24,
+      "stopped_early": true,
+      "best_epoch": 17,
+      "val_auc": 0.9992892014739717,
+      "val_loss": 0.04054969549179077,
+      "val_sensitivity": 0.9909747292418772,
+      "val_specificity": 0.9792746113989638,
+      "val_brier": 0.009633424824802145,
+      "trainsub_auc": 1.0,
+      "trainsub_loss": 0.000794183521065861,
+      "skipped_steps": 3,
+      "vram_peak_gb": 2.1658759117126465,
+      "total_min": 12.28541592666661,
+      "val_reload_maxdiff": 4.999999987376214e-07,
+      "rsna_n": 598,
+      "rsna_auc": 0.7731568998109641,
+      "rsna_auc_ap": 0.8884964306960142,
+      "rsna_auc_pa": 0.8428532235939642
+    },
+    {
+      "arch": "resnet50",
+      "seed": 44,
+      "origin": "treinada na 5.3",
+      "epochs_run": 22,
+      "stopped_early": true,
+      "best_epoch": 15,
+      "val_auc": 0.9977273152391463,
+      "val_loss": 0.10362646728754044,
+      "val_sensitivity": 0.9711191335740073,
+      "val_specificity": 0.9792746113989638,
+      "val_brier": 0.02246982634651635,
+      "trainsub_auc": 0.9999947763221129,
+      "trainsub_loss": 0.00808557029813528,
+      "skipped_steps": 6,
+      "vram_peak_gb": 1.7226276397705078,
+      "total_min": 10.608456666666704,
+      "val_reload_maxdiff": 4.999999987376214e-07,
+      "rsna_n": 598,
+      "rsna_auc": 0.7640462634646146,
+      "rsna_auc_ap": 0.8833469660916121,
+      "rsna_auc_pa": 0.8432647462277092
+    }
+  ],
+  "validacao": [
+    {
+      "arch": "EfficientNet-B0",
+      "parâmetros (M)": 4.01011,
+      "auc_media": 0.9991052667676749,
+      "auc_dp": 0.00022762293181031188,
+      "perda_media": 0.046695576359828316,
+      "perda_dp": 0.004313419634257369,
+      "sens_media": 0.9813477737665464,
+      "esp_media": 0.9879101899827288,
+      "brier_media": 0.013697975444167322,
+      "melhor_epoca": 18.333333333333332,
+      "min_por_execucao": 7.8455266077778
+    },
+    {
+      "arch": "DenseNet-121",
+      "parâmetros (M)": 6.955906,
+      "auc_media": 0.9990834440059109,
+      "auc_dp": 0.00023881231804125165,
+      "perda_media": 0.045100913693507515,
+      "perda_dp": 0.007540007363001827,
+      "sens_media": 0.9813477737665464,
+      "esp_media": 0.9861830742659757,
+      "brier_media": 0.013650032040254535,
+      "melhor_epoca": 12.0,
+      "min_por_execucao": 9.926348138333237
+    },
+    {
+      "arch": "ResNet-50",
+      "parâmetros (M)": 23.51213,
+      "auc_media": 0.998385115629462,
+      "auc_dp": 0.0006072959644431049,
+      "perda_media": 0.08497454474369685,
+      "perda_dp": 0.019896680291558777,
+      "sens_media": 0.9831528279181709,
+      "esp_media": 0.9740932642487047,
+      "brier_media": 0.0153756416964953,
+      "melhor_epoca": 18.0,
+      "min_por_execucao": 11.862805173333376
+    }
+  ],
+  "escolha": [
+    {
+      "arch": "efficientnet_b0",
+      "score": 0.9991052667676749,
+      "delta": 0.0,
+      "delta_lo": 0.0,
+      "delta_hi": 0.0,
+      "boot_se": 0.00045031696121971746,
+      "threshold": 0.9986549498064552,
+      "best": true,
+      "equivalent": true,
+      "chosen": true
+    },
+    {
+      "arch": "densenet121",
+      "score": 0.9990834440059109,
+      "delta": 2.1822761763989895e-05,
+      "delta_lo": -0.0003772220247781899,
+      "delta_hi": 0.0004271805615308456,
+      "boot_se": 0.0004322249897562741,
+      "threshold": 0.9986549498064552,
+      "best": false,
+      "equivalent": true,
+      "chosen": false
+    },
+    {
+      "arch": "resnet50",
+      "score": 0.9983851156294619,
+      "delta": 0.0007201511382129988,
+      "delta_lo": 9.656572080590786e-05,
+      "delta_hi": 0.0016649208457255556,
+      "boot_se": 0.000705800912022104,
+      "threshold": 0.9986549498064552,
+      "best": false,
+      "equivalent": false,
+      "chosen": false
+    }
+  ],
+  "referencia": {
+    "arch": "efficientnet_b0",
+    "val_auc_media": 0.9991052667676749,
+    "regra": "1 EP (bootstrap estratificado da validação); menor número de parâmetros entre as equivalentes"
+  },
+  "gap": [
+    {
+      "arch": "EfficientNet-B0",
+      "trainsub_loss": 0.0027316390769556165,
+      "val_loss": 0.046695576359828316,
+      "gap_loss": 0.0439639372828727,
+      "trainsub_auc": 1.0,
+      "val_auc": 0.9991052667676749,
+      "gap_auc": 0.000894733232325103,
+      "val_loss_min": 0.04607652872800827,
+      "val_loss_last": 0.05778153861562411,
+      "trainsub_loss_last": 0.0023183944867923856
+    },
+    {
+      "arch": "DenseNet-121",
+      "trainsub_loss": 0.011043441152044883,
+      "val_loss": 0.045100913693507515,
+      "gap_loss": 0.03405747254146263,
+      "trainsub_auc": 0.9998955264422574,
+      "val_auc": 0.9990834440059109,
+      "gap_auc": 0.0008120824363465987,
+      "val_loss_min": 0.044989198446273804,
+      "val_loss_last": 0.059872791171073914,
+      "trainsub_loss_last": 0.0018580763620169212
+    },
+    {
+      "arch": "ResNet-50",
+      "trainsub_loss": 0.003403670406745126,
+      "val_loss": 0.08497454474369685,
+      "gap_loss": 0.08157087433695172,
+      "trainsub_auc": 0.9999982587740376,
+      "val_auc": 0.998385115629462,
+      "gap_auc": 0.0016131431445756868,
+      "val_loss_min": 0.0663438302775224,
+      "val_loss_last": 0.09052626540263493,
+      "trainsub_loss_last": 0.00036212608877879876
+    }
+  ],
+  "sementes_razao_entre_redes_sobre_dp": 2.012098918124291,
+  "rsna": [
+    {
+      "arch": "efficientnet_b0",
+      "seed": 42,
+      "AUC conjunta": 0.768554043019653,
+      "AUC AP": 0.8740147233789411,
+      "AUC PA": 0.8739094650205762,
+      "AUC incidência → margem": 0.8913900180668474,
+      "margem AP normal": 4.9824219,
+      "margem PA opacidade": 0.22485352,
+      "sensibilidade (0,5)": 0.7725752508361204,
+      "especificidade (0,5)": 0.5719063545150501
+    },
+    {
+      "arch": "densenet121",
+      "seed": 42,
+      "AUC conjunta": 0.7726199930649545,
+      "AUC AP": 0.8979588042831647,
+      "AUC PA": 0.8452949245541838,
+      "AUC incidência → margem": 0.884931120144535,
+      "margem AP normal": 3.6582031500000003,
+      "margem PA opacidade": -0.10357666,
+      "sensibilidade (0,5)": 0.7625418060200669,
+      "especificidade (0,5)": 0.5719063545150501
+    },
+    {
+      "arch": "resnet50",
+      "seed": 42,
+      "AUC conjunta": 0.8032180848088947,
+      "AUC AP": 0.9030710886377157,
+      "AUC PA": 0.8833196159122085,
+      "AUC incidência → margem": 0.8569557362240289,
+      "margem AP normal": 5.2548829,
+      "margem PA opacidade": 3.4541016,
+      "sensibilidade (0,5)": 0.8729096989966555,
+      "especificidade (0,5)": 0.4983277591973244
+    },
+    {
+      "arch": "efficientnet_b0",
+      "seed": 43,
+      "AUC conjunta": 0.7435655082157918,
+      "AUC AP": 0.8706313206424747,
+      "AUC PA": 0.8428257887517147,
+      "AUC incidência → margem": 0.9193654019873532,
+      "margem AP normal": 8.21875,
+      "margem PA opacidade": 1.3134766,
+      "sensibilidade (0,5)": 0.802675585284281,
+      "especificidade (0,5)": 0.4816053511705686
+    },
+    {
+      "arch": "densenet121",
+      "seed": 43,
+      "AUC conjunta": 0.8033523114953972,
+      "AUC AP": 0.892846519928614,
+      "AUC PA": 0.8618106995884773,
+      "AUC incidência → margem": 0.8370313911472449,
+      "margem AP normal": -0.64086914,
+      "margem PA opacidade": -0.97509766,
+      "sensibilidade (0,5)": 0.6989966555183946,
+      "especificidade (0,5)": 0.7558528428093646
+    },
+    {
+      "arch": "resnet50",
+      "seed": 43,
+      "AUC conjunta": 0.7890403910470801,
+      "AUC AP": 0.902736466389054,
+      "AUC PA": 0.8711111111111113,
+      "AUC incidência → margem": 0.8693541102077688,
+      "margem AP normal": 6.48242185,
+      "margem PA opacidade": 2.5703125,
+      "sensibilidade (0,5)": 0.8461538461538461,
+      "especificidade (0,5)": 0.5083612040133779
+    },
+    {
+      "arch": "efficientnet_b0",
+      "seed": 44,
+      "AUC conjunta": 0.7241697520161967,
+      "AUC AP": 0.8199174598453302,
+      "AUC PA": 0.8092729766803841,
+      "AUC incidência → margem": 0.9017389340560072,
+      "margem AP normal": 9.578125,
+      "margem PA opacidade": 2.8847656,
+      "sensibilidade (0,5)": 0.8327759197324415,
+      "especificidade (0,5)": 0.44816053511705684
+    },
+    {
+      "arch": "densenet121",
+      "seed": 44,
+      "AUC conjunta": 0.7731568998109641,
+      "AUC AP": 0.8884964306960142,
+      "AUC PA": 0.8428532235939642,
+      "AUC incidência → margem": 0.8770833333333333,
+      "margem AP normal": 4.6035156,
+      "margem PA opacidade": 1.125,
+      "sensibilidade (0,5)": 0.7859531772575251,
+      "especificidade (0,5)": 0.5551839464882943
+    },
+    {
+      "arch": "resnet50",
+      "seed": 44,
+      "AUC conjunta": 0.7640462634646146,
+      "AUC AP": 0.8833469660916121,
+      "AUC PA": 0.8432647462277092,
+      "AUC incidência → margem": 0.8880928184281843,
+      "margem AP normal": 6.51171875,
+      "margem PA opacidade": 1.9638672,
+      "sensibilidade (0,5)": 0.8193979933110368,
+      "especificidade (0,5)": 0.49498327759197325
+    }
+  ],
+  "custo": [
+    {
+      "arch": "EfficientNet-B0",
+      "épocas médias": 24.666666666666668,
+      "min por execução": 7.8455266077778,
+      "s por época (rede inteira, mediana)": 16.39489009998215,
+      "img/s treino (mediana)": 309.3818739165843
+    },
+    {
+      "arch": "DenseNet-121",
+      "épocas médias": 19.0,
+      "min por execução": 9.926348138333237,
+      "s por época (rede inteira, mediana)": 29.83052530000714,
+      "img/s treino (mediana)": 171.31002215688923
+    },
+    {
+      "arch": "ResNet-50",
+      "épocas médias": 25.0,
+      "min por execução": 11.862805173333376,
+      "s por época (rede inteira, mediana)": 27.19789630000014,
+      "img/s treino (mediana)": 188.6483776795195
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D5.17",
+      "decisão": "Arquitetura de referência (a da interface): EfficientNet-B0",
+      "justificativa": "Empata com a DenseNet-121 na AUC média de validação (0,9991) e é a menor (4,0 M); a ResNet-50 fica abaixo do limiar de 1 EP (Δ 0,0007, IC 0,0001–0,0017). Regra fixada antes dos resultados (Kuhn & Johnson 2013, p. 75); escolha estável ao bootstrap"
+    },
+    {
+      "id": "D5.18",
+      "decisão": "As três arquiteturas seguem para a avaliação única no teste (5.4), com limiar e temperatura ajustados na validação de cada execução",
+      "justificativa": "Comparação no teste prevista na proposta; a ResNet-50 tem a maior perda de validação (excesso de confiança), o que pede calibração antes de qualquer limiar (Guo et al. 2017)"
+    },
+    {
+      "id": "D5.19",
+      "decisão": "A pior AUC da EfficientNet-B0 no RSNA (0,745 × 0,78) é registrada como achado, mas não altera D5.17",
+      "justificativa": "A regra foi fixada antes; o ft_val do RSNA é a validação do ajuste fino da 5.6 (usá-lo agora contaminaria aquela etapa); a 5.6 reavalia as três redes antes e depois do ajuste. Ameaça T27"
+    },
+    {
+      "id": "D5.20",
+      "decisão": "Instabilidade de predição entre sementes medida e levada à interface e à 5.4",
+      "justificativa": "0,9–1,7% das imagens de validação trocam de classe entre sementes, algumas com probabilidade > 0,99 numa delas (T28); a 5.4 relata o ensemble de sementes como análise descritiva; a interface mostra a zona de incerteza (Kuhn & Johnson 2013, p. 254)"
+    },
+    {
+      "id": "D5.21",
+      "decisão": "Nenhum ajuste de hiperparâmetro por arquitetura",
+      "justificativa": "Mesmo protocolo para as três (comparação justa); todas decoram o treino com viés baixo, e o erro restante é de variância, já tratado por weight decay, dropout, augmentation e early stopping. Ajustar por rede com a validação no teto só sobreajustaria a validação"
+    }
+  ],
+  "checks": [
+    {
+      "name": "9 execuções completas (3 redes × 3 sementes)",
+      "ok": true
+    },
+    {
+      "name": "todas com o protocolo da 5.2 (rede inteira, sem realce) e a configuração-base da 5.1",
+      "ok": true
+    },
+    {
+      "name": "2 execuções copiadas da ablação (EfficientNet-B0, sementes 42 e 43) e 7 treinadas",
+      "ok": true
+    },
+    {
+      "name": "3 épocas de cabeça e depois a rede inteira, em todas as execuções",
+      "ok": true
+    },
+    {
+      "name": "parada pela paciência 7 ou no teto de 30",
+      "ok": true
+    },
+    {
+      "name": "passos pulados pelo GradScaler ≤ 8 por execução",
+      "ok": true
+    },
+    {
+      "name": "pico de VRAM < 3,5 GB",
+      "ok": true
+    },
+    {
+      "name": "checkpoints recarregados reproduzem as predições de validação (≤ 1e-3)",
+      "ok": true
+    },
+    {
+      "name": "uma arquitetura de referência, equivalente à melhor pela regra de 1 EP",
+      "ok": true
+    },
+    {
+      "name": "a escolha não depende da semente do bootstrap",
+      "ok": true
+    },
+    {
+      "name": "RSNA avaliado nas 9 execuções (598 imagens cada)",
+      "ok": true
+    },
+    {
+      "name": "3 figuras salvas",
+      "ok": true
+    }
+  ]
+}
