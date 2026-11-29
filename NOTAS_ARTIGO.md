@@ -22,6 +22,12 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
    - IC 95% e testes estatísticos.
 2. **Auditoria metodológica da literatura de base**: vazamento e seleção no teste identificados
    em artigos muito citados (ver §4), com página.
+   - **[Confirmada, etapa 2.6] O `heart.csv` do Kaggle (1.025 linhas), muito usado na literatura cardíaca, é o Cleveland duplicado.**
+     - As 302 linhas únicas são pacientes do `processed.cleveland.data`, com verificação linha a linha e teste automático.
+     - As codificações estão embaralhadas e o **alvo está invertido** (`target` = 1 significa *sem* doença).
+     - A descrição de "junção de 4 centros" é falsa: a junção real tem 920 pacientes.
+     - O split aleatório desse arquivo põe cópias do mesmo paciente no treino e no teste: 96% das linhas de teste. Isso basta para RF/XGBoost chegarem a 0,997 de acurácia (§2.16).
+   - **[Etapa 2.2, revista na 2.6]** A origem dos dados de Alsabhan 2025 é incerta (§2.9, §4.2).
 3. **Validação das explicações**:
    - aditividade e estabilidade do SHAP;
    - estabilidade e fidelidade do LIME;
