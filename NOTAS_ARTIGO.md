@@ -793,6 +793,61 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 
 **Texto para Métodos (rascunho):** "As redes foram inicializadas com os pesos do ImageNet, com a camada de classificação substituída por *dropout* (0,3) e uma camada linear inicializada com zeros. O treino teve dois estágios: três épocas apenas da cabeça, com o extrator congelado (inclusive as estatísticas da normalização em lote), e depois a rede inteira, com AdamW (taxa de 10⁻⁴ no extrator e 10⁻³ na cabeça, *weight decay* de 10⁻⁴), aquecimento linear de uma época e decaimento em cosseno, lote de 32, precisão mista e entropia cruzada ponderada pelo inverso da frequência das classes. O treino foi interrompido quando a AUC de validação não melhorou por sete épocas (máximo de 30), mantendo-se os pesos da melhor época. O conjunto de teste não foi usado em nenhuma decisão de treino."
 
+### 2.24 Ablação: contraste × estratégia de ajuste (Etapa 5.2)
+- **Onde está:**
+  - notebook `09b_img_ablacao`;
+  - código: `src/tcc_diag/vision/ablation.py`, `scripts/run_xray_ablation.py`;
+  - testes: `tests/test_vision_ablation.py` (8);
+  - resumo: `reports/metrics/09b_ablacao_resumo.json`;
+  - tabelas: `09b_ablacao_execucoes.csv`, `09b_ablacao_historicos.csv`, `09b_ablacao_escolha.csv`;
+  - figuras: `09b_ablacao_validacao.png`, `09b_curvas_treino_val.png`, `09b_rsna_descritivo.png`.
+
+- **Desenho:**
+  - EfficientNet-B0; 5 modos de contraste (sem realce, HE, CLAHE com *clip* 1, 2 e 3) × 2 estratégias (*linear probe* × rede inteira em dois estágios) × 2 sementes = 20 treinos completos;
+  - custo: 2,14 h de GPU.
+- **Regra de escolha, fixada antes dos resultados (texto para Métodos):**
+  - pontuação = média, nas 2 sementes, da AUC de validação do melhor checkpoint;
+  - equivalentes = configurações a menos de 1 EP da melhor, com o EP da melhor estimado por *bootstrap* estratificado da validação (2.000 reamostragens): regra de 1 EP, Kuhn & Johnson 2013, p. 75;
+  - entre as equivalentes, vence a mais simples: *linear probe* < rede inteira; sem realce < HE < CLAHE 1 < 2 < 3.
+  - **Nota metodológica (vale uma frase):** a primeira versão usava o IC 95% pareado da diferença. No teste a seco com dados sintéticos, ela se mostrou **não monotônica**: uma configuração pior saiu "equivalente" e uma melhor, "diferente". Foi trocada pela regra de 1 EP antes de qualquer resultado real.
+- **Resultados (validação do Kermany; AUC média de 2 sementes):**
+
+  | | sem realce | HE | CLAHE 1 | CLAHE 2 | CLAHE 3 |
+  |---|---|---|---|---|---|
+  | linear probe | 0,9930 | 0,9911 | 0,9930 | 0,9913 | 0,9918 |
+  | rede inteira | **0,9991** | 0,9985 | 0,9990 | 0,9986 | 0,9990 |
+
+  - **Escolhida: rede inteira, sem realce.** É a melhor e a mais simples das três equivalentes (limiar 0,9986).
+  - Rede inteira × linear probe: ΔAUC 0,006 (IC pareado 0,003–0,010), cerca de 30× o ruído entre sementes. A perda de validação cai pela metade (0,046 × 0,110).
+  - **Contraste:** amplitude de 0,0006 na rede inteira, só 2,4× a diferença entre sementes. Sem ganho mensurável.
+- **Literatura:**
+  - Confirma Kundu 2021 (p. 15): todas as camadas treináveis dão o melhor resultado.
+  - Contraria a estratégia de Kermany 2018 (p. 13), com camadas congeladas.
+  - **Não reproduz o ganho de CLAHE** de Buriboev 2025.
+  - **Ressalva obrigatória (T26):** a validação está no teto (AUC ≈ 0,999) e herda o atalho de compressão, então o poder para detectar diferenças de contraste é baixo. Escrever "sem ganho mensurável", e não "inútil".
+- **Viés × variância (ótimo exemplo para a seção de fundamentos; figura `09b_curvas_treino_val.png`):**
+  - **linear probe = viés alto:** perda de treino ~0,09 e distância treino × validação pequena (0,02);
+  - **rede inteira = variância alta:** perda de treino ~10⁻³–10⁻⁴, AUC de treino 1,0000 e distância de 0,05;
+  - mesmo assim, a perda de validação da rede inteira é metade da do linear probe. O modelo flexível vence **porque** é regularizado (early stopping, cosseno, *weight decay*, augmentation).
+- **RSNA (descritivo, fora da escolha; validação equilibrada por incidência, 598 imagens):**
+  - rede inteira 0,749–0,759 × linear probe 0,581–0,656;
+  - dentro da rede inteira, os contrastes ficam a ±0,005 entre si, dentro do ruído entre sementes;
+  - **a HE é a pior** nas duas estratégias, o que refuta a hipótese da etapa 4.3.
+- **Achado central para a Discussão: dependência da incidência (T25).**
+  - Na configuração escolhida, uma **AP normal** recebe margem mediana **maior** (5–8) que uma **PA com opacidade** (0,2–1,3).
+  - A incidência sozinha ordena as margens com AUC de 0,89–0,92.
+  - AUC dentro de cada incidência: 0,87 (AP) e 0,86 (PA); nas duas juntas: 0,76.
+  - Especificidade no limiar 0,5: 0,48–0,57 (linear probe: 0,22–0,30).
+  - Hipótese: o modelo, treinado só em crianças, associou à pneumonia características do exame AP no leito em adultos (coração ampliado, decúbito, "AP PORTABLE", fios). Verificar no Grad-CAM (5.5) e no RSNA (5.6). É uma demonstração concreta de **aprendizado por atalho** (Geirhos et al. 2020, referência externa) e um argumento para validação externa equilibrada por desenho.
+- **Engenharia:**
+  - na rede inteira, 24–47% das imagens de validação têm |margem| > 17, com máximo de 53;
+  - com a sigmoide em float32, elas empatariam em p = 1, distorcendo a AUC e o early stopping;
+  - a AUC passou a ser calculada sobre a margem, e a probabilidade, em float64.
+  - Nota curta de reprodutibilidade: AUC a partir de probabilidades saturadas é um erro silencioso.
+- **Otimismo da seleção** (Cawley & Talbot 2010): a AUC do melhor checkpoint é um máximo ao longo das épocas, e a da vencedora, um máximo entre 10 configurações. Nenhuma das duas é relatada como desempenho; o teste fica para a 5.4.
+
+**Texto para Métodos (rascunho):** "O pré-processamento e a estratégia de ajuste foram escolhidos numa ablação com a EfficientNet-B0: cinco modos de realce de contraste (nenhum, equalização global e CLAHE com *clip limit* 1, 2 e 3) × duas estratégias (apenas a camada de classificação, com o extrator congelado, ou a rede inteira) × duas sementes. A escolha usou exclusivamente a AUC de validação, com a regra de um erro-padrão (erro-padrão por *bootstrap* estratificado, 2.000 reamostragens) e a preferência, entre as configurações equivalentes, pela mais simples, numa ordem definida antes da execução. O conjunto de teste não foi consultado."
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -823,6 +878,8 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 | T22 | Atalhos de aquisição no Kermany: compressão JPEG diferente por classe só no treino; tamanho e proporção diferentes por classe no treino **e** no teste | Cache 256 px por área (assinatura de compressão 0,985 → 0,667); diagnósticos na Fase 5 (D4.14); o RSNA (tamanho único) como teste externo; o desempenho interno no Kermany pode estar inflado pelo tamanho |
 | T23 | Marcadores e dispositivos (letras, "AP PORTABLE", fios/eletrodos) associados à classe ou à incidência | Sem máscara de pulmão (fora do escopo); auditoria pelo Grad-CAM (D4.4) |
 | T24 | A validação do Kermany herda o atalho de compressão: a seleção de época e de modo por ela não o detecta | Mitigação no pré-processamento; diferença de especificidade validação × teste relatada (D4.10) |
+| T25 | Dependência da incidência fora do domínio: no RSNA equilibrado, AP normal recebe pontuação maior que PA com opacidade (incidência → margem: AUC 0,89–0,92) | Achado relatado (5.2); auditoria do Grad-CAM (5.5); RSNA por incidência e ajuste fino equilibrado (5.6); a interface deve informar a incidência como limitação |
+| T26 | Validação no teto (AUC ≈ 0,999): baixo poder para distinguir modos de contraste na ablação | Conclusão redigida como "sem ganho mensurável"; RSNA descritivo como segunda leitura |
 
 ---
 
@@ -849,6 +906,7 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 
 ### 4.3 Referências a incluir que não estão na pasta `explore/`
 - **Tabular / XAI:** Diamond & Forrester 1979 (probabilidade pré-teste; NEJM 300:1350); Apley & Zhu 2020 (ALE); Ribeiro, Singh & Guestrin 2016 (LIME; está em `explore/`, arXiv 1602.04938); Kish 1965 (tamanho efetivo da amostra).
+- **Ablação e atalhos (etapa 5.2):** Geirhos et al. 2020 (*Shortcut learning in deep neural networks*, Nature Machine Intelligence); Zech et al. 2018 (PLOS Medicine; CNNs de raio-X de tórax que generalizam mal entre hospitais). Conferir as referências antes de citar.
 - **Treino de redes (etapa 5.1):** Goodfellow, Bengio & Courville 2016 (*Deep Learning*, MIT Press; §7.8 early stopping, §11.5 depuração; a pasta tem só os links); Zhang et al. 2017 (*Understanding deep learning requires rethinking generalization*, ICLR; rótulos aleatórios); Kolesnikov et al. 2020 (BiT, ECCV; cabeça zerada); Loshchilov & Hutter 2019 (AdamW, ICLR); Micikevicius et al. 2018 (precisão mista, ICLR).
 - **Visão / XAI:** Breiman 2001b (*Statistical Modeling: The Two Cultures*, efeito Rashomon); Selvaraju 2017 (Grad-CAM); Adebayo 2018 (sanity checks); Guo 2017 (temperature scaling).
 - **Estatística e validação:** Hastie, Tibshirani & Friedman 2009 (ESL, §7.2–7.3, viés-variância); Peduzzi et al. 1996 e Riley et al. 2020 (eventos por variável / tamanho amostral); Hawkins et al. 2003 (holdout × CV); DeLong 1988; Sun & Xu 2014 (DeLong rápido); Nadeau & Bengio 2003; Bouckaert & Frank 2004; Corani & Benavoli 2015; Benavoli et al. 2017 (JMLR, testes bayesianos/ROPE); Holm 1979; Demšar 2006; Varma & Simon 2006; Cawley & Talbot 2010; Yeo & Johnson 2000; Akiba et al. 2019 (Optuna); Bergstra et al. 2011 (TPE).
@@ -879,6 +937,8 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 - [x] Figura/tabela: prevalência por incidência AP/PA no RSNA (confundidor): tabela em `07_img_inspecao_datasets` §5 e figura `07b_divisoes.png` (completo × equilibrado)
 - [x] **Candidatas ao artigo (Fase 4):** compressão por classe e parte (`07_kermany_compressao.png`), sonda de metadados (`07_sonda_metadados.csv`), atalho residual × domínio (`08_atalho_dominio.png`), divisões (`07b_divisoes.png`); suplementar: `07_kermany_geometria.png`, `07_amostras.png`, `07_rsna_caixas.png`, `08_contraste_modos.png`, `08b_augmentation.png`
 - [ ] Tabela comparativa com a literatura, com coluna "protocolo de validação"
+- [x] Ablação (`09b_ablacao_validacao.png`) e curvas treino × validação (`09b_curvas_treino_val.png`): Resultados/fundamentos (viés × variância)
+- [x] Kermany × RSNA por configuração (`09b_rsna_descritivo.png`): suplementar; tabela de margem por incidência × rótulo na Discussão
 - [x] Teste de sanidade do loop: decorar 1 lote com rótulos reais, sorteados e backbone congelado (`09_overfit_lote.png`): suplementar ou seção de fundamentos
 - [ ] ROC/PR com IC; matrizes de confusão
 - [x] SHAP beeswarm + waterfall (etapas 3.1 e 3.3); estabilidade do LIME (etapa 3.4)
@@ -916,3 +976,4 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 | 4.3 | 2026-11-29 | Cache 256 px por área reprodutível; reduz a assinatura de compressão (0,985 → 0,667); recompressão inútil; HE aproxima os histogramas dos domínios; bug do OpenCV com caminho não-ASCII corrigido (§2.22) |
 | 4.4 | 2026-11-29 | DataLoader reprodutível, augmentation sem espelhamento, pesos 1,94/0,67, 4 workers (~700–950 img/s) (§2.22) |
 | 5.1 | 2026-11-29 | Loop em dois estágios; perda inicial = ln 2 (cabeça zerada; N(0; 0,01²) falhou pela norma das características); decora 1 lote, inclusive com rótulos sorteados; reprodutível bit a bit na GPU; ≤ 4,7 h para 5.2 + 5.3 (§2.23) |
+| 5.2 | 2026-11-29 | 20 treinos (2,1 h): rede inteira > linear probe (ΔAUC 0,006); contraste sem ganho mensurável → rede inteira sem realce; regra 1 EP (o IC pareado não é monotônico); RSNA: AP normal > PA com opacidade (T25); AUC sobre a margem (§2.24) |

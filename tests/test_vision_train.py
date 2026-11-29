@@ -149,10 +149,22 @@ def test_linear_probe_never_unfreezes(tmp_path):
     torch.manual_seed(0)
     model = Tiny()
     tr, va = loaders()
-    T.fit(model, tr, va, cfg(finetune=False, max_epochs=3, patience=1), tmp_path,
+    T.fit(model, tr, va, cfg(finetune=False, max_epochs=3, patience=10), tmp_path,
           head_name="fc", device="cpu", log=None)
     h = pd.read_csv(tmp_path / "history.csv")
-    assert (h["stage"] == "head").all() and len(h) == 3  # sem interrupção fora do estágio 2
+    assert (h["stage"] == "head").all() and len(h) == 3
+    assert (h["lr_backbone"] == 0.0).all()
+
+
+def test_linear_probe_early_stopping(tmp_path):
+    # mesma regra do protocolo completo: interrupção só após `head_epochs` épocas
+    torch.manual_seed(0)
+    model = Tiny()
+    model.features[1].momentum = 0.0
+    tr, va = loaders()
+    s = T.fit(model, tr, va, cfg(finetune=False, lr_head=0.0, head_epochs=3, max_epochs=20,
+                                 patience=1), tmp_path, head_name="fc", device="cpu", log=None)
+    assert s["stopped_early"] and s["epochs_run"] == 4 and s["best"]["epoch"] == 1
 
 
 def test_early_stopping_stops(tmp_path):
@@ -196,3 +208,27 @@ def test_stratified_subset():
     idx = T.stratified_subset(y, 100, seed=1)
     assert len(idx) == 100 and y[idx].sum() == 70 and len(set(idx)) == 100
     assert np.array_equal(idx, T.stratified_subset(y, 100, seed=1))
+
+
+def test_auc_uses_margin_not_saturated_proba():
+    # margens grandes: em float32 a sigmoide vira 1,0 e empata; a AUC deve usar a ordem real
+    margin = np.array([18.0, 24.0, 30.0], dtype=np.float32)
+    assert (1 / (1 + np.exp(-margin)) == 1.0).all()  # o problema em float32
+    p = T.margin_to_proba(margin)
+    assert p.dtype == np.float64 and np.all(np.diff(p) > 0)
+
+    class Const(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.w = nn.Parameter(torch.zeros(1))
+
+        def forward(self, x):
+            m = x[:, 0, 0, 0] * 100.0  # margens de 0 a 100: satura até em float64 acima de ~37
+            return torch.stack([torch.zeros_like(m), m], 1) + self.w
+
+    x = torch.linspace(0.2, 1.0, 8).view(8, 1, 1, 1).expand(8, 3, 2, 2).contiguous()
+    y = torch.tensor([0, 1, 0, 1, 0, 1, 0, 1])
+    loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(x, y), batch_size=4)
+    out = T.evaluate(Const(), loader, torch.device("cpu"), amp=False)
+    from sklearn.metrics import roc_auc_score
+    assert out["metrics"]["auc"] == roc_auc_score(y.numpy(), x[:, 0, 0, 0].numpy())

@@ -28,7 +28,8 @@ características pré-treinadas logo nas primeiras iterações.
 AUC de validação, a métrica primária, que não depende de limiar. O empate é desfeito pela perda
 de validação: com o atalho de compressão (D4.10), a AUC de validação pode saturar perto de 1, e
 a perda continua informativa. Guardam-se os pesos da melhor época. A interrupção só pode
-ocorrer no estágio 2.
+ocorrer depois das `head_epochs` primeiras épocas: no protocolo completo, isso é o estágio 2; no
+*linear probe* (etapa 5.2), as mesmas épocas mínimas, com a mesma paciência.
 
 **Precisão mista** (AMP fp16 + `GradScaler`): reduz memória e tempo (etapa 0.6). Os passos cujo
 gradiente vira inf/NaN são pulados pelo `GradScaler` e contados no histórico.
@@ -53,6 +54,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
+from sklearn.metrics import roc_auc_score
 from torch import nn
 from torch.utils.data import DataLoader, Subset
 
@@ -161,7 +163,9 @@ def _autocast(device: torch.device, amp: bool):
 
 
 def margin_to_proba(margin: np.ndarray) -> np.ndarray:
-    return 1.0 / (1.0 + np.exp(-margin))
+    """Sigmoide em float64: em float32, p vira exatamente 1,0 a partir de margem ≈ 17 e cria
+    empates artificiais entre as imagens mais confiantes."""
+    return 1.0 / (1.0 + np.exp(-np.asarray(margin, dtype=np.float64)))
 
 
 @torch.inference_mode()
@@ -180,14 +184,18 @@ def predict(model: nn.Module, loader: DataLoader, device: torch.device,
 
 def evaluate(model: nn.Module, loader: DataLoader, device: torch.device, *, amp: bool = True,
              class_weight: torch.Tensor | None = None) -> dict:
-    """Perda (mesma ponderação do treino), métricas no limiar provisório 0,5 e predições."""
+    """Perda (mesma ponderação do treino), métricas no limiar provisório 0,5 e predições.
+
+    A AUC é calculada sobre a margem (logit₁ − logit₀), que ordena as imagens sem saturar."""
     logits, y = predict(model, loader, device, amp)
     lt, yt = torch.from_numpy(logits), torch.from_numpy(y)
     loss = nn.functional.cross_entropy(lt, yt, weight=class_weight).item()
     margin = logits[:, 1] - logits[:, 0]
     proba = margin_to_proba(margin)
-    return {"loss": loss, "metrics": binary_metrics(y, proba), "y": y, "margin": margin,
-            "proba": proba}
+    metrics = binary_metrics(y, proba)
+    if len(np.unique(y)) == 2:
+        metrics["auc"] = float(roc_auc_score(y, margin))
+    return {"loss": loss, "metrics": metrics, "y": y, "margin": margin, "proba": proba}
 
 
 def train_one_epoch(model: nn.Module, loader: DataLoader, optimizer: torch.optim.Optimizer,
@@ -308,7 +316,7 @@ def fit(model: nn.Module, train_loader: DataLoader, val_loader: DataLoader, cfg:
             log(f"época {epoch:2d} [{row['stage']}] perda treino {tr['train_loss']:.4f} · "
                 f"val perda {va['loss']:.4f} AUC {va['metrics']['auc']:.4f} · "
                 f"{tr['train_img_s']:.0f} img/s{' *' if improved else ''}")
-        if not frozen and stopper.should_stop:
+        if epoch > cfg.head_epochs and stopper.should_stop:
             stopped_early = True
             break
 
