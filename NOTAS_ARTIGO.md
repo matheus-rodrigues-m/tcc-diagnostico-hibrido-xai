@@ -46,6 +46,11 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
    - Com limiares aninhados: 23% indeterminados, VPN 0,93 na faixa de baixo risco, só 6,4% dos doentes classificados como "baixo risco".
    - Com o limiar único, ~20% dos doentes seriam "negativos".
    - Desenho de interface fundamentado (Kuhn p. 254; Abgrall 2024).
+10. **[Confirmada, etapas 2.5–2.5b] Imputar exames ausentes não é neutro; um modelo próprio sem eles é mais seguro.**
+    - Sem `ca`/`thal`, o modelo completo com imputação pela moda (valores de paciente saudável) subestima o risco: 20% dos doentes em "baixo risco".
+    - O modelo reduzido, treinado sem esses exames e avaliado pelo mesmo protocolo, fica calibrado (CITL 0,00), com só 6% dos doentes em "baixo risco" e AUC de 0,880 contra 0,867.
+    - Nos outros centros do UCI, os doentes em "baixo risco" caem de 16–17% para 1–7%.
+    - Detalhes em §2.13 e §2.15.
 
 ### 1.1b Posicionamento (resposta a "replicar ou superar?")
 Não buscamos superar os números publicados nem apenas replicá-los. As **técnicas** e os **dados** são os das referências (replicação). O **protocolo de avaliação** é deliberadamente mais rigoroso, e é nele que está a contribuição. Metas declaradas *a priori* (`PLANO_DESENVOLVIMENTO.md`): tabular com acurácia de 0,83–0,87 (faixa honesta de Detrano 1989 e Ahmadian 2025); acima de 0,95, investigar vazamento.
@@ -452,6 +457,34 @@ Notebook `04e_tab_vies_variancia.ipynb`; resumo em `reports/metrics/04e_vies_var
   - A inclinação de calibração ≈ 0,94–1,0 após recalibração confirma ausência de sobreajuste.
   - Referência externa sugerida: Riley et al. 2020 (BMJ), tamanho de amostra para modelos de predição.
 
+### 2.15 Modelo reduzido sem fluoroscopia e cintilografia (Etapa 2.5b)
+Notebook `04d_tab_modelo_reduzido.ipynb`; artefatos `models/heart/{manifest_reduzido.json, golden_predictions_reduzido.csv, model_card_reduzido.md}`; resumo em `reports/metrics/04d_modelo_reduzido_resumo.json`.
+- **Variáveis:**
+  - Excluídas: `ca` (fluoroscopia) e `thal` (cintilografia com tálio).
+  - `slope` fica: vem do mesmo teste ergométrico que `oldpeak`, `exang` e `thalach` (Detrano et al. 1989, p. 304; `heart-disease.names`, atributo 41).
+  - O plano previa excluir `slope`, mas a falta dela na Hungria é qualidade do banco, não indisponibilidade do exame.
+- **Valor dos exames:** `ca` + `thal` valem +0,035 de AUC na LR (IC corrigido 0,006–0,065; p = 0,02; P(> 0,01) = 0,96) e +0,043 na CatBoost. **Frase para a Discussão:** fluoroscopia e cintilografia agregam valor diagnóstico mensurável sobre a clínica e o teste ergométrico.
+- **Sem os exames, a não linearidade também não ajuda:** CatBoost reduzida − LR reduzida = −0,012 (IC −0,039 a 0,015). A receita continua sendo a LR.
+- **LR reduzida (CV aninhada):**
+  - AUC 0,877 (IC 0,832–0,923).
+  - Recalibrada com Platt + sexo: inclinação 0,99; CITL geral 0,00, mulheres 0,06, homens −0,02. Antes da recalibração, as mulheres voltavam a ser superestimadas (CITL −0,35).
+  - No limiar 0,5: sensibilidade 0,762, especificidade 0,841, MCC 0,613.
+  - Três faixas: 35% indeterminados (23% no completo), VPN do baixo risco 0,923, 6% dos doentes em baixo risco.
+- **Reduzido × completo imputado (proibido):**
+  - AUC 0,880 × 0,867.
+  - Risco médio previsto 0,458 × 0,281 (prevalência 0,459).
+  - Doentes em "baixo risco": 6% × 20%.
+  - VPN: 0,923 × 0,818.
+- **Modelo final reduzido:** C = 0,549 (menos regularização: 17 colunas), sem Yeo-Johnson; recalibração b = 0,97, c = 0,54; faixas: p < 0,175 e p ≥ 0,627.
+- **Outros centros** (o reduzido é o modelo certo onde `ca`/`thal` faltam):
+  - Hungria: AUC 0,887; doentes em baixo risco 17% → 6,6%. A calibração passa de subestimar (CITL +0,61) a superestimar levemente (−0,43), o lado seguro para triagem.
+  - VA: AUC 0,705 → 0,729; doentes em baixo risco 16% → 1,3%.
+  - Suíça: AUC 0,729 → 0,772; 16,5% → 4,3%.
+- **Regra da interface:** `ca` e `thal` presentes → modelo completo; qualquer um ausente → reduzido, com aviso do desempenho menor.
+- **Detalhe de engenharia:**
+  - O objeto `HeartRiskModel` passou a guardar as variáveis exigidas (`features`).
+  - O artefato do completo foi regenerado com um SHA-256 novo, mas predições, hiperparâmetros e limiares ficaram idênticos (as predições de referência versionadas não mudaram).
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -516,6 +549,7 @@ Notebook `04e_tab_vies_variancia.ipynb`; resumo em `reports/metrics/04e_vies_var
 - [x] **Candidatas ao artigo:** calibração por sexo antes/depois (`04a_calibracao_sexo.png`); zona equívoca (`04a_zona_equivoca.png`); calibração dos 6 modelos e curvas de aprendizado (`04a_calibracao_modelos.png`, `04a_curvas_aprendizado.png`): suplementar
 - [x] **Candidatas ao artigo:** coeficientes da LR com IC bootstrap (`04c_coeficientes_lr.png`); teste de estresse com exames ausentes e outros centros (`04c_estresse_ausentes_centros.png`)
 - [x] **Candidatas ao artigo:** curvas de validação viés × variância (`04e_curvas_validacao.png`); decomposição (`04e_decomposicao_vies_variancia.png`); holdout único × CV aninhada (`04e_holdout_unico.png`) — esta última é forte para Métodos/Discussão
+- [x] **Candidatas ao artigo:** valor de `ca` + `thal` e CatBoost × LR sem eles (`04d_valor_ca_thal.png`); três faixas do modelo reduzido (`04d_zona_equivoca_reduzido.png`)
 - [x] AUC nos 30 folds + busca × avaliação (`03_auc_folds_externos.png`); convergência e hiperparâmetros (`03_lr_busca_hiperparametros.png`); sentinela aninhada (`03_sentinela_aninhada.png`): suplementar
 - [ ] Tabela 1: características dos datasets (n, prevalência, população, ausentes, formato, ID de paciente disponível?)
 - [x] Tabela 1 clínica do Cleveland por classe → `reports/tables/01_tabela1_caracteristicas.csv` (etapa 1.1)
@@ -548,3 +582,4 @@ Notebook `04e_tab_vies_variancia.ipynb`; resumo em `reports/metrics/04e_vies_var
 | 2.4 | 2026-11-28 | Curvas em platô (teto = informação); L2 superestima o risco feminino → Platt + sexo corrige; limiar 0,5 calibrado; zona equívoca com 23% indeterminados (§2.12) |
 | 2.5 | 2026-11-28 | Modelo final reprodutível (≤ 1e-12) + model card; sem `ca`/`thal` o risco é subestimado (CITL +1,18); outros centros como teste de estresse; propõe a 2.5b (§2.13; T19) |
 | 2.5c | 2026-11-28 | Viés-variância confirmado; ótimo depende da métrica (RF: AUC × Brier); holdout único de 61 pacientes varia de 0,81 a 0,99; LR com 0,8% de variância; EPV 6,3 justifica L2 (§2.14) |
+| 2.5b | 2026-11-28 | Modelo reduzido sem `ca`/`thal` (`slope` mantido): AUC 0,877, calibrado, 6% dos doentes em baixo risco contra 20% da imputação; `ca` + `thal` valem +0,035 de AUC; regra da interface (§2.15; contribuição 10) |

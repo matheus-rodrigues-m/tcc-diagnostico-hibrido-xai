@@ -48,14 +48,16 @@ class HeartRiskModel:
     params: dict
     metadata: dict = field(default_factory=dict)
     threshold: float = BINARY_THRESHOLD
+    # Variáveis exigidas na entrada. Modelo completo: as 13; reduzido (2.5b): sem `ca` e `thal`.
+    features: tuple[str, ...] = tuple(FEATURES)
 
     def _check(self, X: pd.DataFrame) -> pd.DataFrame:
-        missing = [c for c in FEATURES if c not in X.columns]
+        missing = [c for c in self.features if c not in X.columns]
         if missing:
             raise ValueError(f"colunas ausentes: {missing}")
         if X["sex"].isna().any() or not X["sex"].isin([0, 1]).all():
             raise ValueError("`sex` deve ser 0 (feminino) ou 1 (masculino), sem ausentes")
-        return X[FEATURES]
+        return X[list(self.features)]
 
     def predict_proba_raw(self, X: pd.DataFrame) -> np.ndarray:
         """Probabilidade do modelo antes da recalibração (uso interno e auditoria)."""
@@ -95,10 +97,19 @@ def oof_predictions(
 
 
 def train_final_model(
-    spec: ModelSpec, X: pd.DataFrame, y: pd.Series, *, seed: int = SEED, n_trials: int = N_TRIALS
+    spec: ModelSpec,
+    X: pd.DataFrame,
+    y: pd.Series,
+    *,
+    seed: int = SEED,
+    n_trials: int = N_TRIALS,
+    features: tuple[str, ...] = tuple(FEATURES),
 ) -> tuple[HeartRiskModel, pd.DataFrame]:
-    """Ajusta o modelo final segundo a receita do módulo. Devolve o modelo e as predições OOF."""
-    X = X.reset_index(drop=True)
+    """Ajusta o modelo final segundo a receita do módulo. Devolve o modelo e as predições OOF.
+
+    `features` são as variáveis exigidas na entrada (todas as 13, ou o subconjunto do reduzido).
+    """
+    X = X.reset_index(drop=True)[list(features)]
     y = y.reset_index(drop=True)
     params, inner_auc, _ = tune(spec, X, y, seed=seed, n_trials=n_trials)
     pipeline = spec.build(params).fit(X, y)
@@ -111,6 +122,7 @@ def train_final_model(
         raise RuntimeError(f"limiares cruzados: t_low={t_low:.3f} ≥ t_high={t_high:.3f}")
     model = HeartRiskModel(
         pipeline=pipeline, recalibrator=recal, t_low=t_low, t_high=t_high, params=params,
+        features=tuple(features),
         metadata={"model": spec.name, "inner_auc_full_data": inner_auc, "seed": seed,
                   "n_trials": n_trials, "oof": "RepeatedStratifiedKFold 5 × 10"},
     )  # fmt: skip

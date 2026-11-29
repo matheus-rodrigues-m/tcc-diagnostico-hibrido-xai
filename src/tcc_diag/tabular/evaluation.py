@@ -215,3 +215,43 @@ def bias_variance_squared(
     loss_i = ((P - yv) ** 2).mean(axis=0)
     return {"loss": float(loss_i.mean()), "bias2": float(bias2_i.mean()),
             "variance": float(var_i.mean()), "var_i": var_i, "predictions": P}  # fmt: skip
+
+
+# ---------------------------------------------------------------- recalibração + limiares aninhados
+
+
+def nested_calibrated_predictions(
+    inner: pd.DataFrame, oof: pd.DataFrame, splits, sex: np.ndarray,
+    *, target_sens_low: float = 0.95, target_spec_high: float = 0.90,
+) -> tuple[pd.DataFrame, pd.DataFrame]:  # fmt: skip
+    """Recalibração Platt + sexo e limiares das três faixas, aninhados (etapas 2.4 e 2.5b).
+
+    Em cada fold externo: recalibrador e limiares são ajustados nas predições INTERNAS e
+    aplicados, congelados, ao fold externo (Kuhn & Johnson, p. 425).
+
+    Args:
+        inner: saída de `inner_oof_predictions` (repeat, fold, row, y, proba).
+        oof: predições externas da CV aninhada (`tab_oof_<modelo>`: repeat, fold, row, y, proba).
+        sex: vetor 0/1 do sexo de cada paciente (posição = `row`).
+
+    Returns:
+        (probabilidades por paciente e fold: y, sexo, sem recalibração, Platt + sexo;
+         limiares por fold: t_baixo, t_alto).
+    """
+    probs, thr = [], []
+    for s in splits:
+        ii = inner[(inner["repeat"] == s.repeat) & (inner["fold"] == s.fold)]
+        oo = oof[(oof["repeat"] == s.repeat) & (oof["fold"] == s.fold)].sort_values("row")
+        pi, yi, gi = ii["proba"].to_numpy(), ii["y"].to_numpy(), sex[ii["row"]]
+        po, go = oo["proba"].to_numpy(), sex[oo["row"]]
+        rec = LogisticRecalibrator().fit(pi, yi, group=gi)
+        pin = rec.transform(pi, group=gi)
+        t_lo = sensitivity_threshold(yi, pin, target_sens_low)
+        t_hi = specificity_threshold(yi, pin, target_spec_high)
+        thr.append({"repeat": s.repeat, "fold": s.fold,
+                    "t_baixo": min(t_lo, t_hi), "t_alto": max(t_lo, t_hi)})  # fmt: skip
+        probs.append(pd.DataFrame({
+            "repeat": s.repeat, "fold": s.fold, "row": oo["row"].to_numpy(),
+            "y": oo["y"].to_numpy(), "sex": go, "raw": po, "cal": rec.transform(po, group=go),
+        }))  # fmt: skip
+    return pd.concat(probs, ignore_index=True), pd.DataFrame(thr)

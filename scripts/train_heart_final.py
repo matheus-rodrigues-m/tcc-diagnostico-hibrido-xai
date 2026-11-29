@@ -1,19 +1,25 @@
-"""Treina o modelo cardíaco final (etapa 2.5) e grava artefato, manifesto e predições de referência.
+"""Treina os modelos cardíacos finais e grava artefatos, manifestos e predições de referência.
 
 Uso:
-    python scripts/train_heart_final.py
+    python scripts/train_heart_final.py                    # completo e reduzido
+    python scripts/train_heart_final.py --modelo completo  # só o completo (etapa 2.5)
+    python scripts/train_heart_final.py --modelo reduzido  # só o reduzido (etapa 2.5b)
 
-Saídas:
-    models/heart/heart_lr.joblib           artefato (fora do git; regenerável por este script)
-    models/heart/manifest.json             SHA-256, hiperparâmetros, recalibração, limiares,
-                                           desempenho esperado (CV aninhada) e versões
-    models/heart/golden_predictions.csv    predições de referência nos 303 pacientes (testes de
-                                           recarga e paridade em tests/test_heart_final_model.py)
-    reports/metrics/heart_final_oof.csv    predições OOF usadas na recalibração e nos limiares
+Modelos:
+    completo  LR com as 13 variáveis (campeão da etapa 2.3)
+    reduzido  LR sem `ca` (fluoroscopia) e `thal` (cintilografia), para quem não fez esses exames
+
+Saídas (por modelo; o reduzido leva o sufixo `_reduzido`):
+    models/heart/heart_lr[_reduced].joblib            artefato (fora do git; regenerável)
+    models/heart/manifest[_reduzido].json             SHA-256, hiperparâmetros, recalibração,
+                                                      limiares, desempenho esperado e versões
+    models/heart/golden_predictions[_reduzido].csv    predições de referência nos 303 pacientes
+    reports/metrics/heart_final[_reduzido]_oof.csv    predições OOF da recalibração e dos limiares
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import platform
 import sys
@@ -32,23 +38,21 @@ from tcc_diag.tabular.final_model import (
     sha256_file,
     train_final_model,
 )
-from tcc_diag.tabular.models import LR
+from tcc_diag.tabular.models import LR, LR_RED, REDUCED_EXCLUDE
 from tcc_diag.tabular.nested_cv import outer_splits, spec_signature, splits_hash
-from tcc_diag.tabular.preprocessing import make_xy
+from tcc_diag.tabular.preprocessing import FEATURES, make_xy
 
-ARTIFACT = HEART_MODELS_DIR / "heart_lr.joblib"
-MANIFEST = HEART_MODELS_DIR / "manifest.json"
-GOLDEN = HEART_MODELS_DIR / "golden_predictions.csv"
 LIBS = ("scikit-learn", "numpy", "pandas", "optuna", "joblib", "statsmodels", "scipy")
 
 
-def expected_performance() -> dict:
-    """Desempenho esperado = CV aninhada (etapas 2.1 e 2.4), nunca o ajuste nos 303."""
-    s21 = json.loads((METRICS_DIR / "03_cv_aninhada_resumo.json").read_text(encoding="utf-8"))
-    s24 = json.loads(
-        (METRICS_DIR / "04a_overfitting_calibracao_resumo.json").read_text(encoding="utf-8")
-    )
-    lr = s21["models"]["lr"]
+def _json(name: str) -> dict:
+    return json.loads((METRICS_DIR / name).read_text(encoding="utf-8"))
+
+
+def performance_full() -> dict:
+    """Desempenho esperado do completo = CV aninhada (etapas 2.1 e 2.4)."""
+    lr = _json("03_cv_aninhada_resumo.json")["models"]["lr"]
+    s24 = _json("04a_overfitting_calibracao_resumo.json")
     cal = next(
         r for r in s24["calibracao"] if r["modelo"] == "LR" and r["variante"] == "Platt + sexo"
     )
@@ -64,24 +68,46 @@ def expected_performance() -> dict:
     }
 
 
-def main() -> int:
-    X, y = make_xy(load_cleveland_raw())
-    model, oof = train_final_model(LR, X, y)
-    sha = save_model(model, ARTIFACT)
-    oof.to_csv(METRICS_DIR / "heart_final_oof.csv", index=False)
+def performance_reduced() -> dict:
+    """Desempenho esperado do reduzido = CV aninhada da etapa 2.5b (notebook 04d)."""
+    return _json("04d_modelo_reduzido_resumo.json")["desempenho_esperado_lr_red"]
 
+
+MODELS = {
+    "completo": {
+        "spec": LR, "features": tuple(FEATURES), "artifact": "heart_lr.joblib",
+        "manifest": "manifest.json", "golden": "golden_predictions.csv",
+        "oof": "heart_final_oof.csv", "perf": performance_full,
+        "descricao": "regressão logística (campeão da etapa 2.3)",
+    },
+    "reduzido": {
+        "spec": LR_RED, "features": tuple(c for c in FEATURES if c not in REDUCED_EXCLUDE),
+        "artifact": "heart_lr_reduced.joblib", "manifest": "manifest_reduzido.json",
+        "golden": "golden_predictions_reduzido.csv", "oof": "heart_final_reduzido_oof.csv",
+        "perf": performance_reduced,
+        "descricao": "regressão logística sem ca e thal (etapa 2.5b)",
+    },
+}  # fmt: skip
+
+
+def export(name: str) -> dict:
+    """Treina, grava o artefato, as predições de referência e o manifesto de um modelo."""
+    cfg = MODELS[name]
+    X, y = make_xy(load_cleveland_raw())
+    model, oof = train_final_model(cfg["spec"], X, y, features=cfg["features"])
+    sha = save_model(model, HEART_MODELS_DIR / cfg["artifact"])
+    oof.to_csv(METRICS_DIR / cfg["oof"], index=False)
     golden = pd.DataFrame({
         "row": range(len(X)),
         "proba_raw": model.predict_proba_raw(X),
         "proba": model.predict_proba(X),
         "zone": model.predict_zone(X),
     })  # fmt: skip
-    golden.to_csv(GOLDEN, index=False, float_format="%.17g")
-
+    golden.to_csv(HEART_MODELS_DIR / cfg["golden"], index=False, float_format="%.17g")
     manifest = {
-        "model": "regressão logística (campeão da etapa 2.3)",
+        "model": cfg["descricao"],
         "created": date.today().isoformat(),
-        "artifact": {"file": ARTIFACT.name, "sha256": sha},
+        "artifact": {"file": cfg["artifact"], "sha256": sha},
         "data": {
             "file": CLEVELAND_FILE,
             "sha256": sha256_file(HEART_RAW_DIR / CLEVELAND_FILE),
@@ -89,8 +115,8 @@ def main() -> int:
             "prevalence": float(y.mean()),
         },
         "target": "num > 0 (estenose > 50% em ≥ 1 vaso)",
-        "features": list(X.columns),
-        "spec_signature": spec_signature(LR),
+        "features": list(cfg["features"]),
+        "spec_signature": spec_signature(cfg["spec"]),
         "splits_sha256_avaliacao": splits_hash(outer_splits(y), len(y)),
         "hyperparameters": model.params,
         "inner_auc_full_data": model.metadata["inner_auc_full_data"],
@@ -106,14 +132,25 @@ def main() -> int:
             "regra_t_low": f"sensibilidade ≥ {TARGET_SENS_LOW} nas predições OOF calibradas",
             "regra_t_high": f"especificidade ≥ {TARGET_SPEC_HIGH} nas predições OOF calibradas",
         },
-        "expected_performance": expected_performance(),
+        "expected_performance": cfg["perf"](),
         "seed": model.metadata["seed"],
         "versions": {"python": platform.python_version(), **{lib: version(lib) for lib in LIBS}},
     }
-    MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"artefato: {ARTIFACT} (sha256 {sha[:16]}…)")
-    print(f"hiperparâmetros: {model.params}")
-    print(f"limiares: t_low = {model.t_low:.4f}, t_high = {model.t_high:.4f}")
+    path = HEART_MODELS_DIR / cfg["manifest"]
+    path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"[{name}] artefato {cfg['artifact']} (sha256 {sha[:16]}…)")
+    print(f"[{name}] hiperparâmetros: {model.params}")
+    print(f"[{name}] limiares: t_low = {model.t_low:.4f}, t_high = {model.t_high:.4f}")
+    return manifest
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--modelo", choices=["completo", "reduzido", "ambos"], default="ambos")
+    args = ap.parse_args()
+    names = list(MODELS) if args.modelo == "ambos" else [args.modelo]
+    for name in names:
+        export(name)
     return 0
 
 

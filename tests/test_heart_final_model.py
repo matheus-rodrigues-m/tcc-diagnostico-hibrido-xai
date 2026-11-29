@@ -109,3 +109,54 @@ def test_clinically_plausible_directions(xy, retrained, feature, delta, directio
     moved[feature] = moved[feature] + delta
     diff = retrained.predict_proba(moved) - retrained.predict_proba(base)
     assert np.all(np.sign(diff[np.abs(diff) > 1e-12]) == direction)
+
+
+# ------------------------------------------------------------------ etapa 2.5b: modelo reduzido
+
+MANIFEST_RED = HEART_MODELS_DIR / "manifest_reduzido.json"
+GOLDEN_RED = HEART_MODELS_DIR / "golden_predictions_reduzido.csv"
+
+
+@pytest.fixture(scope="module")
+def reduced(xy):
+    from tcc_diag.tabular.models import LR_RED, REDUCED_EXCLUDE
+
+    X, y = xy
+    feats = tuple(c for c in X.columns if c not in REDUCED_EXCLUDE)
+    model, _ = train_final_model(LR_RED, X, y, features=feats)
+    return model
+
+
+def test_reduced_reproduces_golden_and_ignores_ca_thal(xy, reduced):
+    if not MANIFEST_RED.is_file():
+        pytest.skip("execute scripts/train_heart_final.py --modelo reduzido")
+    X, _ = xy
+    man = json.loads(MANIFEST_RED.read_text(encoding="utf-8"))
+    golden = pd.read_csv(GOLDEN_RED)
+    np.testing.assert_allclose(reduced.predict_proba(X), golden["proba"], rtol=0, atol=1e-12)
+    assert reduced.params == man["hyperparameters"]
+    assert set(reduced.features).isdisjoint({"ca", "thal"}) and "slope" in reduced.features
+    # sem ca/thal na entrada funciona; e valores de ca/thal não alteram a predição
+    no_exams = X.drop(columns=["ca", "thal"])
+    np.testing.assert_array_equal(reduced.predict_proba(no_exams), reduced.predict_proba(X))
+    other = X.assign(ca=3, thal=7)
+    np.testing.assert_array_equal(reduced.predict_proba(other), reduced.predict_proba(X))
+
+
+def test_full_model_still_requires_ca_and_thal(xy, retrained):
+    X, _ = xy
+    with pytest.raises(ValueError):
+        retrained.predict_proba(X.drop(columns=["ca", "thal"]))
+
+
+def test_reduced_artifact_integrity(xy):
+    if not MANIFEST_RED.is_file():
+        pytest.skip("execute scripts/train_heart_final.py --modelo reduzido")
+    man = json.loads(MANIFEST_RED.read_text(encoding="utf-8"))
+    path = HEART_MODELS_DIR / man["artifact"]["file"]
+    if not path.is_file():
+        pytest.skip("artefato fora do git")
+    X, _ = xy
+    model = load_model(path, expected_sha256=man["artifact"]["sha256"])
+    golden = pd.read_csv(GOLDEN_RED)
+    np.testing.assert_array_equal(model.predict_proba(X), golden["proba"].to_numpy())

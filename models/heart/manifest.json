@@ -3,7 +3,7 @@
   "created": "2026-11-28",
   "artifact": {
     "file": "heart_lr.joblib",
-    "sha256": "b703b7ed39779be04c187057136ddf4e2116ef3c945c8694f5d629807135d492"
+    "sha256": "0bc6722f6be05d15257a9e2228496e0d1b235d6b1946f1b44535d185d6b187ab"
   },
   "data": {
     "file": "processed.cleveland.data",

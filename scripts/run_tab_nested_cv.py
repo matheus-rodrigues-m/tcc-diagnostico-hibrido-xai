@@ -30,7 +30,8 @@ from tcc_diag.tabular.models import SPECS
 from tcc_diag.tabular.nested_cv import outer_splits, run_or_load, sentinel_or_load
 from tcc_diag.tabular.preprocessing import make_xy
 
-ORDER = ["dummy", "lr", "svm", "lgbm", "xgb", "cat", "rf"]  # do mais barato ao mais caro
+# do mais barato ao mais caro; modelos reduzidos (etapa 2.5b) no fim
+ORDER = ["dummy", "lr", "svm", "lgbm", "xgb", "cat", "rf", "lr_red", "cat_red"]
 SENTINEL = {"n_permutations": 5, "n_trials": 20}  # LR já tem a sentinela 10 × 50 (notebook 03)
 
 

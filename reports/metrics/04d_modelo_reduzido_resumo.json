@@ -1,0 +1,386 @@
+{
+  "etapa": "2.5b",
+  "notebook": "04d_tab_modelo_reduzido.ipynb",
+  "excluidas": [
+    "ca",
+    "thal"
+  ],
+  "splits_sha256": "958a3855f28f75e1002e9e5d1518081996a5f26dd563f6a73f26d55c68a647c8",
+  "models": {
+    "lr": {
+      "model": "lr",
+      "n_folds": 30,
+      "seconds": 74.7,
+      "auc_mean": 0.9127700118508942,
+      "auc_sd": 0.049545846549137317,
+      "brier_mean": 0.12175764711861173,
+      "brier_sd": 0.030617261910027685,
+      "accuracy_mean": 0.8478136200716845,
+      "accuracy_sd": 0.07105517772653447,
+      "sensitivity_mean": 0.7912087912087912,
+      "sensitivity_sd": 0.11035332458779674,
+      "specificity_mean": 0.8957107843137256,
+      "specificity_sd": 0.07344368312076427,
+      "mcc_mean": 0.6979187181160532,
+      "mcc_sd": 0.14552931948416586,
+      "f1_mean": 0.8251622260278738,
+      "f1_sd": 0.08228957327076983,
+      "auc_ci95_corrected": [
+        0.8742576854991675,
+        0.951282338202621
+      ],
+      "auc_pooled_by_repeat": [
+        0.9080540445692226,
+        0.8967362695209686,
+        0.9080540445692226
+      ],
+      "inner_auc_mean": 0.9125677335691127,
+      "optimism_mean": -0.0002022782817813392,
+      "train_auc_mean": 0.9311763806566529
+    },
+    "lr_red": {
+      "model": "lr_red",
+      "n_folds": 30,
+      "seconds": 67.3,
+      "auc_mean": 0.8773695054945055,
+      "auc_sd": 0.05862127905866075,
+      "brier_mean": 0.14509428127818438,
+      "brier_sd": 0.03697224223660095,
+      "accuracy_mean": 0.7898924731182795,
+      "accuracy_sd": 0.07615590399891255,
+      "sensitivity_mean": 0.7598901098901099,
+      "sensitivity_sd": 0.11424808821843996,
+      "specificity_mean": 0.814828431372549,
+      "specificity_sd": 0.08818501004084216,
+      "mcc_mean": 0.5805487615957362,
+      "mcc_sd": 0.15519191059752652,
+      "f1_mean": 0.7665735925316941,
+      "f1_sd": 0.0883816218129772,
+      "auc_ci95_corrected": [
+        0.8318027832058116,
+        0.9229362277831995
+      ],
+      "auc_pooled_by_repeat": [
+        0.8737936480084225,
+        0.8656343218108439,
+        0.874495525530795
+      ],
+      "inner_auc_mean": 0.8760421809608016,
+      "optimism_mean": -0.0013273245337038293,
+      "train_auc_mean": 0.9018893186675498
+    },
+    "cat": {
+      "model": "cat",
+      "n_folds": 30,
+      "seconds": 209.8,
+      "auc_mean": 0.9081124757595345,
+      "auc_sd": 0.049842834851502114,
+      "brier_mean": 0.1265207146787491,
+      "brier_sd": 0.0324703161790628,
+      "accuracy_mean": 0.8378853046594981,
+      "accuracy_sd": 0.07930272282412547,
+      "sensitivity_mean": 0.7915750915750916,
+      "sensitivity_sd": 0.11978850499705689,
+      "specificity_mean": 0.8774509803921567,
+      "specificity_sd": 0.09060857735479415,
+      "mcc_mean": 0.6792067262374514,
+      "mcc_sd": 0.16089023657440163,
+      "f1_mean": 0.8162301477618497,
+      "f1_sd": 0.09327136258243096,
+      "auc_ci95_corrected": [
+        0.8693692983633721,
+        0.9468556531556969
+      ],
+      "auc_pooled_by_repeat": [
+        0.9019126162484645,
+        0.8916037901386209,
+        0.8996753816459028
+      ],
+      "inner_auc_mean": 0.9134712054229296,
+      "optimism_mean": 0.005358729663395009,
+      "train_auc_mean": 0.958161665552822
+    },
+    "cat_red": {
+      "model": "cat_red",
+      "n_folds": 30,
+      "seconds": 187.4,
+      "auc_mean": 0.8655307315233786,
+      "auc_sd": 0.07099782085550993,
+      "brier_mean": 0.15121093288135085,
+      "brier_sd": 0.03686822755489854,
+      "accuracy_mean": 0.7874551971326166,
+      "accuracy_sd": 0.07284860153432203,
+      "sensitivity_mean": 0.7644688644688645,
+      "sensitivity_sd": 0.1067350536626068,
+      "specificity_mean": 0.8066176470588234,
+      "specificity_sd": 0.09873789664975068,
+      "mcc_mean": 0.5776506949596023,
+      "mcc_sd": 0.1490070273450362,
+      "f1_mean": 0.7665997731765143,
+      "f1_sd": 0.08243638080566741,
+      "auc_ci95_corrected": [
+        0.8103436384067622,
+        0.920717824639995
+      ],
+      "auc_pooled_by_repeat": [
+        0.8636602912791718,
+        0.8513774346376557,
+        0.8621688015441306
+      ],
+      "inner_auc_mean": 0.8792000943118186,
+      "optimism_mean": 0.013669362788439858,
+      "train_auc_mean": 0.9342848226263192
+    }
+  },
+  "comparacoes": [
+    {
+      "comparação": "valor de ca + thal (LR completa − reduzida)",
+      "Δ AUC": 0.0354,
+      "IC95% corrigido": "[0,006; 0,065]",
+      "p corrigido": 0.02007,
+      "P(1º melhor por > 0,01)": 0.95599,
+      "P(equivalentes)": 0.04215,
+      "P(2º melhor por > 0,01)": 0.00186,
+      "folds com Δ > 0": 25
+    },
+    {
+      "comparação": "CatBoost reduzida − LR reduzida",
+      "Δ AUC": -0.01184,
+      "IC95% corrigido": "[-0,039; 0,015]",
+      "p corrigido": 0.38219,
+      "P(1º melhor por > 0,01)": 0.05623,
+      "P(equivalentes)": 0.38944,
+      "P(2º melhor por > 0,01)": 0.55433,
+      "folds com Δ > 0": 12
+    },
+    {
+      "comparação": "valor de ca + thal (CatBoost completa − reduzida)",
+      "Δ AUC": 0.04258,
+      "IC95% corrigido": "[0,002; 0,083]",
+      "p corrigido": 0.03861,
+      "P(1º melhor por > 0,01)": 0.94594,
+      "P(equivalentes)": 0.04799,
+      "P(2º melhor por > 0,01)": 0.00607,
+      "folds com Δ > 0": 24
+    }
+  ],
+  "sentinelas": {
+    "LR reduzida": {
+      "AUC externa nula": 0.4827,
+      "máx.": 0.504,
+      "AUC interna nula": 0.5266,
+      "AUC real": 0.8774
+    },
+    "CatBoost reduzida": {
+      "AUC externa nula": 0.488,
+      "máx.": 0.5266,
+      "AUC interna nula": 0.5296,
+      "AUC real": 0.8655
+    }
+  },
+  "reduzido_vs_imputado": [
+    {
+      "index": "completo (com ca e thal)",
+      "AUC": 0.9126,
+      "risco médio previsto": 0.4587,
+      "CITL": -0.0,
+      "% doentes em baixo risco": 0.0496,
+      "VPN baixo risco": 0.9354
+    },
+    {
+      "index": "completo com ca/thal imputados (proibido, D2.26)",
+      "AUC": 0.8674,
+      "risco médio previsto": 0.2808,
+      "CITL": 1.1802,
+      "% doentes em baixo risco": 0.2,
+      "VPN baixo risco": 0.8175
+    },
+    {
+      "index": "reduzido (aninhado, Platt + sexo)",
+      "AUC": 0.8797,
+      "risco médio previsto": 0.4585,
+      "CITL": 0.002,
+      "% doentes em baixo risco": 0.0603,
+      "VPN baixo risco": 0.9228
+    }
+  ],
+  "desempenho_esperado_lr_red": {
+    "fonte": "CV aninhada 10×3 / 5 (notebook 04d)",
+    "auc_mean": 0.8773695054945055,
+    "auc_ci95_corrected": [
+      0.8318027832058116,
+      0.9229362277831995
+    ],
+    "brier_recalibrado": 0.14297251043428236,
+    "calibracao": {
+      "inclinação": 0.9890741789133122,
+      "CITL": 0.001991397822272264,
+      "CITL mulheres": 0.05476916408054233,
+      "CITL homens": -0.017554197914892912
+    },
+    "limiar_0_5": {
+      "sens": 0.7620879120879119,
+      "esp": 0.8412990196078431,
+      "VPP": 0.8106301079095196,
+      "VPN": 0.8116161523088768,
+      "acurácia": 0.8050896057347672,
+      "MCC": 0.6126390450454086
+    },
+    "mcc_ci95_corrected": [
+      0.5001430488708062,
+      0.7251350412200109
+    ],
+    "zona_equivoca": {
+      "t_baixo": 0.1891827988237639,
+      "t_alto": 0.6264583089139995,
+      "fração indeterminada": 0.3457347670250897,
+      "VPN (baixo risco)": 0.9228264790764791,
+      "VPP (alto risco)": 0.859123969712205,
+      "doentes em baixo risco": 0.06025641025641025
+    }
+  },
+  "modelo_final_reduzido": {
+    "params": {
+      "C": 0.5486113708458805,
+      "penalty": "l2",
+      "yeo_johnson": false
+    },
+    "t_low": 0.17513329239273578,
+    "t_high": 0.6269239087598935,
+    "sha256": "61638baa89dbe90ef9b0ef3ed6c25a53204763aaafe9fe74188d7a5965e9f300"
+  },
+  "estresse_centros": [
+    {
+      "centro": "Hungria",
+      "modelo": "completo (ca/thal imputados)",
+      "n": 294,
+      "prevalência": 0.3605,
+      "AUC": 0.8926,
+      "risco médio previsto": 0.2819,
+      "CITL": 0.6137,
+      "% doentes em baixo risco": 0.1698
+    },
+    {
+      "centro": "Hungria",
+      "modelo": "reduzido",
+      "n": 294,
+      "prevalência": 0.3605,
+      "AUC": 0.887,
+      "risco médio previsto": 0.4156,
+      "CITL": -0.4333,
+      "% doentes em baixo risco": 0.066
+    },
+    {
+      "centro": "VA Long Beach",
+      "modelo": "completo (ca/thal imputados)",
+      "n": 200,
+      "prevalência": 0.745,
+      "AUC": 0.7055,
+      "risco médio previsto": 0.4382,
+      "CITL": 1.8698,
+      "% doentes em baixo risco": 0.1611
+    },
+    {
+      "centro": "VA Long Beach",
+      "modelo": "reduzido",
+      "n": 200,
+      "prevalência": 0.745,
+      "AUC": 0.7289,
+      "risco médio previsto": 0.6841,
+      "CITL": 0.4218,
+      "% doentes em baixo risco": 0.0134
+    },
+    {
+      "centro": "Suíça",
+      "modelo": "completo (ca/thal imputados)",
+      "n": 123,
+      "prevalência": 0.935,
+      "AUC": 0.7293,
+      "risco médio previsto": 0.5222,
+      "CITL": 3.9405,
+      "% doentes em baixo risco": 0.1652
+    },
+    {
+      "centro": "Suíça",
+      "modelo": "reduzido",
+      "n": 123,
+      "prevalência": 0.935,
+      "AUC": 0.7717,
+      "risco médio previsto": 0.6867,
+      "CITL": 2.5307,
+      "% doentes em baixo risco": 0.0435
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D2.29",
+      "decisao": "Modelo reduzido exclui só ca (fluoroscopia) e thal (cintilografia); slope fica, pois vem do mesmo teste ergométrico que oldpeak/exang/thalach (desvio do plano, que previa excluir slope)",
+      "fonte": "Detrano 1989 p.304; heart-disease.names atr. 41"
+    },
+    {
+      "id": "D2.30",
+      "decisao": "Regra da interface: ca E thal informados → modelo completo; qualquer um ausente → modelo reduzido, com aviso; nunca imputar ca/thal no completo",
+      "fonte": "§4–5; D2.26"
+    },
+    {
+      "id": "D2.31",
+      "decisao": "Receita do reduzido = LR + Platt + sexo + mesmas metas das três faixas (CatBoost reduzida não é melhor: ΔAUC −0,012); artefato, manifesto, predições de referência e model card próprios",
+      "fonte": "§2; etapa 2.3"
+    },
+    {
+      "id": "D2.32",
+      "decisao": "Metas do plano (MCC ≥ 0,65 etc.) valem para o modelo completo; o reduzido é relatado como é (AUC 0,877; MCC 0,613; 35% indeterminados)",
+      "fonte": "§4"
+    }
+  ],
+  "checks": [
+    {
+      "name": "4 modelos com os folds da etapa 2.1 (hash)",
+      "ok": true
+    },
+    {
+      "name": "LR reduzida com AUC em 0,80–0,95",
+      "ok": true
+    },
+    {
+      "name": "comparações pareadas calculadas",
+      "ok": true
+    },
+    {
+      "name": "sentinelas: AUC externa nula ≈ 0,5 e real > máx. nulo",
+      "ok": true
+    },
+    {
+      "name": "reduzido calibrado: |CITL| < 0,15 geral e por sexo",
+      "ok": true
+    },
+    {
+      "name": "reduzido supera a imputação: menos doentes em baixo risco",
+      "ok": true
+    },
+    {
+      "name": "artefato reduzido = predições de referência",
+      "ok": true
+    },
+    {
+      "name": "reduzido não exige ca nem thal",
+      "ok": true
+    },
+    {
+      "name": "3 centros: reduzido com menos doentes em baixo risco que o completo imputado",
+      "ok": true
+    },
+    {
+      "name": "Hungria: reduzido com |CITL| menor que o completo imputado",
+      "ok": true
+    },
+    {
+      "name": "model card do reduzido gerado",
+      "ok": true
+    },
+    {
+      "name": "2 figuras salvas",
+      "ok": true
+    }
+  ]
+}

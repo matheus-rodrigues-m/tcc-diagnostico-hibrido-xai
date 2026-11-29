@@ -264,4 +264,52 @@ def space_cat(trial: optuna.Trial) -> dict:
 
 CAT = ModelSpec("cat", build_cat, space=space_cat)
 
-SPECS: dict[str, ModelSpec] = {s.name: s for s in (DUMMY, LR, RF, SVM, XGB, LGBM, CAT)}
+# ---------------------------------------------------------------- modelos reduzidos (etapa 2.5b)
+# Sem os dois exames extras: `ca` (fluoroscopia) e `thal` (cintilografia com tálio). `slope` fica,
+# porque vem do mesmo teste ergométrico que `oldpeak`, `exang` e `thalach` (Detrano 1989, p. 304).
+REDUCED_EXCLUDE: tuple[str, ...] = ("ca", "thal")
+
+
+def build_lr_reduced(params: dict) -> Pipeline:
+    """LR idêntica à do campeão, sem `ca` e `thal`."""
+    return Pipeline([
+        ("prep", make_preprocessor(
+            "linear", yeo_johnson=params.get("yeo_johnson", False), exclude=REDUCED_EXCLUDE
+        )),
+        ("model", LogisticRegression(
+            C=params.get("C", 1.0),
+            l1_ratio=1.0 if params.get("penalty", "l2") == "l1" else 0.0,
+            solver="liblinear",
+            max_iter=5000,
+            random_state=SEED,
+        )),
+    ])  # fmt: skip
+
+
+def build_cat_reduced(params: dict) -> Pipeline:
+    """CatBoost idêntica à da etapa 2.2, sem `ca` e `thal`."""
+    cats = tuple(c for c in CATBOOST_CAT_FEATURES if c not in REDUCED_EXCLUDE)
+    return Pipeline([
+        ("prep", make_preprocessor("catboost", exclude=REDUCED_EXCLUDE)),
+        ("model", CatBoostClassifier(
+            iterations=params.get("iterations", 300),
+            learning_rate=params.get("learning_rate", 0.05),
+            depth=params.get("depth", 4),
+            l2_leaf_reg=params.get("l2_leaf_reg", 3.0),
+            one_hot_max_size=4,
+            boosting_type="Plain",
+            cat_features=cats,
+            random_seed=SEED,
+            thread_count=1,
+            verbose=0,
+            allow_writing_files=False,
+        )),
+    ])  # fmt: skip
+
+
+LR_RED = ModelSpec("lr_red", build_lr_reduced, space=space_lr)
+CAT_RED = ModelSpec("cat_red", build_cat_reduced, space=space_cat)
+
+SPECS: dict[str, ModelSpec] = {
+    s.name: s for s in (DUMMY, LR, RF, SVM, XGB, LGBM, CAT, LR_RED, CAT_RED)
+}

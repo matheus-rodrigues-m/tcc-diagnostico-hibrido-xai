@@ -74,6 +74,11 @@ def _merge_restecg(X: pd.DataFrame) -> pd.DataFrame:
     return X
 
 
+def _select(X: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
+    """Mantém só as colunas usadas (modelo reduzido). Sem parâmetros aprendidos."""
+    return X[cols].copy()
+
+
 def _onehot() -> OneHotEncoder:
     # handle_unknown="ignore": um nível ausente do fold de treino (ex.: restecg=1, n=4) vira
     # vetor de zeros no teste em vez de erro.
@@ -102,7 +107,11 @@ class CatBoostFrame(BaseEstimator, TransformerMixin):
 
 
 def make_preprocessor(
-    family: Family, *, yeo_johnson: bool = False, merge_restecg: bool = False
+    family: Family,
+    *,
+    yeo_johnson: bool = False,
+    merge_restecg: bool = False,
+    exclude: tuple[str, ...] = (),
 ) -> Pipeline:
     """Pré-processador (não ajustado) para uma família de modelos.
 
@@ -112,6 +121,8 @@ def make_preprocessor(
         yeo_johnson: só para "linear". Troca StandardScaler por Yeo-Johnson + padronização
             nas numéricas (decisão D1.8; Box-Cox é inviável com os zeros de `oldpeak`).
         merge_restecg: análise de sensibilidade D1.7 (agrupa restecg 1 e 2).
+        exclude: variáveis que o modelo NÃO usa (etapa 2.5b: modelo reduzido sem `ca`/`thal`).
+            As colunas excluídas são descartadas; o restante do pré-processamento é idêntico.
 
     Saída em pandas, com nomes legíveis (ex.: `cp_4.0`), para o SHAP agrupar as dummies.
     """
@@ -119,12 +130,20 @@ def make_preprocessor(
         raise ValueError(f"família desconhecida: {family!r}; use uma de {FAMILIES}")
     if yeo_johnson and family != "linear":
         raise ValueError("yeo_johnson só se aplica à família 'linear'")
+    unknown = set(exclude) - set(FEATURES)
+    if unknown:
+        raise ValueError(f"variáveis desconhecidas em `exclude`: {sorted(unknown)}")
+
+    def keep(cols: list[str]) -> list[str]:
+        return [c for c in cols if c not in exclude]
 
     steps: list[tuple[str, object]] = []
     if merge_restecg:
         steps.append(("merge_restecg", FunctionTransformer(_merge_restecg)))
 
     if family == "catboost":
+        if exclude:
+            steps.append(("select", FunctionTransformer(_select, kw_args={"cols": keep(FEATURES)})))
         steps.append(("catboost_frame", CatBoostFrame()))
         return Pipeline(steps).set_output(transform="pandas")
 
@@ -160,6 +179,7 @@ def make_preprocessor(
             ("ord", "passthrough", ORDINAL),
         ]
 
+    transformers = [(name, tr, keep(cols)) for name, tr, cols in transformers if keep(cols)]
     ct = ColumnTransformer(transformers, remainder="drop", verbose_feature_names_out=False)
     steps.append(("columns", ct))
     return Pipeline(steps).set_output(transform="pandas")
