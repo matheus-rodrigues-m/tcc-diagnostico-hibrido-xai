@@ -315,7 +315,7 @@
     {
       "id": "D2.28",
       "decisao": "Hungria/VA/Suíça = teste de estresse (exames ausentes + outra população), não validação externa do modelo como especificado; resultados no model card",
-      "fonte": "Detrano 1989 p.306"
+      "fonte": "Detrano 1989 p.307"
     }
   ],
   "checks": [

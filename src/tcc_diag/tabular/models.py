@@ -266,7 +266,7 @@ CAT = ModelSpec("cat", build_cat, space=space_cat)
 
 # ---------------------------------------------------------------- modelos reduzidos (etapa 2.5b)
 # Sem os dois exames extras: `ca` (fluoroscopia) e `thal` (cintilografia com tálio). `slope` fica,
-# porque vem do mesmo teste ergométrico que `oldpeak`, `exang` e `thalach` (Detrano 1989, p. 304).
+# porque vem do mesmo teste ergométrico que `oldpeak`, `exang` e `thalach` (Detrano 1989, p. 305).
 REDUCED_EXCLUDE: tuple[str, ...] = ("ca", "thal")
 
 

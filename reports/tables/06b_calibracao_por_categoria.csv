@@ -1,0 +1,12 @@
+variável,categoria,n,observada,IC 95% (Wilson),prevista (aninhada),dentro do IC
+vasos na fluoroscopia,0 vaso(s),176,0.26136363636363635,"0,20–0,33",0.30686849897464685,True
+vasos na fluoroscopia,1 vaso(s),65,0.676923076923077,"0,56–0,78",0.5868119863969997,True
+vasos na fluoroscopia,2 vaso(s),38,0.8157894736842105,"0,67–0,91",0.7754831108516552,True
+vasos na fluoroscopia,3 vaso(s),20,0.85,"0,64–0,95",0.9235628468878229,True
+tipo de dor torácica,angina típica,23,0.30434782608695654,"0,16–0,51",0.38878344950222354,True
+tipo de dor torácica,angina atípica,50,0.18,"0,10–0,31",0.20169266936655295,True
+tipo de dor torácica,dor não anginosa,86,0.20930232558139536,"0,14–0,31",0.25525233640138506,True
+tipo de dor torácica,assintomática,144,0.7291666666666666,"0,65–0,80",0.697973926398603,True
+cintilografia,normal,166,0.22289156626506024,"0,17–0,29",0.2608324557661356,True
+cintilografia,defeito fixo,18,0.6666666666666666,"0,44–0,84",0.706436243970034,True
+cintilografia,defeito reversível,117,0.7606837606837606,"0,68–0,83",0.7267566120122111,True

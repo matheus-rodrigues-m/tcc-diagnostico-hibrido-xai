@@ -1,0 +1,452 @@
+{
+  "etapa": "3.5",
+  "notebook": "06b_tab_interpretacao_clinica.ipynb",
+  "cat_params": {
+    "depth": 2,
+    "iterations": 344,
+    "l2_leaf_reg": 3.481699921022326,
+    "learning_rate": 0.010031526330088785
+  },
+  "categorias": [
+    {
+      "variável": "sexo",
+      "categoria": "feminino",
+      "n": 97,
+      "prevalencia": 0.2577,
+      "SHAP LR": -0.8495,
+      "SHAP CatBoost": -0.175
+    },
+    {
+      "variável": "sexo",
+      "categoria": "masculino",
+      "n": 206,
+      "prevalencia": 0.5534,
+      "SHAP LR": 0.4,
+      "SHAP CatBoost": 0.0824
+    },
+    {
+      "variável": "tipo de dor torácica",
+      "categoria": "angina típica",
+      "n": 23,
+      "prevalencia": 0.3043,
+      "SHAP LR": -0.5436,
+      "SHAP CatBoost": -0.4882
+    },
+    {
+      "variável": "tipo de dor torácica",
+      "categoria": "angina atípica",
+      "n": 50,
+      "prevalencia": 0.18,
+      "SHAP LR": -0.3132,
+      "SHAP CatBoost": -0.4767
+    },
+    {
+      "variável": "tipo de dor torácica",
+      "categoria": "dor não anginosa",
+      "n": 86,
+      "prevalencia": 0.2093,
+      "SHAP LR": -0.7671,
+      "SHAP CatBoost": -0.5653
+    },
+    {
+      "variável": "tipo de dor torácica",
+      "categoria": "assintomática",
+      "n": 144,
+      "prevalencia": 0.7292,
+      "SHAP LR": 0.6537,
+      "SHAP CatBoost": 0.5811
+    },
+    {
+      "variável": "glicemia de jejum > 120",
+      "categoria": "não",
+      "n": 258,
+      "prevalencia": 0.4535,
+      "SHAP LR": 0.0281,
+      "SHAP CatBoost": -0.0004
+    },
+    {
+      "variável": "glicemia de jejum > 120",
+      "categoria": "sim",
+      "n": 45,
+      "prevalencia": 0.4889,
+      "SHAP LR": -0.161,
+      "SHAP CatBoost": 0.0022
+    },
+    {
+      "variável": "ECG em repouso",
+      "categoria": "normal",
+      "n": 151,
+      "prevalencia": 0.3709,
+      "SHAP LR": -0.2069,
+      "SHAP CatBoost": -0.0738
+    },
+    {
+      "variável": "ECG em repouso",
+      "categoria": "alteração ST-T",
+      "n": 4,
+      "prevalencia": 0.75,
+      "SHAP LR": 0.2042,
+      "SHAP CatBoost": 0.0246
+    },
+    {
+      "variável": "ECG em repouso",
+      "categoria": "hipertrofia VE",
+      "n": 148,
+      "prevalencia": 0.5405,
+      "SHAP LR": 0.2056,
+      "SHAP CatBoost": 0.0746
+    },
+    {
+      "variável": "angina no esforço",
+      "categoria": "não",
+      "n": 204,
+      "prevalencia": 0.3088,
+      "SHAP LR": -0.1918,
+      "SHAP CatBoost": -0.1269
+    },
+    {
+      "variável": "angina no esforço",
+      "categoria": "sim",
+      "n": 99,
+      "prevalencia": 0.7677,
+      "SHAP LR": 0.3953,
+      "SHAP CatBoost": 0.2615
+    },
+    {
+      "variável": "inclinação do ST",
+      "categoria": "ascendente",
+      "n": 142,
+      "prevalencia": 0.2535,
+      "SHAP LR": -0.3865,
+      "SHAP CatBoost": -0.282
+    },
+    {
+      "variável": "inclinação do ST",
+      "categoria": "plano",
+      "n": 140,
+      "prevalencia": 0.65,
+      "SHAP LR": 0.3787,
+      "SHAP CatBoost": 0.2668
+    },
+    {
+      "variável": "inclinação do ST",
+      "categoria": "descendente",
+      "n": 21,
+      "prevalencia": 0.5714,
+      "SHAP LR": 0.0892,
+      "SHAP CatBoost": 0.1283
+    },
+    {
+      "variável": "vasos na fluoroscopia",
+      "categoria": "0 vaso(s)",
+      "n": 176,
+      "prevalencia": 0.2614,
+      "SHAP LR": -0.7023,
+      "SHAP CatBoost": -0.5025
+    },
+    {
+      "variável": "vasos na fluoroscopia",
+      "categoria": "1 vaso(s)",
+      "n": 65,
+      "prevalencia": 0.6769,
+      "SHAP LR": 0.3564,
+      "SHAP CatBoost": 0.6705
+    },
+    {
+      "variável": "vasos na fluoroscopia",
+      "categoria": "2 vaso(s)",
+      "n": 38,
+      "prevalencia": 0.8158,
+      "SHAP LR": 1.415,
+      "SHAP CatBoost": 0.7943
+    },
+    {
+      "variável": "vasos na fluoroscopia",
+      "categoria": "3 vaso(s)",
+      "n": 20,
+      "prevalencia": 0.85,
+      "SHAP LR": 2.4737,
+      "SHAP CatBoost": 0.8347
+    },
+    {
+      "variável": "vasos na fluoroscopia",
+      "categoria": "não informado",
+      "n": 4,
+      "prevalencia": 0.25,
+      "SHAP LR": -0.7023,
+      "SHAP CatBoost": -0.5028
+    },
+    {
+      "variável": "cintilografia",
+      "categoria": "normal",
+      "n": 166,
+      "prevalencia": 0.2229,
+      "SHAP LR": -0.5724,
+      "SHAP CatBoost": -0.5178
+    },
+    {
+      "variável": "cintilografia",
+      "categoria": "defeito fixo",
+      "n": 18,
+      "prevalencia": 0.6667,
+      "SHAP LR": 0.0706,
+      "SHAP CatBoost": 0.2538
+    },
+    {
+      "variável": "cintilografia",
+      "categoria": "defeito reversível",
+      "n": 117,
+      "prevalencia": 0.7607,
+      "SHAP LR": 0.8111,
+      "SHAP CatBoost": 0.6914
+    },
+    {
+      "variável": "cintilografia",
+      "categoria": "não informado",
+      "n": 2,
+      "prevalencia": 0.5,
+      "SHAP LR": -0.5724,
+      "SHAP CatBoost": 0.2467
+    }
+  ],
+  "continuas": {
+    "idade": {
+      "AUC univariada": 0.637,
+      "efeito LR (P5→P95)": -0.3473,
+      "efeito CatBoost (P5→P95)": 0.0973,
+      "ρ(valor, SHAP) LR": -1.0,
+      "ρ(valor, SHAP) CatBoost": 0.8575,
+      "máx |ALE − PDP| LR": 0.0,
+      "máx |ALE − PDP| CatBoost": 0.0173,
+      "P5": 40.0,
+      "P95": 68.0
+    },
+    "PA em repouso": {
+      "AUC univariada": 0.574,
+      "efeito LR (P5→P95)": 0.8912,
+      "efeito CatBoost (P5→P95)": 0.096,
+      "ρ(valor, SHAP) LR": 1.0,
+      "ρ(valor, SHAP) CatBoost": 0.8024,
+      "máx |ALE − PDP| LR": 0.0,
+      "máx |ALE − PDP| CatBoost": 0.0051,
+      "P5": 108.0,
+      "P95": 160.0
+    },
+    "colesterol": {
+      "AUC univariada": 0.5702,
+      "efeito LR (P5→P95)": 0.4987,
+      "efeito CatBoost (P5→P95)": 0.1012,
+      "ρ(valor, SHAP) LR": 1.0,
+      "ρ(valor, SHAP) CatBoost": 0.921,
+      "máx |ALE − PDP| LR": 0.0,
+      "máx |ALE − PDP| CatBoost": 0.0017,
+      "P5": 175.1,
+      "P95": 326.9
+    },
+    "FC máxima no esforço": {
+      "AUC univariada": 0.2547,
+      "efeito LR (P5→P95)": -1.3374,
+      "efeito CatBoost (P5→P95)": -0.2504,
+      "ρ(valor, SHAP) LR": -1.0,
+      "ρ(valor, SHAP) CatBoost": -0.9885,
+      "máx |ALE − PDP| LR": 0.0,
+      "máx |ALE − PDP| CatBoost": 0.0097,
+      "P5": 108.1,
+      "P95": 181.9
+    },
+    "depressão do ST": {
+      "AUC univariada": 0.7352,
+      "efeito LR (P5→P95)": 0.8375,
+      "efeito CatBoost (P5→P95)": 0.7543,
+      "ρ(valor, SHAP) LR": 1.0,
+      "ρ(valor, SHAP) CatBoost": 0.9034,
+      "máx |ALE − PDP| LR": 0.0,
+      "máx |ALE − PDP| CatBoost": 0.0073,
+      "P5": 0.0,
+      "P95": 3.4
+    }
+  },
+  "top3_freq": {
+    "vasos na fluoroscopia": 0.769,
+    "tipo de dor torácica": 0.7228,
+    "cintilografia": 0.703,
+    "sexo": 0.4521,
+    "FC máxima no esforço": 0.2244,
+    "PA em repouso": 0.0825,
+    "depressão do ST": 0.0231,
+    "inclinação do ST": 0.0132,
+    "angina no esforço": 0.0066,
+    "colesterol": 0.0033,
+    "idade": 0.0,
+    "glicemia de jejum > 120": 0.0,
+    "ECG em repouso": 0.0
+  },
+  "idade": {
+    "caminho": {
+      "só idade": 0.4693,
+      "+ sexo": 0.5929,
+      "+ sexo + tipo de dor": 0.6012,
+      "+ FC máxima": 0.1778,
+      "+ vasos na fluoroscopia": 0.1383,
+      "+ FC máxima + vasos": -0.1765,
+      "+ FC máxima + vasos + depressão do ST": -0.1889,
+      "todas as 13 (sem regularização)": -0.1329
+    },
+    "coef_final": -0.09760801094007499,
+    "ic": [
+      -0.32963747250804626,
+      0.1620679456296736
+    ],
+    "frac_mesmo_sinal": 0.802,
+    "efeito_catboost_p5_p95": 0.09731011945947536
+  },
+  "calibracao_categoria": [
+    {
+      "variável": "vasos na fluoroscopia",
+      "categoria": "0 vaso(s)",
+      "n": 176,
+      "observada": 0.2614,
+      "IC 95% (Wilson)": "0,20–0,33",
+      "prevista (aninhada)": 0.3069,
+      "dentro do IC": true
+    },
+    {
+      "variável": "vasos na fluoroscopia",
+      "categoria": "1 vaso(s)",
+      "n": 65,
+      "observada": 0.6769,
+      "IC 95% (Wilson)": "0,56–0,78",
+      "prevista (aninhada)": 0.5868,
+      "dentro do IC": true
+    },
+    {
+      "variável": "vasos na fluoroscopia",
+      "categoria": "2 vaso(s)",
+      "n": 38,
+      "observada": 0.8158,
+      "IC 95% (Wilson)": "0,67–0,91",
+      "prevista (aninhada)": 0.7755,
+      "dentro do IC": true
+    },
+    {
+      "variável": "vasos na fluoroscopia",
+      "categoria": "3 vaso(s)",
+      "n": 20,
+      "observada": 0.85,
+      "IC 95% (Wilson)": "0,64–0,95",
+      "prevista (aninhada)": 0.9236,
+      "dentro do IC": true
+    },
+    {
+      "variável": "tipo de dor torácica",
+      "categoria": "angina típica",
+      "n": 23,
+      "observada": 0.3043,
+      "IC 95% (Wilson)": "0,16–0,51",
+      "prevista (aninhada)": 0.3888,
+      "dentro do IC": true
+    },
+    {
+      "variável": "tipo de dor torácica",
+      "categoria": "angina atípica",
+      "n": 50,
+      "observada": 0.18,
+      "IC 95% (Wilson)": "0,10–0,31",
+      "prevista (aninhada)": 0.2017,
+      "dentro do IC": true
+    },
+    {
+      "variável": "tipo de dor torácica",
+      "categoria": "dor não anginosa",
+      "n": 86,
+      "observada": 0.2093,
+      "IC 95% (Wilson)": "0,14–0,31",
+      "prevista (aninhada)": 0.2553,
+      "dentro do IC": true
+    },
+    {
+      "variável": "tipo de dor torácica",
+      "categoria": "assintomática",
+      "n": 144,
+      "observada": 0.7292,
+      "IC 95% (Wilson)": "0,65–0,80",
+      "prevista (aninhada)": 0.698,
+      "dentro do IC": true
+    },
+    {
+      "variável": "cintilografia",
+      "categoria": "normal",
+      "n": 166,
+      "observada": 0.2229,
+      "IC 95% (Wilson)": "0,17–0,29",
+      "prevista (aninhada)": 0.2608,
+      "dentro do IC": true
+    },
+    {
+      "variável": "cintilografia",
+      "categoria": "defeito fixo",
+      "n": 18,
+      "observada": 0.6667,
+      "IC 95% (Wilson)": "0,44–0,84",
+      "prevista (aninhada)": 0.7064,
+      "dentro do IC": true
+    },
+    {
+      "variável": "cintilografia",
+      "categoria": "defeito reversível",
+      "n": 117,
+      "observada": 0.7607,
+      "IC 95% (Wilson)": "0,68–0,83",
+      "prevista (aninhada)": 0.7268,
+      "dentro do IC": true
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D3.17",
+      "decisao": "Interface sem simulação 'e se' (contrafactual); as contribuições são rotuladas como 'contribuição no modelo' com a nota: descrevem associações na população encaminhada para angiografia, não causas nem o efeito de tratar o fator",
+      "fonte": "Carriero et al. 2025 p.2-3; §3 e §6"
+    },
+    {
+      "id": "D3.18",
+      "decisao": "Nota sobre a idade (efeito condicional absorvido por FC máxima e vasos; não significa que envelhecer protege) no model card e na vista detalhada; não aparece na tela principal porque a idade nunca está no top-3",
+      "fonte": "§3"
+    },
+    {
+      "id": "D3.19",
+      "decisao": "Variáveis categóricas sempre descritas por categoria (nunca 'valor maior, mais risco' para códigos de cp, thal, slope, restecg)",
+      "fonte": "§1; contraexemplo à leitura de Ahmadian p.12"
+    },
+    {
+      "id": "D3.20",
+      "decisao": "`ca` permanece numérica (linear) no modelo final; a extrapolação em 3 vasos (contribuição 3× a da CatBoost, probabilidade dentro do IC) é registrada como limitação (T21) e como análise de sensibilidade futura, sem trocar a especificação depois de ver os resultados",
+      "fonte": "§4; etapa 2.1 (viés de otimização)"
+    }
+  ],
+  "checks": [
+    {
+      "name": "SHAP exato nos dois modelos (< 1e-6)",
+      "ok": true
+    },
+    {
+      "name": "tabela por categoria cobre os 303 pacientes em cada variável",
+      "ok": true
+    },
+    {
+      "name": "ALE = PDP na LR aditiva (< 1e-9)",
+      "ok": true
+    },
+    {
+      "name": "coeficiente da idade do artefato = tabela da etapa 2.5",
+      "ok": true
+    },
+    {
+      "name": "predição aninhada: 3 por paciente",
+      "ok": true
+    },
+    {
+      "name": "3 figuras salvas",
+      "ok": true
+    }
+  ]
+}

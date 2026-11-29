@@ -28,7 +28,7 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
      - A descrição de "junção de 4 centros" é falsa: a junção real tem 920 pacientes.
      - O split aleatório desse arquivo põe cópias do mesmo paciente no treino e no teste: 96% das linhas de teste. Isso basta para RF/XGBoost chegarem a 0,997 de acurácia (§2.16).
    - **[Etapa 2.2, revista na 2.6]** A origem dos dados de Alsabhan 2025 é incerta (§2.9, §4.2).
-3. **Validação das explicações** [SHAP confirmado nas etapas 3.1–3.3: exato < 10⁻¹⁵, estável ρ ≈ 0,91, top-3 = literatura, concordância entre modelos W = 0,92, casos fora-da-amostra e perfil sistemático dos falsos-negativos. LIME na 3.4: estável (0,94) mas quase global (tamanho efetivo 99%), fidelidade moderada (R² 0,65) e top-1 igual ao SHAP em só 42%]:
+3. **Validação das explicações** [Etapa 3.5: direções clinicamente plausíveis em 11 de 13 variáveis; paradoxo de seleção na dor torácica; inversão condicional da idade; forma do efeito dependente do modelo. SHAP confirmado nas etapas 3.1–3.3: exato < 10⁻¹⁵, estável ρ ≈ 0,91, top-3 = literatura, concordância entre modelos W = 0,92, casos fora-da-amostra e perfil sistemático dos falsos-negativos. LIME na 3.4: estável (0,94) mas quase global (tamanho efetivo 99%), fidelidade moderada (R² 0,65) e top-1 igual ao SHAP em só 42%]:
    - aditividade e estabilidade do SHAP;
    - estabilidade e fidelidade do LIME;
    - sanity check do Grad-CAM;
@@ -239,7 +239,7 @@ Não há dataset com raio-X e dados clínicos do mesmo paciente. A ferramenta é
 
 ### 2.7 EDA clínica do Cleveland (Etapa 1.1)
 Notebook `01_tab_eda_clinica.ipynb`; resumo em `reports/metrics/01_eda_resumo.json`; Tabela 1 em `reports/tables/01_tabela1_caracteristicas.csv`.
-- **A amostra é a de derivação de Detrano (1989), Tabela I (p. 305).** Idade média 54,4 × 54; homens 68,0% × 68; doença 45,9% × 46; PAS 131,7 × 132; MVD entre doentes 60,4% × 60. Todas as diferenças são ≤ 0,6. Vale uma frase em Métodos: poucos trabalhos verificam isso.
+- **A amostra é a de derivação de Detrano (1989), Tabela I (p. 306).** Idade média 54,4 × 54; homens 68,0% × 68; doença 45,9% × 46; PAS 131,7 × 132; MVD entre doentes 60,4% × 60. Todas as diferenças são ≤ 0,6. Vale uma frase em Métodos: poucos trabalhos verificam isso.
   - **Achado útil:** a proporção de `num ≥ 2` entre os doentes reproduz a MVD (doença multiarterial). Isso apoia a leitura de `num` como contagem de vasos com estreitamento > 50%.
   - A coluna "Angina 53%" da Tabela I não foi reproduzida, porque o artigo não define a categoria.
 - **Viés de espectro (Limitações):** são 303 pacientes consecutivos **encaminhados para angiografia**, sem infarto prévio, com prevalência de 46%. Detrano (p. 309) alerta que o desempenho é melhor nesse tipo de população. A ferramenta **não** se aplica à triagem populacional.
@@ -432,7 +432,7 @@ Notebook `04c_tab_modelo_final.ipynb`; código em `src/tcc_diag/tabular/final_mo
 - **Outros centros** (modelo sem ajuste; `ca`/`thal` quase sempre ausentes):
   - Hungria: AUC 0,893 (0,853–0,931), com risco subestimado (0,28 contra 0,36).
   - VA: 0,705. Suíça: 0,729 (IC 0,55–0,89; só 8 sadios).
-  - Coerente com Detrano 1989 (p. 306). Tratado como **teste de estresse**, não como validação externa.
+  - Coerente com Detrano 1989 (p. 307). Tratado como **teste de estresse**, não como validação externa.
 - **Model card** com os 9 grupos da Tabela 1 de Abgrall et al. 2024 (p. 5), gerado a partir do manifesto para que os números não divirjam.
 - **Citação para a Discussão (Abgrall et al. 2024, p. 6):** "em IA médica, quando os modelos se baseiam em dados estruturados e fundamentados na fisiopatologia, a diferença de desempenho entre modelos interpretáveis e complexos costuma ser mínima." Sustenta diretamente o resultado das etapas 2.2–2.3.
 
@@ -467,7 +467,7 @@ Notebook `04e_tab_vies_variancia.ipynb`; resumo em `reports/metrics/04e_vies_var
 Notebook `04d_tab_modelo_reduzido.ipynb`; artefatos `models/heart/{manifest_reduzido.json, golden_predictions_reduzido.csv, model_card_reduzido.md}`; resumo em `reports/metrics/04d_modelo_reduzido_resumo.json`.
 - **Variáveis:**
   - Excluídas: `ca` (fluoroscopia) e `thal` (cintilografia com tálio).
-  - `slope` fica: vem do mesmo teste ergométrico que `oldpeak`, `exang` e `thalach` (Detrano et al. 1989, p. 304; `heart-disease.names`, atributo 41).
+  - `slope` fica: vem do mesmo teste ergométrico que `oldpeak`, `exang` e `thalach` (Detrano et al. 1989, p. 305; `heart-disease.names`, atributo 41).
   - O plano previa excluir `slope`, mas a falta dela na Hungria é qualidade do banco, não indisponibilidade do exame.
 - **Valor dos exames:** `ca` + `thal` valem +0,035 de AUC na LR (IC corrigido 0,006–0,065; p = 0,02; P(> 0,01) = 0,96) e +0,043 na CatBoost. **Frase para a Discussão:** fluoroscopia e cintilografia agregam valor diagnóstico mensurável sobre a clínica e o teste ergométrico.
 - **Sem os exames, a não linearidade também não ajuda:** CatBoost reduzida − LR reduzida = −0,012 (IC −0,039 a 0,015). A receita continua sendo a LR.
@@ -574,7 +574,7 @@ Notebook `05c_tab_xai_casos.ipynb`; resumo em `reports/metrics/05c_casos_resumo.
   - **VP:** homem, 61 anos, dor assintomática, 93%. Evidência convergente: cintilografia reversível +0,69, dor +0,57, sexo +0,42, angina +0,36, ST +0,33.
   - **VN:** mulher, 65 anos, com PA 160 e colesterol 360, 5%. Os fatores de risco (+0,36, +0,29) são superados por sexo (−0,83), dor não anginosa (−0,77), 0 vaso (−0,71) e cintilografia normal (−0,56). O viés de espectro aparece num paciente.
   - **FN mais grave:** homem, 47 anos, 3%, doença de **1 vaso**. Todos os exames normais; só o sexo masculino aumenta o risco. **O erro vem do limite de informação, não de um defeito do modelo.**
-  - **FP mais grave:** homem, 62 anos, 97%, angiografia negativa. Dominado por **3 vasos na fluoroscopia** (+2,55) e defeito reversível. Hipótese: a fluoroscopia mede **cálcio** (Detrano p. 304) e o desfecho exige estenose > 50%; o "erro" pode estar na fronteira do padrão de referência.
+  - **FP mais grave:** homem, 62 anos, 97%, angiografia negativa. Dominado por **3 vasos na fluoroscopia** (+2,55) e defeito reversível. Hipótese: a fluoroscopia mede **cálcio** (Detrano p. 305) e o desfecho exige estenose > 50%; o "erro" pode estar na fronteira do padrão de referência.
   - **Indeterminado:** homem, 57 anos, 29%, com doença. Evidência conflitante (cintilografia +0,79 × 0 vaso −0,70); a faixa indeterminada devolve a decisão ao clínico em vez de dizer "baixo risco".
 - **Achado — o perfil dos falsos-negativos é sistemático:**
   - Os 8 doentes em "baixo risco" (5,8% dos doentes) têm **100%** doença de **1 vaso** (contra 40% de todos os doentes) e **100%** cintilografia normal (contra 27%).
@@ -619,6 +619,55 @@ Notebook `06_tab_xai_lime_concordancia.ipynb`; módulo `src/tcc_diag/tabular/lim
   - D3.15: o LIME fica como validação cruzada (artigo e página "Sobre os Modelos").
   - D3.16: todo LIME relatado traz versão, discretização, largura, N, seeds e fidelidade; N ≥ 5000.
 
+### 2.21 Interpretação clínica: direções, ALE e limites da leitura causal (Etapa 3.5)
+Notebook `06b_tab_interpretacao_clinica.ipynb`; módulo `src/tcc_diag/tabular/effects.py` (ALE/PDP, testado contra modelo aditivo conhecido); resumo em `reports/metrics/06b_interpretacao_resumo.json`; tabelas `06b_efeitos_por_categoria.csv`, `06b_efeitos_continuos.csv`, `06b_calibracao_por_categoria.csv`; figuras `06b_efeitos_categorias.png`, `06b_ale_continuas.png`, `06b_idade_ajuste.png`.
+- **Desenho (texto para Métodos):** "A plausibilidade clínica foi avaliada comparando a direção do efeito de cada variável na LR final e numa CatBoost de referência: contribuição SHAP média por categoria nas variáveis categóricas e efeitos locais acumulados (ALE; Apley & Zhu 2020) nas contínuas, com a PDP como comparação. O efeito resumido é a variação do ALE entre os percentis 5 e 95. A calibração por categoria foi verificada nas predições aninhadas, com IC de Wilson."
+- **Concordante com o esperado nos dois modelos:** sexo masculino, angina no esforço, ST plano, defeito reversível, número de vasos, HVE, FC máxima (↓), depressão do ST, PA e colesterol (↑).
+- **Achado 1 — paradoxo da dor torácica (seleção por encaminhamento):**
+  - "Assintomática" tem a maior prevalência (73%) e a maior contribuição; angina típica (30%) reduz o risco.
+  - É o inverso da probabilidade pré-teste de Diamond & Forrester (1979; externo, citado por Detrano p. 304).
+  - Num paciente sem dor que foi encaminhado, o encaminhamento veio de outros achados. É viés de encaminhamento (Detrano p. 309; T15), não biologia.
+- **Achado 2 — a idade inverte de sinal no modelo multivariável:**
+  - Sozinha: +0,47 por dp. Com sexo e dor: +0,60. Com FC máxima: +0,18. Com vasos: +0,14. Com os dois: −0,18. Modelo final: −0,10 (IC −0,33 a 0,16; mesmo sinal em 80% do bootstrap). A CatBoost dá +0,10.
+  - FC máxima (ρ −0,39) e cálcio coronário (ρ +0,38) carregam a informação da idade: são marcadores no caminho idade → doença.
+  - Exemplo direto de Carriero et al. (2025, p. 3): modelo com bom desempenho e associação com sinal oposto ao causal. **Forte para a Discussão** (figura `06b_idade_ajuste.png`).
+  - Na interface, a idade nunca aparece no top-3 (0% dos pacientes); a nota vai para a vista detalhada e o model card (D3.18).
+- **Achado 3 — códigos não são escalas:** em `cp`, a prevalência por código é 2 (18%) < 3 (21%) < 1 (30%) < 4 (73%). A leitura "valores maiores aumentam o risco" (Ahmadian p. 12) vale para `ca` e, por coincidência, para `thal`, mas não para `cp`.
+- **Achado 4 — a forma do efeito depende do modelo (Rashomon):**
+  - Efeito P5 → P95, LR × CatBoost: FC máxima −1,34 × −0,25; PA +0,89 × +0,10; colesterol +0,50 × +0,10; depressão do ST +0,84 × +0,75 (a única com magnitude igual).
+  - Os dois modelos discriminam igualmente; os dados não decidem a magnitude de PA e colesterol.
+  - ALE ≈ PDP na CatBoost (diferença máx. 0,017): as correlações moderadas (|ρ| ≤ 0,43) não distorcem a PDP aqui (Molnar `ale.qmd` l. 660–662).
+- **Achado 5 — `ca` linear na LR:**
+  - A prevalência satura (26% → 68% → 82% → 85%); a CatBoost acompanha; a LR segue subindo. Com 3 vasos, a contribuição da LR é 3× a da CatBoost, o que explica o +2,55 do falso-positivo da 3.3.
+  - A probabilidade aninhada fica dentro do IC de Wilson nas 11 categorias de `ca`, `cp` e `thal` (3 vasos: 92% previsto × 85% observado, IC 64–95%).
+  - A suposição linear distorce mais a **explicação** que a **probabilidade**. Mantida (D3.20; T21).
+- **Sem associação:** glicemia > 120 (49% × 45%). Ausência de associação numa amostra encaminhada não é ausência de causa.
+- **Comparação com Ahmadian et al. 2025:**
+  - top-3 confirmado (p. 12–13);
+  - a "consistência completa" entre SHAP, Pearson e ANOVA (p. 13) é esperada, porque as três medem associação, e não valida o significado clínico (a idade é o contraexemplo);
+  - o trabalho futuro sugerido na p. 17 (comparar técnicas e validar com conhecimento clínico) é o que as etapas 3.2, 3.4 e 3.5 fazem.
+- **Texto para a Discussão (ressalvas de não causalidade):** o notebook, §6, traz quatro parágrafos prontos.
+  1. Descrição, não explicação (Carriero p. 2–3), com três exemplos dos nossos dados.
+  2. O desfecho é diagnóstico: estenose já presente. Reduzir PA não muda a anatomia, por isso não há simulação "e se".
+  3. As associações são condicionais à população encaminhada (Detrano p. 309).
+  4. As explicações serviram para auditar o modelo (Cinà et al. 2022, p. 7 e 11).
+- **Decisões:**
+  - D3.17: sem simulação "e se"; contribuições rotuladas como descrição do modelo.
+  - D3.18: nota sobre a idade no model card e na vista detalhada.
+  - D3.19: categóricas sempre por categoria, nunca por código.
+  - D3.20: `ca` mantida numérica; limitação registrada.
+- **Referências externas a confirmar na redação:**
+  - Diamond & Forrester 1979 (NEJM 300:1350; ref. 2 de Detrano).
+  - Apley & Zhu 2020 (ALE).
+  - Uma diretriz para as direções clínicas esperadas do teste ergométrico e da cintilografia (ACC/AHA ou ESC).
+- **Correção de paginação (Detrano et al. 1989, Am J Cardiol 64:304–310):** conferida com o PDF nesta etapa.
+  - Descrição dos exames e da fluoroscopia para cálcio: p. 305 (antes citada como 304).
+  - Tabela I: p. 306 (antes 305).
+  - Resultados nos centros externos: p. 307 (antes 306).
+  - Figuras 1–2: p. 308.
+  - Limitações (viés de encaminhamento): p. 309, já correta.
+  - Os 22 trechos foram corrigidos em notas, plano, notebooks, resumos e código.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -645,6 +694,7 @@ Notebook `06_tab_xai_lime_concordancia.ipynb`; módulo `src/tcc_diag/tabular/lim
 | T19 | Transportabilidade: exames ausentes e outras populações | Teste de estresse (§2.13): sem `ca`/`thal` o risco é subestimado; a interface exige esses exames ou usa o modelo reduzido (2.5b); o model card recomenda recalibração local |
 | T17 | EDA feita com o conjunto inteiro | Só descritiva: nenhuma seleção, transformação ou limiar foi decidido com base na associação com o alvo |
 | T20 | Explicações *post hoc* dependem do método e da configuração (LIME × SHAP discordam no fator principal em 58% dos pacientes) | SHAP exato como explicação da ferramenta; LIME relatado com configuração, tamanho efetivo e fidelidade (§2.20); explicações descrevem o modelo, não causas |
+| T21 | Suposições de forma da LR (linear em `ca` e nas contínuas): a contribuição de 3 vasos é 3× a da CatBoost; a magnitude de PA e colesterol depende do modelo | Probabilidade aninhada dentro do IC por categoria (§2.21); declarar a limitação; `ca` categórica como análise de sensibilidade futura |
 
 ---
 
@@ -670,7 +720,7 @@ Notebook `06_tab_xai_lime_concordancia.ipynb`; módulo `src/tcc_diag/tabular/lim
 **Faixa honesta no Cleveland-303:** ~77–87% de acurácia (Detrano 1989: 77–81% externo; Ahmadian 2025: 86,2% em CV).
 
 ### 4.3 Referências a incluir que não estão na pasta `explore/`
-- **Tabular / XAI:** Ribeiro, Singh & Guestrin 2016 (LIME; está em `explore/`, arXiv 1602.04938); Kish 1965 (tamanho efetivo da amostra).
+- **Tabular / XAI:** Diamond & Forrester 1979 (probabilidade pré-teste; NEJM 300:1350); Apley & Zhu 2020 (ALE); Ribeiro, Singh & Guestrin 2016 (LIME; está em `explore/`, arXiv 1602.04938); Kish 1965 (tamanho efetivo da amostra).
 - **Visão / XAI:** Breiman 2001b (*Statistical Modeling: The Two Cultures*, efeito Rashomon); Selvaraju 2017 (Grad-CAM); Adebayo 2018 (sanity checks); Guo 2017 (temperature scaling).
 - **Estatística e validação:** Hastie, Tibshirani & Friedman 2009 (ESL, §7.2–7.3, viés-variância); Peduzzi et al. 1996 e Riley et al. 2020 (eventos por variável / tamanho amostral); Hawkins et al. 2003 (holdout × CV); DeLong 1988; Sun & Xu 2014 (DeLong rápido); Nadeau & Bengio 2003; Bouckaert & Frank 2004; Corani & Benavoli 2015; Benavoli et al. 2017 (JMLR, testes bayesianos/ROPE); Holm 1979; Demšar 2006; Varma & Simon 2006; Cawley & Talbot 2010; Yeo & Johnson 2000; Akiba et al. 2019 (Optuna); Bergstra et al. 2011 (TPE).
 - **Diretrizes e interação humano-IA:** Collins 2024 (TRIPOD+AI); CLAIM 2024; Amershi 2019 (Human-AI guidelines).
@@ -695,6 +745,7 @@ Notebook `06_tab_xai_lime_concordancia.ipynb`; módulo `src/tcc_diag/tabular/lim
 - [x] **Candidatas ao artigo:** concordância global entre os 6 modelos (`05b_shap_concordancia_global.png`) e local por paciente (`05b_shap_concordancia_local.png`)
 - [x] **Candidata ao artigo:** os 5 estudos de caso em cascata (`05c_casos_waterfall.png`); a tabela do perfil dos falsos-negativos (§2.19) é forte para Resultados/Discussão
 - [x] **Candidatas ao artigo:** LIME × SHAP (`06_lime_shap_concordancia.png`) e o exemplo das 10 repetições (`06_lime_exemplo.png`); estabilidade por largura e N (`06_lime_estabilidade.png`) para o suplementar
+- [x] **Candidatas ao artigo:** inversão da idade (`06b_idade_ajuste.png`) e efeitos por categoria (`06b_efeitos_categorias.png`); ALE das contínuas (`06b_ale_continuas.png`) para o suplementar; tabela de síntese esperado × modelo (§2.21) para a Discussão
 - [x] Sentinela de rótulos embaralhados (`02_rotulos_embaralhados.png`) e controle positivo (`02_controle_positivo_selecao.png`): suplementar ou Métodos
 - [ ] Figura/tabela: prevalência por incidência AP/PA no RSNA (confundidor)
 - [ ] Tabela comparativa com a literatura, com coluna "protocolo de validação"
@@ -728,3 +779,4 @@ Notebook `06_tab_xai_lime_concordancia.ipynb`; módulo `src/tcc_diag/tabular/lim
 | 3.2 | 2026-11-29 | Concordância: global alta (W 0,92; top-3 `ca`/`thal`/`cp` em 5 de 6), local moderada (top-1 igual em 63–73% nos boostings), direções robustas; RF afetada pela codificação one-hot com `mtry` = 1 (§2.18) |
 | 3.3 | 2026-11-29 | 5 casos fora-da-amostra; FN = doença de 1 vaso com exames normais (100% dos 8), FP dominado por cálcio coronário; completo × reduzido; textos de interface (§2.19) |
 | 3.4 | 2026-11-29 | LIME estável (Jaccard 0,94) mas quase global (tamanho efetivo 99%) e de fidelidade moderada (R² 0,65); concorda com o SHAP em direção (100%) e ranking global (ρ 0,94), não no fator principal (42%); LIME fora da tela do paciente (§2.20; T20) |
+| 3.5 | 2026-11-29 | Direções plausíveis; paradoxo da dor assintomática (encaminhamento); idade inverte de sinal ao ajustar por FC máxima e vasos; forma do efeito depende do modelo; `ca` linear extrapola a explicação, não a probabilidade; paginação de Detrano corrigida (§2.21; T21) |
