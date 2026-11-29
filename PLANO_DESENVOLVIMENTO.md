@@ -14,7 +14,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 0 | Ambiente, ingestão e integridade dos dados | ✅ |
 | 1 | Dados tabulares: EDA, limpeza, pipelines anti-vazamento | ✅ |
 | 2 | Modelagem tabular: CV aninhada, comparação, calibração | ✅ |
-| 3 | XAI tabular: SHAP e LIME | 🟨 (3.1–3.2 ✅; 3.3 aguardando gate) |
+| 3 | XAI tabular: SHAP e LIME | 🟨 (3.1–3.3 ✅; 3.4 aguardando gate) |
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ⬜ |
 | 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | ⬜ |
 | 6 | Consolidação em `src/` + pytest | ⬜ |
@@ -55,8 +55,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 ### Fase 3 — XAI tabular
 - [x] 3.1 `05_tab_xai_shap.ipynb` + `src/tcc_diag/tabular/explain.py` — SHAP exato da LR campeã (saída recalibrada da ferramenta) e da CatBoost (TreeSHAP interventional), dummies agrupadas, interações, estabilidade entre 30 folds (teste: 8 asserts + `pytest tests/test_explain.py`) ✅
 - [x] 3.2 `05b_tab_xai_shap_modelos.ipynb` — SHAP dos 6 modelos (mesma escala e referência; permutação na SVM/RF, TreeSHAP no XGBoost/LightGBM) + concordância global, local e de direção (teste: 5 asserts + `pytest tests/test_explain.py`) ✅
-- [ ] 3.3 `05c_tab_xai_casos.ipynb` — 5 estudos de caso fora-da-amostra (VP, VN, FN, FP, indeterminado) com cascata, perfil dos falsos-negativos e completo × reduzido (teste: 6 asserts + `pytest tests/test_explain.py`) — 🟨 implementado e testado, aguardando gate
-- [ ] 3.4 `06_tab_xai_lime_concordancia.ipynb` — LIME: kernel, 10 seeds, fidelidade, Kendall τ SHAP×LIME
+- [x] 3.3 `05c_tab_xai_casos.ipynb` — 5 estudos de caso fora-da-amostra (VP, VN, FN, FP, indeterminado) com cascata, perfil dos falsos-negativos e completo × reduzido (teste: 6 asserts + `pytest tests/test_explain.py`) ✅
+- [ ] 3.4 `06_tab_xai_lime_concordancia.ipynb` — LIME no artefato final: 7 configurações (largura c ∈ {0,25…2}, N ∈ {1000, 5000, 20000}) × 10 seeds × 303 pacientes; estabilidade, tamanho efetivo do kernel, fidelidade e concordância com o SHAP (teste: 8 asserts + `pytest tests/test_lime_explain.py`) — 🟨 implementado e testado, aguardando gate
 - [ ] 3.5 Interpretação clínica × literatura, ALE, ressalvas de não causalidade
 
 ### Fase 4 — Dados de visão
@@ -85,7 +85,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 
 ### Fase 7 — Integração e interface
 - [ ] 7.1 Serviços `HeartRiskService` / `XRayService` + esquemas Pydantic + exceções
-- [ ] 7.2 App Streamlit (Início, Raio-X, Risco Cardíaco, Sobre os Modelos)
+- [ ] 7.2 App Streamlit (Início, Raio-X, Risco Cardíaco, Sobre os Modelos). Explicação por paciente = só SHAP (top-3); o LIME vai para "Sobre os Modelos" como validação cruzada (D3.14–D3.15)
 - [ ] 7.3 Testes de entradas inválidas + e2e (`AppTest`) + latência
 
 ### Fase 8 — Consolidação científica
@@ -109,7 +109,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | | MCC | ≥ 0,65 | — |
 | XAI | Aditividade SHAP | erro < 1e-6 | Lundberg & Lee 2017 |
 | | Estabilidade ranking SHAP entre folds | Spearman ρ ≥ 0,8 | — |
-| | Estabilidade LIME (Jaccard top-5, 10 seeds) | ≥ 0,7 | — |
+| | Estabilidade LIME (Jaccard top-5, 10 seeds) | ≥ 0,7 | Atingida na 3.4: 0,94 (99,7% dos pacientes ≥ 0,7) |
 | | Grad-CAM randomização | mapa deve mudar | Adebayo et al. 2018 |
 | App | Entradas inválidas tratadas | 100% sem travar | — |
 | | Latência por raio-X + Grad-CAM | < 2 s GPU / < 5 s CPU | — |
@@ -134,8 +134,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 04e | `04e_tab_vies_variancia.ipynb` | 2 | ✅ |
 | 05 | `05_tab_xai_shap.ipynb` | 3 | ✅ |
 | 05b | `05b_tab_xai_shap_modelos.ipynb` | 3 | ✅ |
-| 05c | `05c_tab_xai_casos.ipynb` | 3 | 🟨 |
-| 06 | `06_tab_xai_lime_concordancia.ipynb` | 3 | ⬜ |
+| 05c | `05c_tab_xai_casos.ipynb` | 3 | ✅ |
+| 06 | `06_tab_xai_lime_concordancia.ipynb` | 3 | 🟨 |
 | 07 | `07_img_inspecao_datasets.ipynb` | 4 | ⬜ |
 | 08 | `08_img_preprocessamento_clahe_augmentation.ipynb` | 4 | ⬜ |
 | 09 | `09_img_treino_ablacao.ipynb` | 5 | ⬜ |
@@ -214,6 +214,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-29 | Interface mostra as 3 maiores contribuições (valor e sinal), sem eleger "o" fator principal | Top-1 coincide entre modelos em só 63–73% dos pacientes; o top-3 e as direções são robustos |
 | 2026-11-29 | Estudos de caso escolhidos por regra a priori e explicados fora-da-amostra (modelo do próprio fold) | A probabilidade explicada é a mesma das métricas aninhadas (diferença 1e-16) |
 | 2026-11-29 | Interface: a faixa de baixo risco "não exclui doença leve (1 vaso)"; com o modelo reduzido, avisar e sugerir os exames | Os 8 FN aninhados têm todos doença de 1 vaso e cintilografia normal |
+| 2026-11-29 | LIME fora da tela do paciente; SHAP é a única explicação local da interface (desvio do plano, que previa SHAP + LIME) | O LIME padrão é quase global (tamanho efetivo 99% de N), aponta "vasos" como principal em 79% dos pacientes e concorda com o SHAP no top-1 em só 42% |
+| 2026-11-29 | LIME mantido como validação cruzada (artigo e "Sobre os Modelos"); todo resultado traz versão, discretização, largura, N, seeds e fidelidade | Direção concordante em 100%; ranking global ρ 0,94; com N = 1000 a estabilidade cai para 0,86 |
 | 2026-11-25 | Conversão obrigatória para tons de cinza | 283 RGB, todas em train/PNEUMONIA: atalho potencial |
 | 2026-11-25 | Arquivo vivo `NOTAS_ARTIGO.md` atualizado a cada etapa | Discente produzirá artigo após o TCC |
 | 2026-11-10 | `explore/`, `data/` e pesos de modelos fora do git | PDFs com direitos autorais; dados regeneráveis por script; arquivos grandes |
@@ -236,6 +238,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2.6 Vazamento | 2026-11-28 | 6 asserts + testes OK; figura central; Kaggle = Cleveland duplicado; decisões D2.33–D2.36 aprovadas |
 | 3.1 SHAP | 2026-11-29 | 8 asserts + testes OK; SHAP exato e estável; top-3 = literatura; decisões D3.1–D3.4 aprovadas |
 | 3.2 Concordância | 2026-11-29 | 5 asserts + testes OK; W 0,92; top-1 local 63–73%; decisões D3.5–D3.8 aprovadas |
+| 3.3 Casos | 2026-11-29 | 6 asserts + testes OK; FN = doença de 1 vaso com exames normais; decisões D3.9–D3.12 aprovadas |
 | 2.5c Viés-variância | 2026-11-28 | 8 asserts + testes OK; ótimo viés-variância confirmado; sem holdout fixo no tabular; Q&A em PERGUNTAS_E_RESPOSTAS.md |
 | 2.5 Modelo final | 2026-11-28 | 9 asserts + testes OK; artefato reprodutível + model card; decisões D2.24–D2.28 aprovadas (inclui a criação da 2.5b) |
 | 2.4 Calibração e limiar | 2026-11-28 | 13 asserts + testes OK; Platt + sexo; limiar 0,5 calibrado; zona equívoca; decisões D2.19–D2.23 aprovadas |

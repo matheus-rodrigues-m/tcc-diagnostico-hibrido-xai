@@ -28,7 +28,7 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
      - A descrição de "junção de 4 centros" é falsa: a junção real tem 920 pacientes.
      - O split aleatório desse arquivo põe cópias do mesmo paciente no treino e no teste: 96% das linhas de teste. Isso basta para RF/XGBoost chegarem a 0,997 de acurácia (§2.16).
    - **[Etapa 2.2, revista na 2.6]** A origem dos dados de Alsabhan 2025 é incerta (§2.9, §4.2).
-3. **Validação das explicações** [SHAP confirmado nas etapas 3.1–3.3: exato < 10⁻¹⁵, estável ρ ≈ 0,91, top-3 = literatura, concordância entre modelos W = 0,92, casos fora-da-amostra e perfil sistemático dos falsos-negativos]:
+3. **Validação das explicações** [SHAP confirmado nas etapas 3.1–3.3: exato < 10⁻¹⁵, estável ρ ≈ 0,91, top-3 = literatura, concordância entre modelos W = 0,92, casos fora-da-amostra e perfil sistemático dos falsos-negativos. LIME na 3.4: estável (0,94) mas quase global (tamanho efetivo 99%), fidelidade moderada (R² 0,65) e top-1 igual ao SHAP em só 42%]:
    - aditividade e estabilidade do SHAP;
    - estabilidade e fidelidade do LIME;
    - sanity check do Grad-CAM;
@@ -586,6 +586,39 @@ Notebook `05c_tab_xai_casos.ipynb`; resumo em `reports/metrics/05c_casos_resumo.
   - D3.12: com o modelo reduzido, avisar a troca e sugerir os exames quando a explicação depender deles.
   - D3.11: os rótulos clínicos em português ficam em `src/` para a Fase 7.
 
+### 2.20 LIME: estabilidade, kernel, fidelidade e concordância com o SHAP (Etapa 3.4)
+Notebook `06_tab_xai_lime_concordancia.ipynb`; módulo `src/tcc_diag/tabular/lime_explain.py`; resumo em `reports/metrics/06_lime_resumo.json`; tabelas `06_lime_estabilidade.csv`, `06_lime_kernel_fidelidade.csv`, `06_lime_shap_concordancia.csv`; figuras `06_lime_exemplo.png`, `06_lime_estabilidade.png`, `06_lime_shap_concordancia.png`.
+- **Desenho (texto para Métodos):** "O LIME (Ribeiro et al. 2016; biblioteca `lime` 0.2.0.1, configuração padrão: discretização em quartis, kernel exponencial de largura 0,75·√p, regressão Ridge, N = 5000) foi aplicado ao modelo final, explicando a probabilidade recalibrada dos 303 pacientes. Variaram-se a largura (c ∈ {0,25; 0,5; 0,75; 1; 2}·√p) e o número de amostras (N ∈ {1000; 5000; 20000}), com 10 sementes por configuração e paciente. Mediram-se a estabilidade entre sementes (Jaccard do top-5), o tamanho efetivo da amostra do kernel (Kish), a fidelidade local (R² ponderado e erro da predição local) e a concordância com o SHAP exato (τ-b de Kendall, Jaccard do top-3, sinal)."
+- **Verdade plantada (teste automático):** num modelo que só usa `thal`, o LIME atribui todo o peso a `thal` (demais < 0,02; R² > 0,99). A implementação está correta; as diferenças abaixo são do método.
+- **Estabilidade (meta atingida):**
+  - Na configuração padrão, o Jaccard do top-5 entre seeds é 0,94 (mediana 1,0); 99,7% dos pacientes ficam ≥ 0,7.
+  - A mesma variável principal aparece em 96% dos pares; nenhuma troca de sinal no top-3.
+  - Com N: 0,86 (1000) → 0,94 (5000) → 0,96 (20000). É a variância de Monte Carlo, que cai com N.
+- **Achado — o LIME padrão é praticamente global neste problema:**
+  - Tamanho efetivo da amostra (Kish) com a largura padrão: **98,8% de N**. Por largura: c = 0,25 → 28%; 0,5 → 94%; 1 → 99,6%; 2 → 100%.
+  - Causa: na representação binária (13 variáveis discretizadas), as distâncias ao paciente se concentram numa faixa estreita (90% entre 2,2 e 3,2 no paciente 270), da mesma ordem da largura padrão (2,7).
+  - Consequência: mudar a largura de 0,5 para 2 **não muda** a explicação (Jaccard ≥ 0,996, nenhuma inversão de sinal). A inversão de Molnar (lime.qmd l. 389) é um exemplo contínuo de 1 dimensão; com discretização, a largura não tem espaço para agir.
+  - Isso explica por que o LIME é tão estável aqui, ao contrário do que Molnar adverte (l. 626–629): **estável não quer dizer local nem fiel**.
+- **Fidelidade moderada:**
+  - R² local mediano 0,65 (IIQ 0,56–0,73).
+  - A predição local erra a probabilidade do paciente em 6 pp (mediana) e 18 pp (p90).
+  - O kernel estreito (c = 0,25) melhora a fidelidade (4,7 pp; p90 11 pp) e perde estabilidade (0,92): é o compromisso viés–variância da vizinhança.
+- **Concordância LIME × SHAP:**
+  - **Robusto:** direção (sinal igual em 100% dos casos com |φ| > 0,1 e no top-3 de todos os pacientes) e importância global (ρ = 0,94; mesmos dois primeiros, `ca` e `thal`; mesmo conjunto de cinco).
+  - **Frágil:** a ordem por paciente. τ = 0,75; Jaccard do top-3 0,66; **mesma variável principal em só 42%**.
+  - O LIME aponta `ca` como principal em **79%** dos pacientes, contra 31% no SHAP (onde sexo e `thal` têm 26% cada).
+  - Nenhuma largura ou média de repetições melhora a concordância: os métodos respondem a perguntas diferentes.
+  - Causas: (1, medida) o LIME padrão é um efeito quase global; (2, hipótese) o contraste é "categoria do paciente × qualquer outra", em probabilidade, enquanto o SHAP compara com a média, em log-odds. Em `ca` (0–3, efeito grande nos níveis altos), o contraste é grande para quase todos.
+- **Mensagem para Discussão:**
+  - Duas explicações *post hoc* populares, aplicadas ao mesmo modelo **linear**, concordam no "o quê" e no "para que lado", mas não em "qual o fator principal deste paciente".
+  - Num modelo linear, o SHAP é exato; logo, a discordância é do LIME, e vem da escolha da vizinhança, apontada como problema em aberto (Molnar l. 614–617).
+  - Recomendação prática: relatar o tamanho efetivo e a fidelidade de qualquer explicação LIME. A fazer na redação: verificar, na auditoria da §4, quais trabalhos exibem LIME sem medir estabilidade ou fidelidade.
+- **Decisões:**
+  - D3.13: LIME avaliado no artefato final, 7 configurações × 10 seeds × 303 pacientes, configuração documentada.
+  - D3.14: **o LIME não aparece na tela do paciente**; o SHAP é a única explicação local (desvio do plano).
+  - D3.15: o LIME fica como validação cruzada (artigo e página "Sobre os Modelos").
+  - D3.16: todo LIME relatado traz versão, discretização, largura, N, seeds e fidelidade; N ≥ 5000.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -611,6 +644,7 @@ Notebook `05c_tab_xai_casos.ipynb`; resumo em `reports/metrics/05c_casos_resumo.
 | T18 | Comparações com a literatura misturam populações e arquivos (Cleveland × `heart.csv` do Kaggle duplicado × junção de 4 centros) | Comparar só com trabalhos que usam o Cleveland-303 (Ahmadian, Detrano); os demais apenas como contexto. O `heart.csv` do Kaggle é o Cleveland duplicado com alvo invertido (§2.16) |
 | T19 | Transportabilidade: exames ausentes e outras populações | Teste de estresse (§2.13): sem `ca`/`thal` o risco é subestimado; a interface exige esses exames ou usa o modelo reduzido (2.5b); o model card recomenda recalibração local |
 | T17 | EDA feita com o conjunto inteiro | Só descritiva: nenhuma seleção, transformação ou limiar foi decidido com base na associação com o alvo |
+| T20 | Explicações *post hoc* dependem do método e da configuração (LIME × SHAP discordam no fator principal em 58% dos pacientes) | SHAP exato como explicação da ferramenta; LIME relatado com configuração, tamanho efetivo e fidelidade (§2.20); explicações descrevem o modelo, não causas |
 
 ---
 
@@ -636,6 +670,7 @@ Notebook `05c_tab_xai_casos.ipynb`; resumo em `reports/metrics/05c_casos_resumo.
 **Faixa honesta no Cleveland-303:** ~77–87% de acurácia (Detrano 1989: 77–81% externo; Ahmadian 2025: 86,2% em CV).
 
 ### 4.3 Referências a incluir que não estão na pasta `explore/`
+- **Tabular / XAI:** Ribeiro, Singh & Guestrin 2016 (LIME; está em `explore/`, arXiv 1602.04938); Kish 1965 (tamanho efetivo da amostra).
 - **Visão / XAI:** Breiman 2001b (*Statistical Modeling: The Two Cultures*, efeito Rashomon); Selvaraju 2017 (Grad-CAM); Adebayo 2018 (sanity checks); Guo 2017 (temperature scaling).
 - **Estatística e validação:** Hastie, Tibshirani & Friedman 2009 (ESL, §7.2–7.3, viés-variância); Peduzzi et al. 1996 e Riley et al. 2020 (eventos por variável / tamanho amostral); Hawkins et al. 2003 (holdout × CV); DeLong 1988; Sun & Xu 2014 (DeLong rápido); Nadeau & Bengio 2003; Bouckaert & Frank 2004; Corani & Benavoli 2015; Benavoli et al. 2017 (JMLR, testes bayesianos/ROPE); Holm 1979; Demšar 2006; Varma & Simon 2006; Cawley & Talbot 2010; Yeo & Johnson 2000; Akiba et al. 2019 (Optuna); Bergstra et al. 2011 (TPE).
 - **Diretrizes e interação humano-IA:** Collins 2024 (TRIPOD+AI); CLAIM 2024; Amershi 2019 (Human-AI guidelines).
@@ -659,11 +694,12 @@ Notebook `05c_tab_xai_casos.ipynb`; resumo em `reports/metrics/05c_casos_resumo.
 - [x] **Candidatas ao artigo:** importância SHAP LR × CatBoost (`05_shap_importancia.png`); beeswarm da LR recalibrada (`05_shap_beeswarm_lr.png`); estabilidade entre folds (`05_shap_estabilidade.png`); interações e dependência (`05_shap_interacoes_dependencia.png`): suplementar
 - [x] **Candidatas ao artigo:** concordância global entre os 6 modelos (`05b_shap_concordancia_global.png`) e local por paciente (`05b_shap_concordancia_local.png`)
 - [x] **Candidata ao artigo:** os 5 estudos de caso em cascata (`05c_casos_waterfall.png`); a tabela do perfil dos falsos-negativos (§2.19) é forte para Resultados/Discussão
+- [x] **Candidatas ao artigo:** LIME × SHAP (`06_lime_shap_concordancia.png`) e o exemplo das 10 repetições (`06_lime_exemplo.png`); estabilidade por largura e N (`06_lime_estabilidade.png`) para o suplementar
 - [x] Sentinela de rótulos embaralhados (`02_rotulos_embaralhados.png`) e controle positivo (`02_controle_positivo_selecao.png`): suplementar ou Métodos
 - [ ] Figura/tabela: prevalência por incidência AP/PA no RSNA (confundidor)
 - [ ] Tabela comparativa com a literatura, com coluna "protocolo de validação"
 - [ ] ROC/PR com IC; matrizes de confusão
-- [ ] SHAP beeswarm + waterfall; estabilidade do LIME
+- [x] SHAP beeswarm + waterfall (etapas 3.1 e 3.3); estabilidade do LIME (etapa 3.4)
 - [ ] Grad-CAM: exemplos VP/FP/FN + IoU com as caixas do RSNA
 - [ ] Captura da interface
 
@@ -691,3 +727,4 @@ Notebook `05c_tab_xai_casos.ipynb`; resumo em `reports/metrics/05c_casos_resumo.
 | 3.1 | 2026-11-28 | SHAP exato (erro ~1e-15) da LR recalibrada e da CatBoost; top-3 `ca`/`thal`/`cp` = literatura; estável (ρ 0,91–0,92); interações = 11,7%; sexo inclui o termo de recalibração; idade como exemplo de não causalidade (§2.17) |
 | 3.2 | 2026-11-29 | Concordância: global alta (W 0,92; top-3 `ca`/`thal`/`cp` em 5 de 6), local moderada (top-1 igual em 63–73% nos boostings), direções robustas; RF afetada pela codificação one-hot com `mtry` = 1 (§2.18) |
 | 3.3 | 2026-11-29 | 5 casos fora-da-amostra; FN = doença de 1 vaso com exames normais (100% dos 8), FP dominado por cálcio coronário; completo × reduzido; textos de interface (§2.19) |
+| 3.4 | 2026-11-29 | LIME estável (Jaccard 0,94) mas quase global (tamanho efetivo 99%) e de fidelidade moderada (R² 0,65); concorda com o SHAP em direção (100%) e ranking global (ρ 0,94), não no fator principal (42%); LIME fora da tela do paciente (§2.20; T20) |

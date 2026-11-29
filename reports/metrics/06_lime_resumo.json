@@ -1,0 +1,427 @@
+{
+  "etapa": "3.4",
+  "notebook": "06_tab_xai_lime_concordancia.ipynb",
+  "lr_artifact_sha256": "0bc6722f6be05d15257a9e2228496e0d1b235d6b1946f1b44535d185d6b187ab",
+  "exemplo": {
+    "row": 270,
+    "jaccard": 0.8222222222222221,
+    "same_top1": 0.8,
+    "sign_flip": 0,
+    "top5_distintos": 5
+  },
+  "estabilidade": {
+    "0": {
+      "c": 0.25,
+      "N": 5000,
+      "jaccard_medio": 0.9183,
+      "jaccard_mediano": 0.9333,
+      "pacientes_meta_07": 1.0,
+      "mesma_principal": 0.9461,
+      "troca_de_sinal": 0.0
+    },
+    "1": {
+      "c": 0.5,
+      "N": 5000,
+      "jaccard_medio": 0.9356,
+      "jaccard_mediano": 1.0,
+      "pacientes_meta_07": 0.9967,
+      "mesma_principal": 0.9638,
+      "troca_de_sinal": 0.0
+    },
+    "2": {
+      "c": 0.75,
+      "N": 5000,
+      "jaccard_medio": 0.9366,
+      "jaccard_mediano": 1.0,
+      "pacientes_meta_07": 0.9967,
+      "mesma_principal": 0.9621,
+      "troca_de_sinal": 0.0
+    },
+    "3": {
+      "c": 1.0,
+      "N": 5000,
+      "jaccard_medio": 0.9362,
+      "jaccard_mediano": 1.0,
+      "pacientes_meta_07": 0.9967,
+      "mesma_principal": 0.9621,
+      "troca_de_sinal": 0.0
+    },
+    "4": {
+      "c": 2.0,
+      "N": 5000,
+      "jaccard_medio": 0.9363,
+      "jaccard_mediano": 1.0,
+      "pacientes_meta_07": 0.9967,
+      "mesma_principal": 0.9624,
+      "troca_de_sinal": 0.0
+    },
+    "5": {
+      "c": 0.75,
+      "N": 1000,
+      "jaccard_medio": 0.8638,
+      "jaccard_mediano": 0.8444,
+      "pacientes_meta_07": 0.9703,
+      "mesma_principal": 0.9037,
+      "troca_de_sinal": 0.0
+    },
+    "6": {
+      "c": 0.75,
+      "N": 20000,
+      "jaccard_medio": 0.9594,
+      "jaccard_mediano": 1.0,
+      "pacientes_meta_07": 1.0,
+      "mesma_principal": 0.9968,
+      "troca_de_sinal": 0.0
+    }
+  },
+  "kernel_fidelidade": {
+    "0": {
+      "c": 0.25,
+      "N": 5000,
+      "jaccard5_vs_padrao": 0.9574,
+      "sinal_top3_vs_padrao": 1.0,
+      "r2_mediano": 0.6682,
+      "r2_q1": 0.6086,
+      "r2_q3": 0.7339,
+      "erro_pred_mediano": 0.0472,
+      "erro_pred_p90": 0.1136,
+      "ess_mediano_pct_N": 27.6853
+    },
+    "1": {
+      "c": 0.5,
+      "N": 5000,
+      "jaccard5_vs_padrao": 0.9956,
+      "sinal_top3_vs_padrao": 1.0,
+      "r2_mediano": 0.6564,
+      "r2_q1": 0.5707,
+      "r2_q3": 0.731,
+      "erro_pred_mediano": 0.0615,
+      "erro_pred_p90": 0.1778,
+      "ess_mediano_pct_N": 93.7368
+    },
+    "2": {
+      "c": 0.75,
+      "N": 5000,
+      "jaccard5_vs_padrao": 1.0,
+      "sinal_top3_vs_padrao": 1.0,
+      "r2_mediano": 0.6525,
+      "r2_q1": 0.5611,
+      "r2_q3": 0.728,
+      "erro_pred_mediano": 0.0627,
+      "erro_pred_p90": 0.1818,
+      "ess_mediano_pct_N": 98.7517
+    },
+    "3": {
+      "c": 1.0,
+      "N": 5000,
+      "jaccard5_vs_padrao": 1.0,
+      "sinal_top3_vs_padrao": 1.0,
+      "r2_mediano": 0.6516,
+      "r2_q1": 0.5576,
+      "r2_q3": 0.7268,
+      "erro_pred_mediano": 0.063,
+      "erro_pred_p90": 0.1821,
+      "ess_mediano_pct_N": 99.6053
+    },
+    "4": {
+      "c": 2.0,
+      "N": 5000,
+      "jaccard5_vs_padrao": 0.9989,
+      "sinal_top3_vs_padrao": 1.0,
+      "r2_mediano": 0.6499,
+      "r2_q1": 0.554,
+      "r2_q3": 0.7253,
+      "erro_pred_mediano": 0.063,
+      "erro_pred_p90": 0.1836,
+      "ess_mediano_pct_N": 99.9755
+    },
+    "5": {
+      "c": 0.75,
+      "N": 1000,
+      "jaccard5_vs_padrao": 0.9549,
+      "sinal_top3_vs_padrao": 1.0,
+      "r2_mediano": 0.6567,
+      "r2_q1": 0.5666,
+      "r2_q3": 0.7305,
+      "erro_pred_mediano": 0.0633,
+      "erro_pred_p90": 0.1749,
+      "ess_mediano_pct_N": NaN
+    },
+    "6": {
+      "c": 0.75,
+      "N": 20000,
+      "jaccard5_vs_padrao": 0.978,
+      "sinal_top3_vs_padrao": 1.0,
+      "r2_mediano": 0.6523,
+      "r2_q1": 0.5595,
+      "r2_q3": 0.7286,
+      "erro_pred_mediano": 0.0622,
+      "erro_pred_p90": 0.1803,
+      "ess_mediano_pct_N": NaN
+    }
+  },
+  "inversao_por_largura": {
+    "0": 0.0,
+    "1": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0,
+    "6": 0.0
+  },
+  "concordancia_shap": {
+    "0": {
+      "c": 0.25,
+      "N": 5000,
+      "1x_kendall_tau": 0.7593,
+      "1x_jaccard_top3": 0.6828,
+      "1x_same_top1": 0.4323,
+      "1x_sign_agree_top3": 1.0,
+      "10x_kendall_tau": 0.7619,
+      "10x_jaccard_top3": 0.6785,
+      "10x_same_top1": 0.4224,
+      "10x_sign_agree_top3": 1.0
+    },
+    "1": {
+      "c": 0.5,
+      "N": 5000,
+      "1x_kendall_tau": 0.751,
+      "1x_jaccard_top3": 0.6568,
+      "1x_same_top1": 0.4389,
+      "1x_sign_agree_top3": 1.0,
+      "10x_kendall_tau": 0.7562,
+      "10x_jaccard_top3": 0.6647,
+      "10x_same_top1": 0.4158,
+      "10x_sign_agree_top3": 1.0
+    },
+    "2": {
+      "c": 0.75,
+      "N": 5000,
+      "1x_kendall_tau": 0.7515,
+      "1x_jaccard_top3": 0.6561,
+      "1x_same_top1": 0.4389,
+      "1x_sign_agree_top3": 1.0,
+      "10x_kendall_tau": 0.7559,
+      "10x_jaccard_top3": 0.6647,
+      "10x_same_top1": 0.4158,
+      "10x_sign_agree_top3": 1.0
+    },
+    "3": {
+      "c": 1.0,
+      "N": 5000,
+      "1x_kendall_tau": 0.7522,
+      "1x_jaccard_top3": 0.6578,
+      "1x_same_top1": 0.4389,
+      "1x_sign_agree_top3": 1.0,
+      "10x_kendall_tau": 0.7558,
+      "10x_jaccard_top3": 0.6647,
+      "10x_same_top1": 0.4158,
+      "10x_sign_agree_top3": 1.0
+    },
+    "4": {
+      "c": 2.0,
+      "N": 5000,
+      "1x_kendall_tau": 0.7525,
+      "1x_jaccard_top3": 0.6578,
+      "1x_same_top1": 0.4389,
+      "1x_sign_agree_top3": 1.0,
+      "10x_kendall_tau": 0.7562,
+      "10x_jaccard_top3": 0.6647,
+      "10x_same_top1": 0.4158,
+      "10x_sign_agree_top3": 1.0
+    },
+    "5": {
+      "c": 0.75,
+      "N": 1000,
+      "1x_kendall_tau": 0.7344,
+      "1x_jaccard_top3": 0.634,
+      "1x_same_top1": 0.3993,
+      "1x_sign_agree_top3": 1.0,
+      "10x_kendall_tau": 0.7551,
+      "10x_jaccard_top3": 0.6525,
+      "10x_same_top1": 0.4158,
+      "10x_sign_agree_top3": 1.0
+    },
+    "6": {
+      "c": 0.75,
+      "N": 20000,
+      "1x_kendall_tau": 0.7551,
+      "1x_jaccard_top3": 0.6584,
+      "1x_same_top1": 0.4125,
+      "1x_sign_agree_top3": 1.0,
+      "10x_kendall_tau": 0.7581,
+      "10x_jaccard_top3": 0.668,
+      "10x_same_top1": 0.4158,
+      "10x_sign_agree_top3": 1.0
+    }
+  },
+  "global": {
+    "spearman": 0.9395604395604396,
+    "tabela": {
+      "vasos na fluoroscopia": {
+        "LIME (média |peso|)": 0.2572,
+        "SHAP (média |φ|)": 0.8344,
+        "posto LIME": 1,
+        "posto SHAP": 1
+      },
+      "cintilografia": {
+        "LIME (média |peso|)": 0.2091,
+        "SHAP (média |φ|)": 0.6348,
+        "posto LIME": 2,
+        "posto SHAP": 2
+      },
+      "tipo de dor torácica": {
+        "LIME (média |peso|)": 0.1697,
+        "SHAP (média |φ|)": 0.6213,
+        "posto LIME": 4,
+        "posto SHAP": 3
+      },
+      "sexo": {
+        "LIME (média |peso|)": 0.2058,
+        "SHAP (média |φ|)": 0.5439,
+        "posto LIME": 3,
+        "posto SHAP": 4
+      },
+      "inclinação do ST": {
+        "LIME (média |peso|)": 0.1117,
+        "SHAP (média |φ|)": 0.3623,
+        "posto LIME": 5,
+        "posto SHAP": 5
+      },
+      "FC máxima no esforço": {
+        "LIME (média |peso|)": 0.079,
+        "SHAP (média |φ|)": 0.3402,
+        "posto LIME": 7,
+        "posto SHAP": 6
+      },
+      "depressão do ST": {
+        "LIME (média |peso|)": 0.0652,
+        "SHAP (média |φ|)": 0.2833,
+        "posto LIME": 9,
+        "posto SHAP": 7
+      },
+      "angina no esforço": {
+        "LIME (média |peso|)": 0.0978,
+        "SHAP (média |φ|)": 0.2583,
+        "posto LIME": 6,
+        "posto SHAP": 8
+      },
+      "PA em repouso": {
+        "LIME (média |peso|)": 0.0569,
+        "SHAP (média |φ|)": 0.2332,
+        "posto LIME": 10,
+        "posto SHAP": 9
+      },
+      "ECG em repouso": {
+        "LIME (média |peso|)": 0.067,
+        "SHAP (média |φ|)": 0.2062,
+        "posto LIME": 8,
+        "posto SHAP": 10
+      },
+      "colesterol": {
+        "LIME (média |peso|)": 0.0311,
+        "SHAP (média |φ|)": 0.1269,
+        "posto LIME": 12,
+        "posto SHAP": 11
+      },
+      "idade": {
+        "LIME (média |peso|)": 0.0211,
+        "SHAP (média |φ|)": 0.092,
+        "posto LIME": 13,
+        "posto SHAP": 12
+      },
+      "glicemia de jejum > 120": {
+        "LIME (média |peso|)": 0.0312,
+        "SHAP (média |φ|)": 0.0478,
+        "posto LIME": 11,
+        "posto SHAP": 13
+      }
+    }
+  },
+  "sinal_por_variavel": {
+    "idade": 1.0,
+    "sexo": 1.0,
+    "tipo de dor torácica": 1.0,
+    "PA em repouso": 1.0,
+    "colesterol": 1.0,
+    "glicemia de jejum > 120": 1.0,
+    "ECG em repouso": 1.0,
+    "FC máxima no esforço": 1.0,
+    "angina no esforço": 1.0,
+    "depressão do ST": 1.0,
+    "inclinação do ST": 1.0,
+    "vasos na fluoroscopia": 1.0,
+    "cintilografia": 1.0
+  },
+  "top1": {
+    "lime": {
+      "ca": 0.7855,
+      "thal": 0.2013,
+      "sex": 0.0066,
+      "cp": 0.0066
+    },
+    "shap": {
+      "ca": 0.3069,
+      "sex": 0.2607,
+      "thal": 0.2574,
+      "cp": 0.1188,
+      "thalach": 0.0528,
+      "trestbps": 0.0033
+    }
+  },
+  "decisions": [
+    {
+      "id": "D3.13",
+      "decisao": "LIME avaliado no artefato final (LR recalibrada), nos 303 pacientes, em 7 configurações × 10 seeds; sequência aleatória própria por (seed, paciente) e números aleatórios comuns entre larguras; padrões da lime 0.2.0.1 (quartis, kernel 0,75·√p, Ridge alpha = 1, N = 5000) documentados",
+      "fonte": "Ribeiro et al. 2016 p.3-4; Molnar lime.qmd l.381-390"
+    },
+    {
+      "id": "D3.14",
+      "decisao": "Interface: o SHAP é a única explicação por paciente (top-3 com valor e sinal, D3.8); o LIME NÃO aparece na tela do paciente. Com a configuração padrão ele é quase global (tamanho efetivo 99%), aponta 'vasos' como principal em 79% dos pacientes e concorda com o SHAP no top-1 em só 42%. Desvio do plano (a Fase 7 previa SHAP + LIME)",
+      "fonte": "§4-5; Abgrall p.4; Molnar l.614-629"
+    },
+    {
+      "id": "D3.15",
+      "decisao": "O LIME fica como validação cruzada das explicações, no artigo e na página 'Sobre os modelos': direção concordante em 100% e ranking global com ρ = 0,94",
+      "fonte": "§5"
+    },
+    {
+      "id": "D3.16",
+      "decisao": "Todo resultado de LIME relatado traz versão, discretização, largura, N, seeds e fidelidade (R² e tamanho efetivo); N ≥ 5000 (com N = 1000 a estabilidade cai para 0,86)",
+      "fonte": "§3-4; Sculley p.8 (reprodutibilidade)"
+    }
+  ],
+  "checks": [
+    {
+      "name": "SHAP de referência exato (< 1e-9)",
+      "ok": true
+    },
+    {
+      "name": "grade completa (7 × 10 × 303)",
+      "ok": true
+    },
+    {
+      "name": "explicação reprodutível pela seed (cache = recálculo)",
+      "ok": true
+    },
+    {
+      "name": "o LIME explica a probabilidade exibida pela ferramenta",
+      "ok": true
+    },
+    {
+      "name": "estabilidade aumenta com N (Monte Carlo: 20000 > 1000)",
+      "ok": true
+    },
+    {
+      "name": "ESS cresce com a largura do kernel (sanidade do kernel)",
+      "ok": true
+    },
+    {
+      "name": "concordância calculada para os 303 pacientes em todas as configurações",
+      "ok": true
+    },
+    {
+      "name": "3 figuras salvas",
+      "ok": true
+    }
+  ]
+}
