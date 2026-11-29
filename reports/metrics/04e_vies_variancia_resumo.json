@@ -1,0 +1,287 @@
+{
+  "analise": "viés-variância (complementar à Fase 2)",
+  "notebook": "04e_tab_vies_variancia.ipynb",
+  "params_medianos": {
+    "lr": {
+      "C": 0.16589342511571634,
+      "penalty": "l2",
+      "yeo_johnson": false
+    },
+    "svm": {
+      "C": 11.275835049404545,
+      "gamma": 0.0014695358644195137,
+      "yeo_johnson": false
+    },
+    "rf": {
+      "max_features": 1,
+      "min_samples_leaf": 10
+    },
+    "xgb": {
+      "colsample_bytree": 0.6152925804624088,
+      "learning_rate": 0.021276726691243072,
+      "max_depth": 2,
+      "min_child_weight": 5.079963143575389,
+      "n_estimators": 258,
+      "reg_lambda": 0.0569941320034202,
+      "subsample": 0.7286537392193453
+    },
+    "lgbm": {
+      "colsample_bytree": 0.6327781604418332,
+      "learning_rate": 0.018597173925661112,
+      "min_child_samples": 28,
+      "n_estimators": 260,
+      "num_leaves": 10,
+      "reg_lambda": 0.13894284029056408,
+      "subsample": 0.6152040432073995
+    },
+    "cat": {
+      "depth": 2,
+      "iterations": 344,
+      "l2_leaf_reg": 3.481699921022326,
+      "learning_rate": 0.010031526330088785
+    }
+  },
+  "curvas_validacao": [
+    {
+      "modelo": "LR",
+      "hiperparâmetro": "C",
+      "escolhido (mediana 2.2)": 0.16589,
+      "vale da validação": 0.31623,
+      "Brier val. no escolhido": 0.11727,
+      "Brier val. no vale": 0.11378,
+      "excesso": 0.00349,
+      "gap treino-val no escolhido": 0.0093
+    },
+    {
+      "modelo": "SVM-RBF",
+      "hiperparâmetro": "gamma",
+      "escolhido (mediana 2.2)": 0.00147,
+      "vale da validação": 0.00046,
+      "Brier val. no escolhido": 0.11665,
+      "Brier val. no vale": 0.11486,
+      "excesso": 0.00179,
+      "gap treino-val no escolhido": 0.01602
+    },
+    {
+      "modelo": "RF",
+      "hiperparâmetro": "min_samples_leaf",
+      "escolhido (mediana 2.2)": 10.0,
+      "vale da validação": 1.0,
+      "Brier val. no escolhido": 0.16222,
+      "Brier val. no vale": 0.12707,
+      "excesso": 0.03515,
+      "gap treino-val no escolhido": 0.01009
+    },
+    {
+      "modelo": "XGBoost",
+      "hiperparâmetro": "max_depth",
+      "escolhido (mediana 2.2)": 2.0,
+      "vale da validação": 2.0,
+      "Brier val. no escolhido": 0.11673,
+      "Brier val. no vale": 0.11673,
+      "excesso": 0.0,
+      "gap treino-val no escolhido": 0.03276
+    },
+    {
+      "modelo": "LightGBM",
+      "hiperparâmetro": "num_leaves",
+      "escolhido (mediana 2.2)": 10.0,
+      "vale da validação": 4.0,
+      "Brier val. no escolhido": 0.11567,
+      "Brier val. no vale": 0.11555,
+      "excesso": 0.00013,
+      "gap treino-val no escolhido": 0.03224
+    },
+    {
+      "modelo": "CatBoost",
+      "hiperparâmetro": "depth",
+      "escolhido (mediana 2.2)": 2.0,
+      "vale da validação": 4.0,
+      "Brier val. no escolhido": 0.11829,
+      "Brier val. no vale": 0.11616,
+      "excesso": 0.00213,
+      "gap treino-val no escolhido": 0.0203
+    }
+  ],
+  "decomposicao": {
+    "LR": {
+      "Brier esperado": 0.11748,
+      "viés² (+ ruído)": 0.11651,
+      "variância": 0.00097,
+      "variância / Brier": 0.00825
+    },
+    "SVM-RBF": {
+      "Brier esperado": 0.11843,
+      "viés² (+ ruído)": 0.11662,
+      "variância": 0.00181,
+      "variância / Brier": 0.01531
+    },
+    "RF": {
+      "Brier esperado": 0.16299,
+      "viés² (+ ruído)": 0.16289,
+      "variância": 0.00011,
+      "variância / Brier": 0.00065
+    },
+    "XGBoost": {
+      "Brier esperado": 0.12131,
+      "viés² (+ ruído)": 0.11932,
+      "variância": 0.00198,
+      "variância / Brier": 0.01634
+    },
+    "LightGBM": {
+      "Brier esperado": 0.12017,
+      "viés² (+ ruído)": 0.11835,
+      "variância": 0.00182,
+      "variância / Brier": 0.01513
+    },
+    "CatBoost": {
+      "Brier esperado": 0.12066,
+      "viés² (+ ruído)": 0.11961,
+      "variância": 0.00105,
+      "variância / Brier": 0.00873
+    }
+  },
+  "lr_bv_por_C": [
+    {
+      "C": 0.0001,
+      "Brier": 0.24711,
+      "viés²": 0.24711,
+      "variância": 0.0
+    },
+    {
+      "C": 0.00043,
+      "Brier": 0.23829,
+      "viés²": 0.23828,
+      "variância": 0.0
+    },
+    {
+      "C": 0.00187,
+      "Brier": 0.21039,
+      "viés²": 0.21037,
+      "variância": 1e-05
+    },
+    {
+      "C": 0.00811,
+      "Brier": 0.16345,
+      "viés²": 0.16336,
+      "variância": 9e-05
+    },
+    {
+      "C": 0.03511,
+      "Brier": 0.12978,
+      "viés²": 0.12944,
+      "variância": 0.00034
+    },
+    {
+      "C": 0.15199,
+      "Brier": 0.11772,
+      "viés²": 0.1168,
+      "variância": 0.00092
+    },
+    {
+      "C": 0.65793,
+      "Brier": 0.11728,
+      "viés²": 0.11541,
+      "variância": 0.00187
+    },
+    {
+      "C": 2.84804,
+      "Brier": 0.11979,
+      "viés²": 0.11701,
+      "variância": 0.00277
+    },
+    {
+      "C": 12.32847,
+      "Brier": 0.12142,
+      "viés²": 0.11817,
+      "variância": 0.00325
+    },
+    {
+      "C": 53.36699,
+      "Brier": 0.12215,
+      "viés²": 0.11873,
+      "variância": 0.00342
+    },
+    {
+      "C": 231.01297,
+      "Brier": 0.12285,
+      "viés²": 0.11936,
+      "variância": 0.00349
+    },
+    {
+      "C": 1000.0,
+      "Brier": 0.12374,
+      "viés²": 0.12023,
+      "variância": 0.00351
+    }
+  ],
+  "holdout_vs_aninhada": {
+    "auc_min": 0.8116883116883116,
+    "auc_max": 0.9859307359307359,
+    "auc_p5": 0.8527056277056277,
+    "auc_p95": 0.9567099567099567,
+    "auc_sd": 0.033521612844293974,
+    "acc_min": 0.7377049180327869,
+    "acc_max": 0.9672131147540983,
+    "nested_auc": 0.9127700118508942,
+    "nested_ci": [
+      0.8742576854991675,
+      0.951282338202621
+    ]
+  },
+  "learning_rate": {
+    "XGBoost": {
+      "ρ Spearman (learning rate × nº de árvores)": -0.5146,
+      "learning rate mediano": 0.0213,
+      "árvores medianas": 257.5
+    },
+    "LightGBM": {
+      "ρ Spearman (learning rate × nº de árvores)": -0.4568,
+      "learning rate mediano": 0.0186,
+      "árvores medianas": 260.0
+    },
+    "CatBoost": {
+      "ρ Spearman (learning rate × nº de árvores)": -0.2707,
+      "learning rate mediano": 0.01,
+      "árvores medianas": 343.5
+    }
+  },
+  "lr_convergencia": {
+    "n_iter_max": 6,
+    "max_iter": 5000
+  },
+  "checks": [
+    {
+      "name": "LR, SVM e boostings: valor escolhido a ≤ 0,005 de Brier do vale da validação",
+      "ok": true
+    },
+    {
+      "name": "RF: ótimo da AUC ≠ ótimo do Brier (folha maior: AUC sobe, Brier piora) — achado registrado",
+      "ok": true
+    },
+    {
+      "name": "identidade Brier = viés² + variância (todos os modelos)",
+      "ok": true
+    },
+    {
+      "name": "LR: variância monotônica crescente com C",
+      "ok": true
+    },
+    {
+      "name": "holdout único varia mais que o IC da CV aninhada",
+      "ok": true
+    },
+    {
+      "name": "LR convergiu em todos os ajustes (iterações < limite, sem ConvergenceWarning)",
+      "ok": true
+    },
+    {
+      "name": "boosting: learning rate e nº de árvores com correlação negativa (compromisso de Kuhn p. 206)",
+      "ok": true
+    },
+    {
+      "name": "4 figuras salvas",
+      "ok": true
+    }
+  ]
+}

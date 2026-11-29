@@ -43,6 +43,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 - [x] 2.3 `04_tab_comparacao_campeao.ipynb` + `src/tcc_diag/stats.py` (DeLong, t corrigido, t bayesiano) — Friedman+Nemenyi, Nadeau–Bengio, ROPE, regra 1-EP → campeão = **LR** (teste: 9 asserts no notebook + `pytest tests/test_stats.py`) ✅
 - [x] 2.4 `04a_tab_overfitting_calibracao.ipynb` + `src/tcc_diag/tabular/evaluation.py` — curvas de aprendizado, calibração aninhada (Platt + sexo), limiar 0,5 calibrado, zona equívoca, MCC (teste: 13 asserts no notebook + `pytest tests/test_tabular_evaluation.py`) ✅
 - [ ] 2.5 `04c_tab_modelo_final.ipynb` + `src/tcc_diag/tabular/final_model.py` + `scripts/train_heart_final.py` — modelo final (LR + Platt + sexo + 3 faixas), artefato `models/heart/` com manifesto/SHA-256/predições de referência/model card; teste de estresse em Hungria/VA/Suíça (teste: 9 asserts no notebook + `pytest tests/test_heart_final_model.py`) — 🟨 implementado e testado, aguardando gate
+- [ ] 2.5c `04e_tab_vies_variancia.ipynb` — **(complementar, pedida pelo discente)** curvas de validação viés × variância, decomposição viés² + variância, holdout único × CV aninhada, convergência e learning rate (teste: 8 asserts + `pytest tests/test_tabular_evaluation.py`) — 🟨 implementado e testado, aguardando gate
 - [ ] 2.5b `04d_tab_modelo_reduzido.ipynb` — **(nova, proposta na 2.5)** modelo sem `ca`/`thal`/`slope` para pacientes sem fluoroscopia/cintilografia, avaliado pela mesma CV aninhada + recalibração + faixas; a interface escolhe o modelo conforme os exames disponíveis
 - [ ] 2.6 `04b_tab_replicacao_vazamento.ipynb` — **Replicação do vazamento (tabular)**: mesmos modelos (LR, RF, XGBoost) sob protocolos da literatura × protocolo correto (CV aninhada da 2.1). Δ de AUC/acurácia/MCC por protocolo, com distribuição em ≥ 30 repetições:
   - (a) CV **não aninhada**: tuning e avaliação nos mesmos folds (viés de otimização; Varma & Simon 2006)
@@ -130,6 +131,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 04a | `04a_tab_overfitting_calibracao.ipynb` | 2 | ✅ |
 | 04c | `04c_tab_modelo_final.ipynb` | 2 | 🟨 |
 | 04d | `04d_tab_modelo_reduzido.ipynb` | 2 | ⬜ |
+| 04e | `04e_tab_vies_variancia.ipynb` | 2 | 🟨 |
 | 05 | `05_tab_xai_shap.ipynb` | 3 | ⬜ |
 | 06 | `06_tab_xai_lime_concordancia.ipynb` | 3 | ⬜ |
 | 07 | `07_img_inspecao_datasets.ipynb` | 4 | ⬜ |
@@ -194,6 +196,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-28 | `ca` e `thal` obrigatórios no modelo completo; proibida a imputação silenciosa | A moda (`ca` = 0, `thal` normal) = valores de paciente saudável → risco subestimado (CITL +1,18; doentes em "baixo risco" 5% → 20%) |
 | 2026-11-28 | Nova etapa 2.5b: modelo reduzido sem `ca`/`thal`/`slope` | Pacientes sem fluoroscopia/cintilografia; mesmo protocolo aninhado |
 | 2026-11-28 | Hungria/VA/Suíça tratados como teste de estresse, não validação externa | `ca`/`thal` ausentes em 83–99%; populações de espectro diferente |
+| 2026-11-28 | Sem holdout fixo no tabular; CV aninhada = treino/validação/teste repetido 30× | Holdout único de 61 pacientes: AUC 0,81–0,99 conforme o sorteio (Kuhn p.67; Hawkins 2003); nas imagens (n grande) o teste fixo é mantido |
+| 2026-11-28 | Ótimo viés-variância do campeão confirmado | Curva de validação e decomposição: C escolhido no vale do Brier; variância da LR = 0,8% do erro (metade da dos boostings) |
 | 2026-11-25 | Conversão obrigatória para tons de cinza | 283 RGB, todas em train/PNEUMONIA: atalho potencial |
 | 2026-11-25 | Arquivo vivo `NOTAS_ARTIGO.md` atualizado a cada etapa | Discente produzirá artigo após o TCC |
 | 2026-11-10 | `explore/`, `data/` e pesos de modelos fora do git | PDFs com direitos autorais; dados regeneráveis por script; arquivos grandes |

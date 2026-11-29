@@ -22,7 +22,11 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 from joblib import Parallel, delayed
-from sklearn.model_selection import StratifiedKFold, cross_val_predict
+from sklearn.model_selection import (
+    RepeatedStratifiedKFold,
+    StratifiedKFold,
+    cross_val_predict,
+)
 
 from tcc_diag.tabular.nested_cv import SEED, ModelSpec, Split, inner_seed
 
@@ -173,3 +177,41 @@ def reliability_table(y, p, n_bins: int = 10) -> pd.DataFrame:
     half = z * np.sqrt(ph * (1 - ph) / n + z**2 / (4 * n**2)) / (1 + z**2 / n)
     g["lo"], g["hi"] = center - half, center + half  # IC de Wilson
     return g.reset_index()
+
+
+# ---------------------------------------------------------------- viés-variância
+
+
+def bias_variance_squared(
+    build, X: pd.DataFrame, y: pd.Series, *, n_splits: int = 5, n_repeats: int = 20,
+    seed: int = SEED, n_jobs: int = -1,
+) -> dict[str, float | np.ndarray]:  # fmt: skip
+    """Decomposição viés² + variância do erro quadrático das probabilidades (Brier).
+
+    Em CV repetida, cada paciente i recebe `n_repeats` predições fora-da-amostra, de modelos
+    treinados em conjuntos de treino diferentes. Para cada i, vale a identidade exata
+        média_j (p_ij − y_i)² = (p̄_i − y_i)² + var_j(p_ij),
+    que se mantém na média sobre os pacientes:
+        erro esperado = "viés²" + variância.
+    Como y é 0/1, o termo "viés²" inclui o ruído irredutível (erro de Bayes); a variância mede
+    quanto o modelo muda quando os dados de treino mudam (Hastie et al. 2009, §7.3).
+    """
+    X = X.reset_index(drop=True)
+    y = y.reset_index(drop=True)
+    rskf = RepeatedStratifiedKFold(n_splits=n_splits, n_repeats=n_repeats, random_state=seed)
+
+    def one(tr, te):
+        m = build().fit(X.iloc[tr], y.iloc[tr])
+        return te, m.predict_proba(X.iloc[te])[:, 1]
+
+    out = Parallel(n_jobs=n_jobs)(delayed(one)(tr, te) for tr, te in rskf.split(X, y))
+    P = np.full((n_repeats, len(X)), np.nan)
+    for k, (te, p) in enumerate(out):
+        P[k // n_splits, te] = p
+    yv = y.to_numpy().astype(float)
+    mean_p = P.mean(axis=0)
+    bias2_i = (mean_p - yv) ** 2
+    var_i = P.var(axis=0)
+    loss_i = ((P - yv) ** 2).mean(axis=0)
+    return {"loss": float(loss_i.mean()), "bias2": float(bias2_i.mean()),
+            "variance": float(var_i.mean()), "var_i": var_i, "predictions": P}  # fmt: skip

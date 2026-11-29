@@ -425,6 +425,33 @@ Notebook `04c_tab_modelo_final.ipynb`; código em `src/tcc_diag/tabular/final_mo
 - **Model card** com os 9 grupos da Tabela 1 de Abgrall et al. 2024 (p. 5), gerado a partir do manifesto para que os números não divirjam.
 - **Citação para a Discussão (Abgrall et al. 2024, p. 6):** "em IA médica, quando os modelos se baseiam em dados estruturados e fundamentados na fisiopatologia, a diferença de desempenho entre modelos interpretáveis e complexos costuma ser mínima." Sustenta diretamente o resultado das etapas 2.2–2.3.
 
+### 2.14 Viés × variância, treino/validação/teste e otimização (análise complementar 2.5c)
+Notebook `04e_tab_vies_variancia.ipynb`; resumo em `reports/metrics/04e_vies_variancia_resumo.json`; tabela `reports/tables/04e_curvas_validacao.csv`. Pedido do discente após a 2.5.
+- **Curvas de validação (Brier, CV 5 × 3):** LR, SVM, XGBoost, LightGBM e CatBoost estão no vale da curva; o excesso de Brier no ponto escolhido é ≤ 0,0035. Na LR, o C escolhido (0,17) cai no vale (mínimo em 0,32), entre a região de viés (C < 0,03) e a de variância (C > 3).
+- **Achado — o ótimo de viés-variância depende da métrica:**
+  - Na RF, aumentar a folha mínima de 1 para 10 **sobe** a AUC (0,909 → 0,919) e **piora** o Brier (0,127 → 0,162).
+  - A busca por AUC escolheu folhas grandes, que preservam a ordenação, mas achatam as probabilidades.
+  - Isso explica a inclinação de calibração de 2,53 da RF (2.4), corrigida pela recalibração.
+  - **Frase para a Discussão:** otimizar hiperparâmetros por AUC pode descalibrar as probabilidades; por isso a calibração é avaliada e corrigida separadamente.
+- **Decomposição viés² + variância (CV 5 × 20; cada paciente com 20 predições):**
+  - Brier = viés² + ruído + variância. LR: 0,1175 = 0,1165 + 0,0010; a variância é só 0,8% do erro.
+  - SVM e boostings têm ~2× a variância da LR (1,5–1,6% do erro); a RF tem variância mínima, mas o maior viés (0,163).
+  - O erro de todos é dominado por viés² + ruído irredutível (~0,116): o **limite de informação das 13 variáveis**, coerente com o platô das curvas de aprendizado.
+  - Na LR ao longo de C aparece a curva clássica: viés domina com C ≤ 0,008; a variância triplica com C ≥ 3; o mínimo fica em C 0,15–0,66, onde estão o C dos folds (0,166) e o do modelo final (0,183).
+- **Holdout único × CV aninhada:**
+  - Em 200 divisões 80/20 (61 pacientes de teste), a AUC da LR vai de **0,812 a 0,986** (90% entre 0,853 e 0,957) e a acurácia de 0,74 a 0,97.
+  - A CV aninhada dá 0,913 (IC 0,874–0,951) usando os 303 pacientes.
+  - **Argumento para Métodos** (Kuhn p. 67; Hawkins et al. 2003): com n pequeno, um teste fixo é impreciso; a CV aninhada é o esquema treino/validação/teste repetido.
+  - Também explica a dispersão da literatura (Ahmadian: 93,3% em holdout de 60 contra 86,2% em CV).
+- **Otimização:**
+  - A LR (`liblinear`, problema convexo) convergiu em 5–6 iterações, sem avisos.
+  - No boosting, o learning rate escolhido é pequeno (0,010–0,021, *shrinkage* forte; Kuhn p. 206) e tem correlação negativa com o nº de árvores (ρ −0,27 a −0,52): a busca respeitou o compromisso teórico.
+- **Número de parâmetros (eventos por variável):**
+  - A LR tem 22 coeficientes + intercepto para 139 eventos: EPV ≈ 6,3, abaixo da regra clássica de 10 (Peduzzi et al. 1996, externo).
+  - Justifica a penalização L2, que controla a variância.
+  - A inclinação de calibração ≈ 0,94–1,0 após recalibração confirma ausência de sobreajuste.
+  - Referência externa sugerida: Riley et al. 2020 (BMJ), tamanho de amostra para modelos de predição.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -476,7 +503,7 @@ Notebook `04c_tab_modelo_final.ipynb`; código em `src/tcc_diag/tabular/final_mo
 
 ### 4.3 Referências a incluir que não estão na pasta `explore/`
 - **Visão / XAI:** Selvaraju 2017 (Grad-CAM); Adebayo 2018 (sanity checks); Guo 2017 (temperature scaling).
-- **Estatística e validação:** DeLong 1988; Sun & Xu 2014 (DeLong rápido); Nadeau & Bengio 2003; Bouckaert & Frank 2004; Corani & Benavoli 2015; Benavoli et al. 2017 (JMLR, testes bayesianos/ROPE); Holm 1979; Demšar 2006; Varma & Simon 2006; Cawley & Talbot 2010; Yeo & Johnson 2000; Akiba et al. 2019 (Optuna); Bergstra et al. 2011 (TPE).
+- **Estatística e validação:** Hastie, Tibshirani & Friedman 2009 (ESL, §7.2–7.3, viés-variância); Peduzzi et al. 1996 e Riley et al. 2020 (eventos por variável / tamanho amostral); Hawkins et al. 2003 (holdout × CV); DeLong 1988; Sun & Xu 2014 (DeLong rápido); Nadeau & Bengio 2003; Bouckaert & Frank 2004; Corani & Benavoli 2015; Benavoli et al. 2017 (JMLR, testes bayesianos/ROPE); Holm 1979; Demšar 2006; Varma & Simon 2006; Cawley & Talbot 2010; Yeo & Johnson 2000; Akiba et al. 2019 (Optuna); Bergstra et al. 2011 (TPE).
 - **Diretrizes e interação humano-IA:** Collins 2024 (TRIPOD+AI); CLAIM 2024; Amershi 2019 (Human-AI guidelines).
 
 ---
@@ -488,6 +515,7 @@ Notebook `04c_tab_modelo_final.ipynb`; código em `src/tcc_diag/tabular/final_mo
 - [x] **Candidata ao artigo:** probabilidades bayesianas de equivalência com a LR (`04_bayes_rope_vs_lr.png`); diagrama de diferença crítica (`04_diferenca_critica.png`): suplementar
 - [x] **Candidatas ao artigo:** calibração por sexo antes/depois (`04a_calibracao_sexo.png`); zona equívoca (`04a_zona_equivoca.png`); calibração dos 6 modelos e curvas de aprendizado (`04a_calibracao_modelos.png`, `04a_curvas_aprendizado.png`): suplementar
 - [x] **Candidatas ao artigo:** coeficientes da LR com IC bootstrap (`04c_coeficientes_lr.png`); teste de estresse com exames ausentes e outros centros (`04c_estresse_ausentes_centros.png`)
+- [x] **Candidatas ao artigo:** curvas de validação viés × variância (`04e_curvas_validacao.png`); decomposição (`04e_decomposicao_vies_variancia.png`); holdout único × CV aninhada (`04e_holdout_unico.png`) — esta última é forte para Métodos/Discussão
 - [x] AUC nos 30 folds + busca × avaliação (`03_auc_folds_externos.png`); convergência e hiperparâmetros (`03_lr_busca_hiperparametros.png`); sentinela aninhada (`03_sentinela_aninhada.png`): suplementar
 - [ ] Tabela 1: características dos datasets (n, prevalência, população, ausentes, formato, ID de paciente disponível?)
 - [x] Tabela 1 clínica do Cleveland por classe → `reports/tables/01_tabela1_caracteristicas.csv` (etapa 1.1)
@@ -519,3 +547,4 @@ Notebook `04c_tab_modelo_final.ipynb`; código em `src/tcc_diag/tabular/final_mo
 | 2.3 | 2026-11-28 | Nenhuma diferença de AUC (t corrigido, Bayes/ROPE, Friedman, DeLong); campeão = LR; RF com Brier pior; CatBoost como árvore de referência (§2.11) |
 | 2.4 | 2026-11-28 | Curvas em platô (teto = informação); L2 superestima o risco feminino → Platt + sexo corrige; limiar 0,5 calibrado; zona equívoca com 23% indeterminados (§2.12) |
 | 2.5 | 2026-11-28 | Modelo final reprodutível (≤ 1e-12) + model card; sem `ca`/`thal` o risco é subestimado (CITL +1,18); outros centros como teste de estresse; propõe a 2.5b (§2.13; T19) |
+| 2.5c | 2026-11-28 | Viés-variância confirmado; ótimo depende da métrica (RF: AUC × Brier); holdout único de 61 pacientes varia de 0,81 a 0,99; LR com 0,8% de variância; EPV 6,3 justifica L2 (§2.14) |

@@ -116,3 +116,32 @@ def test_notebook_04a_results():
     lr = {r["variante"]: r for r in s["calibracao"] if r["modelo"] == "LR"}
     assert lr["sem recalibração"]["CITL mulheres"] < -0.3  # superestimação feminina reproduzida
     assert abs(lr["Platt + sexo"]["CITL mulheres"]) < 0.15  # corrigida pela recalibração
+
+
+def test_bias_variance_identity_and_ordering():
+    """loss = viés² + variância (exato); modelo mais regularizado tem menos variância."""
+    from tcc_diag.tabular.evaluation import bias_variance_squared
+    from tcc_diag.tabular.models import build_lr
+
+    X, y = make_xy(load_cleveland_raw())
+    kw = {"n_splits": 5, "n_repeats": 4, "n_jobs": 2}
+    soft = bias_variance_squared(lambda: build_lr({"C": 100.0}), X, y, **kw)
+    hard = bias_variance_squared(lambda: build_lr({"C": 0.005}), X, y, **kw)
+    for r in (soft, hard):
+        assert r["loss"] == pytest.approx(r["bias2"] + r["variance"], rel=1e-12)
+        assert not np.isnan(r["predictions"]).any()
+    assert hard["variance"] < soft["variance"] and hard["bias2"] > soft["bias2"]
+
+
+def test_notebook_04e_bias_variance():
+    import json
+
+    from tcc_diag.paths import METRICS_DIR
+
+    path = METRICS_DIR / "04e_vies_variancia_resumo.json"
+    if not path.is_file():
+        pytest.skip("execute o notebook 04e para gerar o resumo")
+    s = json.loads(path.read_text(encoding="utf-8"))
+    assert all(c["ok"] for c in s["checks"])
+    d = s["decomposicao"]
+    assert d["LR"]["variância"] < d["XGBoost"]["variância"]  # LR é o modelo mais estável
