@@ -1,0 +1,230 @@
+{
+  "etapa": "4.2",
+  "notebook": "07b_img_divisoes.ipynb",
+  "arquivos": {
+    "kermany": "635db49d27c66cf4cd30358d034db47aab11d8efec08cd124c2fb28b095ed93b",
+    "rsna": "535f9485c7df38f6261660bd27e02269fc24eab8bd752795f1e440682ef3f9df"
+  },
+  "kermany": {
+    "composicao": {
+      "normal": {
+        "test": 234,
+        "train": 1156,
+        "val": 193,
+        "total": 1583
+      },
+      "bacteria": {
+        "test": 242,
+        "train": 2176,
+        "val": 362,
+        "total": 2780
+      },
+      "virus": {
+        "test": 148,
+        "train": 1153,
+        "val": 192,
+        "total": 1493
+      },
+      "total": {
+        "test": 624,
+        "train": 4485,
+        "val": 747,
+        "total": 5856
+      }
+    },
+    "prop_pneumonia": {
+      "test": 0.625,
+      "train": 0.7423,
+      "val": 0.7416
+    },
+    "grupos": 3287,
+    "max_grupo": 30,
+    "teste_dedup": 618
+  },
+  "vazamento": {
+    "overlap": {
+      "por paciente (este trabalho)": {
+        "validação": 0.0,
+        "teste": 0.0
+      },
+      "por imagem (literatura)": {
+        "validação": 0.5515,
+        "teste": 0.5641
+      }
+    },
+    "por_classe_teste": {
+      "NORMAL": 0.1657,
+      "PNEUMONIA": 0.7121
+    }
+  },
+  "compressao_por_parte": {
+    "quant_mediana": {
+      "NORMAL": {
+        "test": 29.031,
+        "train": 5.156,
+        "val": 5.156
+      },
+      "PNEUMONIA": {
+        "test": 29.031,
+        "train": 29.031,
+        "val": 29.031
+      }
+    },
+    "auc": {
+      "test": 0.4512820512820513,
+      "train": 0.9994192276949654,
+      "val": 0.9998082714502161
+    }
+  },
+  "rsna": {
+    "composicao": {
+      "Lung Opacity": {
+        "ft_train": 3607,
+        "ft_val": 602,
+        "test": 1803,
+        "total": 6012
+      },
+      "No Lung Opacity / Not Normal": {
+        "ft_train": 7091,
+        "ft_val": 1182,
+        "test": 3548,
+        "total": 11821
+      },
+      "Normal": {
+        "ft_train": 5310,
+        "ft_val": 885,
+        "test": 2656,
+        "total": 8851
+      },
+      "total": {
+        "ft_train": 16008,
+        "ft_val": 2669,
+        "test": 8007,
+        "total": 26684
+      }
+    },
+    "fracoes": {
+      "ft_train": 0.5999,
+      "test": 0.3001,
+      "ft_val": 0.1
+    },
+    "prev_por_incidencia": {
+      "AP": {
+        "ft_train completo": 0.7403,
+        "ft_train equilibrado": 0.5
+      },
+      "PA": {
+        "ft_train completo": 0.1576,
+        "ft_train equilibrado": 0.5
+      }
+    },
+    "auc_incidencia": {
+      "completo": 0.7953454441223047,
+      "equilibrado": 0.5
+    },
+    "equilibrado_n": {
+      "ft_train|AP|0": 981,
+      "ft_train|AP|1": 981,
+      "ft_train|PA|0": 810,
+      "ft_train|PA|1": 810,
+      "ft_val|AP|0": 164,
+      "ft_val|AP|1": 164,
+      "ft_val|PA|0": 135,
+      "ft_val|PA|1": 135
+    }
+  },
+  "decisions": [
+    {
+      "id": "D4.5",
+      "decisao": "Kermany: teste oficial intocado; treino + val do Kaggle (16) redivididos em treino/validação por StratifiedGroupKFold(7), parte 0 = validação (747 imagens, 14%); grupos = união de paciente, SHA-256 e pHash idêntico; estratificação por subtipo",
+      "fonte": "Kermany 2018 p.7 e p.13; etapa 0.4; T6"
+    },
+    {
+      "id": "D4.6",
+      "decisao": "Teste deduplicado (618 imagens únicas) marcado para análise de sensibilidade; métricas principais no teste oficial completo (624), para comparar com a literatura",
+      "fonte": "T8"
+    },
+    {
+      "id": "D4.7",
+      "decisao": "Divisão por imagem (com vazamento) gerada agora, com os mesmos tamanhos, e usada só na replicação 5.7: 56% do teste tem o paciente no treino (71% das pneumonias)",
+      "fonte": "Salehi 2021; Sebastian 2025; Kundu 2021"
+    },
+    {
+      "id": "D4.8",
+      "decisao": "RSNA: 60/10/30 estratificado por classe × incidência, grupos por pHash idêntico; o mesmo teste externo (8.007) é usado sem ajuste e após o ajuste fino (comparação pareada)",
+      "fonte": "etapa 0.5; T11"
+    },
+    {
+      "id": "D4.9",
+      "decisao": "Ajuste fino no RSNA só no subconjunto equilibrado por incidência (AP 981 + 981, PA 810 + 810; validação 164 + 164 e 135 + 135): a incidência não informa o rótulo (AUC 0,50)",
+      "fonte": "§4; T12"
+    },
+    {
+      "id": "D4.10",
+      "decisao": "A validação do Kermany herda o atalho de compressão; a diferença de especificidade validação × teste será relatada na Fase 5 como diagnóstico de atalho",
+      "fonte": "§3; etapa 4.1"
+    }
+  ],
+  "checks": [
+    {
+      "name": "cada imagem aparece uma única vez (5.856)",
+      "ok": true
+    },
+    {
+      "name": "teste = teste oficial intocado (234 N / 390 P)",
+      "ok": true
+    },
+    {
+      "name": "nenhum grupo dividido entre partes",
+      "ok": true
+    },
+    {
+      "name": "0 pacientes em comum treino × validação",
+      "ok": true
+    },
+    {
+      "name": "0 imagens idênticas (SHA-256) entre partes",
+      "ok": true
+    },
+    {
+      "name": "proporção de pneumonia treino × validação (diferença ≤ 2 p.p.)",
+      "ok": true
+    },
+    {
+      "name": "proporção de subtipos treino × validação (diferença ≤ 2 p.p.)",
+      "ok": true
+    },
+    {
+      "name": "a divisão com vazamento de fato vaza (> 30% do teste)",
+      "ok": true
+    },
+    {
+      "name": "divisão com vazamento tem os mesmos tamanhos",
+      "ok": true
+    },
+    {
+      "name": "cada imagem do RSNA uma única vez (26.684)",
+      "ok": true
+    },
+    {
+      "name": "RSNA: nenhum grupo (pHash idêntico) dividido",
+      "ok": true
+    },
+    {
+      "name": "RSNA: estratos classe × incidência iguais entre partes (≤ 1 p.p.)",
+      "ok": true
+    },
+    {
+      "name": "subconjunto equilibrado: incidência não informa o rótulo (AUC = 0,5)",
+      "ok": true
+    },
+    {
+      "name": "subconjunto equilibrado só usa opacidade × normal, fora do teste",
+      "ok": true
+    },
+    {
+      "name": "1 figuras salvas",
+      "ok": true
+    }
+  ]
+}

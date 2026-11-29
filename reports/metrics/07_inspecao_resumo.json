@@ -1,0 +1,297 @@
+{
+  "etapa": "4.1",
+  "notebook": "07_img_inspecao_datasets.ipynb",
+  "geometria": {
+    "teste|NORMAL": {
+      "n": 234,
+      "largura": 1762.0,
+      "altura": 1317.5,
+      "megapixels": 2.327,
+      "proporcao": 1.353
+    },
+    "teste|PNEUMONIA": {
+      "n": 390,
+      "largura": 1111.0,
+      "altura": 736.0,
+      "megapixels": 0.793,
+      "proporcao": 1.506
+    },
+    "treino+val|NORMAL": {
+      "n": 1349,
+      "largura": 1638.0,
+      "altura": 1325.0,
+      "megapixels": 2.164,
+      "proporcao": 1.223
+    },
+    "treino+val|PNEUMONIA": {
+      "n": 3883,
+      "largura": 1168.0,
+      "altura": 776.0,
+      "megapixels": 0.906,
+      "proporcao": 1.488
+    }
+  },
+  "compressao": {
+    "teste|NORMAL": {
+      "n": 234,
+      "quant_mediana": 29.0312,
+      "quant_p10": 29.0312,
+      "quant_p90": 29.0312,
+      "bpp_mediana": 0.6575,
+      "com_exif": 0.0,
+      "com_icc": 0.0
+    },
+    "teste|PNEUMONIA": {
+      "n": 390,
+      "quant_mediana": 29.0312,
+      "quant_p10": 29.0312,
+      "quant_p90": 29.0312,
+      "bpp_mediana": 0.6254,
+      "com_exif": 0.0974,
+      "com_icc": 0.0
+    },
+    "treino|NORMAL": {
+      "n": 1341,
+      "quant_mediana": 5.1562,
+      "quant_p10": 5.1562,
+      "quant_p90": 5.1562,
+      "bpp_mediana": 2.03,
+      "com_exif": 1.0,
+      "com_icc": 1.0
+    },
+    "treino|PNEUMONIA": {
+      "n": 3875,
+      "quant_mediana": 29.0312,
+      "quant_p10": 29.0312,
+      "quant_p90": 29.0312,
+      "bpp_mediana": 0.6415,
+      "com_exif": 0.0341,
+      "com_icc": 0.0
+    },
+    "val (Kaggle)|NORMAL": {
+      "n": 8,
+      "quant_mediana": 8.4219,
+      "quant_p10": 5.1562,
+      "quant_p90": 10.4375,
+      "bpp_mediana": 1.4189,
+      "com_exif": 1.0,
+      "com_icc": 1.0
+    },
+    "val (Kaggle)|PNEUMONIA": {
+      "n": 8,
+      "quant_mediana": 29.0312,
+      "quant_p10": 29.0312,
+      "quant_p90": 29.0312,
+      "bpp_mediana": 0.6192,
+      "com_exif": 0.0,
+      "com_icc": 0.0
+    }
+  },
+  "rgb": {
+    "n": 283,
+    "canais_iguais": 283
+  },
+  "sonda_univariada": {
+    "largura": {
+      "AUC treino+val": 0.8797,
+      "AUC teste": 0.95,
+      "pneumonia tem valor": "menor",
+      "mesma direção no teste": true
+    },
+    "altura": {
+      "AUC treino+val": 0.9174,
+      "AUC teste": 0.9202,
+      "pneumonia tem valor": "menor",
+      "mesma direção no teste": true
+    },
+    "megapixels": {
+      "AUC treino+val": 0.9082,
+      "AUC teste": 0.9389,
+      "pneumonia tem valor": "menor",
+      "mesma direção no teste": true
+    },
+    "proporção L/A": {
+      "AUC treino+val": 0.8656,
+      "AUC teste": 0.7044,
+      "pneumonia tem valor": "maior",
+      "mesma direção no teste": true
+    },
+    "bits por pixel": {
+      "AUC treino+val": 0.9988,
+      "AUC teste": 0.5561,
+      "pneumonia tem valor": "menor",
+      "mesma direção no teste": true
+    },
+    "quantização JPEG": {
+      "AUC treino+val": 0.9995,
+      "AUC teste": 0.5487,
+      "pneumonia tem valor": "maior",
+      "mesma direção no teste": false
+    },
+    "intensidade média": {
+      "AUC treino+val": 0.5188,
+      "AUC teste": 0.5729,
+      "pneumonia tem valor": "maior",
+      "mesma direção no teste": false
+    },
+    "desvio da intensidade": {
+      "AUC treino+val": 0.7038,
+      "AUC teste": 0.6629,
+      "pneumonia tem valor": "menor",
+      "mesma direção no teste": true
+    },
+    "fração de pixels pretos": {
+      "AUC treino+val": 0.7037,
+      "AUC teste": 0.6145,
+      "pneumonia tem valor": "menor",
+      "mesma direção no teste": true
+    }
+  },
+  "sonda_metadados": {
+    "regressão logística|todos os metadados": {
+      "AUC CV treino+val": 0.9999,
+      "AUC teste": 0.7591
+    },
+    "regressão logística|só geometria + arquivo": {
+      "AUC CV treino+val": 0.9999,
+      "AUC teste": 0.7732
+    },
+    "regressão logística|só intensidade": {
+      "AUC CV treino+val": 0.7082,
+      "AUC teste": 0.6544
+    },
+    "gradient boosting|todos os metadados": {
+      "AUC CV treino+val": 0.9999,
+      "AUC teste": 0.3769
+    },
+    "gradient boosting|só geometria + arquivo": {
+      "AUC CV treino+val": 0.9999,
+      "AUC teste": 0.4388
+    },
+    "gradient boosting|só intensidade": {
+      "AUC CV treino+val": 0.8323,
+      "AUC teste": 0.7182
+    }
+  },
+  "rsna": {
+    "classe_x_incidencia": {
+      "AP": {
+        "Lung Opacity": 4664,
+        "No Lung Opacity / Not Normal": 5872,
+        "Normal": 1637,
+        "total": 12173
+      },
+      "PA": {
+        "Lung Opacity": 1348,
+        "No Lung Opacity / Not Normal": 5949,
+        "Normal": 7214,
+        "total": 14511
+      },
+      "total": {
+        "Lung Opacity": 6012,
+        "No Lung Opacity / Not Normal": 11821,
+        "Normal": 8851,
+        "total": 26684
+      }
+    },
+    "positivos_por_incidencia": {
+      "AP": {
+        "tarefa principal (opacidade × normal)": 0.7402,
+        "alvo oficial (opacidade × resto)": 0.3831
+      },
+      "PA": {
+        "tarefa principal (opacidade × normal)": 0.1574,
+        "alvo oficial (opacidade × resto)": 0.0929
+      }
+    },
+    "auc_incidencia": {
+      "principal": 0.7954154583913934,
+      "oficial": 0.7062684003767491
+    },
+    "auc_std_separa_incidencia": 0.7546170326951451,
+    "demografia": {
+      "Lung Opacity": {
+        "idade_mediana": 47.0,
+        "homens": 0.5838,
+        "menores_18": 0.064
+      },
+      "No Lung Opacity / Not Normal": {
+        "idade_mediana": 52.0,
+        "homens": 0.5676,
+        "menores_18": 0.0363
+      },
+      "Normal": {
+        "idade_mediana": 46.0,
+        "homens": 0.5588,
+        "menores_18": 0.0522
+      }
+    },
+    "caixas": {
+      "n": 9555,
+      "area_mediana_pct": 6.182575225830078,
+      "frac_lado_esquerdo_imagem": 0.5352171637885924
+    }
+  },
+  "dominio": {
+    "Kermany": {
+      "pacientes": "crianças de 1 a 5 anos (Kermany 2018)",
+      "formato": "JPEG, tamanho variável",
+      "largura mediana": "1281.0",
+      "proporção mediana": "1.42",
+      "intensidade média (mediana)": "122.8",
+      "desvio (mediana)": "57.1"
+    },
+    "RSNA": {
+      "pacientes": "adultos, idade mediana 49 anos",
+      "formato": "DICOM 1024×1024, 8 bits",
+      "largura mediana": "1024",
+      "proporção mediana": "1.0",
+      "intensidade média (mediana)": "120.3",
+      "desvio (mediana)": "59.6"
+    }
+  },
+  "decisions": [
+    {
+      "id": "D4.1",
+      "decisao": "Todas as radiografias convertidas para tons de cinza na leitura; as 283 RGB do Kermany têm canais idênticos, então a conversão é exata e remove o atalho de cor",
+      "fonte": "§2; etapa 0.4"
+    },
+    {
+      "id": "D4.2",
+      "decisao": "O atalho de compressão (só no treino) e o de tamanho (treino e teste) são tratados no pré-processamento: cache 256×256 por interpolação de área, PNG sem perdas; o resíduo é medido na etapa 4.3. Na Fase 5, o teste do Kermany também será relatado por faixa de tamanho original, e o RSNA (tamanho único) é a verificação externa",
+      "fonte": "§2–3; Sebastian 2025 Tab. 6"
+    },
+    {
+      "id": "D4.3",
+      "decisao": "RSNA: tarefa principal = opacidade × normal (mesma definição do Kermany); análise secundária = alvo oficial (opacidade × todo o resto); toda métrica no RSNA estratificada por incidência AP/PA",
+      "fonte": "§5; T12–T13; Shih 2019 p.2–3"
+    },
+    {
+      "id": "D4.4",
+      "decisao": "Sem máscara de pulmão nem remoção de marcadores e dispositivos (fora do escopo e sem anotação); auditoria pelo Grad-CAM (etapa 5.5), procurando atenção em letras, fios e fora dos pulmões",
+      "fonte": "§4; Ribeiro 2016 (husky × lobo); T9"
+    }
+  ],
+  "checks": [
+    {
+      "name": "Kermany: 5.856 imagens com manifesto do cache",
+      "ok": true
+    },
+    {
+      "name": "RSNA: 26.684 imagens com manifesto do cache",
+      "ok": true
+    },
+    {
+      "name": "RGB do Kermany são cinza com 3 canais iguais (conversão sem perda)",
+      "ok": true
+    },
+    {
+      "name": "caixas do RSNA dentro da imagem de 256 px",
+      "ok": true
+    },
+    {
+      "name": "5 figuras salvas",
+      "ok": true
+    }
+  ]
+}

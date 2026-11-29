@@ -1,0 +1,7 @@
+,,AUC CV treino+val,AUC teste
+regressão logística,todos os metadados,0.9998921378413479,0.7591277668200747
+regressão logística,só geometria + arquivo,0.9998908014960195,0.7732084155161079
+regressão logística,só intensidade,0.7081910523280377,0.6544159544159543
+gradient boosting,todos os metadados,0.9999270737263627,0.37693403462634234
+gradient boosting,só geometria + arquivo,0.999910464862995,0.4388231426692966
+gradient boosting,só intensidade,0.8322853204183829,0.7181569143107605

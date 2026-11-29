@@ -1,0 +1,42 @@
+{
+  "kermany": {
+    "sha256": "635db49d27c66cf4cd30358d034db47aab11d8efec08cd124c2fb28b095ed93b",
+    "counts": {
+      "test|NORMAL": 234,
+      "test|PNEUMONIA": 390,
+      "train|NORMAL": 1156,
+      "train|PNEUMONIA": 3329,
+      "val|NORMAL": 193,
+      "val|PNEUMONIA": 554
+    },
+    "groups": 3287,
+    "overlap_train_val": 0.0,
+    "leaky_overlap_train_test": 0.5641025641025641,
+    "leaky_overlap_train_val": 0.5515394912985274,
+    "test_dedup_n": 618
+  },
+  "rsna": {
+    "sha256": "535f9485c7df38f6261660bd27e02269fc24eab8bd752795f1e440682ef3f9df",
+    "counts": {
+      "ft_train|Lung Opacity": 3607,
+      "ft_train|No Lung Opacity / Not Normal": 7091,
+      "ft_train|Normal": 5310,
+      "ft_val|Lung Opacity": 602,
+      "ft_val|No Lung Opacity / Not Normal": 1182,
+      "ft_val|Normal": 885,
+      "test|Lung Opacity": 1803,
+      "test|No Lung Opacity / Not Normal": 3548,
+      "test|Normal": 2656
+    },
+    "ft_balanced": {
+      "ft_train|AP|0": 981,
+      "ft_train|AP|1": 981,
+      "ft_train|PA|0": 810,
+      "ft_train|PA|1": 810,
+      "ft_val|AP|0": 164,
+      "ft_val|AP|1": 164,
+      "ft_val|PA|0": 135,
+      "ft_val|PA|1": 135
+    }
+  }
+}

@@ -1,0 +1,234 @@
+{
+  "etapa": "4.3",
+  "notebook": "08_img_preprocessamento_contraste.ipynb",
+  "cache": {
+    "size": 256,
+    "interpolation": "cv2.INTER_AREA",
+    "format": "PNG (sem perdas)",
+    "opencv": "5.0.0",
+    "n_kermany": 5856,
+    "n_rsna": 26684,
+    "n_boxes": 9555,
+    "pixels_sha256_aggregate": "1e7e58573f4efca2614f6d8c2906e7ea5efe44d66b0437befd42198a3d79e930"
+  },
+  "quantitativo": {
+    "raw|Kermany": {
+      "mean": 122.7529,
+      "std": 57.0801,
+      "entropy": 7.3164,
+      "p_black": 0.0562,
+      "p_white": 0.0001,
+      "lap_var": 232.5003,
+      "hf_mad": 1.1934,
+      "hf_mean": 2.1927,
+      "grad_mean": 37.5601,
+      "saturação": 0.0563
+    },
+    "raw|RSNA": {
+      "mean": 120.0557,
+      "std": 59.9342,
+      "entropy": 7.4745,
+      "p_black": 0.0493,
+      "p_white": 0.0,
+      "lap_var": 177.2595,
+      "hf_mad": 0.9025,
+      "hf_mean": 1.8671,
+      "grad_mean": 33.7852,
+      "saturação": 0.0493
+    },
+    "he|Kermany": {
+      "mean": 124.8996,
+      "std": 75.7146,
+      "entropy": 7.1707,
+      "p_black": 0.0608,
+      "p_white": 0.0384,
+      "lap_var": 519.3669,
+      "hf_mad": 1.9719,
+      "hf_mean": 3.5137,
+      "grad_mean": 57.5618,
+      "saturação": 0.0992
+    },
+    "he|RSNA": {
+      "mean": 127.3949,
+      "std": 74.1656,
+      "entropy": 7.3193,
+      "p_black": 0.0407,
+      "p_white": 0.0391,
+      "lap_var": 338.5537,
+      "hf_mad": 1.3176,
+      "hf_mean": 2.5895,
+      "grad_mean": 44.8953,
+      "saturação": 0.0798
+    },
+    "clahe1|Kermany": {
+      "mean": 129.6999,
+      "std": 59.2071,
+      "entropy": 7.4368,
+      "p_black": 0.0469,
+      "p_white": 0.0002,
+      "lap_var": 402.7483,
+      "hf_mad": 1.913,
+      "hf_mean": 3.2569,
+      "grad_mean": 53.4641,
+      "saturação": 0.0471
+    },
+    "clahe1|RSNA": {
+      "mean": 129.9976,
+      "std": 61.8557,
+      "entropy": 7.536,
+      "p_black": 0.0368,
+      "p_white": 0.0001,
+      "lap_var": 309.6995,
+      "hf_mad": 1.4374,
+      "hf_mean": 2.7273,
+      "grad_mean": 47.1199,
+      "saturação": 0.0369
+    },
+    "clahe2|Kermany": {
+      "mean": 130.4366,
+      "std": 60.9655,
+      "entropy": 7.5643,
+      "p_black": 0.0412,
+      "p_white": 0.0007,
+      "lap_var": 597.6915,
+      "hf_mad": 2.5604,
+      "hf_mean": 4.1813,
+      "grad_mean": 67.2072,
+      "saturação": 0.0419
+    },
+    "clahe2|RSNA": {
+      "mean": 132.7229,
+      "std": 62.6109,
+      "entropy": 7.5914,
+      "p_black": 0.0293,
+      "p_white": 0.0005,
+      "lap_var": 454.843,
+      "hf_mad": 1.9068,
+      "hf_mean": 3.4625,
+      "grad_mean": 58.0823,
+      "saturação": 0.0297
+    },
+    "clahe3|Kermany": {
+      "mean": 130.8257,
+      "std": 62.6443,
+      "entropy": 7.6527,
+      "p_black": 0.0377,
+      "p_white": 0.0034,
+      "lap_var": 797.6018,
+      "hf_mad": 3.0908,
+      "hf_mean": 4.9286,
+      "grad_mean": 78.0002,
+      "saturação": 0.0411
+    },
+    "clahe3|RSNA": {
+      "mean": 133.8141,
+      "std": 63.0806,
+      "entropy": 7.6535,
+      "p_black": 0.0245,
+      "p_white": 0.0017,
+      "lap_var": 602.8105,
+      "hf_mad": 2.2954,
+      "hf_mean": 4.0613,
+      "grad_mean": 66.7044,
+      "saturação": 0.0262
+    }
+  },
+  "atalho_residual": {
+    "original (resolução nativa)": {
+      "(a) classe dentro do desenvolvimento": 0.9918,
+      "(b) desenvolvimento × teste, sem rótulos": 0.7099,
+      "(c) normais: desenvolvimento × teste": 0.9845
+    },
+    "cache 256 px": {
+      "(a) classe dentro do desenvolvimento": 0.9317,
+      "(b) desenvolvimento × teste, sem rótulos": 0.6032,
+      "(c) normais: desenvolvimento × teste": 0.6671
+    },
+    "cache 256 px + equalização global": {
+      "(a) classe dentro do desenvolvimento": 0.9195,
+      "(b) desenvolvimento × teste, sem rótulos": 0.5994,
+      "(c) normais: desenvolvimento × teste": 0.6812
+    },
+    "cache 256 px + CLAHE clip 1": {
+      "(a) classe dentro do desenvolvimento": 0.9301,
+      "(b) desenvolvimento × teste, sem rótulos": 0.6073,
+      "(c) normais: desenvolvimento × teste": 0.6758
+    },
+    "cache 256 px + CLAHE clip 2": {
+      "(a) classe dentro do desenvolvimento": 0.9216,
+      "(b) desenvolvimento × teste, sem rótulos": 0.5907,
+      "(c) normais: desenvolvimento × teste": 0.6767
+    },
+    "cache 256 px + CLAHE clip 3": {
+      "(a) classe dentro do desenvolvimento": 0.9168,
+      "(b) desenvolvimento × teste, sem rótulos": 0.579,
+      "(c) normais: desenvolvimento × teste": 0.6493
+    }
+  },
+  "dominio": {
+    "sem realce": {
+      "AUC domínio (todas)": 0.9939,
+      "AUC domínio (só histograma)": 0.9394
+    },
+    "equalização global": {
+      "AUC domínio (todas)": 0.9801,
+      "AUC domínio (só histograma)": 0.8737
+    },
+    "CLAHE clip 1": {
+      "AUC domínio (todas)": 0.9916,
+      "AUC domínio (só histograma)": 0.9248
+    },
+    "CLAHE clip 2": {
+      "AUC domínio (todas)": 0.989,
+      "AUC domínio (só histograma)": 0.9169
+    },
+    "CLAHE clip 3": {
+      "AUC domínio (todas)": 0.9869,
+      "AUC domínio (só histograma)": 0.9289
+    }
+  },
+  "decisions": [
+    {
+      "id": "D4.11",
+      "decisao": "Cache único: 256×256 por interpolação de área, PNG sem perdas, contraste aplicado na leitura; reprodutível bit a bit a partir dos originais (hash agregado em xray_cache_resumo.json); leitura e gravação por imencode/imdecode (o OpenCV falha com caminhos não-ASCII no Windows)",
+      "fonte": "§1; etapa 4.1"
+    },
+    {
+      "id": "D4.12",
+      "decisao": "Sem recompressão JPEG para harmonizar: não reduz o resíduo (0,60 → 0,595) e acrescenta perda; a redução por área já derruba a assinatura de compressão (normais desenvolvimento × teste: 0,985 → 0,667)",
+      "fonte": "§4"
+    },
+    {
+      "id": "D4.13",
+      "decisao": "Os 5 modos (sem realce, HE, CLAHE 1/2/3) vão para a ablação 5.2; a escolha é pela AUC na validação do Kermany; o RSNA é relatado de forma descritiva para todos os braços e nunca usado para escolher",
+      "fonte": "§3, §5; plano 5.2"
+    },
+    {
+      "id": "D4.14",
+      "decisao": "Diagnósticos de atalho obrigatórios na Fase 5: (i) diferença de especificidade validação × teste; (ii) métricas do teste por tercil de tamanho original; (iii) RSNA por incidência; (iv) auditoria do Grad-CAM (letras, fios, fora do pulmão)",
+      "fonte": "§4; D4.2, D4.4, D4.10"
+    }
+  ],
+  "checks": [
+    {
+      "name": "cache completo (5.856 + 26.684 PNG)",
+      "ok": true
+    },
+    {
+      "name": "cache regenerado bit a bit a partir dos originais (80 imagens)",
+      "ok": true
+    },
+    {
+      "name": "modos de contraste determinísticos",
+      "ok": true
+    },
+    {
+      "name": "redução por área reduz a assinatura de compressão (sonda b cai)",
+      "ok": true
+    },
+    {
+      "name": "2 figuras salvas",
+      "ok": true
+    }
+  ]
+}

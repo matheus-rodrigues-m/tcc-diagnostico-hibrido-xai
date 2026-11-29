@@ -1,0 +1,102 @@
+{
+  "etapa": "4.4",
+  "notebook": "08b_img_dataloader.ipynb",
+  "aug": {
+    "degrees": 10.0,
+    "translate": 0.05,
+    "scale": [
+      0.9,
+      1.1
+    ],
+    "brightness": 0.1,
+    "contrast": 0.1
+  },
+  "input_size": 224,
+  "pesos": {
+    "n": [
+      1156,
+      3329
+    ],
+    "w": [
+      1.9398789405822754,
+      0.6736257076263428
+    ]
+  },
+  "normalizacao": {
+    "média (canal R normalizado)": -0.1043,
+    "desvio (canal R normalizado)": 1.1079
+  },
+  "velocidade": {
+    "raw": {
+      "0": 283.2,
+      "2": 560.4,
+      "4": 879.8,
+      "6": 1176.7,
+      "8": 1485.5
+    },
+    "clahe2": {
+      "0": 238.2,
+      "2": 470.2,
+      "4": 696.7,
+      "6": 1004.7,
+      "8": 1047.2
+    }
+  },
+  "num_workers_escolhido": 4,
+  "decisions": [
+    {
+      "id": "D4.15",
+      "decisao": "Augmentation só no treino: rotação ±10°, translação ≤ 5%, escala 0,9–1,1, brilho e contraste ±10%, cantos preenchidos de preto; sem espelhamento horizontal nem vertical",
+      "fonte": "Shorten & Khoshgoftaar 2019 p.7; etapa 4.1 (lateralidade)"
+    },
+    {
+      "id": "D4.16",
+      "decisao": "Entrada 224×224 (redimensionamento com anti-serrilhado a partir de 256 px, sem recorte), cinza replicado em 3 canais, normalização ImageNet; média normalizada ≈ −0,10 e desvio ≈ 1,11, compatíveis com os pesos pré-treinados",
+      "fonte": "He 2016; Huang 2017; Tan & Le 2019"
+    },
+    {
+      "id": "D4.17",
+      "decisao": "Desbalanceamento: pesos na entropia cruzada, w = (1,940 normal; 0,674 pneumonia), calculados só no treino; sem reamostragem; calibração e limiar ajustados depois, na validação (etapa 5.4)",
+      "fonte": "Sebastian 2025 Tab. 6 p.14–15; plano 5.4"
+    },
+    {
+      "id": "D4.18",
+      "decisao": "DataLoader com 4 workers, persistent_workers e pin_memory; semente no gerador e em cada worker (lotes reprodutíveis)",
+      "fonte": "§4–5; etapa 0.6"
+    }
+  ],
+  "checks": [
+    {
+      "name": "tamanhos das partes = divisão da etapa 4.2",
+      "ok": true
+    },
+    {
+      "name": "com os pesos, cada classe responde por metade da perda",
+      "ok": true
+    },
+    {
+      "name": "entrada (3, 224, 224) float32 com 3 canais iguais",
+      "ok": true
+    },
+    {
+      "name": "avaliação determinística",
+      "ok": true
+    },
+    {
+      "name": "lote reprodutível com a mesma semente (0 e 2 workers)",
+      "ok": true
+    },
+    {
+      "name": "sementes diferentes geram lotes diferentes",
+      "ok": true
+    },
+    {
+      "name": "há configuração de leitura mais rápida que a GPU",
+      "ok": true
+    },
+    {
+      "name": "2 figuras salvas",
+      "ok": true
+    }
+  ]
+}

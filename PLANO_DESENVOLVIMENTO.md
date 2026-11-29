@@ -14,8 +14,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 0 | Ambiente, ingestão e integridade dos dados | ✅ |
 | 1 | Dados tabulares: EDA, limpeza, pipelines anti-vazamento | ✅ |
 | 2 | Modelagem tabular: CV aninhada, comparação, calibração | ✅ |
-| 3 | XAI tabular: SHAP e LIME | 🟨 (3.1–3.4 ✅; 3.5 aguardando gate) |
-| 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ⬜ |
+| 3 | XAI tabular: SHAP e LIME | ✅ |
+| 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | 🟨 (4.1–4.4 implementadas e testadas; aguardando revisão) |
 | 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | ⬜ |
 | 6 | Consolidação em `src/` + pytest | ⬜ |
 | 7 | Integração: serviços + Streamlit | ⬜ |
@@ -57,20 +57,22 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 - [x] 3.2 `05b_tab_xai_shap_modelos.ipynb` — SHAP dos 6 modelos (mesma escala e referência; permutação na SVM/RF, TreeSHAP no XGBoost/LightGBM) + concordância global, local e de direção (teste: 5 asserts + `pytest tests/test_explain.py`) ✅
 - [x] 3.3 `05c_tab_xai_casos.ipynb` — 5 estudos de caso fora-da-amostra (VP, VN, FN, FP, indeterminado) com cascata, perfil dos falsos-negativos e completo × reduzido (teste: 6 asserts + `pytest tests/test_explain.py`) ✅
 - [x] 3.4 `06_tab_xai_lime_concordancia.ipynb` — LIME no artefato final: 7 configurações (largura c ∈ {0,25…2}, N ∈ {1000, 5000, 20000}) × 10 seeds × 303 pacientes; estabilidade, tamanho efetivo do kernel, fidelidade e concordância com o SHAP (teste: 8 asserts + `pytest tests/test_lime_explain.py`) ✅
-- [ ] 3.5 `06b_tab_interpretacao_clinica.ipynb` — direção por categoria (LR × CatBoost), ALE × PDP das contínuas, inversão condicional da idade, calibração aninhada por categoria, síntese esperado × modelo × literatura e ressalvas de não causalidade (teste: 6 asserts + `pytest tests/test_effects.py`) — 🟨 implementado e testado, aguardando gate
+- [x] 3.5 `06b_tab_interpretacao_clinica.ipynb` — direção por categoria (LR × CatBoost), ALE × PDP das contínuas, inversão condicional da idade, calibração aninhada por categoria, síntese esperado × modelo × literatura e ressalvas de não causalidade (teste: 6 asserts + `pytest tests/test_effects.py`) ✅
 
 ### Fase 4 — Dados de visão
-- [ ] 4.1 `07_img_inspecao_datasets.ipynb` — inspeção Kermany/RSNA
-- [ ] 4.2 Splits agrupados por paciente (teste oficial intocado); RSNA subconjunto balanceado
-- [ ] 4.3 `08_img_preprocessamento_clahe_augmentation.ipynb` — HE/CLAHE, cache 256 px
-- [ ] 4.4 Augmentation + DataLoader + pesos de classe
+- [ ] 4.1 `07_img_inspecao_datasets.ipynb` — geometria, compressão JPEG, sonda de atalhos só com metadados, RSNA (incidência, caixas, demografia), mudança de domínio (5 asserts) — 🟨 implementado e testado, aguardando revisão
+- [ ] 4.2 `07b_img_divisoes.ipynb` + `scripts/build_xray_splits.py` — Kermany por paciente (teste oficial intocado; grupos = paciente ∪ SHA-256 ∪ pHash idêntico), divisão com vazamento para a 5.7, RSNA 60/10/30 e subconjunto equilibrado por incidência (15 asserts + `pytest tests/test_vision_data.py`) — 🟨 implementado e testado, aguardando revisão
+- [ ] 4.3 `08_img_preprocessamento_contraste.ipynb` + `scripts/build_xray_cache.py` — cache 256 px por área (reprodutível bit a bit), 5 modos de contraste, atalho residual e distância de domínio (5 asserts) — 🟨 implementado e testado, aguardando revisão
+- [ ] 4.4 `08b_img_dataloader.ipynb` — Dataset, augmentation sem espelhamento, pesos de classe, DataLoader reprodutível, velocidade × workers (8 asserts + `pytest tests/test_vision_loader.py`) — 🟨 implementado e testado, aguardando revisão
 
 ### Fase 5 — Transfer learning e avaliação clínica
 - [ ] 5.1 `09_img_treino_ablacao.ipynb` — loop de treino; teste de overfit de 1 batch
-- [ ] 5.2 Ablações (EfficientNet-B0): pré-processamento × estratégia de fine-tuning
+- [ ] 5.2 Ablações (EfficientNet-B0): pré-processamento (5 modos: sem realce, HE, CLAHE 1/2/3; D4.13) × estratégia de fine-tuning; escolha pela validação, RSNA só descritivo
 - [ ] 5.3 `10_img_transfer_learning_principal.ipynb` — 3 arquiteturas × 3 seeds
 - [ ] 5.4 `11_img_avaliacao_clinica_gradcam.ipynb` — limiar + temperature scaling; avaliação única no teste; IC bootstrap, DeLong, McNemar
+  - **Diagnósticos de atalho obrigatórios (D4.14):** diferença de especificidade validação × teste; métricas do teste por tercil de tamanho original; RSNA por incidência; teste deduplicado (618) como sensibilidade
 - [ ] 5.5 Grad-CAM + sanity check de randomização
+  - Auditoria do Grad-CAM: atenção em letras de lateralidade, texto ("AP PORTABLE"), fios/eletrodos e fora dos pulmões (D4.4)
 - [ ] 5.6 `12_img_validacao_externa_rsna.ipynb` — zero-shot, fine-tuning curto, Grad-CAM × caixas (IoU, pointing game)
 - [ ] 5.7 `12b_img_replicacao_vazamento.ipynb` — **Replicação do vazamento (imagens)**, EfficientNet-B0 com a configuração vencedora da 5.2 (~2–3 treinos extras, ≤ 1 h de GPU):
   - (a) **split aleatório por imagem** no Kermany reunido (mesmo paciente em treino e teste; Salehi 2021, Sebastian 2025, Kundu 2021)
@@ -136,9 +138,11 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 05b | `05b_tab_xai_shap_modelos.ipynb` | 3 | ✅ |
 | 05c | `05c_tab_xai_casos.ipynb` | 3 | ✅ |
 | 06 | `06_tab_xai_lime_concordancia.ipynb` | 3 | ✅ |
-| 06b | `06b_tab_interpretacao_clinica.ipynb` | 3 | 🟨 |
-| 07 | `07_img_inspecao_datasets.ipynb` | 4 | ⬜ |
-| 08 | `08_img_preprocessamento_clahe_augmentation.ipynb` | 4 | ⬜ |
+| 06b | `06b_tab_interpretacao_clinica.ipynb` | 3 | ✅ |
+| 07 | `07_img_inspecao_datasets.ipynb` | 4 | 🟨 |
+| 07b | `07b_img_divisoes.ipynb` | 4 | 🟨 |
+| 08 | `08_img_preprocessamento_contraste.ipynb` | 4 | 🟨 |
+| 08b | `08b_img_dataloader.ipynb` | 4 | 🟨 |
 | 09 | `09_img_treino_ablacao.ipynb` | 5 | ⬜ |
 | 10 | `10_img_transfer_learning_principal.ipynb` | 5 | ⬜ |
 | 11 | `11_img_avaliacao_clinica_gradcam.ipynb` | 5 | ⬜ |
@@ -220,6 +224,10 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-29 | Interface sem simulação "e se"; contribuições rotuladas como descrição do modelo na população encaminhada | Idade com sinal condicional negativo, paradoxo da dor assintomática; desfecho diagnóstico (Carriero 2025 p.2–3) |
 | 2026-11-29 | `ca` mantida numérica no modelo final; extrapolação em 3 vasos registrada como limitação (T21) | Probabilidade aninhada dentro do IC em todas as categorias; trocar a especificação agora seria escolher olhando a avaliação |
 | 2026-11-29 | Paginação de Detrano 1989 corrigida em 22 trechos (p. 304 = 1ª página; exames p. 305; Tabela I p. 306; resultados p. 307; Fig. 2 p. 308) | Conferência com o PDF na etapa 3.5; assinaturas dos caches inalteradas |
+| 2026-11-29 | Kermany: cache 256×256 por interpolação de área (PNG sem perdas) para atenuar o atalho de compressão; sem recompressão | No treino, normais em JPEG ~q95 e pneumonias ~q75; no teste, ambas ~q75; sonda de metadados: AUC 1,00 no treino × 0,38 no teste; a redução derruba a assinatura (normais desenvolvimento × teste 0,985 → 0,667) |
+| 2026-11-29 | Kermany: teste oficial intocado; desenvolvimento redividido por paciente (StratifiedGroupKFold 7; validação 747) | A divisão por imagem põe 56% do teste com o paciente no treino |
+| 2026-11-29 | RSNA: tarefa principal opacidade × normal; 60/10/30 por classe × incidência; ajuste fino só no subconjunto equilibrado por incidência | A incidência sozinha dá AUC 0,795 na tarefa principal |
+| 2026-11-29 | Augmentation sem espelhamento; pesos de classe na perda; 4 workers | Lateralidade clínica (mais opacidades no pulmão direito); leitura ≥ 2,2× a GPU |
 | 2026-11-25 | Conversão obrigatória para tons de cinza | 283 RGB, todas em train/PNEUMONIA: atalho potencial |
 | 2026-11-25 | Arquivo vivo `NOTAS_ARTIGO.md` atualizado a cada etapa | Discente produzirá artigo após o TCC |
 | 2026-11-10 | `explore/`, `data/` e pesos de modelos fora do git | PDFs com direitos autorais; dados regeneráveis por script; arquivos grandes |
@@ -244,6 +252,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 3.2 Concordância | 2026-11-29 | 5 asserts + testes OK; W 0,92; top-1 local 63–73%; decisões D3.5–D3.8 aprovadas |
 | 3.3 Casos | 2026-11-29 | 6 asserts + testes OK; FN = doença de 1 vaso com exames normais; decisões D3.9–D3.12 aprovadas |
 | 3.4 LIME | 2026-11-29 | 8 asserts + testes OK; LIME estável mas quase global; fora da tela do paciente; decisões D3.13–D3.16 aprovadas |
+| 3.5 Interpretação clínica | 2026-11-29 | 6 asserts + testes OK; idade inverte de sinal ao ajustar; paradoxo da dor assintomática; decisões D3.17–D3.20 aprovadas |
 | 2.5c Viés-variância | 2026-11-28 | 8 asserts + testes OK; ótimo viés-variância confirmado; sem holdout fixo no tabular; Q&A em PERGUNTAS_E_RESPOSTAS.md |
 | 2.5 Modelo final | 2026-11-28 | 9 asserts + testes OK; artefato reprodutível + model card; decisões D2.24–D2.28 aprovadas (inclui a criação da 2.5b) |
 | 2.4 Calibração e limiar | 2026-11-28 | 13 asserts + testes OK; Platt + sexo; limiar 0,5 calibrado; zona equívoca; decisões D2.19–D2.23 aprovadas |

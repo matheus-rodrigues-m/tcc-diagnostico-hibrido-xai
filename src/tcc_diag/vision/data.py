@@ -1,0 +1,150 @@
+"""Dataset, augmentation e DataLoader das radiografias (etapa 4.4).
+
+Fluxo de uma imagem: PNG 256×256 do cache → contraste (`raw`/`he`/`clahe{c}`) → [treino:
+augmentation] → 224×224 (anti-serrilhado) → 3 canais iguais → normalização ImageNet.
+
+**Augmentation (só no treino, depois da divisão; Shorten & Khoshgoftaar 2019, p. 7).** Só
+transformações "seguras", isto é, que preservam o rótulo:
+- rotação ±10°, translação ≤ 5%, escala 0,9–1,1 (variação de posicionamento do paciente);
+- brilho e contraste ±10% (variação de exposição).
+**Sem espelhamento:** o horizontal inverteria a lateralidade (coração à direita, situs inversus
+artificial), e o vertical não ocorre na prática clínica.
+
+**Entrada das redes:** 224×224, o tamanho nativo das três arquiteturas pré-treinadas no ImageNet
+(He 2016; Huang 2017; Tan & Le 2019). A imagem cinza é replicada nos 3 canais e normalizada com a
+média e o desvio do ImageNet, como os pesos esperam.
+
+**Desbalanceamento** (~3:1 pneumonia:normal no treino do Kermany): pesos por classe na perda,
+w_c = n / (K · n_c). Sebastian et al. 2025 (Tab. 6, p. 14–15): sem tratamento, a especificidade
+cai para 65,4%.
+"""
+
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+from torch.utils.data import DataLoader, Dataset
+from torchvision.transforms import v2
+
+from tcc_diag.paths import PROCESSED_DIR, SPLITS_DIR
+from tcc_diag.vision.preprocess import apply_contrast, read_png
+
+CACHE_DIR: Path = PROCESSED_DIR / "xray_256"
+INPUT_SIZE = 224
+IMAGENET_MEAN = (0.485, 0.456, 0.406)
+IMAGENET_STD = (0.229, 0.224, 0.225)
+
+
+@dataclass(frozen=True)
+class AugConfig:
+    degrees: float = 10.0
+    translate: float = 0.05
+    scale: tuple[float, float] = (0.9, 1.1)
+    brightness: float = 0.1
+    contrast: float = 0.1
+
+
+DEFAULT_AUG = AugConfig()
+
+
+def train_transform(aug: AugConfig = DEFAULT_AUG) -> v2.Compose:
+    return v2.Compose([
+        v2.RandomAffine(degrees=aug.degrees, translate=(aug.translate, aug.translate),
+                        scale=aug.scale, interpolation=v2.InterpolationMode.BILINEAR, fill=0),
+        v2.ColorJitter(brightness=aug.brightness, contrast=aug.contrast),
+        v2.Resize((INPUT_SIZE, INPUT_SIZE), antialias=True),
+    ])
+
+
+def eval_transform() -> v2.Compose:
+    return v2.Compose([v2.Resize((INPUT_SIZE, INPUT_SIZE), antialias=True)])
+
+
+def to_model_input(x: torch.Tensor) -> torch.Tensor:
+    """(1, H, W) em [0, 1] → (3, H, W) normalizado com as estatísticas do ImageNet."""
+    x = x.expand(3, -1, -1)
+    mean = torch.tensor(IMAGENET_MEAN).view(3, 1, 1)
+    std = torch.tensor(IMAGENET_STD).view(3, 1, 1)
+    return (x - mean) / std
+
+
+def denormalize(x: torch.Tensor) -> torch.Tensor:
+    """Inverso de `to_model_input` (para visualização): devolve (3, H, W) em [0, 1]."""
+    mean = torch.tensor(IMAGENET_MEAN, device=x.device).view(3, 1, 1)
+    std = torch.tensor(IMAGENET_STD, device=x.device).view(3, 1, 1)
+    return (x * std + mean).clamp(0, 1)
+
+
+class XrayDataset(Dataset):
+    """Lê o cache de 256 px. `paths`: caminhos relativos a CACHE_DIR; `labels`: 0/1."""
+
+    def __init__(self, paths, labels, *, contrast: str = "raw", train: bool = False,
+                 aug: AugConfig = DEFAULT_AUG, cache_dir: Path = CACHE_DIR):
+        self.paths = [str(p) for p in paths]
+        self.labels = np.asarray(labels, dtype=np.int64)
+        if len(self.paths) != len(self.labels):
+            raise ValueError("paths e labels com tamanhos diferentes")
+        self.contrast, self.train, self.cache_dir = contrast, train, Path(cache_dir)
+        self.transform = train_transform(aug) if train else eval_transform()
+
+    def __len__(self) -> int:
+        return len(self.paths)
+
+    def load_gray(self, i: int) -> np.ndarray:
+        return apply_contrast(read_png(self.cache_dir / self.paths[i]), self.contrast)
+
+    def __getitem__(self, i: int):
+        x = torch.from_numpy(self.load_gray(i)).float().div_(255).unsqueeze(0)
+        x = self.transform(x).clamp_(0, 1)
+        return to_model_input(x), int(self.labels[i])
+
+
+def class_weights(labels, n_classes: int = 2) -> torch.Tensor:
+    """w_c = n / (K · n_c): cada classe contribui igualmente para a perda."""
+    counts = np.bincount(np.asarray(labels, dtype=int), minlength=n_classes)
+    if (counts == 0).any():
+        raise ValueError(f"classe sem exemplos: {counts}")
+    return torch.tensor(len(labels) / (n_classes * counts), dtype=torch.float32)
+
+
+def seed_worker(worker_id: int) -> None:
+    """Semeia NumPy/random de cada worker a partir da semente do PyTorch (reprodutibilidade)."""
+    s = torch.initial_seed() % 2**32
+    np.random.seed(s)
+    random.seed(s)
+
+
+def make_loader(ds: Dataset, *, batch_size: int = 32, shuffle: bool = False, seed: int = 42,
+                num_workers: int = 0, pin_memory: bool | None = None) -> DataLoader:
+    g = torch.Generator()
+    g.manual_seed(seed)
+    return DataLoader(ds, batch_size=batch_size, shuffle=shuffle, generator=g,
+                      worker_init_fn=seed_worker, num_workers=num_workers,
+                      pin_memory=torch.cuda.is_available() if pin_memory is None else pin_memory,
+                      persistent_workers=num_workers > 0, drop_last=False)
+
+
+# ------------------------------------------------------------------ tabelas das divisões
+
+
+def kermany_table(splits_csv: Path = SPLITS_DIR / "kermany_splits.csv") -> pd.DataFrame:
+    """Divisões do Kermany com o caminho no cache e o rótulo y (1 = pneumonia)."""
+    d = pd.read_csv(splits_csv)
+    d["cache_path"] = "kermany/" + d["relpath"].str.rsplit(".", n=1).str[0] + ".png"
+    d["y"] = (d["label"] == "PNEUMONIA").astype(int)
+    return d
+
+
+def rsna_table(splits_csv: Path = SPLITS_DIR / "rsna_splits.csv") -> pd.DataFrame:
+    """Divisões do RSNA com o caminho no cache; `y` = rótulo principal (opacidade × normal) e
+    `y_official` = alvo oficial da competição (opacidade × todo o resto)."""
+    d = pd.read_csv(splits_csv)
+    d["cache_path"] = "rsna/" + d["patientId"] + ".png"
+    d["y"] = d["primary_label"]
+    d["y_official"] = d["target"].astype(int)
+    return d

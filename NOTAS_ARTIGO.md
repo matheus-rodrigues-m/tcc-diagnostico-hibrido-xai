@@ -57,6 +57,11 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
     - O modelo reduzido, treinado sem esses exames e avaliado pelo mesmo protocolo, fica calibrado (CITL 0,00), com só 6% dos doentes em "baixo risco" e AUC de 0,880 contra 0,867.
     - Nos outros centros do UCI, os doentes em "baixo risco" caem de 16–17% para 1–7%.
     - Detalhes em §2.13 e §2.15.
+11. **[Etapa 4.1; a confirmar na Fase 5] O conjunto de treino do Kermany tem um atalho de compressão que não existe no teste.**
+    - Normais de treino em JPEG ~q95 com EXIF/ICC; pneumonias e todo o teste em ~q75.
+    - Uma sonda só de metadados acerta 100% no treino e fica abaixo do acaso no teste (AUC 0,38).
+    - O pré-processamento por área reduz a assinatura; a Fase 5 mede o efeito em CNNs (especificidade validação × teste, desempenho por tamanho, RSNA).
+    - Se confirmado, é uma explicação concreta para a especificidade baixa relatada no teste do Kermany, além do desbalanceamento.
 
 ### 1.1b Posicionamento (resposta a "replicar ou superar?")
 Não buscamos superar os números publicados nem apenas replicá-los. As **técnicas** e os **dados** são os das referências (replicação). O **protocolo de avaliação** é deliberadamente mais rigoroso, e é nele que está a contribuição. Metas declaradas *a priori* (`PLANO_DESENVOLVIMENTO.md`): tabular com acurácia de 0,83–0,87 (faixa honesta de Detrano 1989 e Ahmadian 2025); acima de 0,95, investigar vazamento.
@@ -668,6 +673,87 @@ Notebook `06b_tab_interpretacao_clinica.ipynb`; módulo `src/tcc_diag/tabular/ef
   - Limitações (viés de encaminhamento): p. 309, já correta.
   - Os 22 trechos foram corrigidos em notas, plano, notebooks, resumos e código.
 
+### 2.22 Dados de imagem: atalhos, divisões, pré-processamento e DataLoader (Fase 4)
+Notebooks `07_img_inspecao_datasets`, `07b_img_divisoes`, `08_img_preprocessamento_contraste`, `08b_img_dataloader`; módulos `src/tcc_diag/vision/{io,splits,preprocess,data}.py`; scripts `build_xray_splits.py` e `build_xray_cache.py`; resumos `reports/metrics/07*_resumo.json`, `08*_resumo.json`, `xray_splits_resumo.json`, `xray_cache_resumo.json`.
+
+#### 4.1 Inspeção: os atalhos do Kermany (achado principal da fase)
+- **A compressão JPEG difere entre as classes no treino, mas não no teste:**
+
+  | parte | classe | quantização média (luminância) | bits por pixel | EXIF / ICC |
+  |---|---|---|---|---|
+  | treino | normal (1.341) | **5,2** (qualidade ~95) | 2,03 | 100% / 100% |
+  | treino | pneumonia (3.875) | 29,0 (qualidade ~75) | 0,64 | 3% / 0% |
+  | teste | normal (234) | **29,0** | 0,66 | 0% / 0% |
+  | teste | pneumonia (390) | 29,0 | 0,63 | 10% / 0% |
+
+  - No treino, "alta qualidade" ⇔ normal. Uma CNN pode aprender esse atalho, que no teste empurra as normais para pneumonia, gerando falsos-positivos.
+  - **Hipótese** para a especificidade baixa no teste do Kermany relatada na literatura (Sebastian 2025, Tab. 6: 65,4%).
+  - Não encontrado na literatura da pasta; **verificar na redação** se já foi descrito.
+- **O tamanho também é atalho, e existe nas duas partes:** pneumonias com ~0,8–0,9 MP, normais com ~2,2 MP. A largura sozinha dá AUC 0,88 no treino e **0,95 no teste**; isso infla o desempenho interno e não transfere para o RSNA (1024×1024).
+- **Sonda só de metadados** (tamanho, proporção, compressão, intensidade global; sem anatomia):
+  - AUC **1,000** em CV agrupada no treino;
+  - no teste: 0,76 (regressão logística) e **0,38** (*gradient boosting*), isto é, **pior que o acaso**: a regra aprendida no treino se inverte.
+  - **Figura forte para a Discussão** (`07_kermany_compressao.png` + tabela `07_sonda_metadados.csv`): perfeição na validação interna e falha no teste pelo mesmo motivo.
+- **Atalhos visuais:**
+  - as 283 RGB são cinza com 3 canais iguais (conversão exata; o atalho de cor é eliminado: D4.1);
+  - letras de lateralidade em todas as classes; fios e eletrodos mais comuns nas pneumonias;
+  - "AP PORTABLE" escrito em AP do RSNA;
+  - uma "criança" do Kermany parece um tórax adulto (cautela).
+- **RSNA:**
+  - na tarefa principal (opacidade × normal), 74% das AP e 16% das PA são positivas; a incidência sozinha dá AUC **0,795** (0,706 no alvo oficial);
+  - o contraste revela a incidência (PA com mais contraste; AUC 0,76);
+  - a intensidade não separa as classes dentro de cada incidência;
+  - caixas com área mediana de 6,2%; 53,5% no lado esquerdo da imagem (pulmão **direito** do paciente).
+- **Domínio:** Kermany = crianças de 1–5 anos, JPEG de tamanho variável (proporção mediana 1,42); RSNA = adultos (idade mediana 49), DICOM 1024², 8 bits.
+
+#### 4.2 Divisões
+- **Kermany:**
+  - teste oficial intocado (234 N / 390 P);
+  - desenvolvimento (treino + 16 "val" do Kaggle) redividido por `StratifiedGroupKFold(7)`, com a parte 0 como validação: treino 4.485 (1.156 N / 3.329 P), validação 747 (193 / 554);
+  - grupos = união de paciente, SHA-256 e pHash idêntico; 3.287 grupos (o maior é P23, com 30 imagens);
+  - 0 pacientes em comum treino × validação; subtipos com proporções idênticas;
+  - teste deduplicado: 618 imagens (análise de sensibilidade).
+- **Vazamento medido:** na divisão por imagem (literatura), **56% do teste tem o paciente no treino** (71% das pneumonias, 17% das normais). O vazamento infla sobretudo a sensibilidade. A divisão foi gerada agora para a replicação da etapa 5.7.
+- **A validação herda o atalho de compressão** (quantização: AUC 1,000 na validação × 0,55 no teste). A seleção por validação não o detecta (D4.10).
+- **RSNA:**
+  - 60/10/30 por classe × incidência (ft_train 16.008, ft_val 2.669, teste 8.007; tarefa principal no teste: 1.803 opacidades e 2.656 normais);
+  - **subconjunto de ajuste fino equilibrado por incidência:** AP 981 + 981, PA 810 + 810; validação 164 + 164 e 135 + 135. A AUC da incidência cai de 0,795 para **0,500**: desconfundimento por desenho.
+
+#### 4.3 Pré-processamento
+- **Cache:** original → cinza → 256×256 por **interpolação de área** → PNG sem perdas (32.540 imagens, 1,2 GB, ~6 min). Regenerado bit a bit a partir dos originais (hash agregado no resumo).
+- **Atalho residual** (sondas de textura fina):
+
+  | sonda | original | cache 256 px | modos de contraste |
+  |---|---|---|---|
+  | normais: desenvolvimento × teste | 0,985 | **0,667** | 0,65–0,68 |
+  | desenvolvimento × teste, sem rótulos | 0,710 | 0,603 | 0,58–0,61 |
+  | classe dentro do desenvolvimento | 0,992 | 0,932 | 0,92–0,93 |
+
+  - A redução por área apaga quase todo o ruído de quantização.
+  - A **recompressão JPEG** (qualidade 75 para todas) não reduz mais (0,60 → 0,595) e não foi adotada.
+  - O contraste (HE/CLAHE) não reintroduz a assinatura.
+  - O sinal de textura que sobra persiste dentro de faixas de tamanho original e pode ser genuíno (a consolidação apaga a trama). As sondas são um limite inferior; a verificação definitiva fica para a Fase 5 (D4.14).
+- **Modos de contraste:**
+  - HE dá o maior contraste global (desvio 57 → 76), mas dobra a saturação (5,6% → 9,9%);
+  - o CLAHE aumenta a textura fina de forma monótona com o *clip* (2,2 → 3,3 / 4,2 / 4,9) e realça também marcadores e texto;
+  - Kermany × RSNA continuam quase perfeitamente distinguíveis (AUC 0,98–0,99); só pelo histograma, a HE aproxima mais (0,87 × 0,94 sem realce). É hipótese para a 5.6, e não critério de escolha.
+- **Engenharia:** `cv2.imwrite`/`cv2.imread` falham em silêncio no Windows com caminhos não-ASCII ("MECATRÔNICA"). Solução: `imencode`/`imdecode` com bytes do Python, com teste automático em pasta acentuada. Vale uma nota de reprodutibilidade.
+
+#### 4.4 DataLoader
+- **Entrada:** 224×224 sem recorte (anti-serrilhado a partir de 256), cinza em 3 canais, normalização ImageNet. Média normalizada ≈ −0,10 e desvio ≈ 1,11, compatíveis com os pesos pré-treinados.
+- **Augmentation (treino):** rotação ±10°, translação ≤ 5%, escala 0,9–1,1, brilho e contraste ±10%; **sem espelhamento** (lateralidade; Shorten p. 7). Teste automático: a assimetria esquerda/direita nunca se inverte em 40 sorteios.
+- **Pesos de classe:** normal 1,940, pneumonia 0,674 (razão 2,88:1 no treino); com eles, cada classe responde por 50% da perda.
+- **Velocidade (Windows):** 0 workers ~260–280 img/s (gargalo: abaixo das 322 img/s da GPU); 4 workers ~800–950 sem realce e ~700 com CLAHE. Escolha: 4 workers.
+- **Reprodutibilidade:** lote idêntico com a mesma semente, também com processos paralelos.
+
+#### Decisões da Fase 4
+- D4.1–D4.4 (inspeção): cinza; atalhos tratados no pré-processamento; tarefa principal do RSNA e estratificação por incidência; auditoria pelo Grad-CAM.
+- D4.5–D4.10 (divisões): divisão por paciente; teste deduplicado; divisão com vazamento só na 5.7; RSNA 60/10/30; ajuste fino equilibrado; validação contaminada pelo atalho.
+- D4.11–D4.14 (pré-processamento): cache por área; sem recompressão; 5 modos na ablação, com escolha pela validação; diagnósticos de atalho na Fase 5.
+- D4.15–D4.18 (DataLoader): augmentation; entrada; pesos; 4 workers.
+
+**Texto para Métodos (rascunho):** "As radiografias foram convertidas para tons de cinza, redimensionadas para 256×256 pixels por interpolação de área e armazenadas sem perdas; o realce de contraste (equalização global ou CLAHE com 8×8 regiões e *clip limit* de 1 a 3) foi aplicado na leitura. O conjunto de desenvolvimento do Kermany foi dividido por paciente (validação de 14%), mantendo intocado o teste oficial. O RSNA foi dividido em 60/10/30% estratificado por classe e incidência, e o ajuste fino usou um subconjunto em que cada incidência tem o mesmo número de imagens com e sem opacidade."
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -682,11 +768,11 @@ Notebook `06b_tab_interpretacao_clinica.ipynb`; módulo `src/tcc_diag/tabular/ef
 | T6 | ID de paciente inferido do nome do arquivo (sem metadados oficiais) | Relatar a regra; agrupar também por duplicatas exatas (união de grupos) na Fase 4 |
 | T7 | 170 IDs de pneumonia coincidem entre treino e teste (320/390 imagens de teste) | Evidência de numeração independente (pHash, p = 0,69); análise de sensibilidade opcional na Fase 5 |
 | T8 | Duplicatas exatas dentro do teste (12 imagens) | Reportar métricas também no teste deduplicado |
-| T9 | Atalho RGB ↔ pneumonia no treino | Conversão para cinza obrigatória + teste; Grad-CAM para verificar atalhos (marcadores "R", textos) |
+| T9 | Atalho RGB ↔ pneumonia no treino | **Resolvido (D4.1):** as 283 RGB são cinza com 3 canais iguais; conversão exata para cinza na leitura, com teste |
 | T10 | Kermany é pediátrico e de um único centro (Guangzhou) | Validação externa no RSNA (adultos, NIH) |
 | T11 | RSNA sem ID de paciente real (~2,2 imagens/paciente segundo Shih) | Sem impacto na validação externa; no fine-tuning no RSNA, declarar possível vazamento e interpretar como limite superior |
-| T12 | Confundidor de incidência no RSNA: AP 38,3% × PA 9,3% positivos | Métricas e Grad-CAM estratificados por AP/PA |
-| T13 | Mapeamento do "No Lung Opacity / Not Normal" do RSNA para a tarefa binária | Decisão explícita na Fase 4; análise com e sem essa classe |
+| T12 | Confundidor de incidência no RSNA: AP 38,3% × PA 9,3% positivos | Métricas e Grad-CAM estratificados por AP/PA; na tarefa principal a incidência sozinha dá AUC 0,795: ajuste fino só no subconjunto equilibrado por incidência (AUC 0,50; D4.9) |
+| T13 | Mapeamento do "No Lung Opacity / Not Normal" do RSNA para a tarefa binária | **Decidido (D4.3):** tarefa principal = opacidade × normal; análise secundária = alvo oficial (opacidade × todo o resto) |
 | T14 | Erros de registro no RSNA (idades 148–155) | Tratar como ausentes; usados só em análises descritivas |
 | T15 | Viés de espectro no Cleveland: população encaminhada para angiografia (prevalência 46%) | Declarar o uso pretendido (pacientes com suspeita clínica); não extrapolar VPP/VPN para triagem |
 | T16 | Subgrupo feminino pequeno (97; 25 doentes) | Métricas por sexo com IC; declarar baixo poder. Calibração por sexo corrigida por recalibração aninhada (Platt + sexo; §2.12) |
@@ -695,6 +781,9 @@ Notebook `06b_tab_interpretacao_clinica.ipynb`; módulo `src/tcc_diag/tabular/ef
 | T17 | EDA feita com o conjunto inteiro | Só descritiva: nenhuma seleção, transformação ou limiar foi decidido com base na associação com o alvo |
 | T20 | Explicações *post hoc* dependem do método e da configuração (LIME × SHAP discordam no fator principal em 58% dos pacientes) | SHAP exato como explicação da ferramenta; LIME relatado com configuração, tamanho efetivo e fidelidade (§2.20); explicações descrevem o modelo, não causas |
 | T21 | Suposições de forma da LR (linear em `ca` e nas contínuas): a contribuição de 3 vasos é 3× a da CatBoost; a magnitude de PA e colesterol depende do modelo | Probabilidade aninhada dentro do IC por categoria (§2.21); declarar a limitação; `ca` categórica como análise de sensibilidade futura |
+| T22 | Atalhos de aquisição no Kermany: compressão JPEG diferente por classe só no treino; tamanho e proporção diferentes por classe no treino **e** no teste | Cache 256 px por área (assinatura de compressão 0,985 → 0,667); diagnósticos na Fase 5 (D4.14); o RSNA (tamanho único) como teste externo; o desempenho interno no Kermany pode estar inflado pelo tamanho |
+| T23 | Marcadores e dispositivos (letras, "AP PORTABLE", fios/eletrodos) associados à classe ou à incidência | Sem máscara de pulmão (fora do escopo); auditoria pelo Grad-CAM (D4.4) |
+| T24 | A validação do Kermany herda o atalho de compressão: a seleção de época e de modo por ela não o detecta | Mitigação no pré-processamento; diferença de especificidade validação × teste relatada (D4.10) |
 
 ---
 
@@ -747,7 +836,8 @@ Notebook `06b_tab_interpretacao_clinica.ipynb`; módulo `src/tcc_diag/tabular/ef
 - [x] **Candidatas ao artigo:** LIME × SHAP (`06_lime_shap_concordancia.png`) e o exemplo das 10 repetições (`06_lime_exemplo.png`); estabilidade por largura e N (`06_lime_estabilidade.png`) para o suplementar
 - [x] **Candidatas ao artigo:** inversão da idade (`06b_idade_ajuste.png`) e efeitos por categoria (`06b_efeitos_categorias.png`); ALE das contínuas (`06b_ale_continuas.png`) para o suplementar; tabela de síntese esperado × modelo (§2.21) para a Discussão
 - [x] Sentinela de rótulos embaralhados (`02_rotulos_embaralhados.png`) e controle positivo (`02_controle_positivo_selecao.png`): suplementar ou Métodos
-- [ ] Figura/tabela: prevalência por incidência AP/PA no RSNA (confundidor)
+- [x] Figura/tabela: prevalência por incidência AP/PA no RSNA (confundidor): tabela em `07_img_inspecao_datasets` §5 e figura `07b_divisoes.png` (completo × equilibrado)
+- [x] **Candidatas ao artigo (Fase 4):** compressão por classe e parte (`07_kermany_compressao.png`), sonda de metadados (`07_sonda_metadados.csv`), atalho residual × domínio (`08_atalho_dominio.png`), divisões (`07b_divisoes.png`); suplementar: `07_kermany_geometria.png`, `07_amostras.png`, `07_rsna_caixas.png`, `08_contraste_modos.png`, `08b_augmentation.png`
 - [ ] Tabela comparativa com a literatura, com coluna "protocolo de validação"
 - [ ] ROC/PR com IC; matrizes de confusão
 - [x] SHAP beeswarm + waterfall (etapas 3.1 e 3.3); estabilidade do LIME (etapa 3.4)
@@ -780,3 +870,7 @@ Notebook `06b_tab_interpretacao_clinica.ipynb`; módulo `src/tcc_diag/tabular/ef
 | 3.3 | 2026-11-29 | 5 casos fora-da-amostra; FN = doença de 1 vaso com exames normais (100% dos 8), FP dominado por cálcio coronário; completo × reduzido; textos de interface (§2.19) |
 | 3.4 | 2026-11-29 | LIME estável (Jaccard 0,94) mas quase global (tamanho efetivo 99%) e de fidelidade moderada (R² 0,65); concorda com o SHAP em direção (100%) e ranking global (ρ 0,94), não no fator principal (42%); LIME fora da tela do paciente (§2.20; T20) |
 | 3.5 | 2026-11-29 | Direções plausíveis; paradoxo da dor assintomática (encaminhamento); idade inverte de sinal ao ajustar por FC máxima e vasos; forma do efeito depende do modelo; `ca` linear extrapola a explicação, não a probabilidade; paginação de Detrano corrigida (§2.21; T21) |
+| 4.1 | 2026-11-29 | Atalho de compressão no treino do Kermany (normais ~q95, pneumonias ~q75; teste todo ~q75): sonda de metadados com AUC 1,00 no treino × 0,38 no teste; atalho de tamanho em treino e teste; incidência do RSNA com AUC 0,795 (§2.22; T22–T23) |
+| 4.2 | 2026-11-29 | Divisão por paciente (validação 747; 0 sobreposição); a divisão por imagem vaza 56% do teste; RSNA 60/10/30 e subconjunto equilibrado por incidência (AUC 0,795 → 0,50) (§2.22) |
+| 4.3 | 2026-11-29 | Cache 256 px por área reprodutível; reduz a assinatura de compressão (0,985 → 0,667); recompressão inútil; HE aproxima os histogramas dos domínios; bug do OpenCV com caminho não-ASCII corrigido (§2.22) |
+| 4.4 | 2026-11-29 | DataLoader reprodutível, augmentation sem espelhamento, pesos 1,94/0,67, 4 workers (~700–950 img/s) (§2.22) |

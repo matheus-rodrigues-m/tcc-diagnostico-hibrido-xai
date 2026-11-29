@@ -1,0 +1,10 @@
+{
+  "size": 256,
+  "interpolation": "cv2.INTER_AREA",
+  "format": "PNG (sem perdas)",
+  "opencv": "5.0.0",
+  "n_kermany": 5856,
+  "n_rsna": 26684,
+  "n_boxes": 9555,
+  "pixels_sha256_aggregate": "1e7e58573f4efca2614f6d8c2906e7ea5efe44d66b0437befd42198a3d79e930"
+}
