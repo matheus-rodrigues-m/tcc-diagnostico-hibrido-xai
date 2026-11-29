@@ -1,0 +1,266 @@
+{
+  "etapa": "3.1",
+  "notebook": "05_tab_xai_shap.ipynb",
+  "cat_params": {
+    "depth": 2,
+    "iterations": 344,
+    "l2_leaf_reg": 3.481699921022326,
+    "learning_rate": 0.010031526330088785
+  },
+  "lr_artifact_sha256": "0bc6722f6be05d15257a9e2228496e0d1b235d6b1946f1b44535d185d6b187ab",
+  "aditividade": {
+    "LR (margem crua)": {
+      "max |f(x) − (φ0 + Σφ)|": 1.3322676295501878e-15,
+      "valor base φ0 (log-odds)": -0.10406714194439634
+    },
+    "LR (saída recalibrada da ferramenta)": {
+      "max |f(x) − (φ0 + Σφ)|": 1.7763568394002505e-15,
+      "valor base φ0 (log-odds)": -0.1637609029248271
+    },
+    "LR recalibrada, por variável clínica": {
+      "max |f(x) − (φ0 + Σφ)|": 1.7763568394002505e-15,
+      "valor base φ0 (log-odds)": -0.1637609029248271
+    },
+    "CatBoost (interventional)": {
+      "max |f(x) − (φ0 + Σφ)|": 3.552713678800501e-15,
+      "valor base φ0 (log-odds)": -0.17580903180427904
+    }
+  },
+  "importancia": {
+    "ca": {
+      "LR": 0.8344,
+      "CatBoost": 0.5971,
+      "posto LR": 1,
+      "posto CatBoost": 1
+    },
+    "thal": {
+      "LR": 0.6348,
+      "CatBoost": 0.5674,
+      "posto LR": 2,
+      "posto CatBoost": 2
+    },
+    "cp": {
+      "LR": 0.6213,
+      "CatBoost": 0.5524,
+      "posto LR": 3,
+      "posto CatBoost": 3
+    },
+    "sex": {
+      "LR": 0.5439,
+      "CatBoost": 0.112,
+      "posto LR": 4,
+      "posto CatBoost": 7
+    },
+    "slope": {
+      "LR": 0.3623,
+      "CatBoost": 0.2643,
+      "posto LR": 5,
+      "posto CatBoost": 4
+    },
+    "thalach": {
+      "LR": 0.3402,
+      "CatBoost": 0.0838,
+      "posto LR": 6,
+      "posto CatBoost": 8
+    },
+    "oldpeak": {
+      "LR": 0.2833,
+      "CatBoost": 0.1998,
+      "posto LR": 7,
+      "posto CatBoost": 5
+    },
+    "exang": {
+      "LR": 0.2583,
+      "CatBoost": 0.1709,
+      "posto LR": 8,
+      "posto CatBoost": 6
+    },
+    "trestbps": {
+      "LR": 0.2332,
+      "CatBoost": 0.023,
+      "posto LR": 9,
+      "posto CatBoost": 12
+    },
+    "restecg": {
+      "LR": 0.2062,
+      "CatBoost": 0.0736,
+      "posto LR": 10,
+      "posto CatBoost": 9
+    },
+    "chol": {
+      "LR": 0.1269,
+      "CatBoost": 0.0342,
+      "posto LR": 11,
+      "posto CatBoost": 11
+    },
+    "age": {
+      "LR": 0.092,
+      "CatBoost": 0.0533,
+      "posto LR": 12,
+      "posto CatBoost": 10
+    },
+    "fbs": {
+      "LR": 0.0478,
+      "CatBoost": 0.0009,
+      "posto LR": 13,
+      "posto CatBoost": 13
+    }
+  },
+  "rho_lr_cat": 0.901098901098901,
+  "top3": {
+    "LR": [
+      "ca",
+      "thal",
+      "cp"
+    ],
+    "CatBoost": [
+      "ca",
+      "thal",
+      "cp"
+    ],
+    "Ahmadian 2025 (XGBoost)": [
+      "ca",
+      "thal",
+      "cp"
+    ]
+  },
+  "interacoes": {
+    "fracao_atribuicao_em_interacoes": 0.11697192728043897,
+    "top_pares": {
+      "age × thal": 0.0343,
+      "cp × thal": 0.03328,
+      "cp × ca": 0.02711,
+      "ca × thal": 0.02503,
+      "restecg × ca": 0.01787,
+      "slope × ca": 0.01665,
+      "slope × thal": 0.01583,
+      "cp × slope": 0.01476
+    }
+  },
+  "estabilidade": {
+    "LR": {
+      "rho_median": 0.90659,
+      "rho_min": 0.67033,
+      "rho_p5": 0.74725,
+      "kendall_w": 0.88874,
+      "aditividade_max": 0.0
+    },
+    "CatBoost": {
+      "rho_median": 0.92308,
+      "rho_min": 0.64286,
+      "rho_p5": 0.78407,
+      "kendall_w": 0.91186,
+      "aditividade_max": 0.0
+    }
+  },
+  "direcao": {
+    "ca": {
+      "ρ(valor, SHAP) LR": 1.0,
+      "ρ(valor, SHAP) CatBoost": 0.883
+    },
+    "thal": {
+      "ρ(valor, SHAP) LR": 1.0,
+      "ρ(valor, SHAP) CatBoost": 0.879
+    },
+    "cp": {
+      "ρ(valor, SHAP) LR": 0.751,
+      "ρ(valor, SHAP) CatBoost": 0.693
+    },
+    "sex": {
+      "ρ(valor, SHAP) LR": 1.0,
+      "ρ(valor, SHAP) CatBoost": 0.808
+    },
+    "slope": {
+      "ρ(valor, SHAP) LR": 0.872,
+      "ρ(valor, SHAP) CatBoost": 0.779
+    },
+    "thalach": {
+      "ρ(valor, SHAP) LR": -1.0,
+      "ρ(valor, SHAP) CatBoost": -0.989
+    },
+    "oldpeak": {
+      "ρ(valor, SHAP) LR": 1.0,
+      "ρ(valor, SHAP) CatBoost": 0.903
+    },
+    "exang": {
+      "ρ(valor, SHAP) LR": 1.0,
+      "ρ(valor, SHAP) CatBoost": 0.812
+    },
+    "trestbps": {
+      "ρ(valor, SHAP) LR": 1.0,
+      "ρ(valor, SHAP) CatBoost": 0.802
+    },
+    "restecg": {
+      "ρ(valor, SHAP) LR": 1.0,
+      "ρ(valor, SHAP) CatBoost": 0.872
+    },
+    "chol": {
+      "ρ(valor, SHAP) LR": 1.0,
+      "ρ(valor, SHAP) CatBoost": 0.921
+    },
+    "age": {
+      "ρ(valor, SHAP) LR": -1.0,
+      "ρ(valor, SHAP) CatBoost": 0.858
+    },
+    "fbs": {
+      "ρ(valor, SHAP) LR": -1.0,
+      "ρ(valor, SHAP) CatBoost": 0.259
+    }
+  },
+  "decisions": [
+    {
+      "id": "D3.1",
+      "decisao": "Explicar a LR na saída RECALIBRADA (o número exibido pela ferramenta), com Linear SHAP exato; a contribuição do sexo inclui o termo de recalibração (c = +0,58) e isso será explicado na interface",
+      "fonte": "Lundberg & Lee 2017, Corolário 1, p.6; etapa 2.4"
+    },
+    {
+      "id": "D3.2",
+      "decisao": "CatBoost: TreeSHAP interventional exato com o treino como referência (path-dependent só para os valores de interação)",
+      "fonte": "Lundberg et al. 2020, p.59; Molnar shap.qmd l.149–159, 226–235"
+    },
+    {
+      "id": "D3.3",
+      "decisao": "Interpretar o grupo do topo (ca, thal, cp) e as direções; NÃO interpretar a ordem fina das variáveis intermediárias (trocam entre folds)",
+      "fonte": "§5 (ρ mínimo 0,64–0,67)"
+    },
+    {
+      "id": "D3.4",
+      "decisao": "Todo texto de explicação (artigo e interface) declara que SHAP descreve o modelo, não causas",
+      "fonte": "Carriero 2025 p.2–3; Cinà 2022 p.7"
+    }
+  ],
+  "checks": [
+    {
+      "name": "aditividade < 1e-6 (LR crua, LR recalibrada, agrupada e CatBoost)",
+      "ok": true
+    },
+    {
+      "name": "SHAP da LR reconstrói a probabilidade exibida pela ferramenta (< 1e-9)",
+      "ok": true
+    },
+    {
+      "name": "ca, thal e cp entre as 4 mais importantes nos dois modelos (Ahmadian 2025)",
+      "ok": true
+    },
+    {
+      "name": "interações calculadas (matriz simétrica)",
+      "ok": true
+    },
+    {
+      "name": "estabilidade: ρ de Spearman mediano entre folds ≥ 0,8 (LR e CatBoost)",
+      "ok": true
+    },
+    {
+      "name": "aditividade < 1e-6 também nos 60 modelos de fold",
+      "ok": true
+    },
+    {
+      "name": "direções clínicas concordantes nos dois modelos (ca, oldpeak, exang ↑; thalach ↓)",
+      "ok": true
+    },
+    {
+      "name": "5 figuras salvas",
+      "ok": true
+    }
+  ]
+}

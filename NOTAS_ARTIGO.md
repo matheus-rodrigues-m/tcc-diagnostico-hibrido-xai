@@ -28,7 +28,7 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
      - A descrição de "junção de 4 centros" é falsa: a junção real tem 920 pacientes.
      - O split aleatório desse arquivo põe cópias do mesmo paciente no treino e no teste: 96% das linhas de teste. Isso basta para RF/XGBoost chegarem a 0,997 de acurácia (§2.16).
    - **[Etapa 2.2, revista na 2.6]** A origem dos dados de Alsabhan 2025 é incerta (§2.9, §4.2).
-3. **Validação das explicações**:
+3. **Validação das explicações** [SHAP confirmado na etapa 3.1: exato < 10⁻¹⁵, estável ρ ≈ 0,91, top-3 = literatura]:
    - aditividade e estabilidade do SHAP;
    - estabilidade e fidelidade do LIME;
    - sanity check do Grad-CAM;
@@ -519,6 +519,25 @@ Notebook `04b_tab_replicacao_vazamento.ipynb`; código em `src/tcc_diag/tabular/
   - Em (a), a RF usou 20 tentativas (custo), o que torna o vazamento medido conservador.
   - (b) e (c) foram medidos numa base onde esses mecanismos têm efeito moderado.
 
+### 2.17 SHAP: explicação global (Etapa 3.1)
+Notebook `05_tab_xai_shap.ipynb`; código em `src/tcc_diag/tabular/explain.py`; resumo em `reports/metrics/05_shap_resumo.json`; tabela `reports/tables/05_shap_importancia.csv`.
+- **Texto para Métodos (rascunho):** "As predições foram explicadas com valores SHAP exatos na escala de log-odds. Para a regressão logística usamos o Linear SHAP (Lundberg & Lee 2017, Corolário 1), aplicado à saída recalibrada que a ferramenta exibe, que permanece linear nas variáveis. Para a CatBoost usamos o TreeSHAP *interventional* com o conjunto de treino como referência (Lundberg et al. 2020). As contribuições das variáveis indicadoras do one-hot foram somadas por variável clínica. Verificamos a acurácia local (soma das contribuições = saída do modelo) e a estabilidade do ranking de importância entre os 30 folds externos (ρ de Spearman e W de Kendall)."
+- **Exatidão:** erro máximo de aditividade de 1–4 × 10⁻¹⁵ (meta < 10⁻⁶), também nos 60 modelos de fold. A probabilidade exibida pela ferramenta é reconstruída a partir do SHAP com erro de 2 × 10⁻¹⁶.
+- **Importância global** (média de |SHAP|, log-odds; LR recalibrada / CatBoost): `ca` 0,83 / 0,60; `thal` 0,64 / 0,57; `cp` 0,62 / 0,55; depois sexo, `slope`, FC máxima, `oldpeak`, `exang`; no fim colesterol, idade, `fbs`.
+  - **O top-3 (`ca`, `thal`, `cp`) é idêntico na LR, na CatBoost e no XGBoost de Ahmadian et al. 2025 (p. 12–13).** ρ entre os rankings da LR e da CatBoost = 0,90. Coerente com a EDA (associações univariadas mais fortes).
+- **Sexo:** na saída recalibrada, a contribuição do sexo dobra (0,25 → 0,54), porque inclui o termo de recalibração c = +0,58, que devolve o efeito encolhido pela regularização (etapa 2.4). As demais contribuições só são multiplicadas por b = 1,145. Na LR crua o sexo seria o 6º. **Explicar isso na interface.**
+- **Interações (CatBoost):** só 11,7% da atribuição está em interações; os pares mais fortes (idade × `thal`, `cp` × `thal`, `cp` × `ca`) são pequenos (≤ 0,034 log-odds). **O sinal é quase aditivo, o que explica pelo lado da explicação por que a CatBoost não supera a LR.**
+- **Estabilidade entre os 30 folds:** LR com ρ mediano 0,91 e W 0,89; CatBoost com ρ 0,92 e W 0,91 (meta ≥ 0,8). O top-3 fica no topo em quase todos os folds; as intermediárias trocam de posição (pior par ρ = 0,64–0,67). Interpretar o topo, não a ordem fina.
+- **Direções clínicas coerentes nos dois modelos:** `ca`, `thal` = 7, `cp` = 4, sexo masculino, `oldpeak`, `exang` e `slope` plano ou descendente aumentam o risco; FC máxima alta, `thal` normal e dor não anginosa reduzem. A maior contribuição individual é `ca` = 3 (~ +2,5 log-odds).
+- **Idade, um exemplo para a Discussão sobre causalidade:**
+  - Contribuição levemente negativa na LR e positiva na CatBoost, embora a associação univariada seja positiva (AUC 0,64).
+  - O efeito da idade é carregado por variáveis correlacionadas (`ca`, `thalach`), e o resíduo condicional é pequeno e instável.
+  - Ilustra que SHAP descreve o modelo e não causas (Carriero et al. 2025, p. 2–3: "descrições, não explicações"; Cinà et al. 2022, p. 7).
+- **A importância depende do modelo:** a LR dá peso linear forte à FC máxima (±1 log-odds); a CatBoost (árvores rasas) quase não a usa (±0,2) e concentra o crédito nas categóricas. A discriminação é a mesma, mas a repartição do crédito entre variáveis correlacionadas difere.
+- **Viés de espectro na leitura:** colesterol, PA, glicemia e idade pesam pouco porque, numa população já encaminhada para angiografia, seu efeito já está refletido nos exames funcionais (T15).
+- **Correção de páginas do plano original:** Carriero 2025 → p. 2–3 (não p. 6); Cinà 2022 → p. 7 (não p. 5).
+- **Detalhe técnico:** a CatBoost exige rótulos nos `Pool`s mesmo para o SHAP interventional, mas eles não entram no cálculo (verificado: rótulos diferentes dão valores idênticos; teste automático).
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -589,6 +608,7 @@ Notebook `04b_tab_replicacao_vazamento.ipynb`; código em `src/tcc_diag/tabular/
 - [x] Tabela 1 clínica do Cleveland por classe → `reports/tables/01_tabela1_caracteristicas.csv` (etapa 1.1)
 - [x] Figuras da EDA (300 dpi) → `reports/figures/01_*.png`; candidatas ao artigo: `01_categoricas_prevalencia` e `01_associacao_univariada`
 - [x] **Figura central (parte tabular pronta):** "protocolo da literatura × protocolo correto" → `reports/figures/04b_vazamento_protocolos.png` (etapa 2.6); a parte de imagens vem da etapa 5.7
+- [x] **Candidatas ao artigo:** importância SHAP LR × CatBoost (`05_shap_importancia.png`); beeswarm da LR recalibrada (`05_shap_beeswarm_lr.png`); estabilidade entre folds (`05_shap_estabilidade.png`); interações e dependência (`05_shap_interacoes_dependencia.png`): suplementar
 - [x] Sentinela de rótulos embaralhados (`02_rotulos_embaralhados.png`) e controle positivo (`02_controle_positivo_selecao.png`): suplementar ou Métodos
 - [ ] Figura/tabela: prevalência por incidência AP/PA no RSNA (confundidor)
 - [ ] Tabela comparativa com a literatura, com coluna "protocolo de validação"
@@ -618,3 +638,4 @@ Notebook `04b_tab_replicacao_vazamento.ipynb`; código em `src/tcc_diag/tabular/
 | 2.5c | 2026-11-28 | Viés-variância confirmado; ótimo depende da métrica (RF: AUC × Brier); holdout único de 61 pacientes varia de 0,81 a 0,99; LR com 0,8% de variância; EPV 6,3 justifica L2 (§2.14) |
 | 2.5b | 2026-11-28 | Modelo reduzido sem `ca`/`thal` (`slope` mantido): AUC 0,877, calibrado, 6% dos doentes em baixo risco contra 20% da imputação; `ca` + `thal` valem +0,035 de AUC; regra da interface (§2.15; contribuição 10) |
 | 2.6 | 2026-11-28 | Replicação do vazamento: duplicatas +17–19 p.p. (RF/XGBoost), split único de 0,67 a 0,95, SMOTE +1,5–2,5, seleção +1,0–1,7, não aninhada +0,003–0,010 de AUC; todos favorecem os modelos flexíveis; `heart.csv` do Kaggle = Cleveland duplicado com alvo invertido (§2.16) |
+| 3.1 | 2026-11-28 | SHAP exato (erro ~1e-15) da LR recalibrada e da CatBoost; top-3 `ca`/`thal`/`cp` = literatura; estável (ρ 0,91–0,92); interações = 11,7%; sexo inclui o termo de recalibração; idade como exemplo de não causalidade (§2.17) |
