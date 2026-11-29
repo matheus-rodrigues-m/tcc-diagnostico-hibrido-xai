@@ -1,0 +1,219 @@
+{
+  "etapa": "3.3",
+  "notebook": "05c_tab_xai_casos.ipynb",
+  "casos": {
+    "VP": {
+      "row": 270,
+      "y": 1,
+      "num": 1,
+      "proba": 0.9335005836082924,
+      "faixa": "alto risco",
+      "contribuicoes": {
+        "age": -0.0999,
+        "sex": 0.4165,
+        "cp": 0.5747,
+        "trestbps": 0.1766,
+        "chol": -0.0831,
+        "fbs": 0.0461,
+        "restecg": 0.1403,
+        "thalach": 0.223,
+        "exang": 0.3632,
+        "oldpeak": 0.3271,
+        "slope": -0.3253,
+        "ca": 0.317,
+        "thal": 0.6873
+      }
+    },
+    "VN": {
+      "row": 75,
+      "y": 0,
+      "num": 0,
+      "proba": 0.05079429956911621,
+      "faixa": "baixo risco",
+      "contribuicoes": {
+        "age": -0.0564,
+        "sex": -0.831,
+        "cp": -0.7715,
+        "trestbps": 0.3615,
+        "chol": 0.2919,
+        "fbs": 0.0163,
+        "restecg": 0.1434,
+        "thalach": -0.0183,
+        "exang": -0.1906,
+        "oldpeak": -0.0694,
+        "slope": -0.3466,
+        "ca": -0.7055,
+        "thal": -0.5569
+      }
+    },
+    "FN": {
+      "row": 145,
+      "y": 1,
+      "num": 1,
+      "proba": 0.025222132772951853,
+      "faixa": "baixo risco",
+      "contribuicoes": {
+        "age": 0.0508,
+        "sex": 0.3082,
+        "cp": -0.7695,
+        "trestbps": -0.4531,
+        "chol": -0.0166,
+        "fbs": 0.0279,
+        "restecg": -0.2299,
+        "thalach": -0.0613,
+        "exang": -0.1919,
+        "oldpeak": -0.4684,
+        "slope": -0.4309,
+        "ca": -0.7282,
+        "thal": -0.5908
+      }
+    },
+    "FP": {
+      "row": 92,
+      "y": 0,
+      "num": 0,
+      "proba": 0.9690009405910088,
+      "faixa": "alto risco",
+      "contribuicoes": {
+        "age": 0.0064,
+        "sex": 0.4076,
+        "cp": -0.5999,
+        "trestbps": -0.0235,
+        "chol": -0.025,
+        "fbs": 0.0125,
+        "restecg": -0.159,
+        "thalach": 0.0777,
+        "exang": -0.1728,
+        "oldpeak": 0.3733,
+        "slope": 0.3624,
+        "ca": 2.5458,
+        "thal": 0.7599
+      }
+    },
+    "IND": {
+      "row": 259,
+      "y": 1,
+      "num": 1,
+      "proba": 0.293785531182599,
+      "faixa": "indeterminado",
+      "contribuicoes": {
+        "age": -0.0262,
+        "sex": 0.4303,
+        "cp": -0.3564,
+        "trestbps": -0.1376,
+        "chol": 0.0849,
+        "fbs": 0.016,
+        "restecg": -0.2458,
+        "thalach": 0.2015,
+        "exang": -0.1736,
+        "oldpeak": -0.1653,
+        "slope": -0.422,
+        "ca": -0.6962,
+        "thal": 0.7947
+      }
+    }
+  },
+  "perfil_fn": {
+    "doentes em baixo risco (FN)": {
+      "n": 8.0,
+      "mulheres (%)": 50.0,
+      "ca = 0 (%)": 87.5,
+      "thal normal (%)": 100.0,
+      "dor assintomática (%)": 37.5,
+      "angina no esforço (%)": 12.5,
+      "depressão do ST média (mm)": 0.375,
+      "FC máxima média": 153.75,
+      "doença de 1 vaso, num = 1 (%)": 100.0
+    },
+    "doentes em alto risco (VP)": {
+      "n": 110.0,
+      "mulheres (%)": 16.364,
+      "ca = 0 (%)": 25.455,
+      "thal normal (%)": 15.455,
+      "dor assintomática (%)": 84.545,
+      "angina no esforço (%)": 63.636,
+      "depressão do ST média (mm)": 1.835,
+      "FC máxima média": 134.782,
+      "doença de 1 vaso, num = 1 (%)": 28.182
+    },
+    "todos os doentes": {
+      "n": 139.0,
+      "mulheres (%)": 17.986,
+      "ca = 0 (%)": 33.094,
+      "thal normal (%)": 26.619,
+      "dor assintomática (%)": 75.54,
+      "angina no esforço (%)": 54.676,
+      "depressão do ST média (mm)": 1.574,
+      "FC máxima média": 139.259,
+      "doença de 1 vaso, num = 1 (%)": 39.568
+    }
+  },
+  "demo_reduzido": {
+    "completo": {
+      "proba": 0.9441887975737057,
+      "faixa": "alto risco",
+      "top3": [
+        "thal",
+        "cp",
+        "sex"
+      ]
+    },
+    "reduzido (sem ca/thal)": {
+      "proba": 0.8972846079725544,
+      "faixa": "alto risco",
+      "top3": [
+        "cp",
+        "sex",
+        "oldpeak"
+      ]
+    }
+  },
+  "decisions": [
+    {
+      "id": "D3.9",
+      "decisao": "Casos escolhidos por regra definida a priori nas predições aninhadas e explicados com o modelo do próprio fold (fora-da-amostra), reproduzindo a probabilidade das métricas (diferença 1e-16)",
+      "fonte": "Kuhn p.425 (avaliação independente); etapa 2.4"
+    },
+    {
+      "id": "D3.10",
+      "decisao": "Texto da faixa de baixo risco na interface: 'não exclui doença coronariana leve (1 vaso), sobretudo com sintomas'; os 8 FN aninhados têm todos doença de 1 vaso e cintilografia normal",
+      "fonte": "§4"
+    },
+    {
+      "id": "D3.11",
+      "decisao": "Rótulos clínicos em português (FEATURE_LABELS, format_value) em src/tcc_diag/tabular/explain.py, para relatórios e interface",
+      "fonte": "reuso na Fase 7 (Sculley p.5)"
+    },
+    {
+      "id": "D3.12",
+      "decisao": "Interface: com o modelo reduzido, avisar a troca e sugerir os exames quando a explicação depender deles",
+      "fonte": "§5; D2.30"
+    }
+  ],
+  "checks": [
+    {
+      "name": "303 pacientes com predição aninhada (repetição 1)",
+      "ok": true
+    },
+    {
+      "name": "explicação reproduz a probabilidade aninhada (< 1e-9)",
+      "ok": true
+    },
+    {
+      "name": "aditividade nos 5 casos (< 1e-9)",
+      "ok": true
+    },
+    {
+      "name": "FN com exames de imagem normais (thal normal em ≥ 75%)",
+      "ok": true
+    },
+    {
+      "name": "2 figuras salvas",
+      "ok": true
+    },
+    {
+      "name": "5 casos com explicação",
+      "ok": true
+    }
+  ]
+}

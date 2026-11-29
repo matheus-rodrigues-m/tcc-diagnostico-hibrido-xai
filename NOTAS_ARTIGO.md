@@ -28,7 +28,7 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
      - A descrição de "junção de 4 centros" é falsa: a junção real tem 920 pacientes.
      - O split aleatório desse arquivo põe cópias do mesmo paciente no treino e no teste: 96% das linhas de teste. Isso basta para RF/XGBoost chegarem a 0,997 de acurácia (§2.16).
    - **[Etapa 2.2, revista na 2.6]** A origem dos dados de Alsabhan 2025 é incerta (§2.9, §4.2).
-3. **Validação das explicações** [SHAP confirmado na etapa 3.1: exato < 10⁻¹⁵, estável ρ ≈ 0,91, top-3 = literatura]:
+3. **Validação das explicações** [SHAP confirmado nas etapas 3.1–3.3: exato < 10⁻¹⁵, estável ρ ≈ 0,91, top-3 = literatura, concordância entre modelos W = 0,92, casos fora-da-amostra e perfil sistemático dos falsos-negativos]:
    - aditividade e estabilidade do SHAP;
    - estabilidade e fidelidade do LIME;
    - sanity check do Grad-CAM;
@@ -567,6 +567,25 @@ Notebook `05b_tab_xai_shap_modelos.ipynb`; resumo em `reports/metrics/05b_shap_m
   - O TreeSHAP *interventional* do `shap` 0.54 não fecha a soma na RF do scikit-learn 1.9: o erro cresce quando há menos árvores (6 × 10⁻³ com 10 árvores), o que aponta para uma incompatibilidade no formato dos valores das folhas.
   - O método de permutação fecha a soma exatamente e reproduz o SHAP exato na LR (diferença de 10⁻¹⁵; teste automático).
 
+### 2.19 Explicações locais: estudos de caso (Etapa 3.3)
+Notebook `05c_tab_xai_casos.ipynb`; resumo em `reports/metrics/05c_casos_resumo.json`; tabela `reports/tables/05c_casos.csv`; figuras `05c_casos_waterfall.png` e `05c_completo_vs_reduzido.png`.
+- **Desenho (texto para Métodos):** "Os estudos de caso foram selecionados por regras definidas a priori sobre as predições aninhadas (repetição 1). Cada caso foi explicado com o modelo do fold em que o paciente era de teste, incluindo a recalibração e os limiares daquele fold, de modo que a probabilidade explicada coincide com a usada nas métricas."
+- **Os cinco casos** (probabilidade recalibrada; contribuições em log-odds):
+  - **VP:** homem, 61 anos, dor assintomática, 93%. Evidência convergente: cintilografia reversível +0,69, dor +0,57, sexo +0,42, angina +0,36, ST +0,33.
+  - **VN:** mulher, 65 anos, com PA 160 e colesterol 360, 5%. Os fatores de risco (+0,36, +0,29) são superados por sexo (−0,83), dor não anginosa (−0,77), 0 vaso (−0,71) e cintilografia normal (−0,56). O viés de espectro aparece num paciente.
+  - **FN mais grave:** homem, 47 anos, 3%, doença de **1 vaso**. Todos os exames normais; só o sexo masculino aumenta o risco. **O erro vem do limite de informação, não de um defeito do modelo.**
+  - **FP mais grave:** homem, 62 anos, 97%, angiografia negativa. Dominado por **3 vasos na fluoroscopia** (+2,55) e defeito reversível. Hipótese: a fluoroscopia mede **cálcio** (Detrano p. 304) e o desfecho exige estenose > 50%; o "erro" pode estar na fronteira do padrão de referência.
+  - **Indeterminado:** homem, 57 anos, 29%, com doença. Evidência conflitante (cintilografia +0,79 × 0 vaso −0,70); a faixa indeterminada devolve a decisão ao clínico em vez de dizer "baixo risco".
+- **Achado — o perfil dos falsos-negativos é sistemático:**
+  - Os 8 doentes em "baixo risco" (5,8% dos doentes) têm **100%** doença de **1 vaso** (contra 40% de todos os doentes) e **100%** cintilografia normal (contra 27%).
+  - Também têm 88% sem vasos na fluoroscopia, 12% de angina no esforço (contra 55%) e **50% de mulheres** (contra 18%).
+  - **Mensagem:** o modelo perde a doença leve com exames funcionais normais, a que as 13 variáveis não veem. Liga-se ao platô das curvas de aprendizado e a T16. Discutir com literatura cardiológica sobre doença uniarterial e apresentação atípica em mulheres.
+- **Completo × reduzido (mesmo paciente VP, artefatos finais):** 94% contra 90%, ambos alto risco. Sem `thal`/`ca`, sobem dor assintomática (+0,80), sexo (+0,60) e ST (+0,44). A conclusão é robusta quando a evidência converge. Quando a cintilografia é a evidência decisiva (caso IND), o reduzido perde informação.
+- **Decisões de interface:**
+  - D3.10: o texto do baixo risco diz que **não exclui doença leve de 1 vaso**.
+  - D3.12: com o modelo reduzido, avisar a troca e sugerir os exames quando a explicação depender deles.
+  - D3.11: os rótulos clínicos em português ficam em `src/` para a Fase 7.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -639,6 +658,7 @@ Notebook `05b_tab_xai_shap_modelos.ipynb`; resumo em `reports/metrics/05b_shap_m
 - [x] **Figura central (parte tabular pronta):** "protocolo da literatura × protocolo correto" → `reports/figures/04b_vazamento_protocolos.png` (etapa 2.6); a parte de imagens vem da etapa 5.7
 - [x] **Candidatas ao artigo:** importância SHAP LR × CatBoost (`05_shap_importancia.png`); beeswarm da LR recalibrada (`05_shap_beeswarm_lr.png`); estabilidade entre folds (`05_shap_estabilidade.png`); interações e dependência (`05_shap_interacoes_dependencia.png`): suplementar
 - [x] **Candidatas ao artigo:** concordância global entre os 6 modelos (`05b_shap_concordancia_global.png`) e local por paciente (`05b_shap_concordancia_local.png`)
+- [x] **Candidata ao artigo:** os 5 estudos de caso em cascata (`05c_casos_waterfall.png`); a tabela do perfil dos falsos-negativos (§2.19) é forte para Resultados/Discussão
 - [x] Sentinela de rótulos embaralhados (`02_rotulos_embaralhados.png`) e controle positivo (`02_controle_positivo_selecao.png`): suplementar ou Métodos
 - [ ] Figura/tabela: prevalência por incidência AP/PA no RSNA (confundidor)
 - [ ] Tabela comparativa com a literatura, com coluna "protocolo de validação"
@@ -670,3 +690,4 @@ Notebook `05b_tab_xai_shap_modelos.ipynb`; resumo em `reports/metrics/05b_shap_m
 | 2.6 | 2026-11-28 | Replicação do vazamento: duplicatas +17–19 p.p. (RF/XGBoost), split único de 0,67 a 0,95, SMOTE +1,5–2,5, seleção +1,0–1,7, não aninhada +0,003–0,010 de AUC; todos favorecem os modelos flexíveis; `heart.csv` do Kaggle = Cleveland duplicado com alvo invertido (§2.16) |
 | 3.1 | 2026-11-28 | SHAP exato (erro ~1e-15) da LR recalibrada e da CatBoost; top-3 `ca`/`thal`/`cp` = literatura; estável (ρ 0,91–0,92); interações = 11,7%; sexo inclui o termo de recalibração; idade como exemplo de não causalidade (§2.17) |
 | 3.2 | 2026-11-29 | Concordância: global alta (W 0,92; top-3 `ca`/`thal`/`cp` em 5 de 6), local moderada (top-1 igual em 63–73% nos boostings), direções robustas; RF afetada pela codificação one-hot com `mtry` = 1 (§2.18) |
+| 3.3 | 2026-11-29 | 5 casos fora-da-amostra; FN = doença de 1 vaso com exames normais (100% dos 8), FP dominado por cálcio coronário; completo × reduzido; textos de interface (§2.19) |

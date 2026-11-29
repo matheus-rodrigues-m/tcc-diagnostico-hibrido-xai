@@ -212,3 +212,81 @@ def topk_agreement(phi_a: pd.DataFrame, phi_b: pd.DataFrame, k: int = 3) -> pd.D
                      "same_top1": int(np.argmax(np.abs(a)) == np.argmax(np.abs(b))),
                      "spearman": stats.spearmanr(a, b).statistic})  # fmt: skip
     return pd.DataFrame(rows, index=phi_a.index)
+
+
+# ---------------------------------------------------------------- etapa 3.3: casos fora-da-amostra
+
+
+def out_of_fold_case(spec, X: pd.DataFrame, y: pd.Series, split, params: dict, rows, *,
+                     seed: int = 42, target_sens_low: float = 0.95,
+                     target_spec_high: float = 0.90) -> dict:  # fmt: skip
+    """Explica pacientes do fold de TESTE com o modelo do próprio fold (que não os viu).
+
+    Reproduz o procedimento aninhado da etapa 2.4: modelo ajustado no treino do fold com os
+    hiperparâmetros do fold; recalibração Platt + sexo e limiares das três faixas ajustados nas
+    predições internas do treino do fold. A probabilidade explicada é a mesma das métricas
+    aninhadas.
+
+    Returns:
+        dict com phi (DataFrame linhas × 13 variáveis, log-odds recalibrado), base, margin,
+        proba, t_low, t_high.
+    """
+    from tcc_diag.tabular.evaluation import (
+        LogisticRecalibrator,
+        _inner_oof_one,
+        sensitivity_threshold,
+        specificity_threshold,
+    )
+
+    rows = list(rows)
+    if set(rows) - set(split.test):
+        raise ValueError("os pacientes explicados precisam estar no fold de teste")
+    X = X.reset_index(drop=True)
+    y = y.reset_index(drop=True)
+    inner = _inner_oof_one(spec, X, y, split, params, seed, 5)
+    sex = X["sex"].to_numpy()
+    rec = LogisticRecalibrator().fit(inner["proba"], inner["y"], group=sex[inner["row"]])
+    pin = rec.transform(inner["proba"], group=sex[inner["row"]])
+    t_lo = sensitivity_threshold(inner["y"], pin, target_sens_low)
+    t_hi = specificity_threshold(inner["y"], pin, target_spec_high)
+    pipe = spec.build(params).fit(X.iloc[split.train], y.iloc[split.train])
+    phi, base, margin = lr_shap(pipe, X.iloc[rows], X.iloc[split.train], recalibrator=rec)
+    return {
+        "phi": group_by_feature(phi), "base": base, "margin": margin,
+        "proba": 1 / (1 + np.exp(-margin)), "t_low": min(t_lo, t_hi), "t_high": max(t_lo, t_hi),
+    }  # fmt: skip
+
+
+# ------------------------------------------------ rótulos clínicos (relatórios e interface)
+
+FEATURE_LABELS: dict[str, str] = {
+    "age": "idade", "sex": "sexo", "cp": "tipo de dor torácica", "trestbps": "PA em repouso",
+    "chol": "colesterol", "fbs": "glicemia de jejum > 120", "restecg": "ECG em repouso",
+    "thalach": "FC máxima no esforço", "exang": "angina no esforço", "oldpeak": "depressão do ST",
+    "slope": "inclinação do ST", "ca": "vasos na fluoroscopia", "thal": "cintilografia",
+}  # fmt: skip
+_CODES: dict[str, dict[int, str]] = {
+    "sex": {0: "feminino", 1: "masculino"},
+    "cp": {1: "angina típica", 2: "angina atípica", 3: "dor não anginosa", 4: "assintomática"},
+    "fbs": {0: "não", 1: "sim"},
+    "restecg": {0: "normal", 1: "alteração ST-T", 2: "hipertrofia VE"},
+    "exang": {0: "não", 1: "sim"},
+    "slope": {1: "ascendente", 2: "plano", 3: "descendente"},
+    "thal": {3: "normal", 6: "defeito fixo", 7: "defeito reversível"},
+}
+_UNITS = {
+    "age": " anos", "trestbps": " mmHg", "chol": " mg/dL", "thalach": " bpm", "oldpeak": " mm",
+}  # fmt: skip
+
+
+def format_value(feature: str, value) -> str:
+    """Valor clínico legível em português (ex.: cp = 4 → "assintomática"; chol → "243 mg/dL")."""
+    if value is None or (isinstance(value, float) and np.isnan(value)):
+        return "não informado"
+    if feature in _CODES:
+        return _CODES[feature].get(int(value), str(value))
+    if feature == "ca":
+        return f"{int(value)} vaso(s)"
+    v = float(value)
+    txt = f"{v:.1f}".replace(".", ",") if feature == "oldpeak" else f"{v:.0f}"
+    return txt + _UNITS.get(feature, "")

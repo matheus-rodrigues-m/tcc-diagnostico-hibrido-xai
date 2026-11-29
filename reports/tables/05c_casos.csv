@@ -1,0 +1,6 @@
+,caso,paciente (linha),doença (num),probabilidade,faixa,t_baixo / t_alto,idade,sexo,tipo de dor torácica,PA em repouso,colesterol,glicemia de jejum > 120,ECG em repouso,FC máxima no esforço,angina no esforço,depressão do ST,inclinação do ST,vasos na fluoroscopia,cintilografia
+VP,verdadeiro-positivo típico,270,1,0.9335005836082924,alto risco,"0,18 / 0,54",61 anos,masculino,assintomática,140 mmHg,207 mg/dL,não,hipertrofia VE,138 bpm,sim,"1,9 mm",ascendente,1 vaso(s),defeito reversível
+VN,verdadeiro-negativo típico,75,0,0.05079429956911621,baixo risco,"0,24 / 0,54",65 anos,feminino,dor não anginosa,160 mmHg,360 mg/dL,não,hipertrofia VE,151 bpm,não,"0,8 mm",ascendente,0 vaso(s),normal
+FN,falso-negativo mais grave,145,1,0.025222132772951853,baixo risco,"0,17 / 0,52",47 anos,masculino,dor não anginosa,108 mmHg,243 mg/dL,não,normal,152 bpm,não,"0,0 mm",ascendente,0 vaso(s),normal
+FP,falso-positivo mais grave,92,0,0.9690009405910088,alto risco,"0,18 / 0,54",62 anos,masculino,dor não anginosa,130 mmHg,231 mg/dL,não,normal,146 bpm,não,"1,8 mm",plano,3 vaso(s),defeito reversível
+IND,indeterminado típico,259,1,0.293785531182599,indeterminado,"0,18 / 0,61",57 anos,masculino,angina atípica,124 mmHg,261 mg/dL,não,normal,141 bpm,não,"0,3 mm",ascendente,0 vaso(s),defeito reversível

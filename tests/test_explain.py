@@ -133,3 +133,38 @@ def test_notebook_05b_results():
     s = json.loads(path.read_text(encoding="utf-8"))
     assert all(c["ok"] for c in s["checks"])
     assert s["global"]["kendall_w"] > 0.85
+
+
+def test_format_value_and_out_of_fold_case(xy):
+    import json
+
+    from tcc_diag.paths import METRICS_DIR
+    from tcc_diag.tabular.nested_cv import outer_splits
+
+    expected = {("cp", 4.0): "assintomática", ("thal", 7): "defeito reversível",
+                ("chol", 243.0): "243 mg/dL", ("oldpeak", 1.9): "1,9 mm",
+                ("ca", np.nan): "não informado", ("ca", 2.0): "2 vaso(s)"}  # fmt: skip
+    for (feat, value), text in expected.items():
+        assert E.format_value(feat, value) == text
+    assert set(E.FEATURE_LABELS) == set(FEATURES)
+    X, y = xy
+    s = outer_splits(y)[0]
+    params = json.loads(pd.read_csv(METRICS_DIR / "tab_folds_lr.csv")["params"].iloc[0])
+    r = E.out_of_fold_case(LR, X, y, s, params, s.test[:4])
+    assert np.abs(r["phi"].sum(axis=1).to_numpy() + r["base"] - r["margin"]).max() < 1e-10
+    assert 0 < r["t_low"] < r["t_high"] < 1
+    with pytest.raises(ValueError):
+        E.out_of_fold_case(LR, X, y, s, params, s.train[:2])
+
+
+def test_notebook_05c_results():
+    import json
+
+    from tcc_diag.paths import METRICS_DIR
+
+    path = METRICS_DIR / "05c_casos_resumo.json"
+    if not path.is_file():
+        pytest.skip("execute o notebook 05c para gerar o resumo")
+    s = json.loads(path.read_text(encoding="utf-8"))
+    assert all(c["ok"] for c in s["checks"])
+    assert set(s["casos"]) == {"VP", "VN", "FN", "FP", "IND"}
