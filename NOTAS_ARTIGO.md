@@ -29,7 +29,7 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
    - localização do Grad-CAM medida contra as caixas do RSNA.
 4. **Validação externa / mudança de domínio**: Kermany (pediátrico) → RSNA (adulto).
 5. **Ferramenta integrada** com explicações, incerteza e avisos de uso (alinhada a Abgrall 2024, Tab. 1).
-6. **Replicação do vazamento (experimento controlado):** os mesmos modelos são avaliados sob os protocolos com vazamento encontrados na literatura e sob o protocolo correto. A diferença **mede** quantos pontos percentuais dos resultados publicados vêm de vazamento. Etapas 2.6 (tabular) e 5.7 (imagens).
+6. **[Confirmada para o tabular, etapa 2.6] Replicação do vazamento (experimento controlado):** os mesmos modelos são avaliados sob os protocolos com vazamento encontrados na literatura e sob o protocolo correto. A diferença **mede** quantos pontos percentuais dos resultados publicados vêm de vazamento. Etapas 2.6 (tabular) e 5.7 (imagens).
    - Tabular: CV não aninhada; SMOTE antes do split; seleção de variáveis no conjunto inteiro; `heart.csv` do Kaggle com duplicatas; variabilidade de split único.
    - Imagens: split por imagem; seleção pelo teste; augmentation antes do split. As variantes com vazamento são avaliadas também no teste limpo e no RSNA.
    - **Mensagem:** números menores que os da literatura são esperados e são, em parte, o próprio resultado. Candidato a figura central: barras "protocolo da literatura × protocolo correto" com IC.
@@ -361,7 +361,7 @@ Notebook `03b_tab_modelos_cv_aninhada.ipynb`; cálculo em `scripts/run_tab_neste
   - Cache validado por SHA-256 dos folds + assinatura do código da receita + protocolo.
   - Custo da CV aninhada: RF 19 min (1.000 árvores); CatBoost 3,5; SVM 1,7; XGBoost 1,2; LightGBM 0,8; LR 1,2.
   - `SVC(probability=True)` está obsoleto no scikit-learn 1.9; usar `CalibratedClassifierCV(SVC(), ensemble=False)`.
-- **Correção registrada:** Alsabhan 2025 usa a junção dos 4 centros (p. 3), não o Cleveland-303. A comparação da etapa 2.1 foi corrigida (nota no notebook 03 e §2.9, §4.2).
+- **Correção registrada (revista na etapa 2.6):** Alsabhan 2025 não é o Cleveland-303 limpo. O artigo diz usar a junção de 4 centros (p. 3), mas o teste de 204 pacientes corresponde a ~1.020 linhas, o que sugere o `heart.csv` do Kaggle (= Cleveland duplicado; §2.16), e não a junção real (920 → teste de 184). Ao mesmo tempo, a RF com 0,878 é incompatível com duplicatas não removidas. **Origem dos dados: incerta**; o trabalho fica fora das comparações diretas (nota no notebook 03, §2.9, §4.2).
 
 ### 2.11 Comparação estatística e campeão (Etapa 2.3)
 Notebook `04_tab_comparacao_campeao.ipynb`; funções em `src/tcc_diag/stats.py` (testadas em `tests/test_stats.py`; DeLong conferido contra força bruta); resumo em `reports/metrics/04_comparacao_campeao_resumo.json`; tabelas `reports/tables/04_teste_t_corrigido_pares.csv` e `04_bayes_rope_vs_lr.csv`.
@@ -485,6 +485,34 @@ Notebook `04d_tab_modelo_reduzido.ipynb`; artefatos `models/heart/{manifest_redu
   - O objeto `HeartRiskModel` passou a guardar as variáveis exigidas (`features`).
   - O artefato do completo foi regenerado com um SHA-256 novo, mas predições, hiperparâmetros e limiares ficaram idênticos (as predições de referência versionadas não mudaram).
 
+### 2.16 Replicação do vazamento (Etapa 2.6)
+Notebook `04b_tab_replicacao_vazamento.ipynb`; código em `src/tcc_diag/tabular/leakage.py`; script `scripts/run_tab_leakage.py` (~30 min, com cache); resumo em `reports/metrics/04b_replicacao_vazamento_resumo.json`; síntese em `reports/tables/04b_sintese_vazamento.csv`; **figura central** `reports/figures/04b_vazamento_protocolos.png`.
+- **Desenho (texto para Métodos):** "Para quantificar o efeito do protocolo de avaliação, os mesmos modelos (regressão logística, random forest e XGBoost, com hiperparâmetros padrão) foram avaliados nos mesmos dados e sementes sob cinco protocolos encontrados na literatura e sob o protocolo correto correspondente, alterando apenas o passo com vazamento. Relatamos a diferença pareada por semente (30 sementes; 200 no split único) com intervalo de 95% entre sementes."
+- **Resultados (acurácia; Δ = vazamento − correto):**
+
+  | mecanismo | LR | RF | XGBoost |
+  |---|---|---|---|
+  | (d) `heart.csv` do Kaggle com duplicatas × deduplicado | 0,859 × 0,861 (−0,2 p.p.) | **0,997 × 0,827 (+17,0)** | **0,996 × 0,802 (+19,4)** |
+  | (e) melhor de 200 splits únicos × mediana | 0,934 × 0,852 (+8,2) | 0,951 × 0,820 (+13,1) | 0,918 × 0,803 (+11,5) |
+  | (b) SMOTE antes do split × só no treino | +1,5 | +2,4 | +2,5 |
+  | (c) seleção ANOVA fora da CV × dentro (aninhada) | +1,0 | +1,4 | +1,7 |
+  | (a) CV não aninhada × aninhada (AUC) | +0,003 | +0,006 (20 tentativas) | +0,010 |
+
+- **Mensagens para o artigo:**
+  1. As acurácias de 0,97–1,00 da literatura com o `heart.csv` do Kaggle são reproduzidas **com os nossos próprios RF/XGBoost** só pelo split aleatório de um arquivo duplicado: 96% das linhas de teste têm cópia no treino. Upadhyayula 2025 (p. 11–12) relata RF/XGBoost com 0,97 e AUC 0,99.
+  2. Um único split 80/20 pode relatar de 0,67 a 0,95 de acurácia com os mesmos modelos e pacientes; acurácias ≥ 0,90 aparecem por sorte em 12% dos splits da LR.
+  3. **Todos os mecanismos favorecem os modelos flexíveis em relação à LR.** As duplicatas invertem a ordem (RF/XGBoost +14 pontos sobre a LR com elas; −3 a −6 sem elas); a CV não aninhada faz o XGBoost empatar com a LR (0,9156 × 0,9154), quando na aninhada ele perde (0,906 × 0,913). **Isso explica por que a literatura relata boosting > LR, e o protocolo limpo não.**
+  4. SMOTE antes do split e seleção fora da CV têm efeito moderado no Cleveland (classes quase equilibradas; 13 variáveis todas informativas); com desequilíbrio forte ou muitas variáveis de ruído, o efeito cresce (controle positivo da etapa 1.2: 0,49 → 0,71).
+- **Achado de auditoria — o `heart.csv` do Kaggle é o Cleveland duplicado:**
+  - As 302 linhas únicas das 1.025 coincidem com 302 dos 303 pacientes do `processed.cleveland.data` (teste automático).
+  - As codificações estão embaralhadas (`cp`, `slope`, `restecg`, `thal`) e o **alvo está invertido**: `target` = 1 significa **sem** doença.
+  - A descrição do Kaggle ("junção de 4 centros") é incorreta: a junção real tem 920 pacientes.
+  - Estudos que leiam `target` = 1 como doença teriam as direções de risco invertidas nas explicações. É uma hipótese a verificar caso a caso.
+- **Ressalvas:**
+  - Os protocolos replicam o que os artigos **descrevem**.
+  - Em (a), a RF usou 20 tentativas (custo), o que torna o vazamento medido conservador.
+  - (b) e (c) foram medidos numa base onde esses mecanismos têm efeito moderado.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -507,7 +535,7 @@ Notebook `04d_tab_modelo_reduzido.ipynb`; artefatos `models/heart/{manifest_redu
 | T14 | Erros de registro no RSNA (idades 148–155) | Tratar como ausentes; usados só em análises descritivas |
 | T15 | Viés de espectro no Cleveland: população encaminhada para angiografia (prevalência 46%) | Declarar o uso pretendido (pacientes com suspeita clínica); não extrapolar VPP/VPN para triagem |
 | T16 | Subgrupo feminino pequeno (97; 25 doentes) | Métricas por sexo com IC; declarar baixo poder. Calibração por sexo corrigida por recalibração aninhada (Platt + sexo; §2.12) |
-| T18 | Comparações com a literatura misturam populações (Cleveland × junção de 4 centros × arquivo com duplicatas) | Comparar só com trabalhos que usam o Cleveland-303 (Ahmadian, Detrano); os demais apenas como contexto, com a população declarada |
+| T18 | Comparações com a literatura misturam populações e arquivos (Cleveland × `heart.csv` do Kaggle duplicado × junção de 4 centros) | Comparar só com trabalhos que usam o Cleveland-303 (Ahmadian, Detrano); os demais apenas como contexto. O `heart.csv` do Kaggle é o Cleveland duplicado com alvo invertido (§2.16) |
 | T19 | Transportabilidade: exames ausentes e outras populações | Teste de estresse (§2.13): sem `ca`/`thal` o risco é subestimado; a interface exige esses exames ou usa o modelo reduzido (2.5b); o model card recomenda recalibração local |
 | T17 | EDA feita com o conjunto inteiro | Só descritiva: nenhuma seleção, transformação ou limiar foi decidido com base na associação com o alvo |
 
@@ -527,8 +555,8 @@ Notebook `04d_tab_modelo_reduzido.ipynb`; artefatos `models/heart/{manifest_redu
 ### 4.2 Doença cardíaca
 | Trabalho | Achado | Observação |
 |---|---|---|
-| Upadhyayula & Pothugunta 2025 (medRxiv) | Usa o heart.csv do Kaggle (1025 linhas, ~723 duplicatas) | Acurácia de 0,97–0,98 inflada |
-| Alsabhan & Alfadhly 2025 (Sci Rep) | **Usa a junção dos 4 centros** (Cleveland, Hungria, Suíça, VA; p. 3), ~1.020 linhas, não o Cleveland-303; SMOTE antes do split; único split 80/20 | Teste com denominador 204. Flexíveis 2–5 pontos acima da LR (Tab. 2, p. 6): LR 0,848, RF 0,878, LightGBM 0,882, CatBoost 0,897. **Não comparar diretamente** |
+| Upadhyayula & Pothugunta 2025 (medRxiv) | Usa o `heart.csv` do Kaggle (1025 linhas = Cleveland com 723 duplicatas, alvo invertido; §2.16) | RF/XGBoost com 0,97 e AUC 0,99 (p. 11–12); **reproduzidos** pelo split aleatório do arquivo duplicado (etapa 2.6(d): 0,997) |
+| Alsabhan & Alfadhly 2025 (Sci Rep) | Diz usar a junção dos 4 centros (p. 3); o teste de 204 sugere o `heart.csv` do Kaggle (~1.020 linhas), mas a RF com 0,878 é incompatível com duplicatas não removidas → **origem incerta**; SMOTE antes do split; split único 80/20 | Tab. 2, p. 6: LR 0,848, RF 0,878, LightGBM 0,882, CatBoost 0,897. **Não comparar diretamente** |
 | Nissa et al. 2024 (Computation) | Não usa o Cleveland (Kaggle, 8763 linhas) | Não comparável |
 | Ahmadian et al. 2025 (Algorithms) | Hold-out de 60 linhas: 93,3%; **CV 10-fold: 86,2%**; LR em CV 10-fold: 0,798–0,835 (Tab. 8, p. 14) | Usar o número de CV como referência; o *k* da seleção ANOVA foi escolhido olhando a própria CV |
 
@@ -554,7 +582,7 @@ Notebook `04d_tab_modelo_reduzido.ipynb`; artefatos `models/heart/{manifest_redu
 - [ ] Tabela 1: características dos datasets (n, prevalência, população, ausentes, formato, ID de paciente disponível?)
 - [x] Tabela 1 clínica do Cleveland por classe → `reports/tables/01_tabela1_caracteristicas.csv` (etapa 1.1)
 - [x] Figuras da EDA (300 dpi) → `reports/figures/01_*.png`; candidatas ao artigo: `01_categoricas_prevalencia` e `01_associacao_univariada`
-- [ ] **Figura central candidata:** "protocolo da literatura × protocolo correto" (tabular e imagens), Δ com IC (etapas 2.6 e 5.7)
+- [x] **Figura central (parte tabular pronta):** "protocolo da literatura × protocolo correto" → `reports/figures/04b_vazamento_protocolos.png` (etapa 2.6); a parte de imagens vem da etapa 5.7
 - [x] Sentinela de rótulos embaralhados (`02_rotulos_embaralhados.png`) e controle positivo (`02_controle_positivo_selecao.png`): suplementar ou Métodos
 - [ ] Figura/tabela: prevalência por incidência AP/PA no RSNA (confundidor)
 - [ ] Tabela comparativa com a literatura, com coluna "protocolo de validação"
@@ -583,3 +611,4 @@ Notebook `04d_tab_modelo_reduzido.ipynb`; artefatos `models/heart/{manifest_redu
 | 2.5 | 2026-11-28 | Modelo final reprodutível (≤ 1e-12) + model card; sem `ca`/`thal` o risco é subestimado (CITL +1,18); outros centros como teste de estresse; propõe a 2.5b (§2.13; T19) |
 | 2.5c | 2026-11-28 | Viés-variância confirmado; ótimo depende da métrica (RF: AUC × Brier); holdout único de 61 pacientes varia de 0,81 a 0,99; LR com 0,8% de variância; EPV 6,3 justifica L2 (§2.14) |
 | 2.5b | 2026-11-28 | Modelo reduzido sem `ca`/`thal` (`slope` mantido): AUC 0,877, calibrado, 6% dos doentes em baixo risco contra 20% da imputação; `ca` + `thal` valem +0,035 de AUC; regra da interface (§2.15; contribuição 10) |
+| 2.6 | 2026-11-28 | Replicação do vazamento: duplicatas +17–19 p.p. (RF/XGBoost), split único de 0,67 a 0,95, SMOTE +1,5–2,5, seleção +1,0–1,7, não aninhada +0,003–0,010 de AUC; todos favorecem os modelos flexíveis; `heart.csv` do Kaggle = Cleveland duplicado com alvo invertido (§2.16) |

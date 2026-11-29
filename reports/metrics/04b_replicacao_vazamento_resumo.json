@@ -1,0 +1,482 @@
+{
+  "etapa": "2.6",
+  "notebook": "04b_tab_replicacao_vazamento.ipynb",
+  "module_signature": "8d51467c0a3fc181",
+  "e_split_unico": {
+    "LR": {
+      "acurácia mín.": 0.6721,
+      "acurácia p5": 0.7705,
+      "acurácia mediana": 0.8525,
+      "acurácia p95": 0.9016,
+      "acurácia máx.": 0.9344,
+      "% splits com acurácia ≥ 0,90": 12.0,
+      "AUC mín.": 0.7911,
+      "AUC máx.": 0.9827
+    },
+    "RF": {
+      "acurácia mín.": 0.6885,
+      "acurácia p5": 0.7541,
+      "acurácia mediana": 0.8197,
+      "acurácia p95": 0.8852,
+      "acurácia máx.": 0.9508,
+      "% splits com acurácia ≥ 0,90": 4.5,
+      "AUC mín.": 0.7982,
+      "AUC máx.": 0.9794
+    },
+    "XGBoost": {
+      "acurácia mín.": 0.6721,
+      "acurácia p5": 0.7369,
+      "acurácia mediana": 0.8033,
+      "acurácia p95": 0.8697,
+      "acurácia máx.": 0.918,
+      "% splits com acurácia ≥ 0,90": 1.0,
+      "AUC mín.": 0.7706,
+      "AUC máx.": 0.9654
+    }
+  },
+  "d_duplicatas": {
+    "tabela": [
+      {
+        "modelo": "LR",
+        "métrica": "auc",
+        "com vazamento": 0.9294,
+        "correto": 0.9211,
+        "Δ (vazamento − correto)": 0.0084,
+        "Δ p2,5": -0.0393,
+        "Δ p97,5": 0.0701,
+        "% sementes com Δ > 0": 56.6667
+      },
+      {
+        "modelo": "LR",
+        "métrica": "accuracy",
+        "com vazamento": 0.8585,
+        "correto": 0.8607,
+        "Δ (vazamento − correto)": -0.0021,
+        "Δ p2,5": -0.0871,
+        "Δ p97,5": 0.0976,
+        "% sementes com Δ > 0": 46.6667
+      },
+      {
+        "modelo": "LR",
+        "métrica": "mcc",
+        "com vazamento": 0.7192,
+        "correto": 0.7218,
+        "Δ (vazamento − correto)": -0.0026,
+        "Δ p2,5": -0.1739,
+        "Δ p97,5": 0.1966,
+        "% sementes com Δ > 0": 46.6667
+      },
+      {
+        "modelo": "RF",
+        "métrica": "auc",
+        "com vazamento": 0.9998,
+        "correto": 0.9068,
+        "Δ (vazamento − correto)": 0.093,
+        "Δ p2,5": 0.038,
+        "Δ p97,5": 0.1353,
+        "% sementes com Δ > 0": 100.0
+      },
+      {
+        "modelo": "RF",
+        "métrica": "accuracy",
+        "com vazamento": 0.9966,
+        "correto": 0.8268,
+        "Δ (vazamento − correto)": 0.1698,
+        "Δ p2,5": 0.0996,
+        "Δ p97,5": 0.2623,
+        "% sementes com Δ > 0": 100.0
+      },
+      {
+        "modelo": "RF",
+        "métrica": "mcc",
+        "com vazamento": 0.9933,
+        "correto": 0.6547,
+        "Δ (vazamento − correto)": 0.3386,
+        "Δ p2,5": 0.2012,
+        "Δ p97,5": 0.521,
+        "% sementes com Δ > 0": 100.0
+      },
+      {
+        "modelo": "XGBoost",
+        "métrica": "auc",
+        "com vazamento": 0.9993,
+        "correto": 0.8781,
+        "Δ (vazamento − correto)": 0.1212,
+        "Δ p2,5": 0.0617,
+        "Δ p97,5": 0.1817,
+        "% sementes com Δ > 0": 100.0
+      },
+      {
+        "modelo": "XGBoost",
+        "métrica": "accuracy",
+        "com vazamento": 0.9956,
+        "correto": 0.8016,
+        "Δ (vazamento − correto)": 0.194,
+        "Δ p2,5": 0.1148,
+        "Δ p97,5": 0.2877,
+        "% sementes com Δ > 0": 100.0
+      },
+      {
+        "modelo": "XGBoost",
+        "métrica": "mcc",
+        "com vazamento": 0.9914,
+        "correto": 0.6033,
+        "Δ (vazamento − correto)": 0.3881,
+        "Δ p2,5": 0.2307,
+        "Δ p97,5": 0.5785,
+        "% sementes com Δ > 0": 100.0
+      }
+    ],
+    "copias_no_treino": {
+      "com duplicatas (1025)": 0.9748,
+      "deduplicado (302)": 0.0
+    }
+  },
+  "b_smote": [
+    {
+      "modelo": "LR",
+      "métrica": "auc",
+      "com vazamento": 0.9297,
+      "correto": 0.913,
+      "Δ (vazamento − correto)": 0.0167,
+      "Δ p2,5": -0.0217,
+      "Δ p97,5": 0.0596,
+      "% sementes com Δ > 0": 83.3333
+    },
+    {
+      "modelo": "LR",
+      "métrica": "accuracy",
+      "com vazamento": 0.8616,
+      "correto": 0.847,
+      "Δ (vazamento − correto)": 0.0146,
+      "Δ p2,5": -0.0477,
+      "Δ p97,5": 0.0869,
+      "% sementes com Δ > 0": 60.0
+    },
+    {
+      "modelo": "LR",
+      "métrica": "mcc",
+      "com vazamento": 0.7278,
+      "correto": 0.6965,
+      "Δ (vazamento − correto)": 0.0312,
+      "Δ p2,5": -0.0901,
+      "Δ p97,5": 0.1736,
+      "% sementes com Δ > 0": 60.0
+    },
+    {
+      "modelo": "RF",
+      "métrica": "auc",
+      "com vazamento": 0.9167,
+      "correto": 0.8918,
+      "Δ (vazamento − correto)": 0.0249,
+      "Δ p2,5": -0.0249,
+      "Δ p97,5": 0.0899,
+      "% sementes com Δ > 0": 70.0
+    },
+    {
+      "modelo": "RF",
+      "métrica": "accuracy",
+      "com vazamento": 0.8369,
+      "correto": 0.8131,
+      "Δ (vazamento − correto)": 0.0238,
+      "Δ p2,5": -0.0547,
+      "Δ p97,5": 0.0947,
+      "% sementes com Δ > 0": 83.3333
+    },
+    {
+      "modelo": "RF",
+      "métrica": "mcc",
+      "com vazamento": 0.6767,
+      "correto": 0.626,
+      "Δ (vazamento − correto)": 0.0507,
+      "Δ p2,5": -0.1074,
+      "Δ p97,5": 0.1866,
+      "% sementes com Δ > 0": 86.6667
+    },
+    {
+      "modelo": "XGBoost",
+      "métrica": "auc",
+      "com vazamento": 0.8941,
+      "correto": 0.8689,
+      "Δ (vazamento − correto)": 0.0252,
+      "Δ p2,5": -0.0391,
+      "Δ p97,5": 0.1077,
+      "% sementes com Δ > 0": 80.0
+    },
+    {
+      "modelo": "XGBoost",
+      "métrica": "accuracy",
+      "com vazamento": 0.8136,
+      "correto": 0.7885,
+      "Δ (vazamento − correto)": 0.0251,
+      "Δ p2,5": -0.0331,
+      "Δ p97,5": 0.0996,
+      "% sementes com Δ > 0": 80.0
+    },
+    {
+      "modelo": "XGBoost",
+      "métrica": "mcc",
+      "com vazamento": 0.6311,
+      "correto": 0.5765,
+      "Δ (vazamento − correto)": 0.0546,
+      "Δ p2,5": -0.0611,
+      "Δ p97,5": 0.2072,
+      "% sementes com Δ > 0": 80.0
+    }
+  ],
+  "c_selecao": [
+    {
+      "modelo": "LR",
+      "métrica": "auc",
+      "com vazamento": 0.9082,
+      "correto": 0.9073,
+      "Δ (vazamento − correto)": 0.0009,
+      "Δ p2,5": -0.0058,
+      "Δ p97,5": 0.0073,
+      "% sementes com Δ > 0": 50.0
+    },
+    {
+      "modelo": "LR",
+      "métrica": "accuracy",
+      "com vazamento": 0.8512,
+      "correto": 0.8407,
+      "Δ (vazamento − correto)": 0.0105,
+      "Δ p2,5": -0.0033,
+      "Δ p97,5": 0.0264,
+      "% sementes com Δ > 0": 93.3333
+    },
+    {
+      "modelo": "LR",
+      "métrica": "mcc",
+      "com vazamento": 0.7004,
+      "correto": 0.6791,
+      "Δ (vazamento − correto)": 0.0213,
+      "Δ p2,5": -0.0062,
+      "Δ p97,5": 0.0527,
+      "% sementes com Δ > 0": 93.3333
+    },
+    {
+      "modelo": "RF",
+      "métrica": "auc",
+      "com vazamento": 0.9008,
+      "correto": 0.8949,
+      "Δ (vazamento − correto)": 0.0059,
+      "Δ p2,5": -0.0032,
+      "Δ p97,5": 0.0127,
+      "% sementes com Δ > 0": 90.0
+    },
+    {
+      "modelo": "RF",
+      "métrica": "accuracy",
+      "com vazamento": 0.831,
+      "correto": 0.8172,
+      "Δ (vazamento − correto)": 0.0139,
+      "Δ p2,5": -0.0066,
+      "Δ p97,5": 0.0315,
+      "% sementes com Δ > 0": 86.6667
+    },
+    {
+      "modelo": "RF",
+      "métrica": "mcc",
+      "com vazamento": 0.6593,
+      "correto": 0.6312,
+      "Δ (vazamento − correto)": 0.0281,
+      "Δ p2,5": -0.0129,
+      "Δ p97,5": 0.064,
+      "% sementes com Δ > 0": 90.0
+    },
+    {
+      "modelo": "XGBoost",
+      "métrica": "auc",
+      "com vazamento": 0.8735,
+      "correto": 0.8657,
+      "Δ (vazamento − correto)": 0.0078,
+      "Δ p2,5": -0.0055,
+      "Δ p97,5": 0.0281,
+      "% sementes com Δ > 0": 90.0
+    },
+    {
+      "modelo": "XGBoost",
+      "métrica": "accuracy",
+      "com vazamento": 0.8019,
+      "correto": 0.7845,
+      "Δ (vazamento − correto)": 0.0174,
+      "Δ p2,5": -0.0033,
+      "Δ p97,5": 0.0471,
+      "% sementes com Δ > 0": 90.0
+    },
+    {
+      "modelo": "XGBoost",
+      "métrica": "mcc",
+      "com vazamento": 0.6004,
+      "correto": 0.5653,
+      "Δ (vazamento − correto)": 0.0351,
+      "Δ p2,5": -0.007,
+      "Δ p97,5": 0.0952,
+      "% sementes com Δ > 0": 93.3333
+    }
+  ],
+  "a_nao_aninhada": {
+    "LR": {
+      "tentativas": 50,
+      "relatado (não aninhada), média": 0.91542,
+      "p2,5": 0.90904,
+      "p97,5": 0.92113,
+      "CV aninhada (2.2)": 0.91277,
+      "Δ (relatado − aninhada)": 0.00265,
+      "% sementes acima da aninhada": 76.66667
+    },
+    "RF": {
+      "tentativas": 20,
+      "relatado (não aninhada), média": 0.91604,
+      "p2,5": 0.90944,
+      "p97,5": 0.92252,
+      "CV aninhada (2.2)": 0.91018,
+      "Δ (relatado − aninhada)": 0.00586,
+      "% sementes acima da aninhada": 93.33333
+    },
+    "XGBoost": {
+      "tentativas": 50,
+      "relatado (não aninhada), média": 0.91555,
+      "p2,5": 0.90795,
+      "p97,5": 0.92179,
+      "CV aninhada (2.2)": 0.90565,
+      "Δ (relatado − aninhada)": 0.0099,
+      "% sementes acima da aninhada": 96.66667
+    }
+  },
+  "sintese": [
+    {
+      "experimento": "(d) duplicatas",
+      "modelo": "LR",
+      "acurácia com vazamento": 0.8585,
+      "acurácia correta": 0.8607,
+      "Δ (pontos percentuais)": -0.2119
+    },
+    {
+      "experimento": "(d) duplicatas",
+      "modelo": "RF",
+      "acurácia com vazamento": 0.9966,
+      "acurácia correta": 0.8268,
+      "Δ (pontos percentuais)": 16.9809
+    },
+    {
+      "experimento": "(d) duplicatas",
+      "modelo": "XGBoost",
+      "acurácia com vazamento": 0.9956,
+      "acurácia correta": 0.8016,
+      "Δ (pontos percentuais)": 19.397
+    },
+    {
+      "experimento": "(b) SMOTE antes do split",
+      "modelo": "LR",
+      "acurácia com vazamento": 0.8616,
+      "acurácia correta": 0.847,
+      "Δ (pontos percentuais)": 1.4622
+    },
+    {
+      "experimento": "(b) SMOTE antes do split",
+      "modelo": "RF",
+      "acurácia com vazamento": 0.8369,
+      "acurácia correta": 0.8131,
+      "Δ (pontos percentuais)": 2.3754
+    },
+    {
+      "experimento": "(b) SMOTE antes do split",
+      "modelo": "XGBoost",
+      "acurácia com vazamento": 0.8136,
+      "acurácia correta": 0.7885,
+      "Δ (pontos percentuais)": 2.5112
+    },
+    {
+      "experimento": "(c) seleção fora da CV",
+      "modelo": "LR",
+      "acurácia com vazamento": 0.8512,
+      "acurácia correta": 0.8407,
+      "Δ (pontos percentuais)": 1.0451
+    },
+    {
+      "experimento": "(c) seleção fora da CV",
+      "modelo": "RF",
+      "acurácia com vazamento": 0.831,
+      "acurácia correta": 0.8172,
+      "Δ (pontos percentuais)": 1.3861
+    },
+    {
+      "experimento": "(c) seleção fora da CV",
+      "modelo": "XGBoost",
+      "acurácia com vazamento": 0.8019,
+      "acurácia correta": 0.7845,
+      "Δ (pontos percentuais)": 1.7382
+    },
+    {
+      "experimento": "(e) split único (melhor dos 200 − mediana)",
+      "modelo": "LR",
+      "acurácia com vazamento": 0.9344,
+      "acurácia correta": 0.8525,
+      "Δ (pontos percentuais)": 8.1967
+    },
+    {
+      "experimento": "(e) split único (melhor dos 200 − mediana)",
+      "modelo": "RF",
+      "acurácia com vazamento": 0.9508,
+      "acurácia correta": 0.8197,
+      "Δ (pontos percentuais)": 13.1148
+    },
+    {
+      "experimento": "(e) split único (melhor dos 200 − mediana)",
+      "modelo": "XGBoost",
+      "acurácia com vazamento": 0.918,
+      "acurácia correta": 0.8033,
+      "Δ (pontos percentuais)": 11.4754
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D2.33",
+      "decisao": "Replicação controlada: mesmos modelos (LR, RF, XGBoost padrão), mesmos dados e sementes, só o passo com vazamento muda; 30 sementes (200 no split único); Δ pareado com intervalo de 95% entre sementes",
+      "fonte": "plano 2.6; NOTAS §1.1b"
+    },
+    {
+      "id": "D2.34",
+      "decisao": "heart.csv do Kaggle = Cleveland (302 pacientes únicos) duplicado ~3,4×, com codificações embaralhadas e alvo invertido; usado só para replicar a literatura, nunca para treinar",
+      "fonte": "verificação linha a linha (§2; tests/test_leakage_replication.py)"
+    },
+    {
+      "id": "D2.35",
+      "decisao": "Alsabhan 2025: a contagem do teste (204) sugere o heart.csv do Kaggle (~1.020 linhas) e não a junção real dos 4 centros (teste de 184), mas a RF com 0,878 é incompatível com duplicatas não removidas; origem dos dados registrada como incerta e o trabalho mantido fora das comparações diretas",
+      "fonte": "Alsabhan p.3 e Tab. 2; §2"
+    },
+    {
+      "id": "D2.36",
+      "decisao": "(a) com 20 tentativas na RF (custo); o vazamento medido para a RF é conservador",
+      "fonte": "convergência da etapa 2.2"
+    }
+  ],
+  "checks": [
+    {
+      "name": "experimentos completos (30 sementes; 200 no split único)",
+      "ok": true
+    },
+    {
+      "name": "(e) amplitude da acurácia entre splits > 0,10 em todos os modelos",
+      "ok": true
+    },
+    {
+      "name": "(d) RF e XGBoost inflados pelas duplicatas (Δ acurácia > 0,10)",
+      "ok": true
+    },
+    {
+      "name": "(a) a CV não aninhada nunca fica abaixo da aninhada na média",
+      "ok": true
+    },
+    {
+      "name": "figura central salva",
+      "ok": true
+    },
+    {
+      "name": "Kaggle = Cleveland duplicado (302 únicas; 1025 linhas)",
+      "ok": true
+    }
+  ]
+}

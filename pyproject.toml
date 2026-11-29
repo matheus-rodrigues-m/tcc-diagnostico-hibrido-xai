@@ -41,6 +41,7 @@ dependencies = [
     # --- aplicação ---
     "streamlit",
     "pydantic",
+    "imbalanced-learn>=0.14.2",
 ]
 
 [dependency-groups]

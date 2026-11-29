@@ -76,5 +76,20 @@
       "Lung Opacity": 6012
     },
     "ingested_at": "2026-11-27T01:23:24+00:00"
+  },
+  "kaggle_heart_csv": {
+    "source": "Kaggle: johnsmith88/heart-disease-dataset (usado por Upadhyayula & Pothugunta 2025)",
+    "url": "https://www.kaggle.com/datasets/johnsmith88/heart-disease-dataset",
+    "local_dir": "data/raw/heart_kaggle",
+    "files": {
+      "heart.csv": {
+        "sha256": "ddb2996b2f4db2e00aad13f4518200179ff69f79093838e3c21ffa672ebec0f1",
+        "bytes": 38114
+      }
+    },
+    "rows": 1025,
+    "unique_rows": 302,
+    "uso": "somente replicação de protocolo com vazamento (etapa 2.6(d)); nunca treino",
+    "ingested_at": "2026-11-29T01:34:48+00:00"
   }
 }

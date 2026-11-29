@@ -1,0 +1,6 @@
+{
+  "module_signature": "8d51467c0a3fc181",
+  "seeds": 30,
+  "n_trials": 50,
+  "spec": "xgb"
+}
