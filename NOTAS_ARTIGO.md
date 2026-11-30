@@ -33,12 +33,13 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
    - estabilidade e fidelidade do LIME;
    - sanity check do Grad-CAM **[confirmado, etapa 5.5: aprovado nas 3 arquiteturas]**;
    - **[etapa 5.5] explicação plausível ≠ decisão correta:** uma intervenção fora dos pulmões vira a decisão e o Grad-CAM passa a mostrar evidência dentro dos pulmões (§2.29, T31);
-   - localização do Grad-CAM medida contra as caixas do RSNA (5.6).
-4. **Validação externa / mudança de domínio**: Kermany (pediátrico) → RSNA (adulto).
+   - localização do Grad-CAM medida contra as caixas do RSNA **[confirmada, etapa 5.6: sem ajuste, *pointing game* 0,29, abaixo do mapa médio das caixas (0,58); após o ajuste fino, 0,76]**.
+4. **Validação externa / mudança de domínio**: Kermany (pediátrico) → RSNA (adulto). **[Confirmada, etapa 5.6]** Zero-shot: 0,922 geral, mas 0,86 dentro de cada incidência; a rede é em boa parte um detector de incidência (AP × PA nas normais: 0,96). A validação externa revelou a ordem real das arquiteturas (T27) e o ganho das remediações. Ajuste fino equilibrado: 0,980, sem ganho do pré-treino pediátrico; Grad-CAM localiza só depois do ajuste (*pointing game* 0,29 → 0,76; mapa médio das caixas: 0,58) (§2.30).
 5. **Ferramenta integrada** com explicações, incerteza e avisos de uso (alinhada a Abgrall 2024, Tab. 1).
-6. **[Confirmada para o tabular, etapa 2.6] Replicação do vazamento (experimento controlado):** os mesmos modelos são avaliados sob os protocolos com vazamento encontrados na literatura e sob o protocolo correto. A diferença **mede** quantos pontos percentuais dos resultados publicados vêm de vazamento. Etapas 2.6 (tabular) e 5.7 (imagens).
+6. **[Confirmada: tabular na etapa 2.6; imagens nas etapas 5.7–5.7b] Replicação do vazamento (experimento controlado):** os mesmos modelos são avaliados sob os protocolos com vazamento encontrados na literatura e sob o protocolo correto. A diferença **mede** quantos pontos percentuais dos resultados publicados vêm de vazamento. Etapas 2.6 (tabular) e 5.7 (imagens).
    - Tabular: CV não aninhada; SMOTE antes do split; seleção de variáveis no conjunto inteiro; `heart.csv` do Kaggle com duplicatas; variabilidade de split único.
    - Imagens: split por imagem; seleção pelo teste; augmentation antes do split. As variantes com vazamento são avaliadas também no teste limpo e no RSNA.
+   - **[Imagens, 5.7–5.7b; §2.31]** As práticas reproduzem os números publicados (0,888 → 0,975–0,976 de acurácia; 0,936 com época e limiar pelo teste × 0,928 de Kermany 2018). Mas, ao contrário do tabular, **o vazamento de paciente vale só ≈ +0,4 p.p.**: um controle pré-registrado sem vazamento mantém 96% do ganho. A inflação vem da **redivisão**, que tira do teste a coorte do teste oficial (o protocolo correto já tem 0,981 na coorte de desenvolvimento). No RSNA, a seleção pelo teste piora (−0,008), e treinar com as duas coortes melhora (+0,019, com ou sem vazamento). Figuras `13b_vazamento.png` e `13b_controle.png`.
    - **Mensagem:** números menores que os da literatura são esperados e são, em parte, o próprio resultado. Candidato a figura central: barras "protocolo da literatura × protocolo correto" com IC.
 7. **[Confirmada, etapas 2.2–2.3] A complexidade não se paga no Cleveland.**
    - Nenhum dos 5 modelos de ML (RF, SVM, XGBoost, LightGBM, CatBoost) supera a regressão logística.
@@ -71,7 +72,7 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
     - **Duas remediações pré-registradas, com resultado negativo honesto (§2.27–2.28):**
       - cortam a dependência geométrica pela metade, sem eliminá-la;
       - eliminam o atalho das bordas;
-      - melhoram a transferência para o RSNA (0,75 → 0,78–0,80);
+      - melhoram a transferência para o RSNA (`ft_val`, descritivo: 0,75 → 0,78–0,80; **teste do RSNA, 5.6: 0,922 → 0,931–0,939**, p Holm < 0,001);
       - não passam no critério de invariância fixado antes, e o modelo original foi mantido.
     - **A validação interna não distingue nenhuma dessas versões** (AUC 0,998–0,999 em todas). Só as intervenções e o domínio externo distinguem.
     - **Mensagem:** atalhos de aquisição vêm encadeados, e a validação interna é cega a eles. Redimensionar sem preservar a proporção é a prática comum (Buriboev 2025, p. 5), então o achado vale para outros trabalhos com o Kermany.
@@ -1218,6 +1219,184 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 
 **Texto para Resultados (rascunho):** "O Grad-CAM passou no teste de sanidade nas três arquiteturas (correlação mediana de Spearman com a rede randomizada ≤ 0,003). Nos verdadeiros e falsos positivos, a evidência concentrou-se nos campos pulmonares médios e inferiores, com mapas médios semelhantes (ρ = 0,84). A inserção de faixas uniformes nas bordas superior e inferior de radiografias normais, sem alterar a anatomia, reduziu a especificidade de 0,99 para 0,25 e deslocou a evidência do mapa para dentro dos pulmões (fração central de 0,20 para 0,69), produzindo explicações anatomicamente plausíveis para decisões induzidas pelo enquadramento."
 
+### 2.30 Validação externa no RSNA: zero-shot, ajuste fino e Grad-CAM × caixas (Etapa 5.6)
+- **Artefatos:**
+  - notebook `13_img_validacao_externa_rsna.ipynb` (7 verificações);
+  - código `src/tcc_diag/vision/external.py`; script `scripts/run_xray_external.py`; testes em `tests/test_vision_external.py` (6);
+  - pré-registro `13_criterios_rsna.json` (2026-11-30T00:30:18, antes dos treinos); pontos de operação `13_pontos_operacao.json` (01:59:53); teste lido uma vez (01:59:53–02:05:57; `13_teste_manifesto.json`);
+  - tabelas: `13_ajuste_fino_execucoes.csv`, `13_rsna_resultados.csv`, `13_rsna_comparacoes.csv`, `13_pontos_operacao_teste.csv`, `13_incidencia.csv`, `13_idade.csv`, `13_gradcam_caixas.csv`, `13_gradcam_caixas_ic.csv`, `13_auditoria_marcadores.csv`, `13_literatura.csv`, `13_rsna_teste_predicoes.csv`;
+  - figuras: `13_ajuste_fino_curvas.png`, `13_rsna_auc.png`, `13_incidencia.png`, `13_gradcam_caixas.png`;
+  - resumo: `13_rsna_resumo.json`.
+- **Método:**
+  - teste do RSNA: fold de teste da 4.2 (8.007 imagens; tarefa principal opacidade × normal: 4.459 imagens, 1.803 × 2.656; AP 74% e PA 16% de opacidades);
+  - **zero-shot:** 9 redes da 5.3 e 12 remediadas (5.4b/5.4c), com o ponto de operação do Kermany;
+  - **ajuste fino:** protocolo da 5.3 no `ft_train` equilibrado por incidência (3.582), escolha no `ft_val` equilibrado (598). São 3 arquiteturas × 3 sementes a partir do checkpoint do Kermany e EfficientNet-B0 × 3 a partir só do ImageNet (controle do pré-treino pediátrico);
+  - AUC sobre a margem, geral e **dentro de AP e de PA**; IC por bootstrap de **imagens** (2.000, as mesmas reamostras para todos os modelos; sem ID de paciente, T11); DeLong com Holm;
+  - **Grad-CAM × caixas:** *pointing game*, energia na caixa e IoU do mapa ≥ 0,5 × máximo (Ennab 2025, p. 8), contra o mapa uniforme e o mapa médio das caixas do `ft_train`. Caixas de Shih et al. 2019: 18 radiologistas, só 4.527 de 30.000 com leitura tripla (p. 2–4).
+- **Resultados (teste do RSNA; conjuntos de 3 sementes):**
+
+| modelo | AUC geral (IC 95%) | AUC em AP | AUC em PA | alvo oficial |
+|---|---|---|---|---|
+| **EfficientNet-B0, referência, zero-shot** | **0,922 (0,914–0,930)** | **0,858** | **0,854** | 0,801 |
+| DenseNet-121, zero-shot | 0,939 | 0,918 | 0,880 | 0,812 |
+| ResNet-50, zero-shot | 0,941 | 0,927 | 0,882 | 0,823 |
+| 5.4b aleatório / reamostra, zero-shot | 0,936 / 0,936 | 0,893 / 0,886 | 0,883 / 0,883 | 0,808 / 0,804 |
+| 5.4c aleatório + faixas / reamostra + faixas, zero-shot | 0,939 / 0,931 | 0,903 / 0,874 | 0,891 / 0,880 | 0,815 / 0,803 |
+| **EfficientNet-B0, ajuste fino (de Kermany)** | **0,980 (0,976–0,983)** | **0,984** | **0,965** | 0,842 |
+| DenseNet-121 / ResNet-50, ajuste fino | 0,981 / 0,979 | 0,985 / 0,984 | 0,968 / 0,966 | 0,838 / 0,845 |
+| EfficientNet-B0, ajuste fino (só ImageNet) | 0,979 | 0,983 | 0,967 | 0,843 |
+
+- **Achados:**
+  1. **Queda de domínio:** 0,974 (Kermany) → 0,922 no RSNA, e **0,86 dentro de cada incidência**. A diferença de ~0,06 entre a AUC geral e a AUC dentro das incidências vem do confundidor (T12).
+  2. **Detector de incidência (T25 confirmada no teste):**
+     - entre as normais, a margem separa AP de PA com AUC de 0,96;
+     - margem mediana de uma normal AP: +7,4 (lado "pneumonia");
+     - no limiar do Kermany: especificidade de **0,148** em AP e sensibilidade de **0,591** em PA;
+     - recalibrar só o limiar (Youden no `ft_val`) troca sensibilidade por especificidade (0,678 / 0,942), mas não resolve a ordenação;
+     - ECE de 0,136.
+  3. **T27 confirmada num teste independente:** sem ajuste, a referência é a **pior** das três arquiteturas (−0,017 e −0,020; p Holm < 0,001), e as outras duas empatam (p = 0,09). A validação interna (0,999 nas três) não anteviu a ordem (D5.46).
+  4. **Remediações (D5.37/D5.47):**
+     - as 4 superam a referência (+0,009 a +0,018; p Holm < 0,001), também dentro de AP e de PA;
+     - é **evidência independente** de que remover o atalho geométrico melhora a generalização, apesar de C1 reprovado;
+     - a melhor (5.4c aleatório + faixas, 0,939) alcança DenseNet-121 e ResNet-50.
+  5. **Ajuste fino:**
+     - AUC de 0,980, equilibrado por incidência (AP × PA nas normais: 0,44), calibrado (ECE 0,030), sensibilidade/especificidade de 0,907 / 0,945;
+     - as três arquiteturas empatam;
+     - **o pré-treino pediátrico não ajuda:** Kermany × ImageNet, Δ de 0,0008 (IC −0,0008 a 0,0024; p = 0,33). Na época 1, só com a cabeça, 0,886 × 0,896 no `ft_val`.
+     - Limite superior otimista (T11).
+  6. **Localização (D5.49):**
+
+| mapa | *pointing game* | energia na caixa | IoU |
+|---|---|---|---|
+| zero-shot (Kermany) | 0,29 | 0,19 | 0,17 |
+| ajuste fino (de Kermany) | **0,76** | 0,34 | 0,33 |
+| ajuste fino (só ImageNet) | 0,74 | 0,36 | 0,33 |
+| referência: média das caixas (não olha a imagem) | 0,58 | 0,29 | 0,29 |
+| referência: uniforme | 0,12 | 0,12 | 0,12 |
+
+     - Sem ajuste, o mapa localiza **pior que o mapa médio das caixas**. É a confirmação quantitativa de T31 com anotação independente.
+     - Em PA, a localização é pior que em AP (0,65 × 0,79).
+  7. **Marcadores (D4.4):**
+     - sem ajuste, a massa na faixa superior das normais AP (onde fica "AP PORTABLE") é pequena (0,06 × 0,14 nas PA);
+     - o efeito da incidência aparece como evidência pulmonar, e não como leitura do texto.
+  8. **Idade (descritivo):** nos menores de 18 do RSNA (n = 229), a AUC sem ajuste é **menor**: 0,868 (0,814–0,914), contra 0,924 e 0,938 nos adultos. Não são crianças de 1 a 5 anos; não autoriza uso pediátrico fora do perfil do Kermany.
+- **Decisões D5.44–D5.50:**
+  - referência e ferramenta mantidas (pré-registro);
+  - módulo de raio-X com **uso pretendido pediátrico**, com avisos para adultos e AP na interface;
+  - modelo ajustado no RSNA **não** vai para a ferramenta (T11; outra população). Trabalho futuro: um módulo adulto com dados que tenham ID de paciente;
+  - recomendação para versões futuras: treinar com o augmentation da 5.4c;
+  - auditoria de Kundu 2021.
+- **Para a Discussão:**
+  - **a validação externa é o único instrumento que expôs três coisas que a validação interna escondia:** a ordem real das arquiteturas, o ganho das remediações e a rede como detector de incidência;
+  - a AUC geral no RSNA superestima a capacidade (0,922 × 0,86 dentro das incidências): relatar sempre estratificado;
+  - o pré-treino pediátrico não transfere valor para adultos;
+  - com dados do domínio e um desenho equilibrado por incidência, a AUC chega a 0,98 e a localização passa a fazer sentido.
+- **Ressalvas:**
+  - IC por imagem (sem ID de paciente);
+  - ajuste fino otimista (T11);
+  - caixas de leitura única na maior parte;
+  - "não normais" fora da tarefa principal;
+  - remediações e arquiteturas comparadas no mesmo teste (Holm por família).
+
+**Texto para Métodos (rascunho):** "A validação externa usou o conjunto do RSNA Pneumonia Detection Challenge (Shih et al., 2019), em uma partição de teste (30% por classe e incidência) não utilizada em nenhuma decisão anterior. Os modelos treinados no conjunto pediátrico foram aplicados sem ajuste (*zero-shot*) e, em seguida, ajustados por um protocolo idêntico ao original em um subconjunto equilibrado por incidência (AP/PA), para remover o confundimento entre incidência e diagnóstico. Os pontos de operação dos modelos ajustados foram definidos na validação e registrados antes da leitura do teste. A discriminação foi relatada no total e dentro de cada incidência, e a localização do Grad-CAM foi comparada com as caixas delimitadas por radiologistas e com mapas de referência."
+
+**Texto para Resultados (rascunho):** "Aplicado sem ajuste a adultos, o modelo de referência obteve AUC de 0,922 (IC 95% 0,914–0,930), mas apenas 0,858 e 0,854 dentro das incidências AP e PA; entre as radiografias normais, sua saída separou AP de PA com AUC de 0,96, e, com o limiar original, a especificidade em AP foi de 0,15. As redes treinadas com os aumentos de dados remediadores superaram a referência (+0,009 a +0,018; p < 0,001). Após ajuste fino em 3.582 imagens equilibradas por incidência, a AUC foi de 0,980 (0,976–0,983), sem diferença entre partir do modelo pediátrico ou só do ImageNet, e o Grad-CAM passou a apontar para dentro das caixas dos radiologistas em 76% das opacidades, contra 29% sem ajuste e 58% de um mapa que apenas codifica a localização média das opacidades."
+
+### 2.31 Replicação do vazamento nas imagens e controle das coortes (Etapas 5.7 e 5.7b)
+- **Artefatos:**
+  - notebook `13b_img_replicacao_vazamento.ipynb` (10 verificações);
+  - código `src/tcc_diag/vision/leakage.py`; script `scripts/run_xray_leakage.py` (`--controle` para a 5.7b); testes em `tests/test_vision_leakage.py` (5);
+  - pré-registros: `13b_criterios_vazamento.json` (2026-11-30T02:17:22, antes dos 9 treinos) e `13b_criterios_controle.json` (03:36:45, antes dos 3 treinos do controle);
+  - tabelas: `13b_interno.csv`, `13b_coortes.csv`, `13b_rsna.csv`, `13b_rsna_delong.csv`, `13b_literatura.csv`, `13b_controle_interno.csv`, `13b_controle_rsna.csv`; predições `13b_predicoes.csv`, `13b_rsna_predicoes.csv`, `13b_controle_predicoes.csv`, `13b_controle_rsna_predicoes.csv`;
+  - figuras: `13b_vazamento.png`, `13b_controle.png`; resumo: `13b_vazamento_resumo.json`.
+- **Método:** EfficientNet-B0, protocolo da 5.3, sementes 42–44 (12 treinos, ~1,5 h de GPU).
+  - **`por_imagem`:** divisão aleatória por imagem (`leaky_split` da 4.2; 56% do teste com paciente no treino; Salehi 2021, Sebastian 2025, Kundu 2021);
+  - **`selecao_teste`:** divisão correta; época e checkpoint escolhidos pela AUC do teste oficial (Kermany 2018, p. 13). O treino é determinístico: a perda de treino é idêntica à da 5.3 em todas as épocas (conferido);
+  - **`aug_antes`:** 2 cópias aumentadas fixas de cada normal antes da divisão (Salehi 2021); 50% do teste tem a mesma radiografia no treino e 86% o paciente;
+  - **controle `misturado_paciente` (5.7b):** todas as 5.856 imagens, divisão **agrupada** por paciente e duplicata (0% de sobreposição), com a mesma mistura de coortes da `por_imagem` (484 imagens do teste oficial no treino; 78 no teste);
+  - medidas: próprio teste (como a literatura), subconjunto **limpo** (sem paciente nem cópia no treino), **coorte de origem** (desenvolvimento × teste oficial) e teste do RSNA (as 4.459 imagens e as reamostras da 5.6; DeLong com Holm).
+- **Resultados (conjunto de 3 sementes, margem 0):**
+
+| protocolo | acurácia no próprio teste | AUC no próprio teste | AUC no RSNA (IC 95%) | AP / PA |
+|---|---|---|---|---|
+| **correto (5.3/5.4)** | **0,888** | 0,974 | **0,922 (0,914–0,930)** | 0,858 / 0,854 |
+| divisão por imagem | 0,976 | 0,998 | 0,938 (0,931–0,945) | 0,904 / 0,883 |
+| seleção pelo teste | 0,905 (0,936 com limiar no teste) | 0,979 | 0,914 (0,906–0,923) | 0,822 / 0,845 |
+| augmentation antes da divisão | 0,975 | 0,999 | 0,924 (0,916–0,932) | 0,846 / 0,870 |
+| **controle: misturado sem vazamento** | **0,972** | 0,997 | **0,940 (0,934–0,947)** | 0,898 / 0,892 |
+
+- **Achados:**
+  1. **H1 confirmada:** com a mesma rede, as práticas da literatura reproduzem os números publicados (0,975–0,976 × 0,961–0,988 de Sebastian, Kundu e Buriboev). Só escolher o limiar pelo teste leva o protocolo correto de 0,888 a 0,926; com a época também escolhida pelo teste, 0,936 (Kermany 2018 relatou 0,928).
+  2. **O vazamento de paciente explica pouco:** o subconjunto limpo do teste da `por_imagem` tem 0,971 de acurácia (AUC 0,996), quase igual ao com vazamento (0,980). O controle sem vazamento mantém **96%** do ganho (H3 confirmada): o vazamento de paciente vale ≈ +0,4 p.p.
+  3. **O que explica é a coorte:** na coorte de desenvolvimento, o protocolo correto já tem 0,981 de acurácia (validação da 5.3); na coorte do teste oficial, 0,888. A redivisão aleatória tira essa coorte do teste (só 10–12% do novo teste vem dela) e põe ~480 imagens dela no treino. **Os 96–99% medem o desempenho dentro da coorte de desenvolvimento.**
+  4. **A coorte do teste oficial é aprendível:** com parte dela no treino, as imagens dela que ficaram no teste do controle (outros pacientes) têm 0,949 de acurácia. A especificidade baixa da 5.4 vem da mudança de coorte (T29), não de imagens intrinsecamente difíceis.
+  5. **No RSNA (H2):**
+     - seleção pelo teste **piora** (−0,008; p Holm < 0,001; AP 0,822): otimismo da seleção que não transfere;
+     - augmentation antes empata (+0,002; p 0,19);
+     - divisão por imagem **melhora** (+0,016; p Holm < 0,001), contrariando H2. O controle mostra que o ganho é da **mistura das coortes**: +0,019 sobre o correto (p < 10⁻³⁰), e **+0,003 sobre a `por_imagem`** (p 0,005). H4 ("não difere da `por_imagem`") fica formalmente refutada, na direção de "sem vazamento generaliza igual ou melhor".
+  6. **Treinar com as duas coortes** transfere para adultos tanto quanto as remediações da 5.4c (0,940 × 0,939): diversidade de aquisição reduz a dependência dos atalhos de enquadramento.
+  7. **Viés-variância:** o vazamento muda o viés da **estimativa**, não a variância do modelo. O desvio-padrão da acurácia entre sementes é 0,003–0,010 nas variantes e 0,015 no protocolo correto: as diferenças entre sementes aparecem na coorte nova (T28).
+- **Decisões D5.51–D5.56:**
+  - resultado relatado continua o do protocolo correto (0,888; AUC 0,974);
+  - 5.7b criada para separar vazamento e mistura de coortes;
+  - referência e ferramenta não mudam;
+  - recomendação para versão futura: treinar com as duas coortes e com o augmentation da 5.4c, avaliando num conjunto externo novo (T32);
+  - mensagem da contribuição 6 (imagens) revista.
+- **Para a Discussão:**
+  - a diferença entre este trabalho e a literatura do Kermany é, em sua maior parte, uma diferença de **pergunta**: desempenho dentro da coorte de desenvolvimento (redivisão) × desempenho numa coorte nova (teste oficial);
+  - o vazamento de paciente, foco habitual das críticas, contribui pouco neste conjunto. O mecanismo é diferente do tabular, onde as duplicatas inflavam 17–19 p.p. (§2.16);
+  - "vazamento não generaliza" vale para a seleção pelo teste, não para toda redivisão: misturar coortes no treino ajuda a generalizar, mas destrói o teste independente.
+- **Ressalvas:**
+  - uma arquitetura (EfficientNet-B0);
+  - o teste do RSNA já foi consultado na 5.6; aqui ele só compara protocolos, sem escolher modelo (T32);
+  - o subconjunto do teste oficial no teste do controle é pequeno (n = 78);
+  - "coorte" é inferida pela origem dos arquivos (numeração de pacientes independente no teste; T7).
+
+**Texto para Métodos (rascunho):** "Para medir o efeito dos protocolos de avaliação usados na literatura, o mesmo modelo foi treinado sob três práticas com vazamento — divisão aleatória por imagem, escolha da época pelo conjunto de teste e aumento de dados antes da divisão — e avaliado no próprio teste de cada variante, no subconjunto sem paciente compartilhado com o treino, por coorte de origem e no conjunto externo do RSNA. Um controle adicional, pré-registrado, combinou as coortes como a divisão aleatória, mas agrupou a divisão por paciente, para separar o efeito do vazamento de paciente do efeito da mistura de coortes."
+
+**Texto para Resultados (rascunho):** "Sob as práticas da literatura, a acurácia no próprio teste subiu de 0,888 para 0,975–0,976, na faixa dos valores publicados. O controle sem vazamento de paciente manteve 96% desse aumento (0,972), e o protocolo correto atingiu 0,981 na coorte de desenvolvimento: a diferença em relação à literatura decorre principalmente de avaliar em uma coorte nova, e não da sobreposição de pacientes. No RSNA, a escolha da época pelo teste reduziu a AUC (−0,008; p < 0,001), enquanto o treino com as duas coortes a aumentou (+0,019; p < 0,001), com ou sem vazamento."
+
+### 2.32 Síntese da Fase 5 (visão) para o artigo (Etapa 5.8)
+Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de importância para o artigo.
+
+- **Protocolo:**
+  - divisão por paciente (grupos = paciente ∪ SHA-256 ∪ pHash idêntico); teste oficial do Kermany lido **uma vez** (5.4);
+  - escolhas só na validação: rede inteira em dois estágios, sem realce de contraste (5.2); EfficientNet-B0 pela regra de 1 EP (5.3);
+  - temperatura, limiares e análises congelados antes do teste; IC por bootstrap de pacientes;
+  - **todos** os experimentos posteriores (5.4b, 5.4c, 5.5, 5.6, 5.7, 5.7b) com critérios ou hipóteses gravados com data e hora antes dos treinos.
+  - Custo: 65 execuções de treino (63 novas) numa RTX 3050 de 4 GB.
+- **Números principais (EfficientNet-B0, conjunto de 3 sementes):**
+
+| avaliação | AUC | sens. | esp. | acurácia | observação |
+|---|---|---|---|---|---|
+| validação do Kermany (coorte de desenvolvimento) | 0,999 | 0,978 | 0,990 | 0,981 | no teto: não ordena arquiteturas nem remediações |
+| **teste oficial do Kermany (coorte nova)** | **0,974** | **0,992** | **0,714** | **0,888** | avaliação única pré-registrada |
+| RSNA, zero-shot (adultos) | 0,922 | — | — | — | 0,86 dentro de AP e de PA |
+| RSNA, ajuste fino equilibrado | 0,980 | 0,907 | 0,945 | — | limite superior (T11); fora da ferramenta |
+| redivisão do Kermany (prática da literatura) | 0,998 | 0,974 | 0,982 | 0,976 | 96% do ganho sem vazamento de paciente (5.7b) |
+
+- **Cinco mensagens:**
+  1. **Os números menores que os da literatura respondem a outra pergunta.** Redividir o Kermany mede o desempenho dentro da coorte de desenvolvimento (0,98 também no protocolo correto); o teste oficial mede uma coorte nova (0,888). O vazamento de paciente vale ≈ 0,4 p.p.; escolher época e limiar pelo teste, ≈ 5 p.p. (§2.31).
+  2. **A validação interna é cega aos problemas que importam.** AUC 0,998–0,999 em todas as arquiteturas e remediações. Só intervenções (5.4–5.4c) e validação externa (5.6) revelaram a ordem real das arquiteturas (T27), o valor das remediações e a dependência da incidência (T25).
+  3. **Os atalhos vêm encadeados e foram demonstrados por intervenção:** compressão JPEG (neutralizada pelo cache por área), proporção da imagem (T29: especificidade 0,99 → 0,55 sob recorte), bordas lisas (T30: 0,25 com faixas cinza) e incidência AP em adultos (T25: especificidade 0,148 em AP). As remediações cortaram a dependência geométrica pela metade, removeram a das bordas e melhoraram o RSNA (+0,009 a +0,018), sem passar no critério pré-registrado.
+  4. **Explicação plausível não é decisão correta.** O Grad-CAM passa no teste de sanidade, mas mostra evidência pulmonar também quando a decisão foi causada por faixas fora dos pulmões (T31) e, sem ajuste ao domínio, localiza opacidades pior que um mapa que só sabe onde elas costumam estar (0,29 × 0,58; 0,76 após o ajuste).
+  5. **Resultados negativos pré-registrados foram relatados como estão:** 5.4b e 5.4c reprovadas em C1; H2 refutada para a redivisão; H4 formalmente refutada. Nenhuma regra foi rediscutida depois do resultado.
+- **Metas do plano (teste oficial):**
+  - AUC 0,974 (meta ≥ 0,95) ✓; sensibilidade 0,992 (≥ 0,95) ✓;
+  - acurácia 0,888 (≥ 0,90) ✗ e especificidade 0,714 (mínimo 0,80) ✗, explicadas pelo atalho geométrico e pela mudança de coorte (T29, T33);
+  - Grad-CAM: teste de randomização aprovado ✓.
+- **Consequências para a ferramenta (Fase 7):**
+  - uso pretendido **pediátrico** (perfil do Kermany); aviso para adultos e para incidência AP (T25);
+  - conjunto das 3 sementes com o desacordo entre elas como aviso de incerteza (erro de 47% com desacordo × 9% com acordo);
+  - aviso de fora da distribuição para proporção e bordas lisas fora da faixa das normais do treino (T29/T30);
+  - Grad-CAM com legenda fixa ("onde a rede encontrou evidência; não confirma diagnóstico nem motivo") e mapa nulo explicado (T31);
+  - probabilidade calibrada pela temperatura da validação, válida para a população de validação.
+- **Trabalho futuro registrado:**
+  - treinar com as duas coortes do Kermany e o augmentation da 5.4c (RSNA 0,939–0,940 nas duas direções), avaliando num conjunto externo novo (T32);
+  - módulo adulto com dados que tenham ID de paciente (ex.: NIH ChestX-ray14);
+  - máscara de pulmão para auditar marcadores e dispositivos.
+- **Subetapas criadas durante a fase:** 5.4b e 5.4c (remediações do atalho geométrico e das bordas), 5.7b (controle das coortes) e 5.8 (esta consolidação).
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -1230,11 +1409,11 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 | T4 | Hardware limitado (4 GB VRAM) | Relatar batch/AMP; resultados podem ser melhorados com mais memória |
 | T5 | Sem fusão multimodal (pacientes distintos) | Declarar como limitação de dados públicos |
 | T6 | ID de paciente inferido do nome do arquivo (sem metadados oficiais) | Relatar a regra; agrupar também por duplicatas exatas (união de grupos) na Fase 4 |
-| T7 | 170 IDs de pneumonia coincidem entre treino e teste (320/390 imagens de teste) | Evidência de numeração independente (pHash, p = 0,69); análise de sensibilidade opcional na Fase 5 |
+| T7 | 170 IDs de pneumonia coincidem entre treino e teste (320/390 imagens de teste) | Evidência de numeração independente (pHash, p = 0,69); análise de sensibilidade opcional na Fase 5. **5.7:** o teste oficial se comporta como coorte distinta (0,888 × 0,981 na coorte de desenvolvimento; T33) |
 | T8 | Duplicatas exatas dentro do teste (12 imagens) | Reportar métricas também no teste deduplicado |
 | T9 | Atalho RGB ↔ pneumonia no treino | **Resolvido (D4.1):** as 283 RGB são cinza com 3 canais iguais; conversão exata para cinza na leitura, com teste |
 | T10 | Kermany é pediátrico e de um único centro (Guangzhou) | Validação externa no RSNA (adultos, NIH) |
-| T11 | RSNA sem ID de paciente real (~2,2 imagens/paciente segundo Shih) | Sem impacto na validação externa; no fine-tuning no RSNA, declarar possível vazamento e interpretar como limite superior |
+| T11 | RSNA sem ID de paciente real (~2,2 imagens/paciente segundo Shih) | Sem impacto na validação externa; no fine-tuning no RSNA, declarar possível vazamento e interpretar como limite superior. 5.6: IC por imagem; ajuste fino (0,980) relatado como limite superior e não levado à ferramenta |
 | T12 | Confundidor de incidência no RSNA: AP 38,3% × PA 9,3% positivos | Métricas e Grad-CAM estratificados por AP/PA; na tarefa principal a incidência sozinha dá AUC 0,795: ajuste fino só no subconjunto equilibrado por incidência (AUC 0,50; D4.9) |
 | T13 | Mapeamento do "No Lung Opacity / Not Normal" do RSNA para a tarefa binária | **Decidido (D4.3):** tarefa principal = opacidade × normal; análise secundária = alvo oficial (opacidade × todo o resto) |
 | T14 | Erros de registro no RSNA (idades 148–155) | Tratar como ausentes; usados só em análises descritivas |
@@ -1246,14 +1425,16 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 | T20 | Explicações *post hoc* dependem do método e da configuração (LIME × SHAP discordam no fator principal em 58% dos pacientes) | SHAP exato como explicação da ferramenta; LIME relatado com configuração, tamanho efetivo e fidelidade (§2.20); explicações descrevem o modelo, não causas |
 | T21 | Suposições de forma da LR (linear em `ca` e nas contínuas): a contribuição de 3 vasos é 3× a da CatBoost; a magnitude de PA e colesterol depende do modelo | Probabilidade aninhada dentro do IC por categoria (§2.21); declarar a limitação; `ca` categórica como análise de sensibilidade futura |
 | T22 | Atalhos de aquisição no Kermany: compressão JPEG diferente por classe só no treino; tamanho e proporção diferentes por classe no treino **e** no teste | Cache 256 px por área (assinatura de compressão 0,985 → 0,667); diagnósticos na Fase 5 (D4.14); o RSNA (tamanho único) como teste externo; o desempenho interno no Kermany pode estar inflado pelo tamanho |
-| T23 | Marcadores e dispositivos (letras, "AP PORTABLE", fios/eletrodos) associados à classe ou à incidência | Sem máscara de pulmão (fora do escopo); auditoria pelo Grad-CAM (D4.4). Kermany (5.5): nos FP, um pouco mais de massa no canto do marcador "R" (1,7 × 1,0 nos VP), qualitativo; RSNA ("AP PORTABLE", fios) na 5.6 |
+| T23 | Marcadores e dispositivos (letras, "AP PORTABLE", fios/eletrodos) associados à classe ou à incidência | Sem máscara de pulmão (fora do escopo); auditoria pelo Grad-CAM (D4.4). Kermany (5.5): nos FP, um pouco mais de massa no canto do marcador "R" (1,7 × 1,0 nos VP), qualitativo; RSNA (5.6): massa pequena na faixa do "AP PORTABLE" nas normais AP (0,06 × 0,14 nas PA); o efeito da incidência aparece como evidência pulmonar, não como leitura do texto |
 | T24 | A validação do Kermany herda o atalho de compressão: a seleção de época e de modo por ela não o detecta | Mitigação no pré-processamento; diferença de especificidade validação × teste relatada (D4.10) |
-| T25 | Dependência da incidência fora do domínio: no RSNA equilibrado, AP normal recebe pontuação maior que PA com opacidade (incidência → margem: AUC 0,89–0,92) | Achado relatado (5.2); auditoria do Grad-CAM (5.5); RSNA por incidência e ajuste fino equilibrado (5.6); a interface deve informar a incidência como limitação |
+| T25 | Dependência da incidência fora do domínio: no RSNA equilibrado, AP normal recebe pontuação maior que PA com opacidade (incidência → margem: AUC 0,89–0,92) | Achado relatado (5.2); **confirmado no teste do RSNA (5.6):** AP × PA nas normais AUC 0,96, especificidade 0,148 em AP no limiar do Kermany; o ajuste fino equilibrado remove (0,44); a interface informa a incidência e restringe o uso a crianças |
 | T26 | Validação no teto (AUC ≈ 0,999): baixo poder para distinguir modos de contraste na ablação | Conclusão redigida como "sem ganho mensurável"; RSNA descritivo como segunda leitura |
-| T27 | A ordem das arquiteturas muda fora do domínio: empate na validação do Kermany, mas a escolhida (EfficientNet-B0) tem a menor AUC no RSNA (0,745 × 0,78) | Regra fixada antes (D5.17); RSNA só descritivo (D5.19); reavaliação das três na 5.6; diferença discutida como limite da validação interna |
+| T27 | A ordem das arquiteturas muda fora do domínio: empate na validação do Kermany, mas a escolhida (EfficientNet-B0) tem a menor AUC no RSNA (0,745 × 0,78) | Regra fixada antes (D5.17); RSNA só descritivo (D5.19); **confirmada no teste do RSNA (5.6):** referência −0,017/−0,020 (p Holm < 0,001) no zero-shot; após o ajuste fino, empate; referência mantida (D5.46); diferença discutida como limite da validação interna |
 | T29 | **Atalho geométrico:** a proporção da imagem original (pneumonias mais largas no desenvolvimento) fica codificada na forma do tórax ao esticar para 256×256; as normais do teste são mais largas e viram falsos-positivos (especificidade 0,92 → 0,42 por tercil de proporção) | Evidência intervencional na validação (§2.26); resultado relatado sem ajuste; duas remediações pré-registradas **não aprovadas** (5.4b: esp. sob recorte 0,87–0,88; 5.4c: 0,68–0,73; mínimo 0,90); dependência geométrica cortada pela metade (deslocamento relativo 0,36 → ~0,2); RSNA melhor; limitação parcialmente mitigável; aviso de fora da distribuição na interface (D5.38); Grad-CAM (5.5) (§2.27–2.28) |
 | T31 | **Explicação plausível, decisão por atalho:** o Grad-CAM passa no teste de sanidade, mas mostra evidência pulmonar plausível também quando a decisão foi causada pelo enquadramento (faixas cinza fora dos pulmões: esp. 0,99 → 0,25, massa central 0,20 → 0,69); FP e VP têm mapas parecidos (ρ 0,84) | Legenda fixa na interface (D5.43); intervenções como instrumento de auditoria; localização contra as caixas do RSNA (5.6); não usar o mapa como validação do diagnóstico (§2.29) |
 | T30 | **Atalho de bordas lisas (enquadramento):** 40% das normais do treino têm bordas laterais lisas, contra 7,6% das pneumonias; as redes leem região lisa nas laterais como normal e em cima/embaixo como pneumonia (especificidade 0,25 com faixas cinza na referência); o preenchimento preto de um augmentation geométrico reforça o efeito | Diagnóstico intervencional na validação (§2.27); removível: na 5.4c, faixas lisas aleatórias levam a especificidade com faixas a ≥ 0,948 (C6) e a correlação natural nas normais a ~0 (§2.28); o modelo de referência (5.3) ainda tem o atalho → limitação; Grad-CAM deve conferir atenção às bordas (5.5) |
+| T32 | O teste do RSNA foi consultado em várias comparações (5.6, 5.7, 5.7b) | Nenhuma escolha de modelo foi feita por ele; comparações por família com Holm; resultados posteriores à 5.6 são descritivos; qualquer escolha futura de modelo exige um conjunto externo novo (D5.55) |
+| T33 | Comparação com a literatura do Kermany mistura perguntas diferentes: redivisão mede a coorte de desenvolvimento; o teste oficial mede uma coorte nova | Decomposição por coorte e controle sem vazamento (§2.31); comparar diretamente só com Kermany 2018 (teste oficial) |
 | T28 | Instabilidade de predição: 0,9–1,7% das imagens trocam de classe entre sementes, algumas com p > 0,99 num dos modelos | Calibração e limiar na validação (5.4); ensemble de sementes descritivo; zona de incerteza na interface; declarar que o modelo distribuído é uma de várias realizações possíveis |
 
 ---
@@ -1263,10 +1444,10 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 ### 4.1 Pneumonia (Kermany e afins)
 | Trabalho | Achado metodológico | Página |
 |---|---|---|
-| Kermany et al. 2018 (Cell) | Teste usado para selecionar o modelo ("best performing model was kept") | p13 |
+| Kermany et al. 2018 (Cell) | Teste usado para selecionar o modelo ("best performing model was kept"). **Replicado (5.7):** época pelo teste +1,8 p.p.; com o limiar também no teste, 0,936 (relatado: 0,928); piora o RSNA (−0,008) | p13 |
 | Salehi et al. 2021 (BJR) | SMOTE/augmentation **antes** do split 80/20; os autores admitem o mesmo paciente em treino e teste | p3, p6 |
 | Sebastian & Ankayarkanni 2025 | Re-split 70/15/15 **por imagem**, sem agrupar por paciente; a ResNet-50 padrão, **mesmo com** tratamento do desbalanceamento, tem especificidade de 65,4% (Variante 1; corrigido na etapa 5.4: antes estava citado como "sem tratamento") | p6–7; Tab. 6, p. 14 |
-| Kundu et al. 2021 (PLOS ONE) | CV 5-fold por imagem; sem conjunto de validação separado | p13–15 |
+| Kundu et al. 2021 (PLOS ONE) | CV 5-fold por imagem; sem conjunto de validação separado. **RSNA (5.6):** "AUC" igual à acurácia em todas as dobras (Tab. 5) — indício de AUC sobre classes previstas; contagens de "Lung Opacity" (20.599) e "No Lung Opacity" (6.002) aparentemente invertidas em relação às 6.012 opacidades do RSNA (Tab. 3) | p13–15 |
 | Buriboev et al. 2025 (Sensors) | Splits inconsistentes (4173/624/1066 × 70/20/10); CL do CLAHE em escala [0,1] ≠ `clipLimit` do OpenCV | p4, p20; p5–9 |
 
 ### 4.2 Doença cardíaca
@@ -1306,7 +1487,7 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 - [ ] Tabela 1: características dos datasets (n, prevalência, população, ausentes, formato, ID de paciente disponível?)
 - [x] Tabela 1 clínica do Cleveland por classe → `reports/tables/01_tabela1_caracteristicas.csv` (etapa 1.1)
 - [x] Figuras da EDA (300 dpi) → `reports/figures/01_*.png`; candidatas ao artigo: `01_categoricas_prevalencia` e `01_associacao_univariada`
-- [x] **Figura central (parte tabular pronta):** "protocolo da literatura × protocolo correto" → `reports/figures/04b_vazamento_protocolos.png` (etapa 2.6); a parte de imagens vem da etapa 5.7
+- [x] **Figura central (parte tabular pronta):** "protocolo da literatura × protocolo correto" → `reports/figures/04b_vazamento_protocolos.png` (etapa 2.6); a parte de imagens está em `13b_vazamento.png` e `13b_controle.png` (etapas 5.7–5.7b)
 - [x] **Candidatas ao artigo:** importância SHAP LR × CatBoost (`05_shap_importancia.png`); beeswarm da LR recalibrada (`05_shap_beeswarm_lr.png`); estabilidade entre folds (`05_shap_estabilidade.png`); interações e dependência (`05_shap_interacoes_dependencia.png`): suplementar
 - [x] **Candidatas ao artigo:** concordância global entre os 6 modelos (`05b_shap_concordancia_global.png`) e local por paciente (`05b_shap_concordancia_local.png`)
 - [x] **Candidata ao artigo:** os 5 estudos de caso em cascata (`05c_casos_waterfall.png`); a tabela do perfil dos falsos-negativos (§2.19) é forte para Resultados/Discussão
@@ -1327,7 +1508,8 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 - [x] Remediação 5.4c: invariância das 5 versões a recorte e faixas (`11c_invariancia.png`): figura-resumo das remediações para a Discussão; exemplos e curvas (`11c_augmentation_exemplos.png`, `11c_curvas.png`): suplementar
 - [x] SHAP beeswarm + waterfall (etapas 3.1 e 3.3); estabilidade do LIME (etapa 3.4)
 - [x] Grad-CAM no Kermany (5.5): sanidade em cascata (`12_sanidade_cascata.png`), galeria VP/FP/VN/FN (`12_galeria_teste.png`), mapas médios (`12_mapas_medios.png`), **mapa sob intervenções** (`12_intervencoes.png`, candidata a figura central da Discussão de XAI), Grad-CAM × oclusão (`12_gradcam_oclusao.png`)
-- [ ] Grad-CAM × caixas do RSNA (IoU, *pointing game*): 5.6
+- [x] **Figura central (parte de imagens):** replicação do vazamento (`13b_vazamento.png`: próprio teste × RSNA) e controle das coortes (`13b_controle.png`: acurácia por coorte × RSNA) — etapas 5.7–5.7b; par natural de `04b_vazamento_protocolos.png`
+- [x] RSNA (5.6): AUC geral e por incidência de todos os modelos (`13_rsna_auc.png`, figura central da validação externa), margem por classe × incidência (`13_incidencia.png`), Grad-CAM × caixas (`13_gradcam_caixas.png`), curvas do ajuste fino (`13_ajuste_fino_curvas.png`, suplementar)
 - [ ] Captura da interface
 
 ---
@@ -1367,3 +1549,7 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 | 5.4b | 2026-11-29 | Remediação pré-registrada (critérios às 20:18:25, antes dos treinos): 2 braços de estiramento × 3 sementes; **nenhum aprovado** (C1 0,870/0,881 < 0,90) → fica a 5.3 e o teste não é relido; efeito parcial (recorte 0,55 → 0,88; RSNA 0,750 → 0,796); diagnóstico revela o **atalho das bordas lisas** (T30), reforçado pelo preenchimento preto (§2.27) |
 | 5.4c | 2026-11-29 | Segunda remediação pré-registrada (22:25:03): sem preenchimento + faixas lisas aleatórias, C1–C5 + C6; **nenhum aprovado** (C1 0,725/0,679), C6 aprovado (0,948); dependência geométrica cortada pela metade nas duas tentativas, C1 piora por menor confiança nas normais; ρ natural nas normais ≈ 0; fim das tentativas, referência da 5.3 mantida, aviso de fora da distribuição na interface (§2.28) |
 | 5.5 | 2026-11-30 | Grad-CAM pré-registrado (23:53:17): sanidade em cascata **aprovada** (Spearman final ≤ 0,003); VP e FP com evidência nos pulmões e mapas médios parecidos (ρ 0,84); faixas cinza fora dos pulmões viram a decisão e movem o mapa para dentro dos pulmões (**explicação plausível, decisão por atalho**, T31); oclusão concorda moderadamente; mapas variam entre arquiteturas (§2.29) |
+| 5.6 | 2026-11-30 | RSNA pré-registrado (00:30:18), teste lido uma vez: zero-shot 0,922 geral e 0,86 dentro das incidências; rede = detector de incidência em adultos (T25); referência é a pior arquitetura fora do domínio (T27) e as remediações a superam (+0,009 a +0,018); ajuste fino 0,980 sem ganho do pré-treino pediátrico; Grad-CAM localiza só após o ajuste; auditoria de Kundu 2021 (§2.30) |
+| 5.7 | 2026-11-30 | Replicação do vazamento pré-registrada (02:17:22): divisão por imagem e augmentation antes reproduzem a literatura (0,976/0,975 × 0,888); seleção + limiar pelo teste 0,936 (Kermany: 0,928); no RSNA, seleção pelo teste piora (−0,008), augmentation antes empata e divisão por imagem melhora (+0,016, H2 refutada); decomposição por coorte: o correto já tem 0,981 na coorte de desenvolvimento (§2.31) |
+| 5.7b | 2026-11-30 | Subetapa criada para o confundidor da 5.7 (pré-registro 03:36:45): controle misturado sem vazamento mantém 96% do ganho interno (H3) e supera o correto no RSNA (+0,019), +0,003 acima da divisão por imagem (H4 formalmente refutada); inflação = redivisão/mistura de coortes, não vazamento de paciente; T32–T33 (§2.31) |
+| 5.8 | 2026-11-30 | Consolidação da Fase 5 (sem GPU): síntese para o artigo (§2.32), metas do plano conferidas (AUC e sensibilidade atingidas; acurácia e especificidade não, explicadas por T29/T33), correções de consistência (contribuições 3 e 12, T7, T23, plano), suíte completa de testes |

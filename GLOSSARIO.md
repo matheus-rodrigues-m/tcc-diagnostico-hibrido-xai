@@ -6,7 +6,7 @@ Termos técnicos, siglas, conjuntos de dados, modelos e referências que aparece
 explicados para quem não é da área. Quando ajuda, há uma nota **no projeto** com o uso concreto.
 
 > **Manutenção:** o glossário é atualizado a cada etapa com os termos novos. Última atualização:
-> **etapa 5.5**.
+> **etapa 5.8**.
 
 **Seções:**
 1. [Contexto clínico](#1-contexto-clínico)
@@ -238,6 +238,17 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Validação externa** — avaliar o modelo em dados de outra origem. É a melhor prova de
   generalização.
 - **Zero-shot** — avaliar em outro domínio **sem** nenhum ajuste a ele.
+  - **No projeto (5.6):** a rede do Kermany aplicada a adultos do RSNA: AUC 0,922 no geral, mas
+    0,86 dentro de cada incidência.
+- **AUC dentro do estrato (estratificada)** — a AUC calculada separadamente em cada grupo (por
+  exemplo, só AP e só PA). Quando um fator de confusão separa as classes, a AUC geral fica inflada;
+  dentro do grupo, ele não pode ajudar.
+- **Transferência em dois passos** — ImageNet → Kermany → RSNA. **No projeto (5.6):** o passo
+  intermediário (crianças) não trouxe ganho para adultos em relação a partir só do ImageNet.
+- **Limite superior otimista** — resultado que, por uma falha conhecida do desenho (aqui, sem ID
+  de paciente no RSNA), provavelmente superestima o desempenho real.
+- **Recalibração do limiar** — escolher um novo limiar no domínio novo, sem retreinar. Muda o
+  equilíbrio sensibilidade × especificidade, mas não corrige uma ordenação ruim.
 - **Mudança de distribuição (*dataset shift*)** — os dados de teste ou de uso não seguem a mesma
   distribuição dos de treino, como prevalência diferente ou imagens com outras características. O
   modelo pode continuar ordenando bem os casos e mesmo assim errar o limiar e a probabilidade.
@@ -270,6 +281,31 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   um efeito, mas não vale como avaliação nova, porque o teste já influenciou as escolhas.
 - **Otimismo da seleção** — ao escolher a melhor de várias opções pelo mesmo dado, o valor da
   vencedora tende a ser superestimado (a "maldição do vencedor").
+
+- **Coorte** — grupo de pacientes ou exames reunido num mesmo período, lugar ou processo de coleta.
+  Duas coortes do "mesmo" conjunto podem diferir em aparelho, enquadramento ou perfil dos pacientes.
+  - **No projeto (5.7):** no Kermany, o teste oficial é uma coorte diferente da de treino (numeração
+    própria de pacientes, normais mais largas); o modelo tem 0,981 de acurácia na coorte de
+    desenvolvimento e 0,888 na do teste.
+- **Redivisão (*re-split*)** — juntar treino e teste oficiais e sortear uma nova divisão. Mistura as
+  coortes: o novo teste fica parecido com o treino e deixa de medir a generalização para a coorte
+  nova.
+- **Divisão por imagem** — sortear as imagens, e não os pacientes, entre treino e teste. Radiografias
+  do mesmo paciente podem cair nos dois lados (vazamento de paciente).
+- **Augmentation antes da divisão** — gerar e salvar cópias aumentadas antes de dividir. Cópias da
+  mesma radiografia caem no treino e no teste: o modelo é testado numa versão girada ou clareada de
+  uma imagem que já viu.
+- **Seleção pelo teste** — escolher a época, o modelo ou o limiar olhando o teste. É um caso de
+  otimismo da seleção.
+  - **No projeto (5.7):** +1,8 p.p. no Kermany, mas −0,008 de AUC no RSNA.
+- **Subconjunto limpo** — as imagens do teste sem paciente (nem cópia) no treino. Mede quanto do
+  resultado sobrevive sem o vazamento.
+- **Experimento de controle** — versão do experimento que muda **só um** dos fatores suspeitos,
+  para separar causas que aparecem juntas.
+  - **No projeto (5.7b):** misturar as coortes **sem** vazar pacientes mostrou que 96% da inflação
+    vinha da mistura e não do vazamento.
+- **Decomposição por subgrupo** — repartir uma métrica por origem dos dados (por exemplo, por coorte
+  e por vazamento) para ver de onde vem a diferença entre dois números.
 
 ### Escolhas e reprodutibilidade
 - **Regra de 1 erro-padrão (1 EP)** — entre as opções cujo desempenho está a até 1 erro-padrão da
@@ -514,6 +550,9 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   prova que a decisão foi tomada pelo motivo certo.
   - **No projeto (5.5):** faixas cinza fora dos pulmões viram a decisão, e o mapa passa a mostrar
     evidência dentro dos pulmões (T31).
+- **Mapa de referência (linha de base) da localização** — mapa que não olha a imagem (uniforme
+  ou a média das caixas do treino). **No projeto (5.6):** sem ajuste, o Grad-CAM localiza pior que a
+  média das caixas (*pointing game* 0,29 × 0,58); com ajuste fino, melhor (0,76).
 - **IoU, *pointing game*, energia na caixa** — medem se o mapa de calor cai dentro da caixa do
   radiologista:
   - **IoU:** sobreposição entre o mapa e a caixa;
