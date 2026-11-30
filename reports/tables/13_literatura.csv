@@ -1,0 +1,4 @@
+trabalho,protocolo no RSNA,resultado,página,observação
+Kundu et al. 2021 (PLOS ONE),"validação cruzada 5 dobras, por imagem, no próprio RSNA","acurácia 86,85% ± 0,72; 'AUC' 86,85 (igual à acurácia em todas as dobras)","Tab. 3, p. 13; Tab. 5, p. 15",AUC igual à acurácia sugere AUC sobre classes previstas; contagens de 'Lung Opacity' (20.599) e 'No Lung Opacity' (6.002) parecem invertidas em relação ao RSNA (6.012 opacidades)
+Shih et al. 2019 (Radiol AI),descrição do conjunto,caixas de 18 radiologistas; só 4.527 de 30.000 com leitura tripla e adjudicação,p. 2–4,caixas de treino maiores (77.663 px) que as adjudicadas (51.063 px): referência ruidosa para a localização
+Este trabalho,treino no Kermany → teste do RSNA (zero-shot); ajuste fino equilibrado por incidência; leitura única pré-registrada,"zero-shot AUC 0,922; ajuste fino 0,980",—,AUC dentro de AP e PA para desfazer o confundidor de incidência

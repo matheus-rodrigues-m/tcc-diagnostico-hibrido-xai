@@ -1,0 +1,41 @@
+{
+  "criado_em": "2026-11-30T00:30:18",
+  "etapa": "5.6",
+  "teste": "fold de teste do RSNA (8.007 imagens; 30% por classe × incidência), lido uma vez",
+  "tarefa_principal": "opacidade × normal (4.459 imagens: 1.803 × 2.656); secundária: alvo oficial (opacidade × todo o resto, 8.007)",
+  "metrica_principal": "AUC (margem) do conjunto de 3 sementes, geral e dentro de AP e de PA, com IC 95% por bootstrap de imagens (2.000; sem ID de paciente, T11)",
+  "zero_shot": {
+    "modelos": "9 redes da 5.3 + 12 remediadas (5.4b e 5.4c, 2 braços × 3 sementes cada)",
+    "ponto_operacao": "o congelado no Kermany (margem 0); secundário: Youden no ft_val equilibrado do RSNA",
+    "comparacoes": [
+      "3 arquiteturas (DeLong, Holm; T27)",
+      "4 braços remediados × referência (DeLong, Holm; D5.37)"
+    ]
+  },
+  "ajuste_fino": {
+    "protocolo": "o da 5.3 (dois estágios, até 30 épocas, paciência 7, AUC de validação), ft_train equilibrado por incidência (3.582), ft_val equilibrado (598)",
+    "grade": "3 arquiteturas × 3 sementes a partir do Kermany; controle: EfficientNet-B0 × 3 sementes a partir do ImageNet",
+    "ponto_operacao": "temperatura no ft_val; limiar principal margem 0; secundário Youden",
+    "comparacoes": [
+      "3 arquiteturas (DeLong, Holm)",
+      "Kermany × ImageNet na EfficientNet-B0 (DeLong)",
+      "zero-shot × ajuste fino na referência (descritivo)"
+    ],
+    "ressalva": "sem ID de paciente (T11): limite superior otimista"
+  },
+  "gradcam_caixas": {
+    "imagens": "opacidades do teste (com caixa)",
+    "modelos": "referência zero-shot, referência ajustada a partir do Kermany e a partir do ImageNet (3 sementes cada)",
+    "metricas": [
+      "pointing game (pico do mapa dentro de uma caixa)",
+      "energia na caixa",
+      "IoU do mapa ≥ 0,5 × máximo com a união das caixas"
+    ],
+    "referencias": [
+      "mapa uniforme (acaso)",
+      "média das caixas do ft_train"
+    ]
+  },
+  "auditoria": "margem por incidência nas normais do teste (T25); massa do mapa na faixa superior por incidência (marcadores como 'AP PORTABLE', D4.4)",
+  "sem_criterio_de_aprovacao": "validação externa só relatada (plano mestre §5): queda esperada"
+}

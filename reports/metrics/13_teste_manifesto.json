@@ -1,0 +1,10 @@
+{
+  "criterios_sha256": "0c61bdc1a11ee5b11d6a5b831eaaa964a1c669ef613cf543bb1817f6c366b994",
+  "pontos_operacao_sha256": "69e952712a86f7a46ed7e642e9858ef58256240129fbf188727f5b46cc653fdc",
+  "pontos_operacao_criado_em": "2026-11-30T01:59:53",
+  "teste_iniciado_em": "2026-11-30T01:59:53",
+  "teste_concluido_em": "2026-11-30T02:05:57",
+  "n_imagens": 8007,
+  "predicoes": "13_rsna_teste_predicoes.csv",
+  "predicoes_sha256": "ab03692212dc1273733854013a69e07e96b1fe842fe6cc3ab4af6ad95a45fcb9"
+}

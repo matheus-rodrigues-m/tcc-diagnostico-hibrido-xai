@@ -1,0 +1,954 @@
+{
+  "etapa": "5.6",
+  "notebook": "13_img_validacao_externa_rsna.ipynb",
+  "ordem": {
+    "criterios": "2026-11-30T00:30:18",
+    "primeiro_ajuste": "2026-11-30T00:30:18",
+    "pontos_operacao": "2026-11-30T01:59:53",
+    "teste": [
+      "2026-11-30T01:59:53",
+      "2026-11-30T02:05:57"
+    ]
+  },
+  "ajuste_fino": [
+    {
+      "arch": "efficientnet_b0",
+      "init": "kermany",
+      "seed": 42,
+      "melhor época": 16,
+      "épocas": 23,
+      "AUC ft_val época 1": 0.87695327792754,
+      "AUC ft_val melhor": 0.9705148711983087,
+      "perda treino (melhor)": 0.013631544075906277,
+      "min": 6.585947938333265
+    },
+    {
+      "arch": "densenet121",
+      "init": "kermany",
+      "seed": 42,
+      "melhor época": 16,
+      "épocas": 23,
+      "AUC ft_val época 1": 0.8954206328788269,
+      "AUC ft_val melhor": 0.9722710036800483,
+      "perda treino (melhor)": 0.003099118359386921,
+      "min": 10.052171994999904
+    },
+    {
+      "arch": "resnet50",
+      "init": "kermany",
+      "seed": 42,
+      "melhor época": 7,
+      "épocas": 14,
+      "AUC ft_val época 1": 0.8669422042259034,
+      "AUC ft_val melhor": 0.9685909553584412,
+      "perda treino (melhor)": 0.0945284441113472,
+      "min": 5.960584980000082
+    },
+    {
+      "arch": "efficientnet_b0",
+      "init": "kermany",
+      "seed": 43,
+      "melhor época": 23,
+      "épocas": 30,
+      "AUC ft_val época 1": 0.8915616156418833,
+      "AUC ft_val melhor": 0.9689097437388843,
+      "perda treino (melhor)": 0.006798299960792065,
+      "min": 7.601573113333143
+    },
+    {
+      "arch": "densenet121",
+      "init": "kermany",
+      "seed": 43,
+      "melhor época": 16,
+      "épocas": 23,
+      "AUC ft_val época 1": 0.8883345823872215,
+      "AUC ft_val melhor": 0.9683280947640407,
+      "perda treino (melhor)": 0.008746839128434658,
+      "min": 9.982813473332984
+    },
+    {
+      "arch": "resnet50",
+      "init": "kermany",
+      "seed": 43,
+      "melhor época": 14,
+      "épocas": 21,
+      "AUC ft_val época 1": 0.8738045435733379,
+      "AUC ft_val melhor": 0.9726065703963043,
+      "perda treino (melhor)": 0.006513838656246662,
+      "min": 8.45557032666693
+    },
+    {
+      "arch": "efficientnet_b0",
+      "init": "kermany",
+      "seed": 44,
+      "melhor época": 6,
+      "épocas": 13,
+      "AUC ft_val época 1": 0.8901801993266295,
+      "AUC ft_val melhor": 0.9652408809744858,
+      "perda treino (melhor)": 0.14779633283615112,
+      "min": 3.8786015616666796
+    },
+    {
+      "arch": "densenet121",
+      "init": "kermany",
+      "seed": 44,
+      "melhor época": 13,
+      "épocas": 20,
+      "AUC ft_val época 1": 0.8788380443171776,
+      "AUC ft_val melhor": 0.9692005682263062,
+      "perda treino (melhor)": 0.01109281275421381,
+      "min": 8.980988276666418
+    },
+    {
+      "arch": "resnet50",
+      "init": "kermany",
+      "seed": 44,
+      "melhor época": 12,
+      "épocas": 19,
+      "AUC ft_val época 1": 0.8378765338195322,
+      "AUC ft_val melhor": 0.9742396617487501,
+      "perda treino (melhor)": 0.021082859486341476,
+      "min": 7.730314896666581
+    },
+    {
+      "arch": "efficientnet_b0",
+      "init": "imagenet",
+      "seed": 42,
+      "melhor época": 11,
+      "épocas": 18,
+      "AUC ft_val época 1": 0.8998557063120098,
+      "AUC ft_val melhor": 0.9662475811232536,
+      "perda treino (melhor)": 0.055223602801561356,
+      "min": 4.961808719999681
+    },
+    {
+      "arch": "efficientnet_b0",
+      "init": "imagenet",
+      "seed": 43,
+      "melhor época": 23,
+      "épocas": 30,
+      "AUC ft_val época 1": 0.8924340891041487,
+      "AUC ft_val melhor": 0.9683560586570621,
+      "perda treino (melhor)": 0.00382901425473392,
+      "min": 7.646103268333536
+    },
+    {
+      "arch": "efficientnet_b0",
+      "init": "imagenet",
+      "seed": 44,
+      "melhor época": 21,
+      "épocas": 28,
+      "AUC ft_val época 1": 0.8943803760584335,
+      "AUC ft_val melhor": 0.9692788671267658,
+      "perda treino (melhor)": 0.004378124605864286,
+      "min": 7.169676258333493
+    }
+  ],
+  "resultados": {
+    "EfficientNet-B0 (referência)": {
+      "geral": {
+        "auc": 0.9219213584788405,
+        "lo": 0.9138843459143676,
+        "hi": 0.9301613724905254
+      },
+      "AP": {
+        "auc": 0.857923199767712,
+        "lo": 0.8386020130529102,
+        "hi": 0.8762899676177172
+      },
+      "PA": {
+        "auc": 0.853819321814671,
+        "lo": 0.8318376040577756,
+        "hi": 0.8755519090400096
+      }
+    },
+    "DenseNet-121": {
+      "geral": {
+        "auc": 0.9392086858248302,
+        "lo": 0.9319569488880725,
+        "hi": 0.9466200363081373
+      },
+      "AP": {
+        "auc": 0.9180211962833914,
+        "lo": 0.9041030177602319,
+        "hi": 0.9312002223822277
+      },
+      "PA": {
+        "auc": 0.880374432972668,
+        "lo": 0.8606191320460004,
+        "hi": 0.8993787355039452
+      }
+    },
+    "ResNet-50": {
+      "geral": {
+        "auc": 0.9413976621962058,
+        "lo": 0.934623805091881,
+        "hi": 0.9483555848404686
+      },
+      "AP": {
+        "auc": 0.926890243902439,
+        "lo": 0.9142553425378689,
+        "hi": 0.9385323300451099
+      },
+      "PA": {
+        "auc": 0.8822394884943332,
+        "lo": 0.8622457180442548,
+        "hi": 0.9022303317707075
+      }
+    },
+    "5.4b estiramento aleatório": {
+      "geral": {
+        "auc": 0.9359283013919237,
+        "lo": 0.9285866335062166,
+        "hi": 0.9434620073445353
+      },
+      "AP": {
+        "auc": 0.8925261324041812,
+        "lo": 0.8747722453048447,
+        "hi": 0.9091207948921375
+      },
+      "PA": {
+        "auc": 0.8829681960160167,
+        "lo": 0.864349363443821,
+        "hi": 0.9024214066411654
+      }
+    },
+    "5.4b proporção reamostrada": {
+      "geral": {
+        "auc": 0.9359623393741354,
+        "lo": 0.9287300221551038,
+        "hi": 0.9433275680970773
+      },
+      "AP": {
+        "auc": 0.8857868757259001,
+        "lo": 0.8677785192950461,
+        "hi": 0.9023777271114359
+      },
+      "PA": {
+        "auc": 0.8827801424620337,
+        "lo": 0.8641034344127325,
+        "hi": 0.9018085381407052
+      }
+    },
+    "5.4c aleatório + faixas": {
+      "geral": {
+        "auc": 0.9394467428783353,
+        "lo": 0.9324321212080522,
+        "hi": 0.9465011708533846
+      },
+      "AP": {
+        "auc": 0.9031184668989547,
+        "lo": 0.8862297163207857,
+        "hi": 0.9185757597454949
+      },
+      "PA": {
+        "auc": 0.8910699788554417,
+        "lo": 0.872589643893797,
+        "hi": 0.9096461547223639
+      }
+    },
+    "5.4c reamostrada + faixas": {
+      "geral": {
+        "auc": 0.9307880440230138,
+        "lo": 0.9233155074256134,
+        "hi": 0.9386002323619284
+      },
+      "AP": {
+        "auc": 0.8744287166085947,
+        "lo": 0.8558391151755131,
+        "hi": 0.8919822955451749
+      },
+      "PA": {
+        "auc": 0.8800545125972947,
+        "lo": 0.8608512082349296,
+        "hi": 0.8994813916618181
+      }
+    },
+    "ajuste fino: EfficientNet-B0 (de Kermany)": {
+      "geral": {
+        "auc": 0.9795344021677391,
+        "lo": 0.9758337352262693,
+        "hi": 0.9831493078842505
+      },
+      "AP": {
+        "auc": 0.9837420150987224,
+        "lo": 0.9788350196727214,
+        "hi": 0.988300636235696
+      },
+      "PA": {
+        "auc": 0.9650879723698876,
+        "lo": 0.9547149353047684,
+        "hi": 0.9746632895316515
+      }
+    },
+    "ajuste fino: DenseNet-121 (de Kermany)": {
+      "geral": {
+        "auc": 0.9810665290112196,
+        "lo": 0.9774831647117159,
+        "hi": 0.9844377453217643
+      },
+      "AP": {
+        "auc": 0.9852758420441348,
+        "lo": 0.9810165932442956,
+        "hi": 0.9891329639415276
+      },
+      "PA": {
+        "auc": 0.9681048559096976,
+        "lo": 0.9580944661605928,
+        "hi": 0.9772291375226619
+      }
+    },
+    "ajuste fino: ResNet-50 (de Kermany)": {
+      "geral": {
+        "auc": 0.9794559895154662,
+        "lo": 0.9754931621591687,
+        "hi": 0.9830106749917127
+      },
+      "AP": {
+        "auc": 0.9840461672473868,
+        "lo": 0.9793393684683088,
+        "hi": 0.9881853701730932
+      },
+      "PA": {
+        "auc": 0.9659279066887438,
+        "lo": 0.9554184753472783,
+        "hi": 0.9756275008287704
+      }
+    },
+    "ajuste fino: EfficientNet-B0 (só ImageNet)": {
+      "geral": {
+        "auc": 0.9787548697284981,
+        "lo": 0.9750804714775204,
+        "hi": 0.9823328896139988
+      },
+      "AP": {
+        "auc": 0.9832418699186992,
+        "lo": 0.9786404833049338,
+        "hi": 0.9875077022781021
+      },
+      "PA": {
+        "auc": 0.9667340143012435,
+        "lo": 0.9562407592645311,
+        "hi": 0.9759258794409466
+      }
+    }
+  },
+  "comparacoes": {
+    "zero-shot: arquiteturas (T27)": [
+      {
+        "A": "EfficientNet-B0 (referência)",
+        "B": "DenseNet-121",
+        "ΔAUC (A − B)": -0.0172873273459897,
+        "ic_inf": -0.0209281937407663,
+        "ic_sup": -0.013668494565336023,
+        "p": 2.3723098037689354e-21,
+        "p Holm": 4.744619607537871e-21
+      },
+      {
+        "A": "EfficientNet-B0 (referência)",
+        "B": "ResNet-50",
+        "ΔAUC (A − B)": -0.019476303717365417,
+        "ic_inf": -0.02326340660644898,
+        "ic_sup": -0.015786723836952486,
+        "p": 5.255193643148227e-26,
+        "p Holm": 1.5765580929444682e-25
+      },
+      {
+        "A": "DenseNet-121",
+        "B": "ResNet-50",
+        "ΔAUC (A − B)": -0.002188976371375717,
+        "ic_inf": -0.004754233168742466,
+        "ic_sup": 0.00029701669162493765,
+        "p": 0.09466052086715418,
+        "p Holm": 0.09466052086715418
+      }
+    ],
+    "zero-shot: remediadas × referência (D5.37)": [
+      {
+        "A": "5.4b estiramento aleatório",
+        "B": "EfficientNet-B0 (referência)",
+        "ΔAUC (A − B)": 0.014006942913083353,
+        "ic_inf": 0.011302999620293885,
+        "ic_sup": 0.016792863219823196,
+        "p": 2.0399819596018396e-24,
+        "p Holm": 6.119945878805519e-24
+      },
+      {
+        "A": "5.4b proporção reamostrada",
+        "B": "EfficientNet-B0 (referência)",
+        "ΔAUC (A − B)": 0.014040980895295041,
+        "ic_inf": 0.011166301441710111,
+        "ic_sup": 0.0170112693226464,
+        "p": 3.937346950301697e-21,
+        "p Holm": 7.874693900603393e-21
+      },
+      {
+        "A": "5.4c aleatório + faixas",
+        "B": "EfficientNet-B0 (referência)",
+        "ΔAUC (A − B)": 0.017525384399494914,
+        "ic_inf": 0.014752667992127497,
+        "ic_sup": 0.020471281311236118,
+        "p": 4.584240825276804e-34,
+        "p Holm": 1.8336963301107216e-33
+      },
+      {
+        "A": "5.4c reamostrada + faixas",
+        "B": "EfficientNet-B0 (referência)",
+        "ΔAUC (A − B)": 0.00886668554417358,
+        "ic_inf": 0.005816259044220726,
+        "ic_sup": 0.012019761799475987,
+        "p": 5.6085005368894565e-09,
+        "p Holm": 5.6085005368894565e-09
+      }
+    ],
+    "ajuste fino: arquiteturas": [
+      {
+        "A": "ajuste fino: EfficientNet-B0 (de Kermany)",
+        "B": "ajuste fino: DenseNet-121 (de Kermany)",
+        "ΔAUC (A − B)": -0.0015321268434803637,
+        "ic_inf": -0.003639812874608192,
+        "ic_sup": 0.0006229233128039023,
+        "p": 0.1638668142998152,
+        "p Holm": 0.3626126866668882
+      },
+      {
+        "A": "ajuste fino: EfficientNet-B0 (de Kermany)",
+        "B": "ajuste fino: ResNet-50 (de Kermany)",
+        "ΔAUC (A − B)": 7.841265227304106e-05,
+        "ic_inf": -0.002282357071259697,
+        "ic_sup": 0.002490151681774437,
+        "p": 0.9467080671318111,
+        "p Holm": 0.9467080671318111
+      },
+      {
+        "A": "ajuste fino: DenseNet-121 (de Kermany)",
+        "B": "ajuste fino: ResNet-50 (de Kermany)",
+        "ΔAUC (A − B)": 0.0016105394957534047,
+        "ic_inf": -0.0004371835618605324,
+        "ic_sup": 0.003672927462481605,
+        "p": 0.12087089555562938,
+        "p Holm": 0.3626126866668882
+      }
+    ],
+    "ajuste fino: Kermany × ImageNet (EfficientNet-B0)": [
+      {
+        "A": "ajuste fino: EfficientNet-B0 (de Kermany)",
+        "B": "ajuste fino: EfficientNet-B0 (só ImageNet)",
+        "ΔAUC (A − B)": 0.0007795324392412262,
+        "ic_inf": -0.0007691098762538373,
+        "ic_sup": 0.0024018000280854874,
+        "p": 0.3297531872021393
+      }
+    ],
+    "referência: ajuste fino × zero-shot": [
+      {
+        "A": "ajuste fino: EfficientNet-B0 (de Kermany)",
+        "B": "EfficientNet-B0 (referência)",
+        "ΔAUC (A − B)": 0.05761304368889886,
+        "ic_inf": 0.04983082878636096,
+        "ic_sup": 0.0655863567071818,
+        "p": 7.61755968294739e-47
+      }
+    ]
+  },
+  "pontos_operacao": [
+    {
+      "modelo": "EfficientNet-B0 (referência)",
+      "ponto": "Kermany (margem 0)",
+      "limiar (margem)": 0.0,
+      "T": 1.5240883456828545,
+      "sens": 0.9051580698835274,
+      "esp": 0.7786144578313253,
+      "VPP": 0.7351351351351352,
+      "VPN": 0.923626619026351,
+      "ECE": 0.13593039747751956,
+      "Brier": 0.14644002796293287
+    },
+    {
+      "modelo": "EfficientNet-B0 (referência)",
+      "ponto": "Youden no ft_val do RSNA",
+      "limiar (margem)": 11.294270833333334,
+      "T": 1.5240883456828545,
+      "sens": 0.6783139212423738,
+      "esp": 0.9416415662650602,
+      "VPP": 0.8875181422351234,
+      "VPN": 0.8117494320025965,
+      "ECE": 0.13593039747751956,
+      "Brier": 0.14644002796293287
+    },
+    {
+      "modelo": "ajuste fino: EfficientNet-B0 (de Kermany)",
+      "ponto": "ft_val (margem 0)",
+      "limiar (margem)": 0.0,
+      "T": 2.2649147226277475,
+      "sens": 0.9073765945646145,
+      "esp": 0.9450301204819277,
+      "VPP": 0.9180695847362514,
+      "VPN": 0.9376167351512887,
+      "ECE": 0.030002620701413296,
+      "Brier": 0.050974399353047976
+    },
+    {
+      "modelo": "ajuste fino: EfficientNet-B0 (de Kermany)",
+      "ponto": "Youden no ft_val",
+      "limiar (margem)": 2.4248046999999997,
+      "T": 2.2649147226277475,
+      "sens": 0.8325013865779257,
+      "esp": 0.9856927710843374,
+      "VPP": 0.9753086419753086,
+      "VPN": 0.8965753424657534,
+      "ECE": 0.030002620701413296,
+      "Brier": 0.050974399353047976
+    }
+  ],
+  "pontos_por_incidencia": [
+    {
+      "modelo": "zero-shot, Kermany",
+      "incidência": "AP",
+      "sens": 0.9957142857142857,
+      "esp": 0.1483739837398374
+    },
+    {
+      "modelo": "zero-shot, Kermany",
+      "incidência": "PA",
+      "sens": 0.5905707196029777,
+      "esp": 0.9219038817005545
+    },
+    {
+      "modelo": "ajuste fino, ft_val",
+      "incidência": "AP",
+      "sens": 0.9221428571428572,
+      "esp": 0.9491869918699187
+    },
+    {
+      "modelo": "ajuste fino, ft_val",
+      "incidência": "PA",
+      "sens": 0.8560794044665012,
+      "esp": 0.9440850277264325
+    }
+  ],
+  "incidencia": [
+    {
+      "modelo": "EfficientNet-B0 (referência)",
+      "AP × PA nas normais": 0.9607030416422464,
+      "AP × PA nas opacidades": 0.9473785891527827,
+      "margem mediana: normal AP": 7.427246,
+      "normal PA": -6.872395833333334,
+      "opacidade AP": 18.606770833333336,
+      "opacidade PA": 1.878580666666667
+    },
+    {
+      "modelo": "DenseNet-121",
+      "AP × PA nas normais": 0.9587635063041943,
+      "AP × PA nas opacidades": 0.945893300248139,
+      "margem mediana: normal AP": 2.8946125,
+      "normal PA": -7.658854333333334,
+      "opacidade AP": 13.876302166666667,
+      "opacidade PA": -0.06314366666666667
+    },
+    {
+      "modelo": "ResNet-50",
+      "AP × PA nas normais": 0.958240348346182,
+      "AP × PA nas opacidades": 0.9400549450549451,
+      "margem mediana: normal AP": 6.1438801666666665,
+      "normal PA": -6.708333333333333,
+      "opacidade AP": 18.234375,
+      "opacidade PA": 3.597168
+    },
+    {
+      "modelo": "5.4c aleatório + faixas",
+      "AP × PA nas normais": 0.9518891919510692,
+      "AP × PA nas opacidades": 0.9374025168380008,
+      "margem mediana: normal AP": 5.409179666666667,
+      "normal PA": -3.373698,
+      "opacidade AP": 15.385416666666666,
+      "opacidade PA": 3.3346353333333334
+    },
+    {
+      "modelo": "ajuste fino: EfficientNet-B0 (de Kermany)",
+      "AP × PA nas normais": 0.4454375366304495,
+      "AP × PA nas opacidades": 0.5761476426799007,
+      "margem mediana: normal AP": -7.319336,
+      "normal PA": -6.501302166666666,
+      "opacidade AP": 10.318033833333335,
+      "opacidade PA": 8.597655999999999
+    },
+    {
+      "modelo": "ajuste fino: DenseNet-121 (de Kermany)",
+      "AP × PA nas normais": 0.4517304600033062,
+      "AP × PA nas opacidades": 0.5642759659695143,
+      "margem mediana: normal AP": -10.175455833333334,
+      "normal PA": -9.3854165,
+      "opacidade AP": 13.596354333333334,
+      "opacidade PA": 12.221354333333332
+    },
+    {
+      "modelo": "ajuste fino: ResNet-50 (de Kermany)",
+      "AP × PA nas normais": 0.43975887771816724,
+      "AP × PA nas opacidades": 0.5872793335696561,
+      "margem mediana: normal AP": -6.050130166666667,
+      "normal PA": -5.389811166666667,
+      "opacidade AP": 14.611979166666668,
+      "opacidade PA": 11.807291666666666
+    },
+    {
+      "modelo": "ajuste fino: EfficientNet-B0 (só ImageNet)",
+      "AP × PA nas normais": 0.44471619854830713,
+      "AP × PA nas opacidades": 0.5854200638071606,
+      "margem mediana: normal AP": -8.105468833333333,
+      "normal PA": -7.154947999999999,
+      "opacidade AP": 11.085937333333334,
+      "opacidade PA": 9.148437333333334
+    }
+  ],
+  "idade": [
+    {
+      "faixa": "< 18",
+      "n": 229,
+      "% opacidades": 0.4759825327510917,
+      "EfficientNet-B0 (referência)": "0,868 (0,814–0,914)",
+      "ajuste fino: EfficientNet-B0 (de Kermany)": "0,959 (0,929–0,982)"
+    },
+    {
+      "faixa": "18–64",
+      "n": 3688,
+      "% opacidades": 0.38801518438177873,
+      "EfficientNet-B0 (referência)": "0,924 (0,915–0,933)",
+      "ajuste fino: EfficientNet-B0 (de Kermany)": "0,981 (0,977–0,985)"
+    },
+    {
+      "faixa": "≥ 65",
+      "n": 541,
+      "% opacidades": 0.48613678373382624,
+      "EfficientNet-B0 (referência)": "0,938 (0,918–0,958)",
+      "ajuste fino: EfficientNet-B0 (de Kermany)": "0,974 (0,960–0,985)"
+    }
+  ],
+  "gradcam_caixas": {
+    "tabela": [
+      {
+        "mapa": "sem ajuste (Kermany)",
+        "incidência": "todas",
+        "n": 1801,
+        "pointing game": 0.2915047196002221,
+        "energia na caixa": 0.186407208442688,
+        "IoU": 0.1698209848095748
+      },
+      {
+        "mapa": "sem ajuste (Kermany)",
+        "incidência": "AP",
+        "n": 1400,
+        "pointing game": 0.32571428571428573,
+        "energia na caixa": 0.20558694005012512,
+        "IoU": 0.1881747694102828
+      },
+      {
+        "mapa": "sem ajuste (Kermany)",
+        "incidência": "PA",
+        "n": 401,
+        "pointing game": 0.17206982543640897,
+        "energia na caixa": 0.11944559216499329,
+        "IoU": 0.10574293383453442
+      },
+      {
+        "mapa": "ajuste fino (de Kermany)",
+        "incidência": "todas",
+        "n": 1803,
+        "pointing game": 0.7576261785912368,
+        "energia na caixa": 0.3427378833293915,
+        "IoU": 0.33154215202148934
+      },
+      {
+        "mapa": "ajuste fino (de Kermany)",
+        "incidência": "AP",
+        "n": 1400,
+        "pointing game": 0.7878571428571428,
+        "energia na caixa": 0.3708573281764984,
+        "IoU": 0.3305015673888503
+      },
+      {
+        "mapa": "ajuste fino (de Kermany)",
+        "incidência": "PA",
+        "n": 403,
+        "pointing game": 0.652605459057072,
+        "energia na caixa": 0.2450525164604187,
+        "IoU": 0.3351570862291687
+      },
+      {
+        "mapa": "ajuste fino (só ImageNet)",
+        "incidência": "todas",
+        "n": 1803,
+        "pointing game": 0.7376594564614531,
+        "energia na caixa": 0.3589261770248413,
+        "IoU": 0.3287865283618037
+      },
+      {
+        "mapa": "ajuste fino (só ImageNet)",
+        "incidência": "AP",
+        "n": 1400,
+        "pointing game": 0.765,
+        "energia na caixa": 0.38562333583831787,
+        "IoU": 0.3279724712025836
+      },
+      {
+        "mapa": "ajuste fino (só ImageNet)",
+        "incidência": "PA",
+        "n": 403,
+        "pointing game": 0.6426799007444168,
+        "energia na caixa": 0.2661816477775574,
+        "IoU": 0.33161451849308965
+      },
+      {
+        "mapa": "referência: uniforme",
+        "incidência": "todas",
+        "n": 1803,
+        "pointing game": 0.11772704285020996,
+        "energia na caixa": 0.11772704285020996,
+        "IoU": 0.11772704285020996
+      },
+      {
+        "mapa": "referência: média das caixas",
+        "incidência": "todas",
+        "n": 1803,
+        "pointing game": 0.5790349417637272,
+        "energia na caixa": 0.293962222420459,
+        "IoU": 0.28588075807509505
+      },
+      {
+        "mapa": "referência: uniforme",
+        "incidência": "AP",
+        "n": 1400,
+        "pointing game": 0.13225281295553937,
+        "energia na caixa": 0.13225281295553937,
+        "IoU": 0.13225281295553937
+      },
+      {
+        "mapa": "referência: média das caixas",
+        "incidência": "AP",
+        "n": 1400,
+        "pointing game": 0.6128571428571429,
+        "energia na caixa": 0.3253308733297096,
+        "IoU": 0.3051949700655955
+      },
+      {
+        "mapa": "referência: uniforme",
+        "incidência": "PA",
+        "n": 403,
+        "pointing game": 0.06726531047437585,
+        "energia na caixa": 0.06726531047437585,
+        "IoU": 0.06726531047437585
+      },
+      {
+        "mapa": "referência: média das caixas",
+        "incidência": "PA",
+        "n": 403,
+        "pointing game": 0.46153846153846156,
+        "energia na caixa": 0.18498924159427851,
+        "IoU": 0.21878423999395213
+      }
+    ],
+    "ic": [
+      {
+        "mapa": "sem ajuste (Kermany)",
+        "medida": "pg",
+        "média": 0.2915047196002221,
+        "ic_inf": 0.27070479933234615,
+        "ic_sup": 0.3120531957554445
+      },
+      {
+        "mapa": "sem ajuste (Kermany)",
+        "medida": "en",
+        "média": 0.186407208442688,
+        "ic_inf": 0.18009807169437408,
+        "ic_sup": 0.19290731847286224
+      },
+      {
+        "mapa": "sem ajuste (Kermany)",
+        "medida": "iou",
+        "média": 0.1698209848095748,
+        "ic_inf": 0.16381058057118,
+        "ic_sup": 0.17603933387703602
+      },
+      {
+        "mapa": "ajuste fino (de Kermany)",
+        "medida": "pg",
+        "média": 0.7576261785912368,
+        "ic_inf": 0.7382140876317249,
+        "ic_sup": 0.7775929007210205
+      },
+      {
+        "mapa": "ajuste fino (de Kermany)",
+        "medida": "en",
+        "média": 0.3427378833293915,
+        "ic_inf": 0.33445286750793457,
+        "ic_sup": 0.35166946053504944
+      },
+      {
+        "mapa": "ajuste fino (de Kermany)",
+        "medida": "iou",
+        "média": 0.33154215202148934,
+        "ic_inf": 0.3236360745756017,
+        "ic_sup": 0.33929659483643443
+      },
+      {
+        "mapa": "ajuste fino (só ImageNet)",
+        "medida": "pg",
+        "média": 0.7376594564614531,
+        "ic_inf": 0.718801996672213,
+        "ic_sup": 0.7581808097615086
+      },
+      {
+        "mapa": "ajuste fino (só ImageNet)",
+        "medida": "en",
+        "média": 0.3589261770248413,
+        "ic_inf": 0.3502289056777954,
+        "ic_sup": 0.368429958820343
+      },
+      {
+        "mapa": "ajuste fino (só ImageNet)",
+        "medida": "iou",
+        "média": 0.3287865283618037,
+        "ic_inf": 0.3209787499708895,
+        "ic_sup": 0.33618426079454156
+      },
+      {
+        "mapa": "referência: média das caixas",
+        "medida": "pg",
+        "média": 0.5790349417637272,
+        "ic_inf": 0.5562950637825845,
+        "ic_sup": 0.6017748197448697
+      },
+      {
+        "mapa": "referência: média das caixas",
+        "medida": "en",
+        "média": 0.293962222420459,
+        "ic_inf": 0.2846965372325956,
+        "ic_sup": 0.3038138027470998
+      },
+      {
+        "mapa": "referência: média das caixas",
+        "medida": "iou",
+        "média": 0.28588075807509505,
+        "ic_inf": 0.2786716782211507,
+        "ic_sup": 0.29333000971017004
+      }
+    ]
+  },
+  "auditoria_marcadores": [
+    {
+      "mapa": "sem ajuste (Kermany)",
+      "incidência": "AP",
+      "n": 492,
+      "massa na faixa superior": 0.05733613698390551,
+      "cima/baixo (12,5%)": 0.12242418397884498,
+      "laterais": 0.2954871435422986
+    },
+    {
+      "mapa": "sem ajuste (Kermany)",
+      "incidência": "PA",
+      "n": 2097,
+      "massa na faixa superior": 0.13685958033916573,
+      "cima/baixo (12,5%)": 0.23196549580816253,
+      "laterais": 0.4384251414833524
+    },
+    {
+      "mapa": "ajuste fino (de Kermany)",
+      "incidência": "AP",
+      "n": 492,
+      "massa na faixa superior": 0.21698603550887652,
+      "cima/baixo (12,5%)": 0.42628541241299167,
+      "laterais": 0.16767050195011254
+    },
+    {
+      "mapa": "ajuste fino (de Kermany)",
+      "incidência": "PA",
+      "n": 2164,
+      "massa na faixa superior": 0.26343023247801145,
+      "cima/baixo (12,5%)": 0.49601398085956344,
+      "laterais": 0.12629301165614754
+    },
+    {
+      "mapa": "ajuste fino (só ImageNet)",
+      "incidência": "AP",
+      "n": 483,
+      "massa na faixa superior": 0.22067378211186997,
+      "cima/baixo (12,5%)": 0.3476681698071406,
+      "laterais": 0.15811105996536712
+    },
+    {
+      "mapa": "ajuste fino (só ImageNet)",
+      "incidência": "PA",
+      "n": 2156,
+      "massa na faixa superior": 0.22018274388849413,
+      "cima/baixo (12,5%)": 0.4114020726835879,
+      "laterais": 0.10965210109327428
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D5.44",
+      "decisão": "Desenho da 5.6 pré-registrado às 00:30:18: zero-shot das 21 redes (5.3 + remediadas), ajuste fino 3 arquiteturas × 3 sementes a partir do Kermany + EfficientNet-B0 × 3 a partir do ImageNet no ft_train equilibrado; pontos de operação do ft_val congelados às 01:59:53; teste do RSNA lido uma vez (01:59:53–02:05:57)",
+      "justificativa": "Primeira evidência independente do trabalho; AUC dentro de AP e PA contra o confundidor de incidência (T12); controle ImageNet isola o valor do pré-treino pediátrico"
+    },
+    {
+      "id": "D5.45",
+      "decisão": "Resultado zero-shot da referência: AUC 0,922 (0,914–0,930) geral, 0,858 em AP e 0,854 em PA; com o limiar do Kermany, especificidade 0,148 em AP e sensibilidade 0,591 em PA. A rede é, em boa parte, um detector de incidência em adultos (AP × PA nas normais: AUC 0,96)",
+      "justificativa": "T25 confirmada no teste; a ferramenta não é válida para adultos sem ajuste. Uso pretendido do módulo de raio-X: pediátrico, como o Kermany; a interface deve avisar sobre adultos e incidência AP (Fase 7)"
+    },
+    {
+      "id": "D5.46",
+      "decisão": "T27 confirmada num teste independente: no zero-shot, a EfficientNet-B0 de referência é a pior das três (−0,017 e −0,020; p Holm < 0,001). A referência não muda",
+      "justificativa": "A escolha foi pré-registrada pela validação do Kermany (D5.17); trocar agora seria escolher pelo teste do RSNA. Lição para o artigo: a validação interna no teto (0,999) não ordena a generalização"
+    },
+    {
+      "id": "D5.47",
+      "decisão": "Comparação secundária pré-registrada (D5.37): as 4 remediações superam a referência no RSNA (+0,009 a +0,018; p Holm < 0,001; também dentro de AP e PA). A referência não muda; recomenda-se, em versões futuras, treinar com o augmentation da 5.4c (aleatório + faixas)",
+      "justificativa": "Evidência independente de que remover o atalho geométrico melhora a transferência, apesar da reprovação em C1. O teste do Kermany da 5.4c nunca foi lido; trocar o modelo da ferramenta exigiria novo teste independente"
+    },
+    {
+      "id": "D5.48",
+      "decisão": "Ajuste fino: AUC 0,980 (0,976–0,983), 0,984 em AP e 0,965 em PA, ECE 0,030, sem dependência de incidência (0,44); arquiteturas equivalentes; o pré-treino no Kermany não ajuda (Δ 0,0008, p 0,33). O modelo ajustado não vai para a ferramenta",
+      "justificativa": "Sem ID de paciente (T11) é limite superior otimista; outra população (adultos). Um módulo adulto exigiria dados com ID de paciente (por exemplo, NIH ChestX-ray14) — trabalho futuro"
+    },
+    {
+      "id": "D5.49",
+      "decisão": "Localização: zero-shot abaixo do mapa médio das caixas (pointing 0,29 × 0,58); ajuste fino acima (0,76; energia 0,34 × 0,29; IoU 0,33 × 0,29). O Grad-CAM só acompanha as opacidades depois do ajuste ao domínio",
+      "justificativa": "Confirmação quantitativa, com anotação independente, de T31: no domínio externo sem ajuste, o mapa não segue a lesão. IoU de Ennab (86,4%) não é comparável (ROI do próprio fluxo)"
+    },
+    {
+      "id": "D5.50",
+      "decisão": "Auditoria da literatura: em Kundu et al. 2021, AUC igual à acurácia em todas as dobras (Tab. 5, p. 15) e contagens de classe aparentemente invertidas (Tab. 3, p. 13); validação cruzada por imagem no próprio RSNA",
+      "justificativa": "Número não comparável; registrado na auditoria da literatura (NOTAS §4) com página"
+    }
+  ],
+  "checks": [
+    {
+      "name": "critérios antes dos treinos e idênticos aos do código",
+      "ok": true
+    },
+    {
+      "name": "zero-shot no ft_val reproduz as etapas anteriores (AUC 0,7498)",
+      "ok": true
+    },
+    {
+      "name": "pontos de operação congelados antes do teste; recalculados do ft_val = congelados; hashes conferem",
+      "ok": true
+    },
+    {
+      "name": "12 ajustes finos completos",
+      "ok": true
+    },
+    {
+      "name": "teste: 8.007 imagens, 33 modelos",
+      "ok": true
+    },
+    {
+      "name": "Grad-CAM: mesmas imagens da tarefa principal, na mesma ordem",
+      "ok": true
+    },
+    {
+      "name": "4 figuras salvas",
+      "ok": true
+    }
+  ]
+}

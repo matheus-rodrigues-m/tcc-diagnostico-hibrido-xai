@@ -103,6 +103,8 @@ class TrainConfig:
     aspect_fill: str = "preto"  # etapa 5.4c: "cobre" = sem preenchimento
     band_p: float = 0.0  # etapa 5.4c: probabilidade das faixas lisas aleatórias nas bordas
     band_max: float = 0.2
+    dataset: str = "kermany"  # etapa 5.6: "rsna" = ajuste fino no subconjunto equilibrado
+    init: str = "imagenet"  # etapa 5.6: "kermany" = parte do checkpoint da 5.3 (mesma arch/semente)
 
     def to_dict(self) -> dict:
         return asdict(self)
