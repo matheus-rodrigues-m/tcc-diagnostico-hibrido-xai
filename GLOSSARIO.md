@@ -129,13 +129,22 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   - **No projeto:** as 3.000 imagens do teste final da competição do RSNA (o **teste novo** da 5.9).
 - **VinDr-CXR / VinDr-PCXR** — conjuntos vietnamitas de radiografias rotuladas por radiologistas,
   no PhysioNet: o CXR é de adultos (tem o rótulo "Pneumonia"; acesso credenciado) e o PCXR de
-  crianças menores de 10 anos (acesso restrito). Avaliados na 5.9 como trabalho futuro; a versão do
-  Kaggle (VinBigData, 206 GB) não tem rótulo de pneumonia.
+  crianças menores de 10 anos (acesso restrito). Avaliados na 5.9; a versão do Kaggle (VinBigData,
+  206 GB) não tem rótulo de pneumonia.
+  - **No projeto:** termo do VinDr-PCXR assinado em 2026-11-30; os rótulos estão em
+    `data/raw/vindr-pcxr/` e o teste (1.397 imagens) será o teste pediátrico externo da 5.9d.
 - **PhysioNet** — repositório de dados biomédicos do MIT (https://physionet.org). Os conjuntos têm
   três níveis de acesso: aberto; **restrito** (basta assinar o termo de uso); **credenciado**
   (curso de ética em pesquisa CITI + aprovação + termo de uso).
 - **Termo de uso de dados (*data use agreement*, DUA)** — contrato que define o que se pode fazer
-  com os dados: em geral, proíbe redistribuí-los e tentar identificar os pacientes.
+  com os dados: em geral, proíbe redistribuí-los e tentar identificar os pacientes. O do PhysioNet
+  (versão 1.5.0) também exige publicar em repositório aberto o código usado em publicações.
+- **Broncopneumonia** — pneumonia em focos espalhados ao redor dos brônquios, comum em crianças.
+  No VinDr-PCXR é um rótulo separado de "Pneumonia"; no projeto, as duas contam como positivo.
+- **Bronquiolite** — inflamação dos bronquíolos, quase sempre viral, em bebês. Não é pneumonia, mas
+  pode parecer com a pneumonia viral na radiografia: é analisada à parte no teste externo.
+- **Rótulo de leitura única** — rótulo dado por um só radiologista. É mais ruidoso que um rótulo
+  adjudicado: parte dos "erros" do modelo pode ser erro do rótulo.
 
 ## 3. Variáveis do Cleveland
 

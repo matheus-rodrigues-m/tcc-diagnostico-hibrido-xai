@@ -1459,8 +1459,30 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
    - pedir o credenciamento em https://physionet.org/settings/credentialing/ (informar o orientador como referência; a análise pode levar dias ou semanas);
    - depois, assinar o termo de uso na seção *Files* da página.
 4. **Ordem de download:** primeiro só os CSVs de rótulos (`image_labels_*.csv`, `annotations_*.csv`); conferir se existe o rótulo de pneumonia e quantos casos há; só então baixar os DICOMs, começando pelo **teste**.
-5. **Destino:** `data/raw/vindr_pcxr/` e `data/raw/vindr_cxr/` (fora do git, como todo `data/`). Os termos de uso proíbem redistribuir os dados e tentar reidentificar pacientes.
+5. **Destino:** `data/raw/vindr-pcxr/` e `data/raw/vindr-cxr/` (fora do git, como todo `data/`). Os termos de uso proíbem redistribuir os dados e tentar reidentificar pacientes.
 6. **Uso planejado:** VinDr-PCXR como **teste pediátrico externo** do módulo pediátrico (lido uma vez, com critérios pré-registrados); VinDr-CXR como validação externa adulta do módulo adulto. Nenhum dos dois entra no treino antes da avaliação externa.
+
+**Acesso ao VinDr-PCXR (2026-11-30):**
+- **Termo de uso assinado pelo discente** em 2026-11-30: *PhysioNet Restricted Health Data Use Agreement 1.5.0*, em https://physionet.org/sign-dua/vindr-pcxr/1.0.0/ (página do conjunto: https://physionet.org/content/vindr-pcxr/1.0.0/). Obrigações que afetam o projeto:
+  - não tentar identificar pessoas ou instituições, nem divulgar dados que permitam isso (itens 1, 2 e 5; achado suspeito → avisar PHI-report@physionet.org);
+  - não compartilhar o acesso com ninguém e manter os dados seguros (itens 3 e 4) → os dados ficam só em `data/` (fora do git);
+  - usar os dados só em pesquisa científica lícita (item 6);
+  - **item 7: o código associado a publicações que usem estes dados deve ir para um repositório aberto à comunidade.** O repositório do TCC (sem a pasta `data/`) precisa ser público quando o artigo/TCC for publicado;
+  - ao publicar, citar o conjunto e o PhysioNet com a citação exata da página (seção *Cite*), além do artigo do conjunto (Pham et al., *Scientific Data*, 2023 — conferir a referência na página).
+- **Pasta real:** `data/raw/vindr-pcxr/` (nome escolhido pelo discente; substitui `vindr_pcxr` do roteiro). Para o VinDr-CXR, usar `data/raw/vindr-cxr/` pelo mesmo padrão.
+- **Arquivos recebidos (só rótulos; nenhuma imagem, nenhuma predição):** `image_labels_train.csv` (SHA-256 4cfdb4ceed98256d…), `image_labels_test.csv` (437a335a34836e2a…), `annotations_train.csv` (0488d0eda18c7a08…), `annotations_test.csv` (404def2a6167185a…). Os hashes completos serão conferidos contra o `SHA256SUMS.txt` oficial na 5.9d.
+- **Primeira conferência dos rótulos:**
+  - treino 7.728 e teste 1.397 imagens, **0 em comum**; um radiologista por imagem (R1–R6): rótulo de **leitura única**, mais ruidoso que o teste adjudicado do RSNA;
+  - 15 diagnósticos por imagem (`image_labels`) + achados com caixas (`annotations`, 36 tipos; "Consolidation" em 39 imagens do teste);
+  - **teste:** sem achados ("No finding") 907; **Pneumonia 89; Broncopneumonia 84; qualquer pneumonia 170** (139 só com pneumonia); bronquite 174; bronquiolite 90; outras doenças 77; 10 sem rótulo;
+  - treino: sem achados 5.143; qualquer pneumonia 920;
+  - pneumonia e "No finding" nunca aparecem juntos;
+  - o CSV não traz ID de paciente nem idade: ambos devem ser lidos do cabeçalho DICOM.
+- **Implicações para a 5.9d (ainda a pré-registrar):**
+  - positivo proposto = Pneumonia ∪ Broncopneumonia ∪ Pleuropneumonia; negativo = só "No finding"; bronquite, bronquiolite e outras doenças analisadas à parte, como os "não normais" do RSNA (a pneumonia viral do Kermany pode se sobrepor à bronquiolite);
+  - prevalência de pneumonia no teste ≈ 16% (170 / 1.077 do recorte), contra 62% no teste do Kermany: o VPP vai cair; AUC, sensibilidade e especificidade são as métricas comparáveis;
+  - o Kermany é de 1–5 anos e o VinDr-PCXR de < 10 anos: estratificar pela idade do DICOM;
+  - **baixar só os DICOMs do teste** (1.397) com `scripts/download_vindr_pcxr.py` (SHA-256 oficial, senha digitada no terminal do discente). O treino fica para uma eventual adaptação, depois da leitura do teste.
 
 
 **Texto para Métodos (rascunho):** "Para o módulo adulto, as imagens do RSNA foram ligadas ao conjunto NIH ChestX-ray14 pelo mapeamento oficial, o que forneceu o identificador real de 12.274 pacientes. As divisões foram refeitas por paciente, e as 3.000 imagens da fase final da competição, lidas por três radiologistas com adjudicação e nunca usadas no desenvolvimento, formaram o teste. Imagens de pacientes do teste foram excluídas do treino. Os critérios de aceitação foram registrados antes do treino e o teste foi lido uma única vez."
@@ -1629,3 +1651,4 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 5.9a | 2026-11-30 | A pedido do discente: mapeamento RSNA → NIH e anotações adjudicadas; 12.274 pacientes reais; 36,5% do teste antigo vazava paciente (ajuste fino limpo 0,967); teste novo de 3.000 imagens nunca lidas; divisão v2 (§2.33) |
 | 5.9b | 2026-11-30 | Adaptação à coorte do teste oficial pré-registrada (09:54:58): metade B lida uma vez; adaptação + aug. 5.4c atinge as 4 metas (0,988/0,985/0,855/0,936) e vira o módulo pediátrico; só o limiar local também atinge; teste novo do RSNA confirma as remediações (T32) (§2.34) |
 | 5.9c | 2026-11-30 | Módulo adulto pré-registrado (10:53:50), pacientes reais, teste novo lido uma vez: AUC 0,976 (AP 0,976; PA 0,974), sens/esp 0,902/0,952, ECE 0,019, sem dependência da incidência → aprovado; roteamento pela idade; 'não normais' 61% positivos (T35) (§2.35) |
+| VinDr-PCXR | 2026-11-30 | Termo de uso do PhysioNet assinado pelo discente (https://physionet.org/sign-dua/vindr-pcxr/1.0.0/); rótulos baixados em `data/raw/vindr-pcxr/` e conferidos: teste com 170 pneumonias e 907 sem achados, leitura única; script de download dos DICOMs do teste com SHA-256 (§2.35) |
