@@ -6,7 +6,7 @@ Termos técnicos, siglas, conjuntos de dados, modelos e referências que aparece
 explicados para quem não é da área. Quando ajuda, há uma nota **no projeto** com o uso concreto.
 
 > **Manutenção:** o glossário é atualizado a cada etapa com os termos novos. Última atualização:
-> **etapa 5.4**.
+> **etapa 5.4b**.
 
 **Seções:**
 1. [Contexto clínico](#1-contexto-clínico)
@@ -253,6 +253,14 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   algo transforma o teste em validação e infla o resultado.
 - **Limiar oráculo** — limiar escolhido no próprio teste. Serve só como diagnóstico, nunca como
   resultado (Ewald 2006).
+- **Critério de aceitação** — condição escrita antes do experimento que decide se uma mudança é
+  adotada (por exemplo, "especificidade ≥ 0,90 sob a intervenção").
+- **Não inferioridade** — exigir que a versão nova não seja pior que a antiga além de uma margem
+  combinada antes (por exemplo, AUC no máximo 0,005 menor).
+- **Resultado negativo** — o experimento não atingiu o critério. Relatá-lo é tão importante quanto
+  relatar um sucesso, porque evita que outros repitam a tentativa ou superestimem o método.
+- **Releitura não independente** — usar de novo um teste já consultado. O número pode descrever
+  um efeito, mas não vale como avaliação nova, porque o teste já influenciou as escolhas.
 - **Otimismo da seleção** — ao escolher a melhor de várias opções pelo mesmo dado, o valor da
   vencedora tende a ser superestimado (a "maldição do vencedor").
 
@@ -418,6 +426,8 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   de Fisher serve para amostras pequenas.
 - **V de Cramér** — força da associação entre categorias, de 0 a 1.
 - **Correlação de Spearman (ρ)** — correlação entre os postos de duas variáveis, de −1 a 1.
+- **Teste de Kolmogorov-Smirnov (KS)** — compara duas distribuições inteiras. A estatística KS é a
+  maior distância entre as duas curvas acumuladas: 0 = iguais, 1 = totalmente separadas.
 - **τ e W de Kendall** — concordância entre ordenações.
   - O **τ** compara duas ordenações.
   - O **W** compara várias.
@@ -563,6 +573,20 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Data augmentation (aumento de dados)** — pequenas variações aleatórias nas imagens de treino,
   para a rede aprender o que não muda.
   - **No projeto:** rotação de ±10°, deslocamento, zoom e brilho/contraste, sem espelhar.
+- **Estiramento anisotrópico (augmentation de proporção)** — esticar a imagem num eixo e encolher
+  no outro, mudando a forma sem mudar a área. O que sai da moldura é recortado; o que falta é
+  preenchido.
+  - **No projeto (5.4b):** fator s entre 1/1,6 e 1,6, para a rede deixar de usar a forma do tórax.
+- **Forma aparente** — a forma do tórax como a rede a vê, depois de a imagem ser esticada para o
+  quadrado. Depende da proporção original da radiografia, e não só da anatomia.
+- **Reamostragem de um fator de confusão** — sortear de novo, no treino, uma característica
+  espúria com a mesma distribuição nas duas classes, para ela deixar de informar o rótulo.
+  - **No projeto (5.4b):** cada imagem ganhou a forma aparente de outra, sorteada de uma classe
+    escolhida com chance igual.
+- **Preenchimento (*padding*)** — o valor colocado onde a transformação deixa a imagem sem
+  conteúdo: preto, cinza, ruído ou repetição da borda. Pode virar um atalho se acompanhar a classe.
+- ***Random erasing* / *Cutout*** — augmentation que apaga um retângulo aleatório da imagem,
+  forçando a rede a usar a imagem inteira (Zhong et al. 2020; DeVries & Taylor 2017).
 - **Normalização ImageNet** — ajustar o brilho dos pixels com a média e o desvio que os pesos
   pré-treinados esperam.
 - **224×224** — tamanho de entrada nativo das três redes, em pixels.
@@ -587,6 +611,10 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
     que a rede vê.
 - ***Letterbox*** — preservar a proporção preenchendo as sobras com faixas pretas. Evita a
   distorção, mas a largura das faixas também revela a proporção.
+- **Colimação / bordas lisas** — o aparelho limita o feixe de raio-X a uma região, e a imagem fica
+  com faixas uniformes nas bordas; a digitalização também pode criar molduras.
+  - **No projeto (5.4b):** 40% das normais do treino do Kermany têm bordas laterais lisas, contra
+    8% das pneumonias (atalho T30).
 - **DICOM** — formato padrão de imagens médicas, com a imagem e os metadados do exame. O RSNA usa
   esse formato.
   - **MONOCHROME2:** convenção do DICOM em que o maior valor é o branco.
@@ -732,7 +760,9 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Shih et al. (2019)** — as anotações do RSNA.
 - **He et al. (2016); Huang et al. (2017); Tan & Le (2019)** — ResNet, DenseNet e EfficientNet.
 - **Zuiderveld (1994)** — o CLAHE.
-- **Shorten & Khoshgoftaar (2019)** — revisão de data augmentation.
+- **Shorten & Khoshgoftaar (2019)** — revisão de data augmentation (segurança da transformação,
+  p. 7; preenchimento, p. 8; *random erasing*, p. 15–16).
+- **Zhong et al. (2020); DeVries & Taylor (2017)** — *random erasing* e *Cutout*.
 
 ### Treino de redes
 - **Zhang et al. (2017)** — redes decoram até rótulos aleatórios.
@@ -780,6 +810,12 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Atalho geométrico (T29)** — achado da etapa 5.4: a rede usa a forma do tórax no quadrado de
   256 px, que depende da proporção da imagem original. Normais "largas" viram pneumonia. É a causa
   principal da especificidade baixa no teste.
+- **Atalho das bordas lisas (T30)** — achado da etapa 5.4b: a rede lê faixas uniformes nas
+  laterais como sinal de normal e em cima/embaixo como sinal de pneumonia, porque as normais do
+  treino têm mais bordas laterais lisas.
+- **Braços `aleatoria` e `reamostra`** — as duas versões do augmentation de proporção testadas na
+  5.4b (fator sorteado igual para todas × forma aparente reamostrada por classe).
+- **C1–C5** — os critérios de aceitação da 5.4b, gravados em `11b_criterios.json` antes dos treinos.
 - **`11_pontos_operacao.json`** — o arquivo congelado com temperatura, limiares e protocolo do
   teste, gravado antes da leitura do teste.
 - **Dependência da incidência (T25)** — no RSNA, o modelo dá nota maior a radiografias AP mesmo

@@ -1,0 +1,53 @@
+{
+  "criterios_criado_em": "2026-11-29T20:18:25",
+  "avaliado_em": "2026-11-29T21:16:31",
+  "tabela": [
+    {
+      "braco": "base",
+      "esp_proporcao": 0.5544041451,
+      "sens_proporcao_inversa": 0.8628158845,
+      "auc_val": 0.9993359645,
+      "sens_val": 0.9783393502,
+      "esp_val": 0.9896373057,
+      "auc_rsna": 0.7497511214,
+      "C1": false,
+      "C2": false,
+      "C3": true,
+      "C4": true,
+      "C5": true,
+      "aprovado": false
+    },
+    {
+      "braco": "aleatoria",
+      "esp_proporcao": 0.8704663212,
+      "sens_proporcao_inversa": 0.9693140794,
+      "auc_val": 0.9983165298,
+      "sens_val": 0.963898917,
+      "esp_val": 0.9792746114,
+      "auc_rsna": 0.7933524234,
+      "C1": false,
+      "C2": true,
+      "C3": true,
+      "C4": true,
+      "C5": true,
+      "aprovado": false
+    },
+    {
+      "braco": "reamostra",
+      "esp_proporcao": 0.8808290155,
+      "sens_proporcao_inversa": 0.9675090253,
+      "auc_val": 0.9985690503,
+      "sens_val": 0.9711191336,
+      "esp_val": 0.9844559585,
+      "auc_rsna": 0.7962047404,
+      "C1": false,
+      "C2": true,
+      "C3": true,
+      "C4": true,
+      "C5": true,
+      "aprovado": false
+    }
+  ],
+  "regra_1ep": null,
+  "escolhido": null
+}

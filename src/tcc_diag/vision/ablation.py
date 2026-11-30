@@ -83,11 +83,18 @@ def run_dir(strategy: str, contrast: str, seed: int, root: Path = ABLATION_DIR) 
 
 
 def is_done(d: Path, cfg: TrainConfig) -> bool:
-    """Execução completa com a MESMA configuração (treino + avaliação posterior)."""
+    """Execução completa com a MESMA configuração (treino + avaliação posterior).
+
+    Campos acrescentados depois a `TrainConfig` (ex.: `aspect_aug`, etapa 5.4b) não existem nos
+    `run.json` antigos; ausentes, valem o padrão, que reproduz o comportamento da época."""
     rj, pj = d / "run.json", d / "post.json"
     if not (rj.is_file() and pj.is_file()):
         return False
-    return json.loads(rj.read_text(encoding="utf-8"))["config"] == cfg.to_dict()
+    stored = json.loads(rj.read_text(encoding="utf-8"))["config"]
+    current, default = cfg.to_dict(), TrainConfig().to_dict()
+    if set(stored) - set(current):
+        return False
+    return all(stored.get(k, default[k]) == v for k, v in current.items())
 
 
 def rsna_eval_table() -> pd.DataFrame:

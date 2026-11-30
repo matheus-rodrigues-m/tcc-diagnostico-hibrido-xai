@@ -54,7 +54,7 @@ from scipy.optimize import minimize_scalar
 from sklearn.metrics import average_precision_score, roc_auc_score, roc_curve
 
 from tcc_diag.metrics import binary_metrics
-from tcc_diag.paths import INTERIM_DIR, KERMANY_RAW_DIR, METRICS_DIR, TABLES_DIR
+from tcc_diag.paths import KERMANY_RAW_DIR, METRICS_DIR, TABLES_DIR
 from tcc_diag.vision import data as D
 from tcc_diag.vision.io import read_kermany
 from tcc_diag.vision.preprocess import resize_square
@@ -64,7 +64,7 @@ REF_ARCH = "efficientnet_b0"
 OP_FILE: Path = METRICS_DIR / "11_pontos_operacao.json"
 TEST_MANIFEST: Path = METRICS_DIR / "11_teste_manifesto.json"
 TEST_PREDS: Path = TABLES_DIR / "11_teste_predicoes.csv"
-INVENTORY: Path = INTERIM_DIR / "kermany_inventory.csv"
+INVENTORY: Path = D.KERMANY_INVENTORY
 N_BOOT = 2000
 
 PROTOCOL = {
@@ -243,17 +243,18 @@ def compute_operating_points(margins: dict, archs, seeds) -> dict:
 
 
 def freeze_operating_points(margins: dict, archs, seeds, path: Path = OP_FILE,
-                            force: bool = False) -> dict:
+                            force: bool = False, protocol: dict | None = None) -> dict:
     """Grava o arquivo congelado. Recusa sobrescrever um arquivo diferente sem `force`."""
+    protocol = PROTOCOL if protocol is None else protocol
     ops = compute_operating_points(margins, archs, seeds)
     keys = sorted(k for k in margins if k != "y")
     payload = {"criado_em": datetime.now().isoformat(timespec="seconds"),
                "val_sha256": array_sha256(margins["y"], *[margins[k] for k in keys]),
-               "protocolo": PROTOCOL, "modelos": ops}
+               "protocolo": protocol, "modelos": ops}
     path = Path(path)
     if path.exists():
         old = json.loads(path.read_text(encoding="utf-8"))
-        same = (old["val_sha256"] == payload["val_sha256"] and old["protocolo"] == PROTOCOL
+        same = (old["val_sha256"] == payload["val_sha256"] and old["protocolo"] == protocol
                 and _close(old["modelos"], ops))
         if same:
             return old
@@ -269,6 +270,32 @@ def _close(a: dict, b: dict, tol: float = 1e-9) -> bool:
         return False
     return all(abs(a[k][f] - b[k][f]) <= tol * max(1.0, abs(b[k][f]))
                for k in a for f in b[k])
+
+
+def freeze_document(path: Path, content: dict, force: bool = False) -> dict:
+    """Pré-registro genérico: grava `content` com data e hora; se o arquivo já existe com o
+    mesmo conteúdo, devolve o antigo (data original); se difere, recusa sem `force`."""
+    path = Path(path)
+    if path.exists():
+        old = json.loads(path.read_text(encoding="utf-8"))
+        if {k: v for k, v in old.items() if k != "criado_em"} == content:
+            return old
+        if not force:
+            raise RuntimeError(f"{path.name} já existe com outro conteúdo; use force=True")
+    payload = {"criado_em": datetime.now().isoformat(timespec="seconds"), **content}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    return payload
+
+
+def counterfactual_params(table: pd.DataFrame | None = None) -> tuple[float, float]:
+    """(fator de resolução, proporção-alvo) das intervenções: medianas do treino (etapa 5.4).
+    Fator = √(área mediana das pneumonias / área mediana das normais)."""
+    K = D.kermany_table(with_size=True) if table is None else table
+    tr = K[K["split"] == "train"]
+    area = tr["width"] * tr["height"]
+    factor = float(np.sqrt(area[tr["y"] == 1].median() / area[tr["y"] == 0].median()))
+    return factor, float(tr.loc[tr["y"] == 1, "aspect"].median())
 
 
 def kermany_test_table() -> pd.DataFrame:
@@ -334,6 +361,57 @@ def crop_keep_geometry(img: np.ndarray, aspect: float) -> np.ndarray:
     out = np.zeros_like(img)
     out[top:top + c.shape[0]] = c
     return out
+
+
+def band_variant(img: np.ndarray, aspect: float, *, fill: str = "black",
+                 where: str = "vertical") -> np.ndarray:
+    """Diagnóstico do controle `faixas` (etapa 5.4b): remove a mesma área que `crop_to_aspect`
+    sem mudar a geometria, variando o preenchimento e o lado.
+
+    - `fill`: "black" (0, como `crop_keep_geometry`), "mean" (média da imagem) ou "edge"
+      (repete a última linha/coluna mantida);
+    - `where`: "vertical" (faixas em cima e embaixo) ou "lateral" (a mesma área em faixas à
+      esquerda e à direita)."""
+    h, w = img.shape
+    removed = h - crop_to_aspect(img, aspect).shape[0]
+    if removed <= 0:
+        return img.copy()
+    out = img.copy()
+    if where == "vertical":
+        a, b = removed // 2, removed - removed // 2
+        sl = [np.s_[:a, :], np.s_[h - b:, :]]
+        edge = [np.repeat(img[a:a + 1], a, 0), np.repeat(img[h - b - 1:h - b], b, 0)]
+    elif where == "lateral":
+        cols = round(removed * w / h)
+        a, b = cols // 2, cols - cols // 2
+        sl = [np.s_[:, :a], np.s_[:, w - b:]]
+        edge = [np.repeat(img[:, a:a + 1], a, 1), np.repeat(img[:, w - b - 1:w - b], b, 1)]
+    else:
+        raise ValueError(where)
+    for region, e in zip(sl, edge, strict=True):
+        if fill == "black":
+            out[region] = 0
+        elif fill == "mean":
+            out[region] = np.uint8(round(float(img.mean())))
+        elif fill == "edge":
+            out[region] = e
+        else:
+            raise ValueError(fill)
+    return out
+
+
+def flat_border_runs(img: np.ndarray, tol: float = 3.0) -> dict:
+    """Número de linhas/colunas lisas (desvio padrão < `tol` níveis de cinza) contíguas a partir
+    de cada borda: faixas de colimação, preenchimento ou moldura (etapa 5.4b)."""
+    g = np.asarray(img, dtype=np.float32)
+
+    def run(flat: np.ndarray) -> int:
+        nz = np.flatnonzero(~flat)
+        return int(len(flat) if nz.size == 0 else nz[0])
+
+    rows, cols = g.std(axis=1) < tol, g.std(axis=0) < tol
+    return {"top": run(rows), "bottom": run(rows[::-1]), "left": run(cols),
+            "right": run(cols[::-1])}
 
 
 def counterfactual_variants(factor: float, aspect: float, quality: int = 75,

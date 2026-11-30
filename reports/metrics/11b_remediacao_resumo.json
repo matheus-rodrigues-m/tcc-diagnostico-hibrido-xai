@@ -1,0 +1,656 @@
+{
+  "etapa": "5.4b",
+  "notebook": "11b_img_remediacao_proporcao.ipynb",
+  "ordem": {
+    "criterios": "2026-11-29T20:18:25",
+    "primeiro_treino": "2026-11-29T20:18:25",
+    "aceitacao": "2026-11-29T21:16:31"
+  },
+  "ks_forma_aparente_treino": {
+    "none": 0.5928372974832681,
+    "aleatoria": 0.227538533657769,
+    "reamostra": 0.027109983462930864
+  },
+  "execucoes": [
+    {
+      "arm": "base",
+      "seed": 42,
+      "best_epoch": 25,
+      "epochs_run": 30,
+      "val_auc": 0.9993079066983408,
+      "val_sensitivity": 0.98014440433213,
+      "val_specificity": 0.9896373056994818,
+      "val_loss": 0.041811879724264145,
+      "trainsub_auc": 1.0,
+      "trainsub_loss": 0.0018776600481942296,
+      "rsna_auc": 0.768554043019653,
+      "train_img_s": 309.08891689153677,
+      "total_min": 9.210717695000008
+    },
+    {
+      "arm": "base",
+      "seed": 43,
+      "best_epoch": 15,
+      "epochs_run": 22,
+      "val_auc": 0.9988589813134809,
+      "val_sensitivity": 0.9873646209386282,
+      "val_specificity": 0.9844559585492227,
+      "val_loss": 0.049984607845544815,
+      "trainsub_auc": 1.0,
+      "trainsub_loss": 0.0022378989960998297,
+      "rsna_auc": 0.7435655082157918,
+      "train_img_s": 309.28996853040076,
+      "total_min": 6.744517783333382
+    },
+    {
+      "arm": "base",
+      "seed": 44,
+      "best_epoch": 15,
+      "epochs_run": 22,
+      "val_auc": 0.999148912291203,
+      "val_sensitivity": 0.9765342960288809,
+      "val_specificity": 0.9896373056994818,
+      "val_loss": 0.04829024150967598,
+      "trainsub_auc": 1.0,
+      "trainsub_loss": 0.00407935818657279,
+      "rsna_auc": 0.7241697520161967,
+      "train_img_s": 309.8559312050222,
+      "total_min": 7.5813443450000095
+    },
+    {
+      "arm": "aleatoria",
+      "seed": 42,
+      "best_epoch": 30,
+      "epochs_run": 30,
+      "val_auc": 0.998540992499205,
+      "val_sensitivity": 0.9675090252707581,
+      "val_specificity": 0.9844559585492227,
+      "val_loss": 0.060778237879276276,
+      "trainsub_auc": 1.0,
+      "trainsub_loss": 0.014510664157569408,
+      "rsna_auc": 0.7908412657576536,
+      "train_img_s": 308.911528019523,
+      "total_min": 9.821392298333619
+    },
+    {
+      "arm": "reamostra",
+      "seed": 42,
+      "best_epoch": 17,
+      "epochs_run": 24,
+      "val_auc": 0.99797983576813,
+      "val_sensitivity": 0.9675090252707581,
+      "val_specificity": 0.9844559585492227,
+      "val_loss": 0.062009453773498535,
+      "trainsub_auc": 0.9999686579326772,
+      "trainsub_loss": 0.019386837258934975,
+      "rsna_auc": 0.7687497902708023,
+      "train_img_s": 308.96123400083786,
+      "total_min": 7.253708596666789
+    },
+    {
+      "arm": "aleatoria",
+      "seed": 43,
+      "best_epoch": 26,
+      "epochs_run": 30,
+      "val_auc": 0.998269766745852,
+      "val_sensitivity": 0.9675090252707581,
+      "val_specificity": 0.9844559585492227,
+      "val_loss": 0.05802347511053085,
+      "trainsub_auc": 0.9999947763221129,
+      "trainsub_loss": 0.011129435151815414,
+      "rsna_auc": 0.7950134785964362,
+      "train_img_s": 308.41564812102206,
+      "total_min": 8.94060057500028
+    },
+    {
+      "arm": "reamostra",
+      "seed": 43,
+      "best_epoch": 15,
+      "epochs_run": 22,
+      "val_auc": 0.9982136510727446,
+      "val_sensitivity": 0.9638989169675091,
+      "val_specificity": 0.9844559585492227,
+      "val_loss": 0.06278188526630402,
+      "trainsub_auc": 0.9999477632211287,
+      "trainsub_loss": 0.022899294272065163,
+      "rsna_auc": 0.7963781165758773,
+      "train_img_s": 308.8182865093695,
+      "total_min": 6.846818711666371
+    },
+    {
+      "arm": "aleatoria",
+      "seed": 44,
+      "best_epoch": 27,
+      "epochs_run": 30,
+      "val_auc": 0.9971427769776098,
+      "val_sensitivity": 0.9530685920577617,
+      "val_specificity": 0.9844559585492227,
+      "val_loss": 0.09455622732639313,
+      "trainsub_auc": 0.9999425395432416,
+      "trainsub_loss": 0.015650983899831772,
+      "rsna_auc": 0.7866746456974756,
+      "train_img_s": 308.62868129096944,
+      "total_min": 9.05493305666702
+    },
+    {
+      "arm": "reamostra",
+      "seed": 44,
+      "best_epoch": 23,
+      "epochs_run": 30,
+      "val_auc": 0.9980827145021605,
+      "val_sensitivity": 0.9638989169675091,
+      "val_specificity": 0.9896373056994818,
+      "val_loss": 0.06830787658691406,
+      "trainsub_auc": 0.9999843289663386,
+      "trainsub_loss": 0.015262840315699577,
+      "rsna_auc": 0.8036039865325892,
+      "train_img_s": 310.1714227502777,
+      "total_min": 9.223131775000365
+    }
+  ],
+  "contrafactual": [
+    {
+      "variante": "original",
+      "braco": "base",
+      "margem_normais": -10.695313333333333,
+      "especificidade": 0.9896373056994818,
+      "margem_pneumonias": 16.73047,
+      "sensibilidade": 0.9783393501805054
+    },
+    {
+      "variante": "original",
+      "braco": "aleatoria",
+      "margem_normais": -9.684895666666668,
+      "especificidade": 0.9792746113989638,
+      "margem_pneumonias": 13.773437333333334,
+      "sensibilidade": 0.9638989169675091
+    },
+    {
+      "variante": "original",
+      "braco": "reamostra",
+      "margem_normais": -9.348958666666666,
+      "especificidade": 0.9844559585492227,
+      "margem_pneumonias": 13.3359375,
+      "sensibilidade": 0.9711191335740073
+    },
+    {
+      "variante": "jpeg75",
+      "braco": "base",
+      "margem_normais": -10.585936666666667,
+      "especificidade": 0.9896373056994818,
+      "margem_pneumonias": 16.69401166666667,
+      "sensibilidade": 0.9783393501805054
+    },
+    {
+      "variante": "jpeg75",
+      "braco": "aleatoria",
+      "margem_normais": -9.539062666666666,
+      "especificidade": 0.9792746113989638,
+      "margem_pneumonias": 13.759114666666667,
+      "sensibilidade": 0.9638989169675091
+    },
+    {
+      "variante": "jpeg75",
+      "braco": "reamostra",
+      "margem_normais": -9.270833333333334,
+      "especificidade": 0.9792746113989638,
+      "margem_pneumonias": 13.395833500000002,
+      "sensibilidade": 0.9711191335740073
+    },
+    {
+      "variante": "resolucao",
+      "braco": "base",
+      "margem_normais": -10.739583333333334,
+      "especificidade": 0.9896373056994818,
+      "margem_pneumonias": 16.764319999999998,
+      "sensibilidade": 0.98014440433213
+    },
+    {
+      "variante": "resolucao",
+      "braco": "aleatoria",
+      "margem_normais": -9.749999666666668,
+      "especificidade": 0.9792746113989638,
+      "margem_pneumonias": 13.333333333333332,
+      "sensibilidade": 0.9566787003610109
+    },
+    {
+      "variante": "resolucao",
+      "braco": "reamostra",
+      "margem_normais": -9.388021,
+      "especificidade": 0.9844559585492227,
+      "margem_pneumonias": 13.024739666666665,
+      "sensibilidade": 0.9657039711191335
+    },
+    {
+      "variante": "proporcao",
+      "braco": "base",
+      "margem_normais": -0.9720266666666667,
+      "especificidade": 0.5544041450777202,
+      "margem_pneumonias": 18.91146,
+      "sensibilidade": 0.9963898916967509
+    },
+    {
+      "variante": "proporcao",
+      "braco": "aleatoria",
+      "margem_normais": -5.949218666666667,
+      "especificidade": 0.8704663212435233,
+      "margem_pneumonias": 15.234375166666666,
+      "sensibilidade": 0.9819494584837545
+    },
+    {
+      "variante": "proporcao",
+      "braco": "reamostra",
+      "margem_normais": -5.541666666666667,
+      "especificidade": 0.8808290155440415,
+      "margem_pneumonias": 14.833333166666666,
+      "sensibilidade": 0.9855595667870036
+    },
+    {
+      "variante": "faixas",
+      "braco": "base",
+      "margem_normais": -4.51302,
+      "especificidade": 0.8497409326424871,
+      "margem_pneumonias": 17.86198166666667,
+      "sensibilidade": 0.9945848375451264
+    },
+    {
+      "variante": "faixas",
+      "braco": "aleatoria",
+      "margem_normais": -0.09049499999999999,
+      "especificidade": 0.5181347150259067,
+      "margem_pneumonias": 18.9921875,
+      "sensibilidade": 0.9855595667870036
+    },
+    {
+      "variante": "faixas",
+      "braco": "reamostra",
+      "margem_normais": 0.282389,
+      "especificidade": 0.46632124352331605,
+      "margem_pneumonias": 17.541666666666664,
+      "sensibilidade": 0.9891696750902527
+    },
+    {
+      "variante": "proporcao_inversa",
+      "braco": "base",
+      "margem_normais": -12.994793333333334,
+      "especificidade": 1.0,
+      "margem_pneumonias": 6.915366666666667,
+      "sensibilidade": 0.8628158844765343
+    },
+    {
+      "variante": "proporcao_inversa",
+      "braco": "aleatoria",
+      "margem_normais": -9.466145666666668,
+      "especificidade": 0.9844559585492227,
+      "margem_pneumonias": 12.095052166666665,
+      "sensibilidade": 0.9693140794223827
+    },
+    {
+      "variante": "proporcao_inversa",
+      "braco": "reamostra",
+      "margem_normais": -8.664062666666666,
+      "especificidade": 0.9844559585492227,
+      "margem_pneumonias": 10.007161166666668,
+      "sensibilidade": 0.9675090252707581
+    },
+    {
+      "variante": "combinada",
+      "braco": "base",
+      "margem_normais": -1.1251633333333333,
+      "especificidade": 0.5595854922279793,
+      "margem_pneumonias": 19.014321666666667,
+      "sensibilidade": 0.9963898916967509
+    },
+    {
+      "variante": "combinada",
+      "braco": "aleatoria",
+      "margem_normais": -5.964843666666667,
+      "especificidade": 0.8808290155440415,
+      "margem_pneumonias": 15.334635333333333,
+      "sensibilidade": 0.9819494584837545
+    },
+    {
+      "variante": "combinada",
+      "braco": "reamostra",
+      "margem_normais": -5.606770666666667,
+      "especificidade": 0.8756476683937824,
+      "margem_pneumonias": 14.753906333333333,
+      "sensibilidade": 0.9855595667870036
+    }
+  ],
+  "correlacao_natural": [
+    {
+      "classe": "normais",
+      "braco": "base",
+      "n": 193,
+      "spearman": 0.18116914550944,
+      "ic_lo": 0.03821543078711705,
+      "ic_hi": 0.32409970358394397
+    },
+    {
+      "classe": "normais",
+      "braco": "aleatoria",
+      "n": 193,
+      "spearman": -0.13295296535239434,
+      "ic_lo": -0.2741484539268121,
+      "ic_hi": 0.010207458187470318
+    },
+    {
+      "classe": "normais",
+      "braco": "reamostra",
+      "n": 193,
+      "spearman": -0.1381063922751442,
+      "ic_lo": -0.27564372756270716,
+      "ic_hi": 0.009563076127513559
+    },
+    {
+      "classe": "pneumonias",
+      "braco": "base",
+      "n": 554,
+      "spearman": 0.30277813893810435,
+      "ic_lo": 0.20386186498904793,
+      "ic_hi": 0.4024687976131394
+    },
+    {
+      "classe": "pneumonias",
+      "braco": "aleatoria",
+      "n": 554,
+      "spearman": 0.18099695240855096,
+      "ic_lo": 0.0853233296487832,
+      "ic_hi": 0.27747791782545433
+    },
+    {
+      "classe": "pneumonias",
+      "braco": "reamostra",
+      "n": 554,
+      "spearman": 0.20389522078577416,
+      "ic_lo": 0.10774965848758153,
+      "ic_hi": 0.3004228171453719
+    }
+  ],
+  "aceitacao": {
+    "tabela": [
+      {
+        "braco": "base",
+        "esp_proporcao": 0.5544041450777202,
+        "sens_proporcao_inversa": 0.8628158844765343,
+        "auc_val": 0.9993359645348946,
+        "sens_val": 0.9783393501805054,
+        "esp_val": 0.9896373056994818,
+        "auc_rsna": 0.7497511213521102,
+        "C1": false,
+        "C2": false,
+        "C3": true,
+        "C4": true,
+        "C5": true,
+        "aprovado": false
+      },
+      {
+        "braco": "aleatoria",
+        "esp_proporcao": 0.8704663212435233,
+        "sens_proporcao_inversa": 0.9693140794223827,
+        "auc_val": 0.998316529806775,
+        "sens_val": 0.9638989169675091,
+        "esp_val": 0.9792746113989638,
+        "auc_rsna": 0.7933524233509692,
+        "C1": false,
+        "C2": true,
+        "C3": true,
+        "C4": true,
+        "C5": true,
+        "aprovado": false
+      },
+      {
+        "braco": "reamostra",
+        "esp_proporcao": 0.8808290155440415,
+        "sens_proporcao_inversa": 0.9675090252707581,
+        "auc_val": 0.9985690503357587,
+        "sens_val": 0.9711191335740073,
+        "esp_val": 0.9844559585492227,
+        "auc_rsna": 0.796204740439145,
+        "C1": false,
+        "C2": true,
+        "C3": true,
+        "C4": true,
+        "C5": true,
+        "aprovado": false
+      }
+    ],
+    "escolhido": null,
+    "regra_1ep": null
+  },
+  "rsna": [
+    {
+      "braço": "sem correção (5.3)",
+      "AUC": 0.7497511213521102,
+      "AUC AP": 0.8703338786436645,
+      "AUC PA": 0.8487791495198903,
+      "esp (limiar 0)": 0.5284280936454849,
+      "sens (limiar 0)": 0.7892976588628763
+    },
+    {
+      "braço": "estiramento aleatório",
+      "AUC": 0.7933524233509692,
+      "AUC AP": 0.8984793277810827,
+      "AUC PA": 0.8858710562414267,
+      "esp (limiar 0)": 0.4882943143812709,
+      "sens (limiar 0)": 0.882943143812709
+    },
+    {
+      "braço": "proporção reamostrada",
+      "AUC": 0.796204740439145,
+      "AUC AP": 0.8859124033313502,
+      "AUC PA": 0.8867489711934157,
+      "esp (limiar 0)": 0.42474916387959866,
+      "sens (limiar 0)": 0.8996655518394648
+    }
+  ],
+  "desfecho": {
+    "aprovado": null,
+    "teste_relido": false,
+    "modelo_referencia": "EfficientNet-B0 da 5.3 (3 sementes)"
+  },
+  "faixas": [
+    {
+      "variante": "faixas_preto",
+      "braco": "base",
+      "especificidade": 0.8497409326424871,
+      "margem_normais": -4.513020999999999,
+      "sensibilidade": 0.9945848375451264
+    },
+    {
+      "variante": "faixas_preto",
+      "braco": "aleatoria",
+      "especificidade": 0.5181347150259067,
+      "margem_normais": -0.09049499999999999,
+      "sensibilidade": 0.9855595667870036
+    },
+    {
+      "variante": "faixas_preto",
+      "braco": "reamostra",
+      "especificidade": 0.46632124352331605,
+      "margem_normais": 0.282389,
+      "sensibilidade": 0.9891696750902527
+    },
+    {
+      "variante": "faixas_media",
+      "braco": "base",
+      "especificidade": 0.24870466321243523,
+      "margem_normais": 5.197265666666667,
+      "sensibilidade": 0.9963898916967509
+    },
+    {
+      "variante": "faixas_media",
+      "braco": "aleatoria",
+      "especificidade": 0.3316062176165803,
+      "margem_normais": 3.237467666666667,
+      "sensibilidade": 0.9855595667870036
+    },
+    {
+      "variante": "faixas_media",
+      "braco": "reamostra",
+      "especificidade": 0.2849740932642487,
+      "margem_normais": 2.7864583333333335,
+      "sensibilidade": 0.9891696750902527
+    },
+    {
+      "variante": "faixas_borda",
+      "braco": "base",
+      "especificidade": 0.9689119170984456,
+      "margem_normais": -8.321614333333335,
+      "sensibilidade": 0.9891696750902527
+    },
+    {
+      "variante": "faixas_borda",
+      "braco": "aleatoria",
+      "especificidade": 0.9326424870466321,
+      "margem_normais": -6.680989333333334,
+      "sensibilidade": 0.9747292418772563
+    },
+    {
+      "variante": "faixas_borda",
+      "braco": "reamostra",
+      "especificidade": 0.9481865284974094,
+      "margem_normais": -6.2070316666666665,
+      "sensibilidade": 0.9819494584837545
+    },
+    {
+      "variante": "laterais_preto",
+      "braco": "base",
+      "especificidade": 0.9844559585492227,
+      "margem_normais": -9.524739666666667,
+      "sensibilidade": 0.983754512635379
+    },
+    {
+      "variante": "laterais_preto",
+      "braco": "aleatoria",
+      "especificidade": 1.0,
+      "margem_normais": -11.041666666666666,
+      "sensibilidade": 0.944043321299639
+    },
+    {
+      "variante": "laterais_preto",
+      "braco": "reamostra",
+      "especificidade": 0.9948186528497409,
+      "margem_normais": -9.973958000000001,
+      "sensibilidade": 0.9494584837545126
+    }
+  ],
+  "bordas_lisas": {
+    "resumo": [
+      {
+        "split": "treino",
+        "y": "normal",
+        "n": 1156,
+        "frac_laterais": 0.39965397923875434,
+        "media_laterais": 3.1782006920415227,
+        "frac_cima_baixo": 0.005190311418685121,
+        "media_cima_baixo": 0.04930795847750865
+      },
+      {
+        "split": "treino",
+        "y": "pneumonia",
+        "n": 3329,
+        "frac_laterais": 0.07599879843796936,
+        "media_laterais": 0.8774406728747371,
+        "frac_cima_baixo": 0.0015019525382997897,
+        "media_cima_baixo": 0.01441874436767798
+      },
+      {
+        "split": "validação",
+        "y": "normal",
+        "n": 193,
+        "frac_laterais": 0.43523316062176165,
+        "media_laterais": 3.22279792746114,
+        "frac_cima_baixo": 0.010362694300518135,
+        "media_cima_baixo": 0.29533678756476683
+      },
+      {
+        "split": "validação",
+        "y": "pneumonia",
+        "n": 554,
+        "frac_laterais": 0.0776173285198556,
+        "media_laterais": 0.9223826714801444,
+        "frac_cima_baixo": 0.0018050541516245488,
+        "media_cima_baixo": 0.019855595667870037
+      }
+    ],
+    "auc_treino": {
+      "lisas_laterais": 0.6582690282834814,
+      "lisas_cima_baixo": 0.5018428801732909
+    }
+  },
+  "decisions": [
+    {
+      "id": "D5.29",
+      "decisão": "Desenho da 5.4b: EfficientNet-B0 com o protocolo da 5.3 + estiramento anisotrópico com área preservada (s ∈ [1/1,6; 1,6]), em dois braços (aleatório; proporção reamostrada por classe), 3 sementes cada; critérios C1–C5 pré-registrados às 20:18:25, antes do primeiro treino",
+      "justificativa": "Augmentation como invariância desejada (Goodfellow et al. 2016, §7.4); faixa dentro da variação natural das proporções (transformação segura; Shorten & Khoshgoftaar 2019, p. 7); aceitação só com validação e RSNA ft_val, para não usar o teste já consultado"
+    },
+    {
+      "id": "D5.30",
+      "decisão": "Nenhum braço aprovado (C1: 0,870 e 0,881 < 0,90). Pela regra pré-registrada, a EfficientNet-B0 da 5.3 continua como referência e o teste do Kermany NÃO é relido",
+      "justificativa": "O limite não é rediscutido depois do resultado. O resultado oficial no teste continua o da 5.4; T29 fica como limitação parcialmente mitigável"
+    },
+    {
+      "id": "D5.31",
+      "decisão": "Efeito parcial registrado como achado: a correção reduz a dependência geométrica e melhora a transferência para o RSNA",
+      "justificativa": "Forma aparente no treino: KS 0,59 → 0,03; especificidade sob recorte 0,55 → 0,87–0,88; sensibilidade sob recorte inverso 0,86 → 0,97; ρ natural nas normais 0,18 → −0,13; RSNA AUC 0,750 → 0,793–0,796 (descritivo). Custo: AUC de validação −0,001"
+    },
+    {
+      "id": "D5.32",
+      "decisão": "Novo atalho de aquisição (T30): regiões lisas nas bordas. 40% das normais do treino têm bordas laterais lisas, contra 7,6% das pneumonias; as redes leem região lisa nas laterais como normal e em cima/embaixo como pneumonia. O preenchimento preto do estiramento reforçou o efeito",
+      "justificativa": "Diagnóstico pós-aceitação na validação: mesma área removida com borda repetida → especificidade 0,93–0,97; com cinza → 0,25–0,33; com preto em cima/embaixo → 0,47–0,85; com preto nas laterais → 0,98–1,00. O preenchimento de um augmentation não pode criar artefato ligado à classe (Shorten & Khoshgoftaar 2019, p. 8 e 15)"
+    },
+    {
+      "id": "D5.33",
+      "decisão": "Proposta para o gate: etapa 5.4c, com estiramento sem preenchimento (recorte em vez de faixas pretas) + faixas lisas aleatórias em qualquer borda, de tom aleatório e independentes da classe (random erasing nas bordas); mesmos C1–C5 e um C6 novo (especificidade ≥ 0,90 com faixas pretas, cinza e laterais), pré-registrados antes dos treinos",
+      "justificativa": "Ataca os dois atalhos (T29, T30) sem criar outro. Alternativa: seguir para a 5.5 com o modelo da 5.3 e T29/T30 como limitações. Segunda iteração na validação → mais otimismo de seleção; a evidência independente continua sendo o RSNA (5.6)"
+    }
+  ],
+  "checks": [
+    {
+      "name": "critérios gravados antes do primeiro treino e idênticos aos do código",
+      "ok": true
+    },
+    {
+      "name": "9 execuções (3 da referência + 6 novas) com a mesma validação (747 imagens)",
+      "ok": true
+    },
+    {
+      "name": "reamostra: forma aparente quase igual entre as classes no treino (KS < 0,05)",
+      "ok": true
+    },
+    {
+      "name": "6 treinos novos completos, sem passos pulados por overflow além do normal da AMP",
+      "ok": true
+    },
+    {
+      "name": "intervenções da referência reproduzem a 5.4 (esp. com proporção 0,554)",
+      "ok": true
+    },
+    {
+      "name": "aceitação recalculada = gravada em 11b_aceitacao.json (critérios e escolha)",
+      "ok": true
+    },
+    {
+      "name": "a referência (5.3) é reprovada em C1 e C2, como na 5.4",
+      "ok": true
+    },
+    {
+      "name": "nenhum braço aprovado → teste do Kermany não relido (sem arquivos de teste da 5.4b)",
+      "ok": true
+    },
+    {
+      "name": "`faixas_preto` reproduz o controle `faixas` (mesmas margens)",
+      "ok": true
+    },
+    {
+      "name": "bordas lisas medidas em todo o desenvolvimento (5.232 imagens), sem o teste",
+      "ok": true
+    },
+    {
+      "name": "5 figuras salvas",
+      "ok": true
+    }
+  ]
+}

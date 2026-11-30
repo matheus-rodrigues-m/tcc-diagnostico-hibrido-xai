@@ -1,0 +1,224 @@
+"""Testes da etapa 5.4b: augmentation de proporção, compatibilidade das configurações antigas e
+critérios de aceitação. Dados sintéticos; nenhum lê o teste do Kermany."""
+
+import json
+import math
+
+import numpy as np
+import pandas as pd
+import pytest
+import torch
+from scipy.stats import ks_2samp
+
+from tcc_diag.vision import ablation as A
+from tcc_diag.vision import data as D
+from tcc_diag.vision import evaluation as V
+from tcc_diag.vision import remediation as R
+from tcc_diag.vision.train import TrainConfig
+
+
+def _box(h=256, w=256, bh=100, bw=80):
+    x = torch.zeros(1, h, w)
+    t, left = (h - bh) // 2, (w - bw) // 2
+    x[0, t:t + bh, left:left + bw] = 1.0
+    return x
+
+
+def _extent(x):
+    on = x[0] > 0.5
+    rows, cols = on.any(1).nonzero(), on.any(0).nonzero()
+    return int(rows.max() - rows.min() + 1), int(cols.max() - cols.min() + 1)
+
+
+def test_stretch_identity_and_shape():
+    x = torch.rand(1, 256, 256)
+    assert D.stretch_aspect(x, 1.0) is x
+    for s in (0.6, 0.8, 1.3, 1.6):
+        assert D.stretch_aspect(x, s).shape == x.shape
+
+
+@pytest.mark.parametrize("s", [0.625, 0.8, 1.25, 1.6])
+def test_stretch_changes_apparent_shape_by_s_and_keeps_area(s):
+    x = _box()
+    h0, w0 = _extent(x)
+    h1, w1 = _extent(D.stretch_aspect(x, s))
+    assert (w1 / h1) / (w0 / h0) == pytest.approx(s, rel=0.04)
+    assert (w1 * h1) / (w0 * h0) == pytest.approx(1.0, rel=0.04)
+
+
+def test_stretch_pads_with_black_on_the_shrunk_axis():
+    x = torch.ones(1, 256, 256)
+    narrow = D.stretch_aspect(x, 0.64)  # largura × 0,8: faixas pretas laterais
+    assert (narrow[0, :, :20] == 0).all() and (narrow[0, :, -20:] == 0).all()
+    assert (narrow[0, :, 128] > 0.99).all()  # altura × 1,25: recortada, sem faixas
+    wide = D.stretch_aspect(x, 1.5625)
+    assert (wide[0, :20, :] == 0).all() and (wide[0, 128, :] > 0.99).all()
+
+
+def test_aspect_aug_validates_mode_and_cap():
+    with pytest.raises(ValueError):
+        D.AspectAug("girar")
+    with pytest.raises(ValueError):
+        D.AspectAug("aleatoria", cap=0.9)
+
+
+def test_random_mode_is_bounded_log_uniform_and_ignores_aspect():
+    torch.manual_seed(0)
+    smp = D.AspectSampler(D.AspectAug("aleatoria", cap=1.6))
+    f = np.log([smp.factor(1.2) for _ in range(4000)])
+    g = np.log([smp.factor(1.9) for _ in range(4000)])
+    assert np.abs(f).max() <= math.log(1.6) + 1e-12
+    assert abs(f.mean()) < 0.02 and f.std() == pytest.approx(math.log(1.6) / math.sqrt(3),
+                                                             rel=0.05)
+    assert ks_2samp(f, g).pvalue > 0.01
+
+
+def test_resample_mode_makes_apparent_aspect_independent_of_class():
+    rng = np.random.default_rng(0)
+    a0, a1 = rng.lognormal(np.log(1.22), 0.1, 1500), rng.lognormal(np.log(1.49), 0.15, 3500)
+    aspects, labels = np.r_[a0, a1], np.r_[np.zeros(1500), np.ones(3500)].astype(int)
+    torch.manual_seed(1)
+    smp = D.AspectSampler(D.AspectAug("reamostra", cap=1.6), aspects, labels)
+    idx = rng.integers(0, len(aspects), 6000)
+    # forma aparente ∝ 1/a no cache; depois do fator s: s/a = 1/a′
+    app = np.array([smp.factor(aspects[i]) / aspects[i] for i in idx])
+    y = labels[idx]
+    before = ks_2samp(1 / aspects[labels == 0], 1 / aspects[labels == 1])
+    assert before.pvalue < 1e-6
+    assert ks_2samp(app[y == 0], app[y == 1]).pvalue > 0.01  # o rótulo não está mais na forma
+
+
+def test_resample_needs_both_classes():
+    with pytest.raises(ValueError):
+        D.AspectSampler(D.AspectAug("reamostra"), [1.2, 1.3], [1, 1])
+
+
+def test_sampler_is_reproducible_with_seed():
+    smp = D.AspectSampler(D.AspectAug("reamostra"), [1.0, 1.2, 1.5, 2.0], [0, 0, 1, 1])
+    torch.manual_seed(7)
+    a = [smp.factor(1.3) for _ in range(50)]
+    torch.manual_seed(7)
+    assert a == [smp.factor(1.3) for _ in range(50)]
+
+
+def test_dataset_requires_aspects_only_in_training(tmp_path):
+    from tcc_diag.vision.preprocess import write_png
+    write_png(tmp_path / "a.png", np.full((256, 256), 128, np.uint8))
+    aug = D.AspectAug("aleatoria")
+    with pytest.raises(ValueError):
+        D.XrayDataset(["a.png"], [1], train=True, cache_dir=tmp_path, aspect_aug=aug)
+    ev = D.XrayDataset(["a.png"], [1], train=False, cache_dir=tmp_path, aspect_aug=aug)
+    assert ev.sampler is None
+    tr = D.XrayDataset(["a.png"], [1], train=True, cache_dir=tmp_path, aspects=[1.4],
+                       aspect_aug=aug)
+    x, y = tr[0]
+    assert x.shape == (3, 224, 224) and y == 1
+
+
+def test_is_done_accepts_old_runs_without_new_fields(tmp_path):
+    old = TrainConfig().to_dict()
+    for k in ("aspect_aug", "aspect_cap"):
+        old.pop(k)
+    (tmp_path / "run.json").write_text(json.dumps({"config": old}), encoding="utf-8")
+    (tmp_path / "post.json").write_text("{}", encoding="utf-8")
+    assert A.is_done(tmp_path, TrainConfig())
+    assert not A.is_done(tmp_path, TrainConfig(aspect_aug="reamostra"))
+
+
+def test_freeze_document_is_idempotent_and_refuses_changes(tmp_path):
+    p = tmp_path / "c.json"
+    first = V.freeze_document(p, {"a": 1, "b": [1, 2]})
+    assert V.freeze_document(p, {"a": 1, "b": [1, 2]})["criado_em"] == first["criado_em"]
+    with pytest.raises(RuntimeError):
+        V.freeze_document(p, {"a": 2, "b": [1, 2]})
+
+
+def test_remediation_grid_and_configs():
+    win = {"contrast": "raw", "finetune": True}
+    assert len(R.grid()) == 6 and {g["arm"] for g in R.grid()} == set(R.ARMS)
+    cfg = R.make_config("reamostra", 43, win=win)
+    assert (cfg.arch, cfg.aspect_aug, cfg.aspect_cap, cfg.seed) == ("efficientnet_b0",
+                                                                   "reamostra", 1.6, 43)
+    with pytest.raises(ValueError):
+        R.make_config("none", 42, win=win)
+    assert set(R.CRITERIA["criterios"]) == {"C1", "C2", "C3", "C4", "C5"}
+
+
+def _fake_inputs(spec_prop, sens_inv, shift=0.0):
+    """margens e resumo de intervenções para os braços base/aleatoria/reamostra."""
+    rng = np.random.default_rng(0)
+    y = np.r_[np.zeros(200), np.ones(500)].astype(int)
+    margins = {"y": y}
+    rs = {"y": y, "view": np.array(["AP"] * 700)}
+    for a in ("base", *R.ARMS):
+        for s in R.SEEDS:
+            off = shift * (a != "base")
+            margins[f"{a}_s{s}"] = 6 * (2 * y - 1) + rng.normal(0, 1, y.size) + off
+            rs[f"{a}_s{s}"] = 0.8 * (2 * y - 1) + rng.normal(0, 1, y.size)
+    rows = []
+    for v in R.CF_VARIANTS:
+        for a in ("base", *R.ARMS):
+            rows.append({"variante": v, "braco": a, "margem_normais": -5, "margem_pneumonias": 5,
+                         "especificidade": spec_prop[a] if v == "proporcao" else 0.99,
+                         "sensibilidade": sens_inv[a] if v == "proporcao_inversa" else 0.99})
+    return margins, pd.DataFrame(rows), rs
+
+
+def test_assess_and_choose_simplest_approved():
+    margins, cfs, rs = _fake_inputs({"base": 0.55, "aleatoria": 0.80, "reamostra": 0.97},
+                                    {"base": 0.86, "aleatoria": 0.97, "reamostra": 0.98})
+    t = R.assess(margins, cfs, rs).set_index("braco")
+    assert not t.loc["base", "aprovado"] and not t.loc["aleatoria", "C1"]
+    assert t.loc["reamostra", "aprovado"]
+    chosen, rule = R.choose(margins, t.reset_index())
+    assert chosen == "reamostra" and list(rule["braco"]) == ["reamostra"]
+    margins, cfs, rs = _fake_inputs({"base": 0.55, "aleatoria": 0.95, "reamostra": 0.97},
+                                    {"base": 0.86, "aleatoria": 0.97, "reamostra": 0.98})
+    chosen, _ = R.choose(margins, R.assess(margins, cfs, rs))
+    assert chosen == "aleatoria"  # os dois aprovados e equivalentes: o mais simples
+
+
+def test_assess_rejects_validation_loss():
+    margins, cfs, rs = _fake_inputs({"base": 0.55, "aleatoria": 0.95, "reamostra": 0.97},
+                                    {"base": 0.86, "aleatoria": 0.97, "reamostra": 0.98},
+                                    shift=-6.0)  # tudo vira normal: especificidade 1, sens 0
+    t = R.assess(margins, cfs, rs).set_index("braco")
+    assert not t.loc["aleatoria", "C4"] and not t.loc["reamostra", "aprovado"]
+    assert R.choose(margins, t.reset_index()) == (None, None)
+
+
+@pytest.mark.skipif(not D.KERMANY_INVENTORY.is_file(), reason="inventário do Kermany ausente")
+def test_counterfactual_params_match_step_54():
+    summary = V.METRICS_DIR / "11_avaliacao_resumo.json"
+    if not summary.is_file():
+        pytest.skip("resumo da 5.4 ausente")
+    cf = json.loads(summary.read_text(encoding="utf-8"))["contrafactual"]
+    factor, aspect = V.counterfactual_params()
+    assert factor == pytest.approx(cf["fator"]) and aspect == pytest.approx(cf["proporcao_alvo"])
+
+
+def test_band_variant_controls():
+    img = np.tile(np.arange(1640, dtype=np.uint8)[None] % 200 + 30, (1300, 1)).astype(np.uint8)
+    black = V.band_variant(img, 1.5)
+    assert np.array_equal(black, V.crop_keep_geometry(img, 1.5))  # = controle `faixas` da 5.4
+    removed = img.shape[0] - V.crop_to_aspect(img, 1.5).shape[0]
+    lat = V.band_variant(img, 1.5, where="lateral")
+    assert (lat == 0).sum() == pytest.approx((black == 0).sum(), rel=0.01)  # mesma área
+    assert (lat[:, 0] == 0).all() and (lat[0, 800] != 0)
+    mean = V.band_variant(img, 1.5, fill="mean")
+    assert (mean[0] == round(float(img.mean()))).all() and mean.shape == img.shape
+    edge = V.band_variant(img, 1.5, fill="edge")
+    assert np.array_equal(edge[0], img[removed // 2])
+    with pytest.raises(ValueError):
+        V.band_variant(img, 1.5, fill="ruido")
+
+
+def test_flat_border_runs():
+    img = np.random.default_rng(0).integers(0, 255, (100, 120)).astype(np.uint8)
+    top = img.copy()
+    top[:7] = 0
+    assert V.flat_border_runs(top) == {"top": 7, "bottom": 0, "left": 0, "right": 0}
+    side = img.copy()
+    side[:, -11:] = 40
+    assert V.flat_border_runs(side)["right"] == 11
+    assert V.flat_border_runs(np.zeros((10, 12), np.uint8))["top"] == 10

@@ -98,6 +98,8 @@ class TrainConfig:
     num_workers: int = 4
     split_col: str = "split"
     limit_train_batches: int | None = None  # só para testes rápidos
+    aspect_aug: str = "none"  # etapa 5.4b: "none", "aleatoria" ou "reamostra" (data.py)
+    aspect_cap: float = 1.6
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -345,12 +347,16 @@ def load_checkpoint(path: Path, device: torch.device | str = "cpu") -> tuple[nn.
 
 
 def kermany_datasets(cfg: TrainConfig, table: pd.DataFrame | None = None) -> dict:
-    K = D.kermany_table() if table is None else table
+    aspect = D.AspectAug(cfg.aspect_aug, cfg.aspect_cap)
+    K = D.kermany_table(with_size=aspect.mode != "none") if table is None else table
     out = {}
     for s in ("train", "val", "test"):
         part = K[K[cfg.split_col] == s]
+        train = s == "train"
         out[s] = D.XrayDataset(part["cache_path"], part["y"], contrast=cfg.contrast,
-                               train=(s == "train"))
+                               train=train,
+                               aspects=part["aspect"] if train and aspect.mode != "none" else None,
+                               aspect_aug=aspect if train else D.NO_ASPECT)
     out["train_labels"] = K.loc[K[cfg.split_col] == "train", "y"].to_numpy()
     return out
 
