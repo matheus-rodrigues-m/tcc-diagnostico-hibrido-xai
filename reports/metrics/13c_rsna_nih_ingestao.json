@@ -1,0 +1,55 @@
+{
+  "etapa": "5.9a",
+  "arquivos": {
+    "novas_metadados.csv": {
+      "bytes": 559847,
+      "sha256": "fbdd205b2cfb4be00b0c873f1c421f9a0c97b4feaff0be7d8b94813289c102aa"
+    },
+    "pneumonia-challenge-annotations-adjudicated-kaggle_2018.json": {
+      "bytes": 52003071,
+      "sha256": "f8f5c54bae158fc0e2f019af979471803151a5922463ff3a378d7734e01b18fb"
+    },
+    "pneumonia-challenge-annotations-original_2018.json": {
+      "bytes": 19556559,
+      "sha256": "5fbfa5a70c9303460858deb476acf2af41ab98a9db24d5c77c3c34d7372c9f45"
+    },
+    "pneumonia-challenge-dataset-adjudicated-kaggle_2018.zip": {
+      "bytes": 3978753654,
+      "sha256": "96b97d81eb042c6513196e01079a060a980d5e62502c3266527dd9c0b2a63b50"
+    },
+    "pneumonia-challenge-dataset-mappings_2018.json": {
+      "bytes": 17587143,
+      "sha256": "803ce79e3bc9c66d3631738e91e62e1175730e98ad1415e8dc4d6292ba10bf27"
+    },
+    "pneumonia-challenge-dataset-original_2018.zip": {
+      "bytes": 3410618175,
+      "sha256": "d06c66b100cc2005d9c03331cb60585b63f59da6b2a03b7a7042a501d14d10a0"
+    },
+    "RSNA-2018-Pneumonia-Detection-Challenge-Dataset-Description.pdf": {
+      "bytes": 54441,
+      "sha256": "79a555582bb4f76b8623ab023cd15905fda64d5c04f53d67ec3689e18c39e464"
+    }
+  },
+  "pixels_iguais_amostra": {
+    "n": 200,
+    "iguais": 200
+  },
+  "concordancia_kaggle": {
+    "n": 26684,
+    "classe_igual": 1.0,
+    "n_caixas_igual": 1.0
+  },
+  "novas": {
+    "n": 3000,
+    "legiveis": 3000,
+    "sop_confere": 3000,
+    "dimensoes": "{(1024, 1024): 3000}"
+  },
+  "split_v2": {
+    "treino": 14914,
+    "excluida": 9281,
+    "teste_novo": 3000,
+    "validacao": 2489,
+    "sem_rotulo": 316
+  }
+}
