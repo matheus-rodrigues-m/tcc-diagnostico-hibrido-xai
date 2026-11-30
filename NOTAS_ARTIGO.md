@@ -31,8 +31,9 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
 3. **Validação das explicações** [Etapa 3.5: direções clinicamente plausíveis em 11 de 13 variáveis; paradoxo de seleção na dor torácica; inversão condicional da idade; forma do efeito dependente do modelo. SHAP confirmado nas etapas 3.1–3.3: exato < 10⁻¹⁵, estável ρ ≈ 0,91, top-3 = literatura, concordância entre modelos W = 0,92, casos fora-da-amostra e perfil sistemático dos falsos-negativos. LIME na 3.4: estável (0,94) mas quase global (tamanho efetivo 99%), fidelidade moderada (R² 0,65) e top-1 igual ao SHAP em só 42%]:
    - aditividade e estabilidade do SHAP;
    - estabilidade e fidelidade do LIME;
-   - sanity check do Grad-CAM;
-   - localização do Grad-CAM medida contra as caixas do RSNA.
+   - sanity check do Grad-CAM **[confirmado, etapa 5.5: aprovado nas 3 arquiteturas]**;
+   - **[etapa 5.5] explicação plausível ≠ decisão correta:** uma intervenção fora dos pulmões vira a decisão e o Grad-CAM passa a mostrar evidência dentro dos pulmões (§2.29, T31);
+   - localização do Grad-CAM medida contra as caixas do RSNA (5.6).
 4. **Validação externa / mudança de domínio**: Kermany (pediátrico) → RSNA (adulto).
 5. **Ferramenta integrada** com explicações, incerteza e avisos de uso (alinhada a Abgrall 2024, Tab. 1).
 6. **[Confirmada para o tabular, etapa 2.6] Replicação do vazamento (experimento controlado):** os mesmos modelos são avaliados sob os protocolos com vazamento encontrados na literatura e sob o protocolo correto. A diferença **mede** quantos pontos percentuais dos resultados publicados vêm de vazamento. Etapas 2.6 (tabular) e 5.7 (imagens).
@@ -57,11 +58,24 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
     - O modelo reduzido, treinado sem esses exames e avaliado pelo mesmo protocolo, fica calibrado (CITL 0,00), com só 6% dos doentes em "baixo risco" e AUC de 0,880 contra 0,867.
     - Nos outros centros do UCI, os doentes em "baixo risco" caem de 16–17% para 1–7%.
     - Detalhes em §2.13 e §2.15.
-11. **[Etapa 4.1; a confirmar na Fase 5] O conjunto de treino do Kermany tem um atalho de compressão que não existe no teste.**
+11. **[Etapa 4.1; resolvido na 5.4: neutralizado pelo pré-processamento] O conjunto de treino do Kermany tem um atalho de compressão que não existe no teste.**
+    - **Desfecho (5.4, §2.26):** recomprimir as normais da validação em JPEG q75 não muda as predições. O redimensionamento por área neutralizou o atalho, que **não** explica a especificidade baixa no teste. A explicação é o item 12.
     - Normais de treino em JPEG ~q95 com EXIF/ICC; pneumonias e todo o teste em ~q75.
     - Uma sonda só de metadados acerta 100% no treino e fica abaixo do acaso no teste (AUC 0,38).
     - O pré-processamento por área reduz a assinatura; a Fase 5 mede o efeito em CNNs (especificidade validação × teste, desempenho por tamanho, RSNA).
     - Se confirmado, é uma explicação concreta para a especificidade baixa relatada no teste do Kermany, além do desbalanceamento.
+
+12. **[Confirmada, etapas 5.4–5.4c] A especificidade baixa no teste do Kermany vem de atalhos de enquadramento, demonstrados por intervenção, e não só do desbalanceamento.**
+    - **Atalho geométrico (T29):** esticar para o quadrado codifica a proporção original na forma do tórax. Recortar as normais da validação até a proporção das pneumonias derruba a especificidade de 0,99 para 0,55. No teste, a especificidade cai de 0,92 para 0,42 entre o terço mais estreito e o mais largo das normais (§2.26).
+    - **Atalho das bordas lisas (T30):** 40% das normais do treino têm bordas laterais lisas, contra 7,6% das pneumonias. Uma faixa cinza em cima e embaixo leva a especificidade da referência a 0,25 (§2.27).
+    - **Duas remediações pré-registradas, com resultado negativo honesto (§2.27–2.28):**
+      - cortam a dependência geométrica pela metade, sem eliminá-la;
+      - eliminam o atalho das bordas;
+      - melhoram a transferência para o RSNA (0,75 → 0,78–0,80);
+      - não passam no critério de invariância fixado antes, e o modelo original foi mantido.
+    - **A validação interna não distingue nenhuma dessas versões** (AUC 0,998–0,999 em todas). Só as intervenções e o domínio externo distinguem.
+    - **Mensagem:** atalhos de aquisição vêm encadeados, e a validação interna é cega a eles. Redimensionar sem preservar a proporção é a prática comum (Buriboev 2025, p. 5), então o achado vale para outros trabalhos com o Kermany.
+    - **Candidata a figura central da Discussão de visão:** `11_atalho_geometria.png` + `11c_invariancia.png`.
 
 ### 1.1b Posicionamento (resposta a "replicar ou superar?")
 Não buscamos superar os números publicados nem apenas replicá-los. As **técnicas** e os **dados** são os das referências (replicação). O **protocolo de avaliação** é deliberadamente mais rigoroso, e é nele que está a contribuição. Metas declaradas *a priori* (`PLANO_DESENVOLVIMENTO.md`): tabular com acurácia de 0,83–0,87 (faixa honesta de Detrano 1989 e Ahmadian 2025); acima de 0,95, investigar vazamento.
@@ -1130,6 +1144,80 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 
 **Texto para Resultados (rascunho):** "Uma segunda tentativa, com o estiramento sem preenchimento e faixas uniformes aleatórias nas bordas, eliminou a sensibilidade às faixas (especificidade mínima de 0,948 nas quatro variantes) e anulou a correlação entre a margem e a proporção original nas radiografias normais (ρ = 0,03 e −0,04), mas também não atingiu o critério de invariância geométrica (especificidade sob recorte de 0,725 e 0,679). Nas duas tentativas, o deslocamento da margem induzido pelo recorte caiu à metade (0,36 → 0,18–0,21 da separação entre as classes), sem desaparecer. Conforme a regra registrada, o modelo original foi mantido e o conjunto de teste não foi reavaliado."
 
+### 2.29 Grad-CAM: sanidade aprovada, mapas plausíveis e enganosos (Etapa 5.5)
+- **Artefatos:**
+  - notebook `12_img_gradcam.ipynb` (11 verificações);
+  - código: `src/tcc_diag/vision/gradcam.py` (Grad-CAM funcional, cascata, oclusão, medidas de mapa) e `gradcam_study.py` (estudo);
+  - script `scripts/run_xray_gradcam.py`; testes em `tests/test_vision_gradcam.py` (13 testes);
+  - pré-registro `12_criterios_gradcam.json` (2026-11-29T23:53:17, antes de qualquer mapa);
+  - tabelas: `12_sanidade_cascata.csv`, `12_bordas_grupos.csv`, `12_bordas_tercis.csv`, `12_intervencoes.csv`, `12_oclusao.csv`, `12_concordancia_arquiteturas.csv`, `12_literatura.csv`;
+  - figuras: `12_sanidade_cascata.png`, `12_galeria_teste.png`, `12_mapas_medios.png`, `12_intervencoes.png`, `12_gradcam_oclusao.png`;
+  - resumo: `12_gradcam_resumo.json`; mapas em `data/processed/gradcam/` (regeneráveis pelo script).
+- **Método:**
+  - Grad-CAM (Selvaraju et al. 2017; receita em Molnar, *Pixel Attribution*) sobre a **margem** (logit₁ − logit₀): evidência a favor de pneumonia;
+  - camadas: EfficientNet-B0 `features`, DenseNet-121 `features`/norm5, ResNet-50 `layer4`; mapa nativo 7 × 7;
+  - implementação funcional, sem *hooks* (a DenseNet do torchvision tem um ReLU *in-place* depois de norm5), conferida contra a `pytorch-grad-cam` (r > 0,999). Com média global seguida de camada linear, vale a identidade exata Σ(L₊ − L₋) = margem − viés (teste);
+  - conjunto das 3 sementes = média das massas (mapa normalizado para somar 1) das sementes com mapa **não nulo**;
+  - **segundo método:** oclusão por **borramento** (janela de 32 px, passo 16; Zeiler & Fergus 2014; Kermany 2018, p. 13, só em OCT). Borrar em vez de pintar de cinza evita criar a região lisa, que é um sinal para estas redes (T30). Atende à recomendação de Molnar de comparar métodos (*Limitations*: Ghorbani 2019; Kindermans 2019);
+  - o teste do Kermany foi usado **só de forma descritiva**, para explicar os erros da 5.4.
+- **S1, teste de sanidade (bloqueante; Adebayo et al. 2018): aprovado.**
+  - Randomização em cascata, do topo para a base, 64 imagens da validação (semente 42).
+  - Spearman mediano final: 0,000 (EfficientNet-B0), 0,000 (DenseNet-121) e 0,003 (ResNet-50), contra o limite de 0,3; SSIM de 0,1–0,4.
+  - O mapa muda já ao randomizar só a cabeça.
+  - Robusto sem as imagens de mapa treinado nulo: 0,07, −0,14 e 0,003.
+- **Mapas nulos (nenhuma evidência de pneumonia):**
+  - só em imagens chamadas de normais: no teste, 49 das 167 VN têm ao menos uma semente nula, e 5 têm as três;
+  - na validação, 32 das 193 normais têm as três sementes nulas;
+  - a convenção "nulo → massa uniforme" foi trocada por exclusão, porque contaminava as frações de borda.
+- **Resultados (teste; referência EfficientNet-B0, 3 sementes):**
+
+| grupo | n | cima/baixo | laterais | centro | pico num canto |
+|---|---|---|---|---|---|
+| VP | 387 | 0,111 | 0,217 | 0,671 | 3,4% |
+| FP | 67 | 0,152 | 0,158 | 0,671 | 7,5% |
+| VN (com mapa) | 162 | 0,240 | 0,298 | 0,415 | 29,6% |
+| FN | 3 | 0,127 | 0,182 | 0,717 | 0% |
+| massa uniforme | — | 0,250 | 0,188 | 0,563 | 8,2% |
+
+  - **Mapas médios:** FP e VP são parecidos (Spearman 0,84) e concentram a massa nos campos pulmonares médios e inferiores. O FP tem um pouco mais no canto superior esquerdo, onde fica o marcador "R" (1,7 × 1,0 vezes o uniforme).
+  - **A6 (análise posterior ao pré-registro):** a regressão logística sobre o mapa separa FP de VP com AUC 0,79, pior que a margem (0,92). O mapa não traz sinal confiável de erro.
+  - **Normais do teste por tercil de proporção:** a massa nas laterais vai de 0,37 (estreitas) a 0,17 (largas), enquanto a especificidade vai de 0,92 a 0,42. Nas normais largas, a evidência migra para dentro dos pulmões.
+- **A3, intervenções nas normais da validação (o achado central):**
+
+| variante | margem mediana | especificidade | cima/baixo | centro | Spearman com o original |
+|---|---|---|---|---|---|
+| original | −10,7 | 0,990 | 0,361 | 0,195 | 1 |
+| recorte de proporção | −1,0 | 0,554 | 0,189 | 0,651 | 0,37 |
+| **faixas cinza em cima/embaixo** | **+5,2** | **0,249** | **0,137** | **0,685** | **0,06** |
+| controle (borda repetida) | −8,3 | 0,969 | 0,373 | 0,340 | 0,57 |
+
+  - Uma intervenção **fora dos pulmões** vira a decisão, e o mapa passa a mostrar evidência **dentro dos pulmões**, não nas faixas.
+  - O Grad-CAM mostraria a um médico um mapa anatomicamente plausível para uma decisão causada pelo enquadramento (D5.41; nova ameaça T31).
+- **A1, oclusão:**
+  - concordância moderada com o Grad-CAM: Spearman 0,29–0,31 por grupo, contra 0,54 entre as oclusões de duas sementes;
+  - os dois métodos põem a evidência de VP e FP nos pulmões;
+  - nenhum revela o atalho, porque os dois medem efeitos locais e o atalho é global.
+- **A4, concordância entre arquiteturas:** 0,45–0,48 (0,25–0,31 nas normais), contra 0,53–0,73 entre sementes da mesma rede. O mapa explica o **modelo**, não a doença.
+- **Decisões D5.39–D5.43:**
+  - S1 aprovado: o Grad-CAM vai para a interface;
+  - legenda fixa na interface ("onde a rede encontrou evidência; não confirma o diagnóstico nem o motivo; pode parecer plausível mesmo quando a rede erra");
+  - mapa nulo exibido como "nenhuma evidência localizada";
+  - oclusão só em "Sobre os Modelos";
+  - localização quantitativa (IoU, *pointing game*, energia na caixa) contra as caixas do RSNA na 5.6.
+- **Para a Discussão:**
+  - **contribuição:** um caso medido de "explicação plausível, decisão por atalho". O mapa passa no teste de sanidade (é fiel ao modelo), mas o modelo usa o enquadramento, e o enquadramento aparece no mapa como evidência pulmonar;
+  - teste de sanidade, segundo método e intervenções são complementares; só as intervenções revelam o atalho;
+  - na literatura de pneumonia revisada, ninguém aplica sanidade nem intervenção ao mapa (Kermany: oclusão só em OCT; Ennab: IoU e radiologistas, sem sanidade).
+- **Ressalvas:**
+  - mapa grosseiro (7 × 7);
+  - sem máscara de pulmão: "centro" e "bordas" são proxies geométricos;
+  - a A6 foi feita depois do pré-registro;
+  - a hipótese do marcador "R" é qualitativa e não foi testada por intervenção.
+
+**Texto para Métodos (rascunho):** "As decisões foram explicadas por Grad-CAM (Selvaraju et al., 2017) aplicado à margem entre os logits, na última camada convolucional de cada arquitetura. Antes de qualquer análise, registrou-se um teste de sanidade por randomização em cascata dos pesos (Adebayo et al., 2018), com critério de aprovação definido previamente. Como segundo método, usou-se a oclusão por borramento local. Os mapas foram analisados por grupo de decisão no conjunto de teste e sob intervenções de efeito conhecido nas radiografias normais da validação."
+
+**Texto para Resultados (rascunho):** "O Grad-CAM passou no teste de sanidade nas três arquiteturas (correlação mediana de Spearman com a rede randomizada ≤ 0,003). Nos verdadeiros e falsos positivos, a evidência concentrou-se nos campos pulmonares médios e inferiores, com mapas médios semelhantes (ρ = 0,84). A inserção de faixas uniformes nas bordas superior e inferior de radiografias normais, sem alterar a anatomia, reduziu a especificidade de 0,99 para 0,25 e deslocou a evidência do mapa para dentro dos pulmões (fração central de 0,20 para 0,69), produzindo explicações anatomicamente plausíveis para decisões induzidas pelo enquadramento."
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -1158,12 +1246,13 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 | T20 | Explicações *post hoc* dependem do método e da configuração (LIME × SHAP discordam no fator principal em 58% dos pacientes) | SHAP exato como explicação da ferramenta; LIME relatado com configuração, tamanho efetivo e fidelidade (§2.20); explicações descrevem o modelo, não causas |
 | T21 | Suposições de forma da LR (linear em `ca` e nas contínuas): a contribuição de 3 vasos é 3× a da CatBoost; a magnitude de PA e colesterol depende do modelo | Probabilidade aninhada dentro do IC por categoria (§2.21); declarar a limitação; `ca` categórica como análise de sensibilidade futura |
 | T22 | Atalhos de aquisição no Kermany: compressão JPEG diferente por classe só no treino; tamanho e proporção diferentes por classe no treino **e** no teste | Cache 256 px por área (assinatura de compressão 0,985 → 0,667); diagnósticos na Fase 5 (D4.14); o RSNA (tamanho único) como teste externo; o desempenho interno no Kermany pode estar inflado pelo tamanho |
-| T23 | Marcadores e dispositivos (letras, "AP PORTABLE", fios/eletrodos) associados à classe ou à incidência | Sem máscara de pulmão (fora do escopo); auditoria pelo Grad-CAM (D4.4) |
+| T23 | Marcadores e dispositivos (letras, "AP PORTABLE", fios/eletrodos) associados à classe ou à incidência | Sem máscara de pulmão (fora do escopo); auditoria pelo Grad-CAM (D4.4). Kermany (5.5): nos FP, um pouco mais de massa no canto do marcador "R" (1,7 × 1,0 nos VP), qualitativo; RSNA ("AP PORTABLE", fios) na 5.6 |
 | T24 | A validação do Kermany herda o atalho de compressão: a seleção de época e de modo por ela não o detecta | Mitigação no pré-processamento; diferença de especificidade validação × teste relatada (D4.10) |
 | T25 | Dependência da incidência fora do domínio: no RSNA equilibrado, AP normal recebe pontuação maior que PA com opacidade (incidência → margem: AUC 0,89–0,92) | Achado relatado (5.2); auditoria do Grad-CAM (5.5); RSNA por incidência e ajuste fino equilibrado (5.6); a interface deve informar a incidência como limitação |
 | T26 | Validação no teto (AUC ≈ 0,999): baixo poder para distinguir modos de contraste na ablação | Conclusão redigida como "sem ganho mensurável"; RSNA descritivo como segunda leitura |
 | T27 | A ordem das arquiteturas muda fora do domínio: empate na validação do Kermany, mas a escolhida (EfficientNet-B0) tem a menor AUC no RSNA (0,745 × 0,78) | Regra fixada antes (D5.17); RSNA só descritivo (D5.19); reavaliação das três na 5.6; diferença discutida como limite da validação interna |
 | T29 | **Atalho geométrico:** a proporção da imagem original (pneumonias mais largas no desenvolvimento) fica codificada na forma do tórax ao esticar para 256×256; as normais do teste são mais largas e viram falsos-positivos (especificidade 0,92 → 0,42 por tercil de proporção) | Evidência intervencional na validação (§2.26); resultado relatado sem ajuste; duas remediações pré-registradas **não aprovadas** (5.4b: esp. sob recorte 0,87–0,88; 5.4c: 0,68–0,73; mínimo 0,90); dependência geométrica cortada pela metade (deslocamento relativo 0,36 → ~0,2); RSNA melhor; limitação parcialmente mitigável; aviso de fora da distribuição na interface (D5.38); Grad-CAM (5.5) (§2.27–2.28) |
+| T31 | **Explicação plausível, decisão por atalho:** o Grad-CAM passa no teste de sanidade, mas mostra evidência pulmonar plausível também quando a decisão foi causada pelo enquadramento (faixas cinza fora dos pulmões: esp. 0,99 → 0,25, massa central 0,20 → 0,69); FP e VP têm mapas parecidos (ρ 0,84) | Legenda fixa na interface (D5.43); intervenções como instrumento de auditoria; localização contra as caixas do RSNA (5.6); não usar o mapa como validação do diagnóstico (§2.29) |
 | T30 | **Atalho de bordas lisas (enquadramento):** 40% das normais do treino têm bordas laterais lisas, contra 7,6% das pneumonias; as redes leem região lisa nas laterais como normal e em cima/embaixo como pneumonia (especificidade 0,25 com faixas cinza na referência); o preenchimento preto de um augmentation geométrico reforça o efeito | Diagnóstico intervencional na validação (§2.27); removível: na 5.4c, faixas lisas aleatórias levam a especificidade com faixas a ≥ 0,948 (C6) e a correlação natural nas normais a ~0 (§2.28); o modelo de referência (5.3) ainda tem o atalho → limitação; Grad-CAM deve conferir atenção às bordas (5.5) |
 | T28 | Instabilidade de predição: 0,9–1,7% das imagens trocam de classe entre sementes, algumas com p > 0,99 num dos modelos | Calibração e limiar na validação (5.4); ensemble de sementes descritivo; zona de incerteza na interface; declarar que o modelo distribuído é uma de várias realizações possíveis |
 
@@ -1194,6 +1283,7 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 - **Tabular / XAI:** Diamond & Forrester 1979 (probabilidade pré-teste; NEJM 300:1350); Apley & Zhu 2020 (ALE); Ribeiro, Singh & Guestrin 2016 (LIME; está em `explore/`, arXiv 1602.04938); Kish 1965 (tamanho efetivo da amostra).
 - **Ablação e atalhos (etapa 5.2):** Geirhos et al. 2020 (*Shortcut learning in deep neural networks*, Nature Machine Intelligence); Zech et al. 2018 (PLOS Medicine; CNNs de raio-X de tórax que generalizam mal entre hospitais). Conferir as referências antes de citar.
 - **Avaliação e calibração (etapa 5.4):** Guo et al. 2017 (*On calibration of modern neural networks*, ICML; temperature scaling e ECE); Ewald 2006 (limiar *post hoc*; citado em Kuhn p. 425); Holm 1979; DeLong et al. 1988. Conferir antes de citar.
+- **Explicabilidade de imagens (etapa 5.5):** Selvaraju et al. 2017 (Grad-CAM, ICCV); Adebayo et al. 2018 (*Sanity checks for saliency maps*, NeurIPS); Zeiler & Fergus 2014 (oclusão, ECCV); Ghorbani et al. 2019 e Kindermans et al. 2019 (fragilidade dos mapas; citados por Molnar). Conferir antes de citar.
 - **Augmentation (etapas 5.4b e 5.4c):** Zhong et al. 2020 (*Random erasing data augmentation*, AAAI; citado por Shorten & Khoshgoftaar 2019, p. 15); DeVries & Taylor 2017 (*Cutout*; p. 15); Goodfellow et al. 2016, §7.4 (dataset augmentation). Conferir antes de citar.
 - **Arquiteturas e variabilidade (etapa 5.3):** Milani Fard et al. 2016 (*Launch and iterate: reducing prediction churn*, NeurIPS); Summers & Dinneen 2021 (*Nondeterminism and instability in neural network optimization*, ICML). Conferir antes de citar.
 - **Treino de redes (etapa 5.1):** Goodfellow, Bengio & Courville 2016 (*Deep Learning*, MIT Press; §7.8 early stopping, §11.5 depuração; a pasta tem só os links); Zhang et al. 2017 (*Understanding deep learning requires rethinking generalization*, ICLR; rótulos aleatórios); Kolesnikov et al. 2020 (BiT, ECCV; cabeça zerada); Loshchilov & Hutter 2019 (AdamW, ICLR); Micikevicius et al. 2018 (precisão mista, ICLR).
@@ -1236,7 +1326,8 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 - [x] Remediação 5.4b: forma aparente por classe (`11b_forma_aparente.png`), invariância às intervenções (`11b_contrafactual.png`) e **atalho das bordas lisas** (`11b_faixas.png`): Resultados/Discussão de visão; exemplos e curvas (`11b_augmentation_exemplos.png`, `11b_curvas.png`): suplementar
 - [x] Remediação 5.4c: invariância das 5 versões a recorte e faixas (`11c_invariancia.png`): figura-resumo das remediações para a Discussão; exemplos e curvas (`11c_augmentation_exemplos.png`, `11c_curvas.png`): suplementar
 - [x] SHAP beeswarm + waterfall (etapas 3.1 e 3.3); estabilidade do LIME (etapa 3.4)
-- [ ] Grad-CAM: exemplos VP/FP/FN + IoU com as caixas do RSNA
+- [x] Grad-CAM no Kermany (5.5): sanidade em cascata (`12_sanidade_cascata.png`), galeria VP/FP/VN/FN (`12_galeria_teste.png`), mapas médios (`12_mapas_medios.png`), **mapa sob intervenções** (`12_intervencoes.png`, candidata a figura central da Discussão de XAI), Grad-CAM × oclusão (`12_gradcam_oclusao.png`)
+- [ ] Grad-CAM × caixas do RSNA (IoU, *pointing game*): 5.6
 - [ ] Captura da interface
 
 ---
@@ -1275,3 +1366,4 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 | 5.4 | 2026-11-29 | Teste oficial, avaliação única pré-registrada: AUC 0,974, sens 0,992, esp 0,714 (meta não atingida); ResNet-50 com AUC maior no teste (Δ 0,008), escolha mantida; intervenções na validação: compressão neutralizada, **atalho geométrico** (proporção) explica a especificidade baixa (T29); desacordo entre sementes como sinal de incerteza; citação de Sebastian corrigida (§2.26) |
 | 5.4b | 2026-11-29 | Remediação pré-registrada (critérios às 20:18:25, antes dos treinos): 2 braços de estiramento × 3 sementes; **nenhum aprovado** (C1 0,870/0,881 < 0,90) → fica a 5.3 e o teste não é relido; efeito parcial (recorte 0,55 → 0,88; RSNA 0,750 → 0,796); diagnóstico revela o **atalho das bordas lisas** (T30), reforçado pelo preenchimento preto (§2.27) |
 | 5.4c | 2026-11-29 | Segunda remediação pré-registrada (22:25:03): sem preenchimento + faixas lisas aleatórias, C1–C5 + C6; **nenhum aprovado** (C1 0,725/0,679), C6 aprovado (0,948); dependência geométrica cortada pela metade nas duas tentativas, C1 piora por menor confiança nas normais; ρ natural nas normais ≈ 0; fim das tentativas, referência da 5.3 mantida, aviso de fora da distribuição na interface (§2.28) |
+| 5.5 | 2026-11-30 | Grad-CAM pré-registrado (23:53:17): sanidade em cascata **aprovada** (Spearman final ≤ 0,003); VP e FP com evidência nos pulmões e mapas médios parecidos (ρ 0,84); faixas cinza fora dos pulmões viram a decisão e movem o mapa para dentro dos pulmões (**explicação plausível, decisão por atalho**, T31); oclusão concorda moderadamente; mapas variam entre arquiteturas (§2.29) |

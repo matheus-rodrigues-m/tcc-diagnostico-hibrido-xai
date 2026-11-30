@@ -1,0 +1,18 @@
+{
+  "criado_em": "2026-11-29T23:53:17",
+  "etapa": "5.5",
+  "metodo": "Grad-CAM (Selvaraju et al. 2017) sobre a margem (logit1 − logit0); camadas: EfficientNet-B0 features, DenseNet-121 features (norm5), ResNet-50 layer4; mapa nativo 7 × 7; conjunto de sementes = média das massas",
+  "S1": {
+    "descricao": "Spearman mediano (7 × 7) entre o mapa treinado e o da rede totalmente randomizada (cascata do topo para a base; Adebayo et al. 2018), semente 42 de cada arquitetura, 64 imagens da validação (32 + 32, sorteio fixo)",
+    "max": 0.3,
+    "bloqueante": true
+  },
+  "descritivo": {
+    "A1": "concordância Grad-CAM × oclusão (blur, janela 32, passo 16; Spearman 13 × 13) por grupo de decisão",
+    "A2": "fração da massa nas bordas (12,5%) por grupo do teste (VP/FP/VN/FN da 5.4) e por tercil de proporção das normais do teste; FP × VN por Mann-Whitney",
+    "A3": "mudança do mapa nas normais da validação sob proporcao, faixas_media e faixas_borda",
+    "A4": "concordância entre arquiteturas (Spearman 7 × 7 entre os conjuntos) no teste",
+    "A5": "galeria: os 2 mais confiantes e 2 sorteados (semente 0) de cada grupo"
+  },
+  "uso_do_teste": "descritivo; o teste já foi lido na 5.4 e nada aqui escolhe modelo ou limiar"
+}

@@ -16,7 +16,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2 | Modelagem tabular: CV aninhada, comparação, calibração | ✅ |
 | 3 | XAI tabular: SHAP e LIME | ✅ |
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ✅ |
-| 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | 🟨 (5.1–5.4b ✅; 5.4c implementada e testada, aguardando revisão) |
+| 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | 🟨 (5.1–5.4c ✅; 5.5 implementada e testada, aguardando revisão) |
 | 6 | Consolidação em `src/` + pytest | ⬜ |
 | 7 | Integração: serviços + Streamlit | ⬜ |
 | 8 | Consolidação científica para o texto do TCC | ⬜ |
@@ -71,11 +71,13 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 - [x] 5.3 `10_img_transfer_learning_principal.ipynb` + `src/tcc_diag/vision/experiment.py` + `scripts/run_xray_main.py` — 3 arquiteturas × 3 sementes com o protocolo da 5.2 (2 execuções copiadas da ablação + 7 novas, 1,2 h); EfficientNet-B0 e DenseNet-121 empatam (AUC val 0,9991), ResNet-50 abaixo do limiar de 1 EP → **arquitetura de referência: EfficientNet-B0**; instabilidade de predição entre sementes (0,9–1,7%); no RSNA a ordem se inverte (descritivo) (12 asserts + `pytest tests/test_vision_experiment.py`) ✅
 - [x] 5.4 `11_img_avaliacao_clinica.ipynb` + `src/tcc_diag/vision/evaluation.py` + `scripts/run_xray_test.py` — protocolo pré-registrado (temperatura, limiares e análises congelados antes do teste); avaliação única no teste oficial: EfficientNet-B0 (3 sementes) AUC 0,974, sens 0,992, **esp 0,714** (meta 0,80 não atingida); IC por bootstrap de pacientes; DeLong/McNemar; **atalho geométrico** identificado por intervenções na validação (10 asserts + `pytest tests/test_vision_evaluation.py`) — ✅
 - [x] 5.4b `11b_img_remediacao_proporcao.ipynb` + `src/tcc_diag/vision/remediation.py` + `scripts/run_xray_remediation.py` — estiramento anisotrópico (aleatório × proporção reamostrada) × 3 sementes; critérios C1–C5 pré-registrados antes dos treinos; **nenhum braço aprovado** (C1 0,870/0,881 < 0,90) → referência da 5.3 mantida, teste não relido; efeito parcial e RSNA melhor; **atalho das bordas lisas** (T30) diagnosticado (11 asserts + `pytest tests/test_vision_aspect.py`) — ✅
-- [ ] 5.4c `11c_img_remediacao_faixas.ipynb` + `remediation.Stage` + `data.stretch_aspect_cover`/`flat_bands` — segunda remediação: estiramento sem preenchimento + faixas lisas aleatórias; C1–C5 + C6 pré-registrados; **nenhum aprovado** (C1 0,725/0,679; C6 0,948 aprovado) → referência da 5.3 mantida, teste não relido, fim das tentativas; dependência geométrica cortada pela metade; aviso de fora da distribuição na interface (9 asserts + `pytest tests/test_vision_aspect.py`) — 🟨 implementado e testado, aguardando revisão
+- [x] 5.4c `11c_img_remediacao_faixas.ipynb` + `remediation.Stage` + `data.stretch_aspect_cover`/`flat_bands` — segunda remediação: estiramento sem preenchimento + faixas lisas aleatórias; C1–C5 + C6 pré-registrados; **nenhum aprovado** (C1 0,725/0,679; C6 0,948 aprovado) → referência da 5.3 mantida, teste não relido, fim das tentativas; dependência geométrica cortada pela metade; aviso de fora da distribuição na interface (9 asserts + `pytest tests/test_vision_aspect.py`) — ✅
   - **Diagnósticos de atalho obrigatórios (D4.14):** diferença de especificidade validação × teste; métricas do teste por tercil de tamanho original; RSNA por incidência; teste deduplicado (618) como sensibilidade
-- [ ] 5.5 Grad-CAM + sanity check de randomização
-  - Auditoria do Grad-CAM: atenção em letras de lateralidade, texto ("AP PORTABLE"), fios/eletrodos e fora dos pulmões (D4.4)
-- [ ] 5.6 `12_img_validacao_externa_rsna.ipynb` — zero-shot, fine-tuning curto, Grad-CAM × caixas (IoU, pointing game)
+- [ ] 5.5 `12_img_gradcam.ipynb` + `src/tcc_diag/vision/gradcam.py`/`gradcam_study.py` + `scripts/run_xray_gradcam.py` — Grad-CAM sobre a margem (3 arquiteturas × 3 sementes), oclusão por borramento; **S1 (sanidade em cascata, pré-registrado) aprovado**; mapas plausíveis também nos FP; intervenções mostram explicação plausível para decisão por atalho (T31) (11 asserts + `pytest tests/test_vision_gradcam.py`) — 🟨 implementado e testado, aguardando revisão
+  - Auditoria do Grad-CAM: letra "R" no Kermany (qualitativa, 5.5); "AP PORTABLE", fios/eletrodos e incidência no RSNA ficam para a 5.6 (D4.4)
+- [ ] 5.6 `13_img_validacao_externa_rsna.ipynb` — zero-shot, fine-tuning curto, Grad-CAM × caixas (IoU, pointing game)
+  - comparação **secundária pré-registrada** com os modelos remediados (5.4b/5.4c), sem trocar a referência (D5.37)
+  - reavaliar as 3 arquiteturas no RSNA (T27)
 - [ ] 5.7 `12b_img_replicacao_vazamento.ipynb` — **Replicação do vazamento (imagens)**, EfficientNet-B0 com a configuração vencedora da 5.2 (~2–3 treinos extras, ≤ 1 h de GPU):
   - (a) **split aleatório por imagem** no Kermany reunido (mesmo paciente em treino e teste; Salehi 2021, Sebastian 2025, Kundu 2021)
   - (b) **seleção de época/modelo pelo teste** em vez da validação (Kermany 2018, p13)
@@ -91,9 +93,10 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 - [ ] 7.1 Serviços `HeartRiskService` / `XRayService` + esquemas Pydantic + exceções
 - [ ] 7.2 App Streamlit (Início, Raio-X, Risco Cardíaco, Sobre os Modelos). Explicação por paciente = só SHAP (top-3); o LIME vai para "Sobre os Modelos" como validação cruzada (D3.14–D3.15); sem simulação "e se" (D3.17); categorias descritas por nome, não por código (D3.19)
 - [ ] 7.3 Testes de entradas inválidas + e2e (`AppTest`) + latência
+- [ ] 7.x Avisos da tela de raio-X (D5.26, D5.27, D5.38, D5.43): Grad-CAM com legenda fixa e mapa nulo explicado; probabilidade calibrada para a população de validação; desacordo entre as 3 sementes; **proporção da imagem ou bordas lisas fora da faixa das normais do treino** (proporção 0,93–1,53); incidência AP (T25)
 
 ### Fase 8 — Consolidação científica
-- [ ] 8.1 `13_consolidacao_resultados_tcc.ipynb` — tabelas finais (CSV/LaTeX) com IC
+- [ ] 8.1 `14_consolidacao_resultados_tcc.ipynb` — tabelas finais (CSV/LaTeX) com IC
 - [ ] 8.2 Figuras 300 dpi padronizadas
 - [ ] 8.3 README de reprodutibilidade + limitações e ameaças à validade
 
@@ -150,12 +153,12 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 10 | `10_img_transfer_learning_principal.ipynb` | 5 | ✅ |
 | 11 | `11_img_avaliacao_clinica.ipynb` | 5 | ✅ |
 | 11b | `11b_img_remediacao_proporcao.ipynb` | 5 | ✅ |
-| 11c | `11c_img_remediacao_faixas.ipynb` | 5 | 🟨 |
-| 11 | `11_img_avaliacao_clinica_gradcam.ipynb` | 5 | ⬜ |
+| 11c | `11c_img_remediacao_faixas.ipynb` | 5 | ✅ |
+| 12 | `12_img_gradcam.ipynb` | 5 | 🟨 |
 | 04b | `04b_tab_replicacao_vazamento.ipynb` | 2 | ✅ |
-| 12 | `12_img_validacao_externa_rsna.ipynb` | 5 | ⬜ |
+| 13 | `13_img_validacao_externa_rsna.ipynb` | 5 | ⬜ |
 | 12b | `12b_img_replicacao_vazamento.ipynb` | 5 | ⬜ |
-| 13 | `13_consolidacao_resultados_tcc.ipynb` | 8 | ⬜ |
+| 14 | `14_consolidacao_resultados_tcc.ipynb` | 8 | ⬜ |
 
 ---
 
@@ -240,6 +243,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-29 | Ferramenta usará o ensemble de 3 sementes, com o desacordo entre elas como aviso | Erro de 47% com desacordo × 9% com acordo |
 | 2026-11-29 | 5.4b: remediação por estiramento anisotrópico (2 braços × 3 sementes) com critérios C1–C5 pré-registrados antes dos treinos | Goodfellow 2016 §7.4; Shorten & Khoshgoftaar 2019 p. 7; aceitação sem o teste já consultado |
 | 2026-11-29 | Nenhum braço aprovado (C1 0,870/0,881 < 0,90): referência da 5.3 mantida, teste do Kermany não relido; efeito parcial registrado | Regra pré-registrada; o limite não é rediscutido depois do resultado |
+| 2026-11-30 | 5.5: Grad-CAM sobre a margem (camadas finais, 7 × 7), funcional e conferido contra a pytorch-grad-cam; oclusão por borramento; S1 (sanidade em cascata, Spearman final ≤ 0,3) pré-registrado e bloqueante | Selvaraju 2017; Adebayo 2018; Molnar (receita, limitações, comparar métodos); Kermany 2018 p. 13 |
+| 2026-11-30 | S1 aprovado; Grad-CAM vai para a interface com legenda fixa ('onde a rede encontrou evidência; não confirma diagnóstico nem motivo'); mapa nulo = 'nenhuma evidência localizada'; oclusão só em 'Sobre os Modelos' | Explicação plausível também em decisões por atalho (T31); Abgrall 2024 p. 4 (confiança indevida) |
 | 2026-11-29 | 5.4c: estiramento sem preenchimento + faixas lisas aleatórias (p 0,5; 2–20%; tom aleatório); C1–C5 + C6; sem aprovados → sem nova tentativa | Shorten & Khoshgoftaar 2019 p. 15 (random erasing); limitar iterações na validação |
 | 2026-11-29 | Nenhum braço da 5.4c aprovado (C1 0,725/0,679): referência da 5.3 mantida; fim das remediações; T29 parcialmente mitigável, T30 removível mas presente na referência | Regra pré-registrada; deslocamento relativo 0,36 → ~0,2 nas duas tentativas |
 | 2026-11-29 | Interface (Fase 7) avisa quando a proporção ou as bordas lisas fogem da faixa das normais do treino; RSNA (5.6) traz os remediados como comparação secundária pré-registrada | T29/T30 continuam no modelo; remediados transferem melhor (0,78–0,80 × 0,75) |
@@ -284,6 +289,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 5.1 Loop de treino | 2026-11-29 | 14 asserts + 15 testes OK; perda inicial = ln 2 (cabeça zerada); decora 1 lote; reprodutível bit a bit; decisões D5.1–D5.8 |
 | 5.2 Ablação | 2026-11-29 | 12 asserts + testes OK; 20 treinos; rede inteira sem realce; regra de 1 EP; dependência da incidência no RSNA (T25); decisões D5.9–D5.16 |
 | 5.3 Principal | 2026-11-29 | 12 asserts + testes OK; 9 treinos; EfficientNet-B0 de referência; instabilidade entre sementes (T28); RSNA inverte a ordem (T27); decisões D5.17–D5.21 |
+| 5.4c Remediação 2 | 2026-11-30 | 9 asserts + testes OK; nenhum braço aprovado (C1); atalho das bordas removido (C6); fim das remediações; referência da 5.3 mantida; decisões D5.34–D5.38; documentação auditada antes da 5.5 (contribuição 12 nas notas; D5.37/D5.38 levadas às etapas 5.6 e 7) |
 | 5.4b Remediação 1 | 2026-11-29 | 11 asserts + testes OK; nenhum braço aprovado (C1); atalho das bordas lisas (T30); decisões D5.29–D5.33; 5.4c aprovada como próxima etapa |
 | 5.4 Avaliação no teste | 2026-11-29 | 10 asserts + testes OK; avaliação única pré-registrada (AUC 0,974, esp 0,714); atalho geométrico (T29); decisões D5.22–D5.28; remediação 5.4b aprovada como próxima etapa |
 | 2.5c Viés-variância | 2026-11-28 | 8 asserts + testes OK; ótimo viés-variância confirmado; sem holdout fixo no tabular; Q&A em PERGUNTAS_E_RESPOSTAS.md |

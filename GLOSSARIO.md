@@ -6,7 +6,7 @@ Termos técnicos, siglas, conjuntos de dados, modelos e referências que aparece
 explicados para quem não é da área. Quando ajuda, há uma nota **no projeto** com o uso concreto.
 
 > **Manutenção:** o glossário é atualizado a cada etapa com os termos novos. Última atualização:
-> **etapa 5.4c**.
+> **etapa 5.5**.
 
 **Seções:**
 1. [Contexto clínico](#1-contexto-clínico)
@@ -494,9 +494,26 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Mapa de calor / saliência** — imagem que destaca as regiões que mais pesaram na decisão.
 - **Grad-CAM** — mapa de calor de uma CNN calculado com os gradientes da última camada convolucional
   (Selvaraju et al. 2017). A resolução é grosseira (7×7) e é ampliada para o tamanho da imagem.
+  - **No projeto (5.5):** calculado sobre a margem (evidência a favor de pneumonia) e promediado
+    nas 3 sementes. Nos acertos e nos erros, aponta para os campos pulmonares.
+- **Camada-alvo** — a camada convolucional cujos mapas o Grad-CAM combina (a última, em geral).
+- **Mapa nulo** — Grad-CAM todo zero: a rede não encontrou nenhuma evidência a favor da classe.
+  Ocorre em radiografias normais e é exibido como "nenhuma evidência localizada".
+- **Massa do mapa** — o mapa normalizado para somar 1, como uma distribuição. Permite medir que
+  fração da evidência está em cada região (bordas, centro).
 - **Teste de sanidade por randomização** — embaralha os pesos da rede. Se o mapa de calor não
   mudar, o método não explica o modelo (Adebayo et al. 2018). O Guided Backprop e o Guided
   Grad-CAM falham nesse teste.
+  - **Randomização em cascata:** reinicializa os pesos do topo (cabeça) para a base, um bloco por
+    vez, comparando o mapa a cada passo. **No projeto (5.5):** a correlação cai a ~0 já no
+    primeiro passo; aprovado.
+- **Oclusão** — explicação que cobre (aqui, borra) uma região por vez e mede quanto a saída muda.
+  Não usa gradientes; serve de segundo método para conferir o Grad-CAM (Zeiler & Fergus 2014).
+- **SSIM (índice de similaridade estrutural)** — compara duas imagens pela estrutura local (0 a 1).
+- **Explicação plausível × correta** — um mapa que aponta para o lugar "certo" (os pulmões) não
+  prova que a decisão foi tomada pelo motivo certo.
+  - **No projeto (5.5):** faixas cinza fora dos pulmões viram a decisão, e o mapa passa a mostrar
+    evidência dentro dos pulmões (T31).
 - **IoU, *pointing game*, energia na caixa** — medem se o mapa de calor cai dentro da caixa do
   radiologista:
   - **IoU:** sobreposição entre o mapa e a caixa;
@@ -762,6 +779,8 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Lundberg & Lee (2017); Lundberg et al. (2020)** — SHAP e TreeSHAP.
 - **Ribeiro et al. (2016)** — LIME (e o exemplo do "husky × lobo", um atalho clássico).
 - **Selvaraju et al. (2017)** — Grad-CAM.
+- **Zeiler & Fergus (2014)** — visualização de CNNs e mapas de oclusão.
+- **Ghorbani et al. (2019); Kindermans et al. (2019)** — fragilidade dos mapas de pixel.
 - **Adebayo et al. (2018)** — os testes de sanidade dos mapas de saliência.
 - **Carriero 2025; Cinà 2022** — limites da leitura causal de explicações.
 - **Abgrall 2024; Amershi et al. (2019)** — boas práticas de interfaces de IA com pessoas.
@@ -824,6 +843,9 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Atalho geométrico (T29)** — achado da etapa 5.4: a rede usa a forma do tórax no quadrado de
   256 px, que depende da proporção da imagem original. Normais "largas" viram pneumonia. É a causa
   principal da especificidade baixa no teste.
+- **T31 (explicação plausível, decisão por atalho)** — achado da etapa 5.5: o Grad-CAM é fiel ao
+  modelo, mas mostra evidência pulmonar plausível também quando a decisão vem do enquadramento.
+- **S1** — o critério bloqueante da 5.5 (teste de sanidade do Grad-CAM), em `12_criterios_gradcam.json`.
 - **Atalho das bordas lisas (T30)** — achado da etapa 5.4b: a rede lê faixas uniformes nas
   laterais como sinal de normal e em cima/embaixo como sinal de pneumonia, porque as normais do
   treino têm mais bordas laterais lisas.

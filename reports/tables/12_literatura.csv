@@ -1,0 +1,5 @@
+trabalho,método,avaliação do mapa,página
+Kermany et al. 2018 (Cell),oclusão (caixa 20 × 20),regiões conferidas por especialistas — só em OCT; nenhum mapa para as radiografias,"p. 7, 13"
+Ennab et al. 2025 (VGG19),Grad-CAM e PLI,"IoU com ROI binarizada no limiar 0,5 (Grad-CAM 86,4%) e avaliação de radiologistas; sem teste de sanidade",p. 5–8
+Adebayo et al. 2018,randomização em cascata,Grad-CAM passa; Guided Backprop e Guided Grad-CAM falham,via Molnar
+Este trabalho,Grad-CAM (3 arquiteturas × 3 sementes) + oclusão por borramento,sanidade pré-registrada (S1) aprovada; concordância com oclusão; mapas sob intervenções de efeito conhecido,—

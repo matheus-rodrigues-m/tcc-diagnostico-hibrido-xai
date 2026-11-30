@@ -1,0 +1,707 @@
+{
+  "etapa": "5.5",
+  "notebook": "12_img_gradcam.ipynb",
+  "ordem": {
+    "criterios": "2026-11-29T23:53:17",
+    "primeiro_resultado": "2026-11-29T23:53:29"
+  },
+  "sanidade_robustez": [
+    {
+      "arch": "efficientnet_b0",
+      "mapas treinados nulos": 17,
+      "Spearman final (todas)": 0.0,
+      "Spearman final (sem os nulos)": 0.07228742818086882
+    },
+    {
+      "arch": "densenet121",
+      "mapas treinados nulos": 19,
+      "Spearman final (todas)": 0.0,
+      "Spearman final (sem os nulos)": -0.14108599672964936
+    },
+    {
+      "arch": "resnet50",
+      "mapas treinados nulos": 0,
+      "Spearman final (todas)": 0.003235689749242297,
+      "Spearman final (sem os nulos)": 0.003235689749242297
+    }
+  ],
+  "sanidade": {
+    "tabela": [
+      {
+        "arch": "efficientnet_b0",
+        "passo": 1,
+        "bloco": "cabeça",
+        "spearman_mediana": 0.04545944390187326,
+        "spearman_q25": 0.0,
+        "spearman_q75": 0.22485229745172525,
+        "ssim_mediana": 0.34010432407195185,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "efficientnet_b0",
+        "passo": 2,
+        "bloco": "features.8",
+        "spearman_mediana": 0.0021594140939744074,
+        "spearman_q25": 0.0,
+        "spearman_q75": 0.1771915775885732,
+        "ssim_mediana": 0.3051548603661516,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "efficientnet_b0",
+        "passo": 3,
+        "bloco": "features.7",
+        "spearman_mediana": 0.0,
+        "spearman_q25": -0.08427433176041266,
+        "spearman_q75": 0.10636402028609727,
+        "ssim_mediana": 0.20285133200747907,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "efficientnet_b0",
+        "passo": 4,
+        "bloco": "features.6",
+        "spearman_mediana": 0.0030748928847488324,
+        "spearman_q25": 0.0,
+        "spearman_q75": 0.18309532287316335,
+        "ssim_mediana": 0.2530004326073085,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "efficientnet_b0",
+        "passo": 5,
+        "bloco": "features.5",
+        "spearman_mediana": 0.0,
+        "spearman_q25": -0.1735431431394695,
+        "spearman_q75": 0.03522629960019775,
+        "ssim_mediana": 0.22966616681342406,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "efficientnet_b0",
+        "passo": 6,
+        "bloco": "features.4",
+        "spearman_mediana": 0.0,
+        "spearman_q25": -0.006494768506946499,
+        "spearman_q75": 0.10174609208245483,
+        "ssim_mediana": 0.20233117041548965,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "efficientnet_b0",
+        "passo": 7,
+        "bloco": "features.3",
+        "spearman_mediana": -0.0331747012052419,
+        "spearman_q25": -0.11138934796674352,
+        "spearman_q75": 0.0,
+        "ssim_mediana": 0.49294525113661597,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "efficientnet_b0",
+        "passo": 8,
+        "bloco": "features.2",
+        "spearman_mediana": 0.0,
+        "spearman_q25": -0.08709617447724952,
+        "spearman_q75": 0.045290718323634724,
+        "ssim_mediana": 0.36386526544623554,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "efficientnet_b0",
+        "passo": 9,
+        "bloco": "features.1",
+        "spearman_mediana": 0.05995087982418805,
+        "spearman_q25": 0.0,
+        "spearman_q75": 0.23093525955096111,
+        "ssim_mediana": 0.19327722666326766,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "efficientnet_b0",
+        "passo": 10,
+        "bloco": "features.0",
+        "spearman_mediana": 0.0,
+        "spearman_q25": -0.0008723852755957178,
+        "spearman_q75": 0.1485574148382615,
+        "ssim_mediana": 0.2273173023060601,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "densenet121",
+        "passo": 1,
+        "bloco": "cabeça",
+        "spearman_mediana": 0.0,
+        "spearman_q25": -0.024831477120047143,
+        "spearman_q75": 0.24625361425764314,
+        "ssim_mediana": 0.35988758015197514,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "densenet121",
+        "passo": 2,
+        "bloco": "features.norm5",
+        "spearman_mediana": -0.001107569647178647,
+        "spearman_q25": -0.10913753793956485,
+        "spearman_q75": 0.0,
+        "ssim_mediana": 0.31036713420416295,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "densenet121",
+        "passo": 3,
+        "bloco": "features.denseblock4",
+        "spearman_mediana": 0.0,
+        "spearman_q25": -0.07246516593749318,
+        "spearman_q75": 0.03755204470212693,
+        "ssim_mediana": 0.361534060131152,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "densenet121",
+        "passo": 4,
+        "bloco": "features.transition3",
+        "spearman_mediana": 0.0,
+        "spearman_q25": -0.08975644985230431,
+        "spearman_q75": 0.07267858659013324,
+        "ssim_mediana": 0.28014269884268417,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "densenet121",
+        "passo": 5,
+        "bloco": "features.denseblock3",
+        "spearman_mediana": 0.029295700335382202,
+        "spearman_q25": 0.0,
+        "spearman_q75": 0.22993417815415174,
+        "ssim_mediana": 0.15459137439360632,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "densenet121",
+        "passo": 6,
+        "bloco": "features.transition2",
+        "spearman_mediana": -0.04365968816371235,
+        "spearman_q25": -0.27407002030653316,
+        "spearman_q75": 0.0,
+        "ssim_mediana": 0.18728480137924902,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "densenet121",
+        "passo": 7,
+        "bloco": "features.denseblock2",
+        "spearman_mediana": 0.0,
+        "spearman_q25": -0.1580563316713853,
+        "spearman_q75": 0.00969570656572228,
+        "ssim_mediana": 0.15362533811401385,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "densenet121",
+        "passo": 8,
+        "bloco": "features.transition1",
+        "spearman_mediana": 0.064728470714946,
+        "spearman_q25": 0.0,
+        "spearman_q75": 0.2794643486963184,
+        "ssim_mediana": 0.14160360522207435,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "densenet121",
+        "passo": 9,
+        "bloco": "features.denseblock1",
+        "spearman_mediana": -0.1570884104350102,
+        "spearman_q25": -0.28954227034403623,
+        "spearman_q75": 0.0,
+        "ssim_mediana": 0.08170214843938882,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "densenet121",
+        "passo": 10,
+        "bloco": "features.pool0",
+        "spearman_mediana": -0.1570884104350102,
+        "spearman_q25": -0.28954227034403623,
+        "spearman_q75": 0.0,
+        "ssim_mediana": 0.08170214843938882,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "densenet121",
+        "passo": 11,
+        "bloco": "features.relu0",
+        "spearman_mediana": -0.1570884104350102,
+        "spearman_q25": -0.28954227034403623,
+        "spearman_q75": 0.0,
+        "ssim_mediana": 0.08170214843938882,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "densenet121",
+        "passo": 12,
+        "bloco": "features.norm0",
+        "spearman_mediana": -0.09717923923625987,
+        "spearman_q25": -0.29443487497547177,
+        "spearman_q75": 0.0,
+        "ssim_mediana": 0.35442926029024585,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "densenet121",
+        "passo": 13,
+        "bloco": "features.conv0",
+        "spearman_mediana": 0.0,
+        "spearman_q25": -0.17749001605160267,
+        "spearman_q75": 0.07582746780108915,
+        "ssim_mediana": 0.1208433475546099,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "resnet50",
+        "passo": 1,
+        "bloco": "cabeça",
+        "spearman_mediana": 0.017701062306440352,
+        "spearman_q25": -0.10188196356604905,
+        "spearman_q75": 0.10166093018564962,
+        "ssim_mediana": 0.3240943792539823,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "resnet50",
+        "passo": 2,
+        "bloco": "layer4",
+        "spearman_mediana": 0.06615612755601837,
+        "spearman_q25": -0.05333816368350349,
+        "spearman_q75": 0.19963860975640016,
+        "ssim_mediana": 0.29900356340375867,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "resnet50",
+        "passo": 3,
+        "bloco": "layer3",
+        "spearman_mediana": -0.0011117840686223062,
+        "spearman_q25": -0.12072143848935105,
+        "spearman_q75": 0.09961559835314732,
+        "ssim_mediana": 0.26795950119625844,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "resnet50",
+        "passo": 4,
+        "bloco": "layer2",
+        "spearman_mediana": 0.0373335562285799,
+        "spearman_q25": -0.07580376704650918,
+        "spearman_q75": 0.12470850457057961,
+        "ssim_mediana": 0.2915150130094434,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "resnet50",
+        "passo": 5,
+        "bloco": "layer1",
+        "spearman_mediana": 0.0,
+        "spearman_q25": 0.0,
+        "spearman_q75": 0.0,
+        "ssim_mediana": 0.24296633399890621,
+        "frac_mapas_nulos": 0.984375
+      },
+      {
+        "arch": "resnet50",
+        "passo": 6,
+        "bloco": "bn1",
+        "spearman_mediana": -0.06015615947775795,
+        "spearman_q25": -0.19514866168018727,
+        "spearman_q75": 0.09053150300909174,
+        "ssim_mediana": 0.23758398460869903,
+        "frac_mapas_nulos": 0.0
+      },
+      {
+        "arch": "resnet50",
+        "passo": 7,
+        "bloco": "conv1",
+        "spearman_mediana": 0.003235689749242297,
+        "spearman_q25": -0.09240146232442685,
+        "spearman_q75": 0.11015560644721237,
+        "ssim_mediana": 0.2408389310603251,
+        "frac_mapas_nulos": 0.046875
+      }
+    ],
+    "veredito": [
+      {
+        "arch": "resnet50",
+        "spearman_mediana": 0.003235689749242297,
+        "ssim_mediana": 0.2408389310603251,
+        "S1": true
+      },
+      {
+        "arch": "efficientnet_b0",
+        "spearman_mediana": 0.0,
+        "ssim_mediana": 0.2273173023060601,
+        "S1": true
+      },
+      {
+        "arch": "densenet121",
+        "spearman_mediana": 0.0,
+        "ssim_mediana": 0.1208433475546099,
+        "S1": true
+      }
+    ]
+  },
+  "mapas_nulos": [
+    {
+      "grupo": "VP",
+      "0 sementes nulas": 387,
+      "1 sementes nulas": 0,
+      "2 sementes nulas": 0,
+      "3 sementes nulas": 0
+    },
+    {
+      "grupo": "FP",
+      "0 sementes nulas": 67,
+      "1 sementes nulas": 0,
+      "2 sementes nulas": 0,
+      "3 sementes nulas": 0
+    },
+    {
+      "grupo": "VN",
+      "0 sementes nulas": 118,
+      "1 sementes nulas": 23,
+      "2 sementes nulas": 21,
+      "3 sementes nulas": 5
+    },
+    {
+      "grupo": "FN",
+      "0 sementes nulas": 3,
+      "1 sementes nulas": 0,
+      "2 sementes nulas": 0,
+      "3 sementes nulas": 0
+    }
+  ],
+  "galeria": {
+    "VP": [
+      "test/PNEUMONIA/person80_bacteria_389.jpeg",
+      "test/PNEUMONIA/person1661_virus_2873.jpeg",
+      "test/PNEUMONIA/person78_bacteria_386.jpeg",
+      "test/PNEUMONIA/person175_bacteria_834.jpeg"
+    ],
+    "FP": [
+      "test/NORMAL/NORMAL2-IM-0256-0001.jpeg",
+      "test/NORMAL/NORMAL2-IM-0246-0001.jpeg",
+      "test/NORMAL/NORMAL2-IM-0217-0001.jpeg",
+      "test/NORMAL/NORMAL2-IM-0201-0001.jpeg"
+    ],
+    "VN": [
+      "test/NORMAL/NORMAL2-IM-0033-0001.jpeg",
+      "test/NORMAL/IM-0103-0001.jpeg",
+      "test/NORMAL/IM-0005-0001.jpeg",
+      "test/NORMAL/IM-0016-0001.jpeg"
+    ],
+    "FN": [
+      "test/PNEUMONIA/person154_bacteria_728.jpeg",
+      "test/PNEUMONIA/person21_virus_53.jpeg",
+      "test/PNEUMONIA/person16_virus_47.jpeg"
+    ]
+  },
+  "bordas": {
+    "grupos": [
+      {
+        "grupo": "VP",
+        "n": 387,
+        "cima_baixo": 0.11059163224430918,
+        "laterais": 0.21738452084585916,
+        "centro": 0.6709898205287709
+      },
+      {
+        "grupo": "FP",
+        "n": 67,
+        "cima_baixo": 0.15179660591114816,
+        "laterais": 0.15817149762698102,
+        "centro": 0.6712170254743979
+      },
+      {
+        "grupo": "VN",
+        "n": 162,
+        "cima_baixo": 0.24021934384658628,
+        "laterais": 0.29792825672595025,
+        "centro": 0.41451695041898373
+      },
+      {
+        "grupo": "FN",
+        "n": 3,
+        "cima_baixo": 0.12715425264039443,
+        "laterais": 0.18175599282937777,
+        "centro": 0.7174356100071229
+      }
+    ],
+    "fp_vn_p": {
+      "cima_baixo": 0.0001590317986386492,
+      "laterais": 2.070968150555838e-07
+    },
+    "tercis_normais": [
+      {
+        "tercil": "mais estreitas",
+        "n": 78,
+        "mapas_nulos": 5,
+        "especificidade": 0.9230769230769231,
+        "cima_baixo": 0.19856974594714102,
+        "laterais": 0.3710132046003921,
+        "centro": 0.3556312407152121
+      },
+      {
+        "tercil": "intermediárias",
+        "n": 78,
+        "mapas_nulos": 0,
+        "especificidade": 0.7948717948717948,
+        "cima_baixo": 0.19185006960924775,
+        "laterais": 0.23052157497387246,
+        "centro": 0.536906773498377
+      },
+      {
+        "tercil": "mais largas",
+        "n": 78,
+        "mapas_nulos": 0,
+        "especificidade": 0.4230769230769231,
+        "cima_baixo": 0.1916692733392951,
+        "laterais": 0.16455806042067062,
+        "centro": 0.6068408733884163
+      }
+    ],
+    "pico_canto": [
+      {
+        "index": "VP",
+        "pico no canto": 0.03359173126614987,
+        "pico no canto superior esquerdo": 0.020671834625323
+      },
+      {
+        "index": "FP",
+        "pico no canto": 0.07462686567164178,
+        "pico no canto superior esquerdo": 0.05970149253731343
+      },
+      {
+        "index": "VN",
+        "pico no canto": 0.2962962962962963,
+        "pico no canto superior esquerdo": 0.12345679012345678
+      },
+      {
+        "index": "FN",
+        "pico no canto": 0.0,
+        "pico no canto superior esquerdo": 0.0
+      }
+    ],
+    "spearman_medios_fp_vp": 0.8413265306122448
+  },
+  "a6_separabilidade": [
+    {
+      "index": "FP×VP",
+      "n": 454.0,
+      "AUC mapa": 0.7875351922557754,
+      "AUC margem": 0.9176597631995064
+    },
+    {
+      "index": "FP×VN",
+      "n": 229.0,
+      "AUC mapa": 0.8390455131748664,
+      "AUC margem": NaN
+    }
+  ],
+  "intervencoes": [
+    {
+      "variante": "original",
+      "margem mediana": -10.691046714782715,
+      "especificidade": 0.9896373056994818,
+      "mapas nulos (3 sementes)": 32,
+      "cima_baixo": 0.3609950514642516,
+      "laterais": 0.1686715095595775,
+      "centro": 0.1953125,
+      "Spearman com o original": 1.0
+    },
+    {
+      "variante": "proporcao",
+      "margem mediana": -1.0071429014205933,
+      "especificidade": 0.5544041450777202,
+      "mapas nulos (3 sementes)": 1,
+      "cima_baixo": 0.18878498581461106,
+      "laterais": 0.13928023602653056,
+      "centro": 0.6514339119491577,
+      "Spearman com o original": 0.36730330449913895
+    },
+    {
+      "variante": "faixas_media",
+      "margem mediana": 5.223177433013916,
+      "especificidade": 0.24870466321243523,
+      "mapas nulos (3 sementes)": 0,
+      "cima_baixo": 0.13726798746916896,
+      "laterais": 0.10529246701068799,
+      "centro": 0.6850082542030659,
+      "Spearman com o original": 0.06326174414003165
+    },
+    {
+      "variante": "faixas_borda",
+      "margem mediana": -8.297202110290527,
+      "especificidade": 0.9689119170984456,
+      "mapas nulos (3 sementes)": 4,
+      "cima_baixo": 0.37348659240458415,
+      "laterais": 0.22078530175217917,
+      "centro": 0.34004609315580414,
+      "Spearman com o original": 0.574287252122548
+    }
+  ],
+  "oclusao": {
+    "tabela": [
+      {
+        "grupo": "VP",
+        "spearman": 0.30582587893694146,
+        "queda_total": 90.50006866455078,
+        "cima_baixo": 0.12271156540752576,
+        "laterais": 0.26820631184357224
+      },
+      {
+        "grupo": "FP",
+        "spearman": 0.3138281781777223,
+        "queda_total": 54.10337448120117,
+        "cima_baixo": 0.18518303798371105,
+        "laterais": 0.29385642032847886
+      },
+      {
+        "grupo": "VN",
+        "spearman": 0.28623455901313943,
+        "queda_total": 12.595405578613281,
+        "cima_baixo": 0.18167520822546057,
+        "laterais": 0.2859220035575636
+      },
+      {
+        "grupo": "FN",
+        "spearman": 0.25605704653707145,
+        "queda_total": 14.098983764648438,
+        "cima_baixo": 0.15594789921679436,
+        "laterais": 0.33927583871435446
+      }
+    ],
+    "spearman_sementes": 0.5352660964928402
+  },
+  "concordancia": [
+    {
+      "index": "EfficientNet-B0 × DenseNet-121",
+      "VP": 0.5048979591836734,
+      "FP": 0.40454622686138764,
+      "VN": 0.25426571939958975,
+      "FN": 0.31293378381804915,
+      "todas": 0.4513366272874624
+    },
+    {
+      "index": "EfficientNet-B0 × ResNet-50",
+      "VP": 0.5102755545623666,
+      "FP": 0.43993999784987775,
+      "VN": 0.3111006651079433,
+      "FN": 0.37547347293059014,
+      "todas": 0.4545629854700954
+    },
+    {
+      "index": "DenseNet-121 × ResNet-50",
+      "VP": 0.5400647977471047,
+      "FP": 0.37208165490693457,
+      "VN": 0.2738299762828506,
+      "FN": 0.4589725080708699,
+      "todas": 0.48163265306122444
+    },
+    {
+      "index": "EfficientNet-B0: semente 42 × 43",
+      "VP": 0.7711404968599317,
+      "FP": 0.6562478681937984,
+      "VN": 0.5356751691543126,
+      "FN": 0.6337122475319927,
+      "todas": 0.7270783561451731
+    },
+    {
+      "index": "DenseNet-121: semente 42 × 43",
+      "VP": 0.6447613461625094,
+      "FP": 0.3998173504858425,
+      "VN": 0.44870988042794213,
+      "FN": 0.43304239870577216,
+      "todas": 0.5735773362685576
+    },
+    {
+      "index": "ResNet-50: semente 42 × 43",
+      "VP": 0.5857142857142856,
+      "FP": 0.4301152836810448,
+      "VN": 0.37674987939567117,
+      "FN": 0.348180265494965,
+      "todas": 0.5299332702866508
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D5.39",
+      "decisão": "Grad-CAM sobre a margem, nas camadas finais do plano (7 × 7), implementado de forma funcional (sem hooks) e conferido contra a pytorch-grad-cam (r > 0,999); conjunto das 3 sementes = média das massas das sementes com mapa não nulo; oclusão por borramento como segundo método. Critério S1 pré-registrado às 23:53:17",
+      "justificativa": "Selvaraju et al. 2017; Molnar (receita, limitações, 'compare multiple methods'); Adebayo et al. 2018; o borramento evita criar regiões lisas, que são um sinal para estas redes (T30)"
+    },
+    {
+      "id": "D5.40",
+      "decisão": "S1 aprovado: Spearman final 0,000 / 0,000 / 0,003 (≤ 0,3); robusto sem os mapas treinados nulos (0,07 / −0,14 / 0,003). O Grad-CAM pode ir para a interface",
+      "justificativa": "O mapa depende dos pesos aprendidos (muda já ao randomizar a cabeça); não é detector de bordas"
+    },
+    {
+      "id": "D5.41",
+      "decisão": "Achado central: o mapa é anatomicamente plausível também nos erros e não revela o atalho. FP e VP têm mapas médios parecidos (ρ 0,84); um classificador sobre o mapa separa FP de VP pior que a margem (0,79 × 0,92); faixas cinza fora dos pulmões viram a decisão (esp. 0,99 → 0,25) e o mapa se move para os pulmões (centro 0,20 → 0,69)",
+      "justificativa": "O atalho geométrico/de enquadramento é global e se manifesta como evidência pulmonar. Um mapa plausível não valida a decisão; só intervenções de efeito conhecido revelam o atalho. Nova ameaça T31"
+    },
+    {
+      "id": "D5.42",
+      "decisão": "Nas normais acertadas, a evidência residual de pneumonia fica na periferia (pico num canto em 30%; laterais 0,30); nos FP, um pouco mais de massa no canto do marcador 'R' (1,7 × 1,0 nos VP). As explicações variam entre arquiteturas (ρ 0,45–0,48) mais que entre sementes (0,53–0,73)",
+      "justificativa": "Coerente com os sinais de enquadramento (T30) e com marcadores de texto; descritivo, sem máscara de pulmão. O mapa explica o modelo, não a doença"
+    },
+    {
+      "id": "D5.43",
+      "decisão": "Interface (Fase 7): mostrar o Grad-CAM do conjunto de referência com legenda fixa ('onde a rede encontrou evidência; não confirma o diagnóstico nem o motivo; pode parecer plausível mesmo quando a rede erra'); mapa nulo → 'nenhuma evidência localizada'. Oclusão só em 'Sobre os Modelos'. Na 5.6, localização medida contra as caixas do RSNA",
+      "justificativa": "Evitar a confiança indevida que explicações visuais geram (Abgrall 2024, p. 4); a oclusão custa 169 passagens por semente; a validação quantitativa da localização exige anotação independente"
+    }
+  ],
+  "checks": [
+    {
+      "name": "critérios gravados antes dos mapas e idênticos aos do código",
+      "ok": true
+    },
+    {
+      "name": "S1: Spearman mediano final ≤ 0,3 nas três arquiteturas",
+      "ok": true
+    },
+    {
+      "name": "os mapas randomizados não são nulos (≤ 5% de mapas todo zero no passo final)",
+      "ok": true
+    },
+    {
+      "name": "S1 se mantém sem as imagens de mapa treinado nulo (≤ 0,3)",
+      "ok": true
+    },
+    {
+      "name": "mesmas 624 imagens, na ordem das predições da 5.4",
+      "ok": true
+    },
+    {
+      "name": "margens do Grad-CAM (float32) = margens da 5.4 (correlação > 0,9999)",
+      "ok": true
+    },
+    {
+      "name": "grupos reproduzem a 5.4 (VP 387, FP 67, VN 167, FN 3)",
+      "ok": true
+    },
+    {
+      "name": "mapas nulos só aparecem em imagens chamadas de normais",
+      "ok": true
+    },
+    {
+      "name": "intervenções reproduzem a 5.4b (esp. com faixas cinza ≈ 0,25; com recorte ≈ 0,55)",
+      "ok": true
+    },
+    {
+      "name": "oclusão: subconjunto = todos os FP/FN + 40 VP + 40 VN",
+      "ok": true
+    },
+    {
+      "name": "5 figuras salvas",
+      "ok": true
+    }
+  ]
+}
