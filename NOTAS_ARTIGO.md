@@ -1070,6 +1070,66 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 
 **Texto para Resultados (rascunho):** "Nenhuma variante atingiu o critério pré-registrado de invariância (especificidade sob recorte de proporção de 0,870 e 0,881, para um mínimo de 0,90), embora ambas tenham reduzido a dependência da proporção (de 0,554) e melhorado a AUC no RSNA (de 0,750 para 0,793–0,796). O conjunto de teste não foi reavaliado. Um diagnóstico posterior mostrou que as redes interpretam regiões uniformes nas bordas superior e inferior como sinal de pneumonia (especificidade de 0,25 a 0,85, conforme o preenchimento), padrão relacionado à presença de bordas laterais uniformes em 40% das radiografias normais do treino, contra 8% das pneumonias."
 
+### 2.28 Segunda remediação: estiramento sem preenchimento + faixas lisas aleatórias (Etapa 5.4c)
+- **Artefatos:**
+  - notebook `11c_img_remediacao_faixas.ipynb` (9 verificações);
+  - código: `data.stretch_aspect_cover`, `data.flat_bands` / `BandAug`, e `remediation.Stage`, um objeto por etapa (`R.B`, `R.C`);
+  - script `scripts/run_xray_remediation.py --etapa 5.4c`; testes em `tests/test_vision_aspect.py` (25 testes);
+  - pré-registro e aceitação: `11c_criterios.json` (2026-11-29T22:25:03, antes do primeiro treino) e `11c_aceitacao.json`;
+  - tabelas: `11c_execucoes.csv`, `11c_contrafactual_validacao.csv`, `11c_faixas_diagnostico.csv`, `11c_invariancia_resumo.csv`, `11c_deslocamento_recorte.csv`, `11c_correlacao_natural.csv`, `11c_aceitacao.csv`;
+  - figuras: `11c_augmentation_exemplos.png`, `11c_curvas.png`, `11c_invariancia.png`;
+  - resumo: `11c_remediacao_resumo.json`.
+- **Método:**
+  - os mesmos dois braços da 5.4b, com o estiramento **sem preenchimento**: o eixo encolhido volta ao tamanho original e o excesso do outro é recortado no centro;
+  - **faixas lisas aleatórias** nas bordas: p = 0,5; uma de 6 configurações; largura de 2% a 20%; tom U(0, 1). É um *random erasing* restrito às bordas, com valores aleatórios (Shorten & Khoshgoftaar 2019, p. 15; Zhong et al. 2020);
+  - critérios: C1–C5 idênticos aos da 5.4b, mais **C6** (especificidade ≥ 0,90 nas quatro variantes de faixas);
+  - regra fixa: sem aprovados, fica a 5.3 e **não há nova tentativa**;
+  - a ressalva de circularidade (C1, C2 e C6 são checagens de manipulação) foi gravada no próprio pré-registro.
+- **Resultados (validação; conjunto de 3 sementes):**
+
+| medida | referência | 5.4b aleat. | 5.4b reamostra | **5.4c aleat.** | **5.4c reamostra** |
+|---|---|---|---|---|---|
+| AUC de validação | 0,9993 | 0,9983 | 0,9986 | 0,9982 | 0,9985 |
+| sens / esp de validação | 0,978 / 0,990 | 0,964 / 0,979 | 0,971 / 0,984 | 0,991 / 0,979 | 0,995 / 0,964 |
+| **C1:** esp. com recorte de proporção | 0,554 | 0,870 | 0,881 | **0,725** | **0,679** |
+| C2: sens. com recorte inverso | 0,863 | 0,969 | 0,968 | 0,975 | 0,978 |
+| **C6:** menor esp. nas 4 faixas | 0,249 | 0,285 | 0,332 | **0,948** | **0,948** |
+| deslocamento relativo da margem sob recorte | 0,36 | 0,18 | 0,18 | 0,21 | 0,21 |
+| margem mediana das normais (original) | −10,7 | −9,7 | −9,3 | −6,3 | −6,8 |
+| ρ margem × proporção, normais | 0,18 | −0,13 | −0,14 | **0,03** | **−0,04** |
+| ρ margem × proporção, pneumonias | 0,30 | 0,18 | 0,20 | 0,25 | 0,19 |
+| RSNA `ft_val` AUC | 0,750 | 0,793 | 0,796 | 0,794 | 0,776 |
+| aprovado | — | não (C1) | não (C1) | **não (C1)** | **não (C1)** |
+
+  - Sob o recorte, as sementes isoladas variam de 0,51 a 0,93.
+- **Desfecho (D5.35):**
+  - nenhum braço aprovado;
+  - a EfficientNet-B0 da 5.3 continua como referência da interface e das etapas 5.5 e 5.6;
+  - o teste do Kermany não foi relido em nenhuma das duas tentativas;
+  - fim das tentativas de remediação.
+- **Diagnóstico pós-aceitação (D5.36):**
+  - nas duas etapas, a correção corta **pela metade** a dependência da geometria (deslocamento relativo de 0,36 para ~0,2), sem eliminá-la;
+  - C1 piorou na 5.4c porque as normais ficaram **menos confiantes** (−9,5 → −6,5), provavelmente por perderem o sinal das bordas lisas que inflava a confiança;
+  - a especificidade sob intervenção mistura invariância e confiança;
+  - o deslocamento pareado relativo seria o critério mais direto; fica como lição para trabalhos futuros, sem aplicação retroativa.
+- **Evidência descritiva a favor (D5.37):**
+  - a correlação natural margem × proporção nas normais vai a ~0 (observacional, fora da família do treino);
+  - o RSNA melhora em todas as remediações (0,78–0,80 × 0,75), também na 5.4b, que reforçava o atalho das bordas. O ganho de transferência vem, portanto, da parte geométrica.
+- **Consequências:**
+  - **5.5 (Grad-CAM):** conferir a atenção às bordas e ao contorno do tórax na referência;
+  - **5.6 (RSNA):** os modelos remediados podem entrar como comparação **secundária pré-registrada**;
+  - **interface (Fase 7; D5.38):** avisar quando a proporção ou a presença de bordas lisas fugir da faixa das normais do treino.
+- **Para a Discussão:**
+  - duas tentativas pré-registradas, com desfecho negativo honesto, mostram que **atalhos de aquisição são encadeados**: corrigir a geometria expôs as bordas, e corrigir as bordas expôs a dependência da confiança;
+  - um augmentation reduz um atalho, mas não o elimina, quando o sinal espúrio está misturado ao enquadramento real;
+  - a validação interna não discrimina essas versões (AUC 0,998–0,999 em todas). O RSNA e as intervenções são os instrumentos que discriminam.
+- **Ressalvas:**
+  - segunda iteração sobre a mesma validação (otimismo de seleção), contida pela regra de "sem nova tentativa";
+  - o diagnóstico de deslocamento foi feito depois da aceitação;
+  - só a arquitetura de referência foi retreinada.
+
+**Texto para Resultados (rascunho):** "Uma segunda tentativa, com o estiramento sem preenchimento e faixas uniformes aleatórias nas bordas, eliminou a sensibilidade às faixas (especificidade mínima de 0,948 nas quatro variantes) e anulou a correlação entre a margem e a proporção original nas radiografias normais (ρ = 0,03 e −0,04), mas também não atingiu o critério de invariância geométrica (especificidade sob recorte de 0,725 e 0,679). Nas duas tentativas, o deslocamento da margem induzido pelo recorte caiu à metade (0,36 → 0,18–0,21 da separação entre as classes), sem desaparecer. Conforme a regra registrada, o modelo original foi mantido e o conjunto de teste não foi reavaliado."
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -1103,8 +1163,8 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 | T25 | Dependência da incidência fora do domínio: no RSNA equilibrado, AP normal recebe pontuação maior que PA com opacidade (incidência → margem: AUC 0,89–0,92) | Achado relatado (5.2); auditoria do Grad-CAM (5.5); RSNA por incidência e ajuste fino equilibrado (5.6); a interface deve informar a incidência como limitação |
 | T26 | Validação no teto (AUC ≈ 0,999): baixo poder para distinguir modos de contraste na ablação | Conclusão redigida como "sem ganho mensurável"; RSNA descritivo como segunda leitura |
 | T27 | A ordem das arquiteturas muda fora do domínio: empate na validação do Kermany, mas a escolhida (EfficientNet-B0) tem a menor AUC no RSNA (0,745 × 0,78) | Regra fixada antes (D5.17); RSNA só descritivo (D5.19); reavaliação das três na 5.6; diferença discutida como limite da validação interna |
-| T29 | **Atalho geométrico:** a proporção da imagem original (pneumonias mais largas no desenvolvimento) fica codificada na forma do tórax ao esticar para 256×256; as normais do teste são mais largas e viram falsos-positivos (especificidade 0,92 → 0,42 por tercil de proporção) | Evidência intervencional na validação (§2.26); resultado relatado sem ajuste; remediação 5.4b **não aprovada** pelo critério pré-registrado (esp. sob recorte 0,55 → 0,87–0,88, mínimo 0,90), mas com efeito parcial e RSNA melhor (§2.27); proposta 5.4c; Grad-CAM (5.5) |
-| T30 | **Atalho de bordas lisas (enquadramento):** 40% das normais do treino têm bordas laterais lisas, contra 7,6% das pneumonias; as redes leem região lisa nas laterais como normal e em cima/embaixo como pneumonia (especificidade 0,25 com faixas cinza na referência); o preenchimento preto de um augmentation geométrico reforça o efeito | Diagnóstico intervencional na validação (§2.27); proposta 5.4c (estiramento sem preenchimento + faixas lisas aleatórias independentes da classe, C6); Grad-CAM deve conferir atenção às bordas (5.5) |
+| T29 | **Atalho geométrico:** a proporção da imagem original (pneumonias mais largas no desenvolvimento) fica codificada na forma do tórax ao esticar para 256×256; as normais do teste são mais largas e viram falsos-positivos (especificidade 0,92 → 0,42 por tercil de proporção) | Evidência intervencional na validação (§2.26); resultado relatado sem ajuste; duas remediações pré-registradas **não aprovadas** (5.4b: esp. sob recorte 0,87–0,88; 5.4c: 0,68–0,73; mínimo 0,90); dependência geométrica cortada pela metade (deslocamento relativo 0,36 → ~0,2); RSNA melhor; limitação parcialmente mitigável; aviso de fora da distribuição na interface (D5.38); Grad-CAM (5.5) (§2.27–2.28) |
+| T30 | **Atalho de bordas lisas (enquadramento):** 40% das normais do treino têm bordas laterais lisas, contra 7,6% das pneumonias; as redes leem região lisa nas laterais como normal e em cima/embaixo como pneumonia (especificidade 0,25 com faixas cinza na referência); o preenchimento preto de um augmentation geométrico reforça o efeito | Diagnóstico intervencional na validação (§2.27); removível: na 5.4c, faixas lisas aleatórias levam a especificidade com faixas a ≥ 0,948 (C6) e a correlação natural nas normais a ~0 (§2.28); o modelo de referência (5.3) ainda tem o atalho → limitação; Grad-CAM deve conferir atenção às bordas (5.5) |
 | T28 | Instabilidade de predição: 0,9–1,7% das imagens trocam de classe entre sementes, algumas com p > 0,99 num dos modelos | Calibração e limiar na validação (5.4); ensemble de sementes descritivo; zona de incerteza na interface; declarar que o modelo distribuído é uma de várias realizações possíveis |
 
 ---
@@ -1134,7 +1194,7 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 - **Tabular / XAI:** Diamond & Forrester 1979 (probabilidade pré-teste; NEJM 300:1350); Apley & Zhu 2020 (ALE); Ribeiro, Singh & Guestrin 2016 (LIME; está em `explore/`, arXiv 1602.04938); Kish 1965 (tamanho efetivo da amostra).
 - **Ablação e atalhos (etapa 5.2):** Geirhos et al. 2020 (*Shortcut learning in deep neural networks*, Nature Machine Intelligence); Zech et al. 2018 (PLOS Medicine; CNNs de raio-X de tórax que generalizam mal entre hospitais). Conferir as referências antes de citar.
 - **Avaliação e calibração (etapa 5.4):** Guo et al. 2017 (*On calibration of modern neural networks*, ICML; temperature scaling e ECE); Ewald 2006 (limiar *post hoc*; citado em Kuhn p. 425); Holm 1979; DeLong et al. 1988. Conferir antes de citar.
-- **Augmentation (etapa 5.4b):** Zhong et al. 2020 (*Random erasing data augmentation*, AAAI; citado por Shorten & Khoshgoftaar 2019, p. 15); DeVries & Taylor 2017 (*Cutout*; p. 15); Goodfellow et al. 2016, §7.4 (dataset augmentation). Conferir antes de citar.
+- **Augmentation (etapas 5.4b e 5.4c):** Zhong et al. 2020 (*Random erasing data augmentation*, AAAI; citado por Shorten & Khoshgoftaar 2019, p. 15); DeVries & Taylor 2017 (*Cutout*; p. 15); Goodfellow et al. 2016, §7.4 (dataset augmentation). Conferir antes de citar.
 - **Arquiteturas e variabilidade (etapa 5.3):** Milani Fard et al. 2016 (*Launch and iterate: reducing prediction churn*, NeurIPS); Summers & Dinneen 2021 (*Nondeterminism and instability in neural network optimization*, ICML). Conferir antes de citar.
 - **Treino de redes (etapa 5.1):** Goodfellow, Bengio & Courville 2016 (*Deep Learning*, MIT Press; §7.8 early stopping, §11.5 depuração; a pasta tem só os links); Zhang et al. 2017 (*Understanding deep learning requires rethinking generalization*, ICLR; rótulos aleatórios); Kolesnikov et al. 2020 (BiT, ECCV; cabeça zerada); Loshchilov & Hutter 2019 (AdamW, ICLR); Micikevicius et al. 2018 (precisão mista, ICLR).
 - **Visão / XAI:** Breiman 2001b (*Statistical Modeling: The Two Cultures*, efeito Rashomon); Selvaraju 2017 (Grad-CAM); Adebayo 2018 (sanity checks); Guo 2017 (temperature scaling).
@@ -1174,6 +1234,7 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 - [x] ROC/PR no teste com o ponto de Kermany 2018 (`11_roc_pr_teste.png`) e matriz de confusão + confiabilidade (`11_confusao_calibracao.png`): Resultados
 - [x] **Atalho geométrico** (`11_atalho_geometria.png`) e exemplo contrafactual (`11_contrafactual_exemplo.png`): figura central da Discussão de visão
 - [x] Remediação 5.4b: forma aparente por classe (`11b_forma_aparente.png`), invariância às intervenções (`11b_contrafactual.png`) e **atalho das bordas lisas** (`11b_faixas.png`): Resultados/Discussão de visão; exemplos e curvas (`11b_augmentation_exemplos.png`, `11b_curvas.png`): suplementar
+- [x] Remediação 5.4c: invariância das 5 versões a recorte e faixas (`11c_invariancia.png`): figura-resumo das remediações para a Discussão; exemplos e curvas (`11c_augmentation_exemplos.png`, `11c_curvas.png`): suplementar
 - [x] SHAP beeswarm + waterfall (etapas 3.1 e 3.3); estabilidade do LIME (etapa 3.4)
 - [ ] Grad-CAM: exemplos VP/FP/FN + IoU com as caixas do RSNA
 - [ ] Captura da interface
@@ -1213,3 +1274,4 @@ Notebook `09_img_treino_loop`; módulos `src/tcc_diag/vision/{models,train}.py`;
 | 5.3 | 2026-11-29 | 9 treinos (2 copiados, 7 novos, 1,2 h): EfficientNet-B0 = DenseNet-121 (0,9991) > ResNet-50 (0,9984) → referência EfficientNet-B0; viés baixo, variância e excesso de confiança crescem com o tamanho; 0,9–1,7% das predições mudam com a semente (T28); no RSNA a ordem se inverte (T27); glossário criado (§2.25) |
 | 5.4 | 2026-11-29 | Teste oficial, avaliação única pré-registrada: AUC 0,974, sens 0,992, esp 0,714 (meta não atingida); ResNet-50 com AUC maior no teste (Δ 0,008), escolha mantida; intervenções na validação: compressão neutralizada, **atalho geométrico** (proporção) explica a especificidade baixa (T29); desacordo entre sementes como sinal de incerteza; citação de Sebastian corrigida (§2.26) |
 | 5.4b | 2026-11-29 | Remediação pré-registrada (critérios às 20:18:25, antes dos treinos): 2 braços de estiramento × 3 sementes; **nenhum aprovado** (C1 0,870/0,881 < 0,90) → fica a 5.3 e o teste não é relido; efeito parcial (recorte 0,55 → 0,88; RSNA 0,750 → 0,796); diagnóstico revela o **atalho das bordas lisas** (T30), reforçado pelo preenchimento preto (§2.27) |
+| 5.4c | 2026-11-29 | Segunda remediação pré-registrada (22:25:03): sem preenchimento + faixas lisas aleatórias, C1–C5 + C6; **nenhum aprovado** (C1 0,725/0,679), C6 aprovado (0,948); dependência geométrica cortada pela metade nas duas tentativas, C1 piora por menor confiança nas normais; ρ natural nas normais ≈ 0; fim das tentativas, referência da 5.3 mantida, aviso de fora da distribuição na interface (§2.28) |

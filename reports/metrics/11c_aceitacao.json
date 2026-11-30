@@ -1,0 +1,59 @@
+{
+  "criterios_criado_em": "2026-11-29T22:25:03",
+  "avaliado_em": "2026-11-29T23:15:18",
+  "tabela": [
+    {
+      "braco": "base",
+      "esp_proporcao": 0.5544041451,
+      "sens_proporcao_inversa": 0.8628158845,
+      "auc_val": 0.9993359645,
+      "sens_val": 0.9783393502,
+      "esp_val": 0.9896373057,
+      "auc_rsna": 0.7497511214,
+      "C1": false,
+      "C2": false,
+      "C3": true,
+      "C4": true,
+      "C5": true,
+      "esp_faixas_min": 0.2487046632,
+      "C6": false,
+      "aprovado": false
+    },
+    {
+      "braco": "aleatoria",
+      "esp_proporcao": 0.725388601,
+      "sens_proporcao_inversa": 0.9747292419,
+      "auc_val": 0.9982417089,
+      "sens_val": 0.9909747292,
+      "esp_val": 0.9792746114,
+      "auc_rsna": 0.7944765719,
+      "C1": false,
+      "C2": true,
+      "C3": true,
+      "C4": true,
+      "C5": true,
+      "esp_faixas_min": 0.9481865285,
+      "C6": true,
+      "aprovado": false
+    },
+    {
+      "braco": "reamostra",
+      "esp_proporcao": 0.6787564767,
+      "sens_proporcao_inversa": 0.9783393502,
+      "auc_val": 0.9984661716,
+      "sens_val": 0.9945848375,
+      "esp_val": 0.9637305699,
+      "auc_rsna": 0.7758134696,
+      "C1": false,
+      "C2": true,
+      "C3": true,
+      "C4": true,
+      "C5": true,
+      "esp_faixas_min": 0.9481865285,
+      "C6": true,
+      "aprovado": false
+    }
+  ],
+  "regra_1ep": null,
+  "escolhido": null
+}

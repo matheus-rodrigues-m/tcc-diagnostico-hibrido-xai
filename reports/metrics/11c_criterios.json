@@ -1,0 +1,57 @@
+{
+  "criado_em": "2026-11-29T22:25:03",
+  "etapa": "5.4c",
+  "modelo_avaliado": "conjunto das 3 sementes de cada braço (média das margens), limiar margem 0",
+  "bracos": [
+    "aleatoria",
+    "reamostra"
+  ],
+  "augmentation": {
+    "estiramento": "sem preenchimento (recorte central), s ∈ [1/1,6; 1,6]",
+    "faixas_lisas": {
+      "p": 0.5,
+      "largura": [
+        0.02,
+        0.2
+      ],
+      "tom": "U(0, 1)",
+      "configuracoes": 6
+    }
+  },
+  "criterios": {
+    "C1": {
+      "descricao": "especificidade na validação com as normais recortadas até a proporção das pneumonias (variante `proporcao`)",
+      "min": 0.9
+    },
+    "C2": {
+      "descricao": "sensibilidade na validação com as pneumonias recortadas até a proporção 1,0 (variante `proporcao_inversa`)",
+      "min": 0.95
+    },
+    "C3": {
+      "descricao": "queda máxima da AUC de validação em relação ao conjunto da 5.3",
+      "max_queda": 0.005
+    },
+    "C4": {
+      "descricao": "sensibilidade e especificidade de validação (imagens originais)",
+      "min": 0.95
+    },
+    "C5": {
+      "descricao": "queda máxima da AUC no RSNA ft_val equilibrado em relação ao conjunto da 5.3",
+      "max_queda": 0.02
+    },
+    "C6": {
+      "descricao": "especificidade na validação com cada variante de faixas da 5.4b (preto, cinza, borda repetida, laterais)",
+      "min": 0.9
+    }
+  },
+  "ressalva": "C1, C2 e C6 usam transformações da família do treino: verificam se a invariância foi aprendida; a generalização é medida pelo RSNA (C5) e pela correlação natural (descritiva)",
+  "descritivo": [
+    "controles `jpeg75`, `resolucao` e `combinada`",
+    "Spearman margem × proporção original dentro de cada classe da validação, com IC por bootstrap de pacientes",
+    "AUC no RSNA por incidência (AP, PA)",
+    "comparação com os braços da 5.4b"
+  ],
+  "escolha": "entre os braços aprovados, regra de 1 EP da AUC de validação (bootstrap estratificado, 2000) com a ordem aleatoria < reamostra",
+  "nenhum_aprovado": "mantém-se o modelo da 5.3; T29 e T30 ficam como limitações; sem nova tentativa",
+  "teste": "só o braço escolhido é lido no teste oficial do Kermany, uma vez, com temperatura e limiar congelados na validação; releitura NÃO independente"
+}

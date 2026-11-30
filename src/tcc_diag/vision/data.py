@@ -32,6 +32,17 @@ Nos dois, s é limitado a [1/c, c] (c = 1,6 por padrão; ~5% dos sorteios de `re
 truncados). Essa faixa cabe dentro da variação natural dos dados (a de 0,99 a 2,22 entre os
 percentis 1 e 99 do desenvolvimento), então a transformação produz geometrias que já ocorrem
 nas duas classes: é "segura" no sentido de Shorten & Khoshgoftaar (2019, p. 7).
+
+**Etapa 5.4c (D5.34).** Na 5.4b, as faixas pretas do preenchimento viraram um sinal (atalho das
+bordas lisas, T30). Duas opções novas:
+- `AspectAug.fill = "cobre"`: o estiramento não preenche nada. O eixo encolhido volta ao tamanho
+  original e o que excede é recortado no centro: x × s com recorte lateral (s > 1) ou y × 1/s com
+  recorte em cima e embaixo (s < 1). Perde até 1 − 1/c do conteúdo de um eixo;
+- `BandAug`: com probabilidade p, faixas lisas de tom aleatório U(0, 1) nas bordas, numa das 6
+  configurações (cima e baixo, laterais, ou um lado só), cada faixa com largura U(2%, f_max) da
+  dimensão. Independentes da classe, elas tornam inútil a presença de regiões lisas nas bordas.
+  É um *random erasing* restrito às bordas (Shorten & Khoshgoftaar 2019, p. 15: preencher com
+  valores aleatórios foi o melhor; Zhong et al. 2020).
 """
 
 from __future__ import annotations
@@ -68,21 +79,39 @@ class AugConfig:
 
 DEFAULT_AUG = AugConfig()
 ASPECT_MODES: tuple[str, ...] = ("none", "aleatoria", "reamostra")
+ASPECT_FILLS: tuple[str, ...] = ("preto", "cobre")
+BAND_LAYOUTS: tuple[tuple[str, ...], ...] = (("top", "bottom"), ("left", "right"), ("top",),
+                                             ("bottom",), ("left",), ("right",))
 
 
 @dataclass(frozen=True)
 class AspectAug:
     mode: str = "none"
     cap: float = 1.6
+    fill: str = "preto"
 
     def __post_init__(self):
         if self.mode not in ASPECT_MODES:
             raise ValueError(f"modo de proporção desconhecido: {self.mode!r}; use {ASPECT_MODES}")
         if self.cap < 1:
             raise ValueError("cap deve ser ≥ 1")
+        if self.fill not in ASPECT_FILLS:
+            raise ValueError(f"preenchimento desconhecido: {self.fill!r}; use {ASPECT_FILLS}")
+
+
+@dataclass(frozen=True)
+class BandAug:
+    p: float = 0.0
+    max_frac: float = 0.2
+    min_frac: float = 0.02
+
+    def __post_init__(self):
+        if not 0 <= self.p <= 1 or not 0 < self.min_frac <= self.max_frac < 0.5:
+            raise ValueError("BandAug: 0 ≤ p ≤ 1 e 0 < min_frac ≤ max_frac < 0,5")
 
 
 NO_ASPECT = AspectAug()
+NO_BANDS = BandAug()
 
 
 def stretch_aspect(x: torch.Tensor, s: float) -> torch.Tensor:
@@ -96,6 +125,40 @@ def stretch_aspect(x: torch.Tensor, s: float) -> torch.Tensor:
     r = math.sqrt(s)
     out = v2.functional.resize(x, [max(1, round(h / r)), max(1, round(w * r))], antialias=True)
     return v2.functional.center_crop(out, [h, w])
+
+
+def stretch_aspect_cover(x: torch.Tensor, s: float) -> torch.Tensor:
+    """Como `stretch_aspect`, sem preenchimento: só o eixo a alargar cresce (x × s se s > 1;
+    y × 1/s se s < 1) e o excesso é recortado no centro. Nenhuma região lisa é criada."""
+    if s == 1.0:
+        return x
+    h, w = x.shape[-2:]
+    size = [h, max(w, round(w * s))] if s > 1 else [max(h, round(h / s)), w]
+    out = v2.functional.resize(x, size, antialias=True)
+    return v2.functional.center_crop(out, [h, w])
+
+
+def flat_bands(x: torch.Tensor, aug: BandAug) -> torch.Tensor:
+    """Com probabilidade `aug.p`, pinta faixas lisas de um tom aleatório nas bordas (uma das
+    `BAND_LAYOUTS`, sorteada). Usa o gerador global do PyTorch (reprodutível por worker)."""
+    if aug.p <= 0 or torch.rand(()).item() >= aug.p:
+        return x
+    h, w = x.shape[-2:]
+    layout = BAND_LAYOUTS[int(torch.randint(len(BAND_LAYOUTS), ()).item())]
+    level = torch.rand(()).item()
+    out = x.clone()
+    for side in layout:
+        frac = aug.min_frac + (aug.max_frac - aug.min_frac) * torch.rand(()).item()
+        n = max(1, round(frac * (h if side in ("top", "bottom") else w)))
+        if side == "top":
+            out[..., :n, :] = level
+        elif side == "bottom":
+            out[..., h - n:, :] = level
+        elif side == "left":
+            out[..., :, :n] = level
+        else:
+            out[..., :, w - n:] = level
+    return out
 
 
 class AspectSampler:
@@ -164,7 +227,7 @@ class XrayDataset(Dataset):
 
     def __init__(self, paths, labels, *, contrast: str = "raw", train: bool = False,
                  aug: AugConfig = DEFAULT_AUG, cache_dir: Path = CACHE_DIR, aspects=None,
-                 aspect_aug: AspectAug = NO_ASPECT):
+                 aspect_aug: AspectAug = NO_ASPECT, band_aug: BandAug = NO_BANDS):
         self.paths = [str(p) for p in paths]
         self.labels = np.asarray(labels, dtype=np.int64)
         if len(self.paths) != len(self.labels):
@@ -177,6 +240,8 @@ class XrayDataset(Dataset):
             if self.aspects is None or len(self.aspects) != len(self.labels):
                 raise ValueError("augmentation de proporção requer `aspects` de cada imagem")
             self.sampler = AspectSampler(aspect_aug, self.aspects, self.labels)
+        self.stretch = stretch_aspect_cover if aspect_aug.fill == "cobre" else stretch_aspect
+        self.band_aug = band_aug if train else NO_BANDS
 
     def __len__(self) -> int:
         return len(self.paths)
@@ -187,7 +252,9 @@ class XrayDataset(Dataset):
     def __getitem__(self, i: int):
         x = torch.from_numpy(self.load_gray(i)).float().div_(255).unsqueeze(0)
         if self.sampler is not None:
-            x = stretch_aspect(x, self.sampler.factor(float(self.aspects[i])))
+            x = self.stretch(x, self.sampler.factor(float(self.aspects[i])))
+        if self.band_aug.p > 0:
+            x = flat_bands(x, self.band_aug)
         x = self.transform(x).clamp_(0, 1)
         return to_model_input(x), int(self.labels[i])
 

@@ -135,56 +135,148 @@ def test_freeze_document_is_idempotent_and_refuses_changes(tmp_path):
 
 def test_remediation_grid_and_configs():
     win = {"contrast": "raw", "finetune": True}
-    assert len(R.grid()) == 6 and {g["arm"] for g in R.grid()} == set(R.ARMS)
-    cfg = R.make_config("reamostra", 43, win=win)
-    assert (cfg.arch, cfg.aspect_aug, cfg.aspect_cap, cfg.seed) == ("efficientnet_b0",
-                                                                   "reamostra", 1.6, 43)
-    with pytest.raises(ValueError):
-        R.make_config("none", 42, win=win)
-    assert set(R.CRITERIA["criterios"]) == {"C1", "C2", "C3", "C4", "C5"}
+    for st in (R.B, R.C):
+        assert len(R.grid(st)) == 6 and {g["arm"] for g in R.grid(st)} == set(st.arms)
+        with pytest.raises(ValueError):
+            R.make_config(st, "none", 42, win=win)
+    cfg = R.make_config(R.B, "reamostra", 43, win=win)
+    assert (cfg.arch, cfg.aspect_aug, cfg.aspect_cap, cfg.seed, cfg.aspect_fill, cfg.band_p) == (
+        "efficientnet_b0", "reamostra", 1.6, 43, "preto", 0.0)
+    cfg = R.make_config(R.C, "aleatoria", 44, win=win)
+    assert (cfg.aspect_aug, cfg.aspect_fill, cfg.band_p, cfg.band_max) == ("aleatoria", "cobre",
+                                                                            0.5, 0.2)
+    assert R.B.gates == ("C1", "C2", "C3", "C4", "C5") and R.C.gates[-1] == "C6"
+    assert R.run_dir(R.B, "aleatoria", 42) != R.run_dir(R.C, "aleatoria", 42)
+    assert R.B.criteria_file.name == "11b_criterios.json"
+    assert R.C.criteria_file.name == "11c_criterios.json"
+    # C1–C5 idênticos nas duas etapas: só se acrescenta o C6
+    assert {k: v for k, v in R.C.criteria["criterios"].items() if k != "C6"} == \
+        R.B.criteria["criterios"]
 
 
-def _fake_inputs(spec_prop, sens_inv, shift=0.0):
-    """margens e resumo de intervenções para os braços base/aleatoria/reamostra."""
+def test_step_54b_criteria_unchanged_since_preregistration():
+    f = R.B.criteria_file
+    if not f.is_file():
+        pytest.skip("critérios da 5.4b ausentes")
+    old = json.loads(f.read_text(encoding="utf-8"))
+    old.pop("criado_em")
+    assert old == R.B.criteria
+
+
+def _fake_inputs(st, spec_prop, sens_inv, shift=0.0, band_spec=None):
+    """margens e resumos de intervenções para os braços base + os da etapa."""
     rng = np.random.default_rng(0)
     y = np.r_[np.zeros(200), np.ones(500)].astype(int)
     margins = {"y": y}
     rs = {"y": y, "view": np.array(["AP"] * 700)}
-    for a in ("base", *R.ARMS):
+    arms = ("base", *st.arms)
+    for a in arms:
         for s in R.SEEDS:
             off = shift * (a != "base")
             margins[f"{a}_s{s}"] = 6 * (2 * y - 1) + rng.normal(0, 1, y.size) + off
             rs[f"{a}_s{s}"] = 0.8 * (2 * y - 1) + rng.normal(0, 1, y.size)
     rows = []
     for v in R.CF_VARIANTS:
-        for a in ("base", *R.ARMS):
+        for a in arms:
             rows.append({"variante": v, "braco": a, "margem_normais": -5, "margem_pneumonias": 5,
                          "especificidade": spec_prop[a] if v == "proporcao" else 0.99,
                          "sensibilidade": sens_inv[a] if v == "proporcao_inversa" else 0.99})
-    return margins, pd.DataFrame(rows), rs
+    band_spec = band_spec or {}
+    bands = pd.DataFrame([{"variante": v, "braco": a, "especificidade": band_spec.get(a, 0.97),
+                           "sensibilidade": 0.99, "margem_normais": -5, "margem_pneumonias": 5}
+                          for v in R.BAND_VARIANTS for a in arms])
+    return margins, pd.DataFrame(rows), rs, bands
 
 
 def test_assess_and_choose_simplest_approved():
-    margins, cfs, rs = _fake_inputs({"base": 0.55, "aleatoria": 0.80, "reamostra": 0.97},
-                                    {"base": 0.86, "aleatoria": 0.97, "reamostra": 0.98})
-    t = R.assess(margins, cfs, rs).set_index("braco")
+    st = R.B
+    margins, cfs, rs, _ = _fake_inputs(st, {"base": 0.55, "aleatoria": 0.80, "reamostra": 0.97},
+                                       {"base": 0.86, "aleatoria": 0.97, "reamostra": 0.98})
+    t = R.assess(st, margins, cfs, rs).set_index("braco")
     assert not t.loc["base", "aprovado"] and not t.loc["aleatoria", "C1"]
     assert t.loc["reamostra", "aprovado"]
-    chosen, rule = R.choose(margins, t.reset_index())
+    chosen, rule = R.choose(st, margins, t.reset_index())
     assert chosen == "reamostra" and list(rule["braco"]) == ["reamostra"]
-    margins, cfs, rs = _fake_inputs({"base": 0.55, "aleatoria": 0.95, "reamostra": 0.97},
-                                    {"base": 0.86, "aleatoria": 0.97, "reamostra": 0.98})
-    chosen, _ = R.choose(margins, R.assess(margins, cfs, rs))
+    margins, cfs, rs, _ = _fake_inputs(st, {"base": 0.55, "aleatoria": 0.95, "reamostra": 0.97},
+                                       {"base": 0.86, "aleatoria": 0.97, "reamostra": 0.98})
+    chosen, _ = R.choose(st, margins, R.assess(st, margins, cfs, rs))
     assert chosen == "aleatoria"  # os dois aprovados e equivalentes: o mais simples
 
 
 def test_assess_rejects_validation_loss():
-    margins, cfs, rs = _fake_inputs({"base": 0.55, "aleatoria": 0.95, "reamostra": 0.97},
-                                    {"base": 0.86, "aleatoria": 0.97, "reamostra": 0.98},
-                                    shift=-6.0)  # tudo vira normal: especificidade 1, sens 0
-    t = R.assess(margins, cfs, rs).set_index("braco")
+    st = R.B
+    margins, cfs, rs, _ = _fake_inputs(st, {"base": 0.55, "aleatoria": 0.95, "reamostra": 0.97},
+                                       {"base": 0.86, "aleatoria": 0.97, "reamostra": 0.98},
+                                       shift=-6.0)  # tudo vira normal: especificidade 1, sens 0
+    t = R.assess(st, margins, cfs, rs).set_index("braco")
     assert not t.loc["aleatoria", "C4"] and not t.loc["reamostra", "aprovado"]
-    assert R.choose(margins, t.reset_index()) == (None, None)
+    assert R.choose(st, margins, t.reset_index()) == (None, None)
+
+
+def test_assess_c6_band_criterion():
+    st = R.C
+    margins, cfs, rs, bands = _fake_inputs(
+        st, {"base": 0.55, "aleatoria": 0.95, "reamostra": 0.97},
+        {"base": 0.86, "aleatoria": 0.97, "reamostra": 0.98},
+        band_spec={"base": 0.25, "aleatoria": 0.60, "reamostra": 0.93})
+    with pytest.raises(ValueError):
+        R.assess(st, margins, cfs, rs)  # C6 exige as faixas
+    t = R.assess(st, margins, cfs, rs, bands).set_index("braco")
+    assert t.loc["aleatoria", "C1"] and not t.loc["aleatoria", "C6"]
+    assert not t.loc["aleatoria", "aprovado"] and t.loc["reamostra", "aprovado"]
+    assert t.loc["reamostra", "esp_faixas_min"] == pytest.approx(0.93)
+    assert R.choose(st, margins, t.reset_index())[0] == "reamostra"
+
+
+def test_cover_stretch_never_adds_flat_regions():
+    x = torch.rand(1, 256, 256) * 0.8 + 0.1  # sem pixels pretos
+    for s in (0.625, 0.8, 1.25, 1.6):
+        out = D.stretch_aspect_cover(x, s)
+        assert out.shape == x.shape and (out > 0.05).all()
+    box = _box()
+    h0, w0 = _extent(box)
+    for s in (0.625, 1.6):
+        h1, w1 = _extent(D.stretch_aspect_cover(box, s))
+        assert (w1 / h1) / (w0 / h0) == pytest.approx(s, rel=0.04)
+    assert D.stretch_aspect_cover(x, 1.0) is x
+
+
+def test_flat_bands_are_class_independent_and_bounded():
+    x = torch.rand(1, 100, 120) * 0.5 + 0.25
+    aug = D.BandAug(p=1.0, max_frac=0.2)
+    torch.manual_seed(0)
+    seen = set()
+    for _ in range(300):
+        out = D.flat_bands(x, aug)
+        changed = out != x
+        rows, cols = changed.all(dim=-1)[0], changed.all(dim=-2)[0]
+        top, bottom = bool(rows[0]), bool(rows[-1])
+        left, right = bool(cols[0]), bool(cols[-1])
+        seen.add((top, bottom, left, right))
+        assert rows.sum() <= 2 * 20 + 1 and cols.sum() <= 2 * 24 + 1  # largura ≤ 20%
+        vals = out[changed]
+        assert vals.numel() > 0 and torch.allclose(vals, vals[0].expand_as(vals))  # um tom só
+    assert len(seen) == 6  # as 6 configurações aparecem
+    torch.manual_seed(1)
+    kept = sum(torch.equal(D.flat_bands(x, D.BandAug(p=0.5)), x) for _ in range(400))
+    assert 150 < kept < 250
+    assert torch.equal(D.flat_bands(x, D.BandAug(p=0.0)), x)
+    with pytest.raises(ValueError):
+        D.BandAug(p=1.5)
+    with pytest.raises(ValueError):
+        D.AspectAug("aleatoria", fill="espelho")
+
+
+def test_dataset_applies_bands_only_in_training(tmp_path):
+    from tcc_diag.vision.preprocess import write_png
+    write_png(tmp_path / "a.png", np.full((256, 256), 128, np.uint8))
+    band = D.BandAug(p=1.0)
+    tr = D.XrayDataset(["a.png"], [0], train=True, cache_dir=tmp_path, aspects=[1.2],
+                       aspect_aug=D.AspectAug("aleatoria", fill="cobre"), band_aug=band)
+    ev = D.XrayDataset(["a.png"], [0], train=False, cache_dir=tmp_path, band_aug=band)
+    assert tr.band_aug.p == 1.0 and ev.band_aug.p == 0.0
+    assert tr.stretch is D.stretch_aspect_cover and ev.stretch is D.stretch_aspect
+    assert tr[0][0].shape == (3, 224, 224)
 
 
 @pytest.mark.skipif(not D.KERMANY_INVENTORY.is_file(), reason="inventário do Kermany ausente")

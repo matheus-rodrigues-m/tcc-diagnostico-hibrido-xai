@@ -100,6 +100,9 @@ class TrainConfig:
     limit_train_batches: int | None = None  # só para testes rápidos
     aspect_aug: str = "none"  # etapa 5.4b: "none", "aleatoria" ou "reamostra" (data.py)
     aspect_cap: float = 1.6
+    aspect_fill: str = "preto"  # etapa 5.4c: "cobre" = sem preenchimento
+    band_p: float = 0.0  # etapa 5.4c: probabilidade das faixas lisas aleatórias nas bordas
+    band_max: float = 0.2
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -347,7 +350,8 @@ def load_checkpoint(path: Path, device: torch.device | str = "cpu") -> tuple[nn.
 
 
 def kermany_datasets(cfg: TrainConfig, table: pd.DataFrame | None = None) -> dict:
-    aspect = D.AspectAug(cfg.aspect_aug, cfg.aspect_cap)
+    aspect = D.AspectAug(cfg.aspect_aug, cfg.aspect_cap, cfg.aspect_fill)
+    bands = D.BandAug(cfg.band_p, cfg.band_max)
     K = D.kermany_table(with_size=aspect.mode != "none") if table is None else table
     out = {}
     for s in ("train", "val", "test"):
@@ -356,7 +360,8 @@ def kermany_datasets(cfg: TrainConfig, table: pd.DataFrame | None = None) -> dic
         out[s] = D.XrayDataset(part["cache_path"], part["y"], contrast=cfg.contrast,
                                train=train,
                                aspects=part["aspect"] if train and aspect.mode != "none" else None,
-                               aspect_aug=aspect if train else D.NO_ASPECT)
+                               aspect_aug=aspect if train else D.NO_ASPECT,
+                               band_aug=bands if train else D.NO_BANDS)
     out["train_labels"] = K.loc[K[cfg.split_col] == "train", "y"].to_numpy()
     return out
 

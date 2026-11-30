@@ -6,7 +6,7 @@ Termos técnicos, siglas, conjuntos de dados, modelos e referências que aparece
 explicados para quem não é da área. Quando ajuda, há uma nota **no projeto** com o uso concreto.
 
 > **Manutenção:** o glossário é atualizado a cada etapa com os termos novos. Última atualização:
-> **etapa 5.4b**.
+> **etapa 5.4c**.
 
 **Seções:**
 1. [Contexto clínico](#1-contexto-clínico)
@@ -259,6 +259,13 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   combinada antes (por exemplo, AUC no máximo 0,005 menor).
 - **Resultado negativo** — o experimento não atingiu o critério. Relatá-lo é tão importante quanto
   relatar um sucesso, porque evita que outros repitam a tentativa ou superestimem o método.
+- **Checagem de manipulação** — verificar se a intervenção produziu o efeito pretendido (por
+  exemplo, se a rede ficou de fato insensível às faixas). Não prova que o modelo generaliza.
+- **Deslocamento pareado (relativo)** — quanto a saída do modelo muda para a **mesma** imagem com e
+  sem a intervenção, dividido pela distância típica entre as classes. Mede a invariância sem
+  depender da confiança do modelo.
+- **Aviso de fora da distribuição** — alerta da interface quando a entrada difere do que o modelo
+  viu no treino (por exemplo, uma proporção de imagem incomum).
 - **Releitura não independente** — usar de novo um teste já consultado. O número pode descrever
   um efeito, mas não vale como avaliação nova, porque o teste já influenciou as escolhas.
 - **Otimismo da seleção** — ao escolher a melhor de várias opções pelo mesmo dado, o valor da
@@ -583,6 +590,13 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   espúria com a mesma distribuição nas duas classes, para ela deixar de informar o rótulo.
   - **No projeto (5.4b):** cada imagem ganhou a forma aparente de outra, sorteada de uma classe
     escolhida com chance igual.
+- **Estiramento sem preenchimento (recorte)** — esticar só o eixo que precisa crescer e recortar
+  o excesso, sem criar regiões vazias.
+  - **No projeto (5.4c):** substituiu o preenchimento preto, que tinha virado atalho.
+- **Faixas lisas aleatórias** — augmentation que pinta, ao acaso e com tom aleatório, faixas
+  uniformes nas bordas da imagem, para a rede deixar de usar bordas lisas como pista.
+  - **No projeto (5.4c):** metade das imagens de treino recebe faixas de 2% a 20% da largura ou
+    altura.
 - **Preenchimento (*padding*)** — o valor colocado onde a transformação deixa a imagem sem
   conteúdo: preto, cinza, ruído ou repetição da borda. Pode virar um atalho se acompanhar a classe.
 - ***Random erasing* / *Cutout*** — augmentation que apaga um retângulo aleatório da imagem,
@@ -815,7 +829,10 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   treino têm mais bordas laterais lisas.
 - **Braços `aleatoria` e `reamostra`** — as duas versões do augmentation de proporção testadas na
   5.4b (fator sorteado igual para todas × forma aparente reamostrada por classe).
-- **C1–C5** — os critérios de aceitação da 5.4b, gravados em `11b_criterios.json` antes dos treinos.
+- **C1–C5 / C6** — os critérios de aceitação da 5.4b (`11b_criterios.json`) e da 5.4c
+  (`11c_criterios.json`, com o C6 das faixas), gravados antes dos treinos.
+- **`remediation.Stage` (`R.B`, `R.C`)** — o objeto que guarda a configuração de cada etapa de
+  remediação: pastas, arquivos, braços e critérios.
 - **`11_pontos_operacao.json`** — o arquivo congelado com temperatura, limiares e protocolo do
   teste, gravado antes da leitura do teste.
 - **Dependência da incidência (T25)** — no RSNA, o modelo dá nota maior a radiografias AP mesmo
