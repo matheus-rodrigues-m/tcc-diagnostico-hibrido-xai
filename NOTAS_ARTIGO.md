@@ -1447,7 +1447,21 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Decisões D5.65–D5.69:** o módulo adulto entra na ferramenta; roteamento pela **idade** (< 18 → pediátrico; ≥ 18 → adulto; 6–17 anos fora do uso validado, com aviso); aviso de "opacidade compatível com pneumonia ou outra anormalidade"; Grad-CAM com a legenda fixa.
 - **Trabalho futuro (datasets avaliados, não baixados):**
   - **VinDr-PCXR** (PhysioNet; crianças < 10 anos; 9.125 exames; acesso restrito, só termo de uso): o teste pediátrico independente que falta ao módulo pediátrico. Recomendado pedir acesso; conferir a lista de rótulos antes de baixar;
-  - **VinDr-CXR** (PhysioNet; adultos; rótulo "Pneumonia" por radiologistas; acesso credenciado com CITI): validação externa adulta de outro país, opcional. A versão da competição do Kaggle (206 GB) **não** tem rótulo de pneumonia e não serve.
+  - **VinDr-CXR** (PhysioNet; adultos; rótulo "Pneumonia" por radiologistas; acesso credenciado com CITI): validação externa adulta de outro país, opcional. A versão da competição do Kaggle (206 GB, https://www.kaggle.com/c/vinbigdata-chest-xray-abnormalities-detection/) **não** tem rótulo de pneumonia e não serve.
+  - **Dois módulos confirmados pelo discente** (2026-11-30, D5.70): nenhum modelo funcionou nas duas populações, e cada módulo só foi validado na própria.
+
+**Roteiro de obtenção (registrado em 2026-11-30, a pedido do discente):**
+1. Conta no PhysioNet: https://physionet.org/register/
+2. **VinDr-PCXR** (acesso restrito): página https://physionet.org/content/vindr-pcxr/1.0.0/ → seção *Files* → assinar o termo de uso (*data use agreement*); a liberação é imediata após a assinatura.
+3. **VinDr-CXR** (acesso credenciado, opcional): página https://physionet.org/content/vindr-cxr/1.0.0/
+   - curso CITI *Data or Specimens Only Research* (instruções: https://physionet.org/about/citi-course/; cadastro em https://www.citiprogram.org/, afiliação "Massachusetts Institute of Technology Affiliates");
+   - enviar o certificado em https://physionet.org/settings/training/;
+   - pedir o credenciamento em https://physionet.org/settings/credentialing/ (informar o orientador como referência; a análise pode levar dias ou semanas);
+   - depois, assinar o termo de uso na seção *Files* da página.
+4. **Ordem de download:** primeiro só os CSVs de rótulos (`image_labels_*.csv`, `annotations_*.csv`); conferir se existe o rótulo de pneumonia e quantos casos há; só então baixar os DICOMs, começando pelo **teste**.
+5. **Destino:** `data/raw/vindr_pcxr/` e `data/raw/vindr_cxr/` (fora do git, como todo `data/`). Os termos de uso proíbem redistribuir os dados e tentar reidentificar pacientes.
+6. **Uso planejado:** VinDr-PCXR como **teste pediátrico externo** do módulo pediátrico (lido uma vez, com critérios pré-registrados); VinDr-CXR como validação externa adulta do módulo adulto. Nenhum dos dois entra no treino antes da avaliação externa.
+
 
 **Texto para Métodos (rascunho):** "Para o módulo adulto, as imagens do RSNA foram ligadas ao conjunto NIH ChestX-ray14 pelo mapeamento oficial, o que forneceu o identificador real de 12.274 pacientes. As divisões foram refeitas por paciente, e as 3.000 imagens da fase final da competição, lidas por três radiologistas com adjudicação e nunca usadas no desenvolvimento, formaram o teste. Imagens de pacientes do teste foram excluídas do treino. Os critérios de aceitação foram registrados antes do treino e o teste foi lido uma única vez."
 

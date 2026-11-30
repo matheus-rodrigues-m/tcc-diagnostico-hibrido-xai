@@ -131,6 +131,11 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   no PhysioNet: o CXR é de adultos (tem o rótulo "Pneumonia"; acesso credenciado) e o PCXR de
   crianças menores de 10 anos (acesso restrito). Avaliados na 5.9 como trabalho futuro; a versão do
   Kaggle (VinBigData, 206 GB) não tem rótulo de pneumonia.
+- **PhysioNet** — repositório de dados biomédicos do MIT (https://physionet.org). Os conjuntos têm
+  três níveis de acesso: aberto; **restrito** (basta assinar o termo de uso); **credenciado**
+  (curso de ética em pesquisa CITI + aprovação + termo de uso).
+- **Termo de uso de dados (*data use agreement*, DUA)** — contrato que define o que se pode fazer
+  com os dados: em geral, proíbe redistribuí-los e tentar identificar os pacientes.
 
 ## 3. Variáveis do Cleveland
 
