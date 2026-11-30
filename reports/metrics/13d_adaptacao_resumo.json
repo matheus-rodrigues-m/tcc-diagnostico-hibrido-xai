@@ -1,0 +1,352 @@
+{
+  "etapa": "5.9b",
+  "notebook": "13d_img_adaptacao_coorte.ipynb",
+  "treinos": [
+    {
+      "braço": "coorte",
+      "semente": 42,
+      "melhor época": 14,
+      "épocas": 21,
+      "AUC val": 0.9976842514155948,
+      "perda treino (melhor)": 0.030114330145313114,
+      "min": 7.580883293333075
+    },
+    {
+      "braço": "coorte_54c",
+      "semente": 42,
+      "melhor época": 14,
+      "épocas": 21,
+      "AUC val": 0.9961080483468543,
+      "perda treino (melhor)": 0.05603513328552334,
+      "min": 6.88725413166685
+    },
+    {
+      "braço": "coorte",
+      "semente": 43,
+      "melhor época": 7,
+      "épocas": 14,
+      "AUC val": 0.9974974974974975,
+      "perda treino (melhor)": 0.07731867048587049,
+      "min": 4.71184225333321
+    },
+    {
+      "braço": "coorte_54c",
+      "semente": 43,
+      "melhor época": 12,
+      "épocas": 19,
+      "AUC val": 0.996197690227541,
+      "perda treino (melhor)": 0.061404752632487396,
+      "min": 6.266130856667102
+    },
+    {
+      "braço": "coorte",
+      "semente": 44,
+      "melhor época": 17,
+      "épocas": 24,
+      "AUC val": 0.9969708514484634,
+      "perda treino (melhor)": 0.01578388156851469,
+      "min": 7.647072104999582
+    },
+    {
+      "braço": "coorte_54c",
+      "semente": 44,
+      "melhor época": 15,
+      "épocas": 22,
+      "AUC val": 0.9961453991304738,
+      "perda treino (melhor)": 0.04189315678921441,
+      "min": 7.09630906166664
+    }
+  ],
+  "pontos_operacao": {
+    "criado_em": "2026-11-30T10:39:40",
+    "referencia": {
+      "T": 1.5240883456828545,
+      "thr_principal": 0.0
+    },
+    "recalibra": {
+      "thr_principal": 5.459635333333334,
+      "n_A": 312,
+      "T": 1.5240883456828545
+    },
+    "coorte": {
+      "T": 1.439006846565286,
+      "thr_principal": 0.0,
+      "thr_secundario": 6.707031233333333,
+      "n_A_val": 78
+    },
+    "coorte_54c": {
+      "T": 1.5751185533622556,
+      "thr_principal": 0.0,
+      "thr_secundario": 4.1549479,
+      "n_A_val": 78
+    },
+    "rem54c": {
+      "T": 1.1381102724279493,
+      "thr_principal": 0.0,
+      "thr_secundario": 5.994140625
+    },
+    "escolha": {
+      "auc_selecao": {
+        "referencia": 0.8532817628169257,
+        "rem54c": 0.8873904499206435,
+        "coorte": 0.863197640496391,
+        "coorte_54c": 0.882367512793849
+      },
+      "diferenca_54c_menos_coorte": 0.019169872297457924,
+      "escolhido": "coorte_54c"
+    }
+  },
+  "B": [
+    {
+      "braço": "referência (5.3)",
+      "limiar": 0.0,
+      "AUC": 0.9649353495507341,
+      "AUC IC": "0,942–0,984",
+      "sens": 0.9948717948717949,
+      "sens IC": "0,983–1,000",
+      "esp": 0.6666666666666666,
+      "esp IC": "0,583–0,750",
+      "acurácia": 0.8717948717948718,
+      "acurácia IC": "0,826–0,907",
+      "ECE": 0.12409147221865156,
+      "metas": false
+    },
+    {
+      "braço": "referência + limiar de A",
+      "limiar": 5.459635333333334,
+      "AUC": 0.9649353495507341,
+      "AUC IC": "0,942–0,984",
+      "sens": 0.9692307692307692,
+      "sens IC": "0,944–0,990",
+      "esp": 0.8376068376068376,
+      "esp IC": "0,765–0,900",
+      "acurácia": 0.9198717948717948,
+      "acurácia IC": "0,888–0,948",
+      "ECE": 0.12409147221865156,
+      "metas": true
+    },
+    {
+      "braço": "remediação 5.4c",
+      "limiar": 0.0,
+      "AUC": 0.9778216085908393,
+      "AUC IC": "0,958–0,993",
+      "sens": 0.9948717948717949,
+      "sens IC": "0,984–1,000",
+      "esp": 0.7094017094017094,
+      "esp IC": "0,629–0,795",
+      "acurácia": 0.8878205128205128,
+      "acurácia IC": "0,843–0,928",
+      "ECE": 0.10872301552061299,
+      "metas": false
+    },
+    {
+      "braço": "adaptação (coorte)",
+      "limiar": 0.0,
+      "AUC": 0.983957922419461,
+      "AUC IC": "0,970–0,994",
+      "sens": 0.9897435897435898,
+      "sens IC": "0,974–1,000",
+      "esp": 0.7948717948717948,
+      "esp IC": "0,729–0,864",
+      "acurácia": 0.9166666666666666,
+      "acurácia IC": "0,883–0,947",
+      "ECE": 0.07176685175361958,
+      "metas": false
+    },
+    {
+      "braço": "adaptação + aug. 5.4c",
+      "limiar": 0.0,
+      "AUC": 0.9878807801884726,
+      "AUC IC": "0,973–0,997",
+      "sens": 0.9846153846153847,
+      "sens IC": "0,966–1,000",
+      "esp": 0.8547008547008547,
+      "esp IC": "0,788–0,916",
+      "acurácia": 0.9358974358974359,
+      "acurácia IC": "0,906–0,961",
+      "ECE": 0.06591273243440685,
+      "metas": true
+    }
+  ],
+  "B_limiar_secundario": [
+    {
+      "braço": "remediação 5.4c",
+      "limiar": 5.994140625,
+      "AUC": 0.9778216085908393,
+      "AUC IC": "0,958–0,993",
+      "sens": 0.958974358974359,
+      "sens IC": "0,927–0,984",
+      "esp": 0.9401709401709402,
+      "esp IC": "0,895–0,976",
+      "acurácia": 0.9519230769230769,
+      "acurácia IC": "0,926–0,973",
+      "ECE": 0.10872301552061299,
+      "metas": true
+    },
+    {
+      "braço": "adaptação (coorte)",
+      "limiar": 6.707031233333333,
+      "AUC": 0.983957922419461,
+      "AUC IC": "0,970–0,994",
+      "sens": 0.9076923076923077,
+      "sens IC": "0,864–0,947",
+      "esp": 0.9658119658119658,
+      "esp IC": "0,932–0,992",
+      "acurácia": 0.9294871794871795,
+      "acurácia IC": "0,902–0,956",
+      "ECE": 0.07176685175361958,
+      "metas": false
+    },
+    {
+      "braço": "adaptação + aug. 5.4c",
+      "limiar": 4.1549479,
+      "AUC": 0.9878807801884726,
+      "AUC IC": "0,973–0,997",
+      "sens": 0.9641025641025641,
+      "sens IC": "0,934–0,987",
+      "esp": 0.9572649572649573,
+      "esp IC": "0,918–0,991",
+      "acurácia": 0.9615384615384616,
+      "acurácia IC": "0,939–0,981",
+      "ECE": 0.06591273243440685,
+      "metas": true
+    }
+  ],
+  "B_comparacoes": [
+    {
+      "comparação": "remediação 5.4c − referência",
+      "ΔAUC": 0.012886259040105208,
+      "p DeLong": 0.021069383575830037,
+      "só o braço acerta": 13,
+      "só a referência acerta": 8,
+      "p McNemar": 0.38331031799316406,
+      "p DeLong Holm": 0.021069383575830037,
+      "p McNemar Holm": 0.38331031799316406
+    },
+    {
+      "comparação": "adaptação (coorte) − referência",
+      "ΔAUC": 0.019022572868726884,
+      "p DeLong": 0.002871851968683837,
+      "só o braço acerta": 15,
+      "só a referência acerta": 1,
+      "p McNemar": 0.000518798828125,
+      "p DeLong Holm": 0.006069823926143732,
+      "p McNemar Holm": 0.00103759765625
+    },
+    {
+      "comparação": "adaptação + aug. 5.4c − referência",
+      "ΔAUC": 0.022945430637738462,
+      "p DeLong": 0.0020232746420479107,
+      "só o braço acerta": 22,
+      "só a referência acerta": 2,
+      "p McNemar": 3.5881996154785156e-05,
+      "p DeLong Holm": 0.006069823926143732,
+      "p McNemar Holm": 0.00010764598846435547
+    }
+  ],
+  "rsna_teste_novo": [
+    {
+      "braço": "referência (5.3)",
+      "AUC geral": 0.9204935528983519,
+      "IC geral": "0,907–0,932",
+      "AUC AP": 0.845319540229885,
+      "IC AP": "0,809–0,879",
+      "AUC PA": 0.8628395172482942,
+      "IC PA": "0,834–0,888",
+      "AP × PA nas normais": 0.9620643616776391
+    },
+    {
+      "braço": "remediação 5.4c",
+      "AUC geral": 0.9408190417561633,
+      "IC geral": "0,930–0,951",
+      "AUC AP": 0.8950068965517243,
+      "IC AP": "0,868–0,919",
+      "AUC PA": 0.9030195728692275,
+      "IC PA": "0,878–0,925",
+      "AP × PA nas normais": 0.9556374015929285
+    },
+    {
+      "braço": "adaptação (coorte)",
+      "AUC geral": 0.9247670857673066,
+      "IC geral": "0,912–0,937",
+      "AUC AP": 0.8528505747126438,
+      "IC AP": "0,816–0,886",
+      "AUC PA": 0.8710665604204815,
+      "IC PA": "0,843–0,896",
+      "AP × PA nas normais": 0.9351687307214217
+    },
+    {
+      "braço": "adaptação + aug. 5.4c",
+      "AUC geral": 0.9400116206191269,
+      "IC geral": "0,929–0,950",
+      "AUC AP": 0.8954758620689656,
+      "IC AP": "0,868–0,920",
+      "AUC PA": 0.8943967450672041,
+      "IC PA": "0,869–0,917",
+      "AP × PA nas normais": 0.9295520464067031
+    }
+  ],
+  "ferramenta": {
+    "escolhido": "coorte_54c",
+    "metas_escolhido": true,
+    "metas_recalibra": true,
+    "modelo_ferramenta": "coorte_54c"
+  },
+  "decisions": [
+    {
+      "id": "D5.60",
+      "decisão": "Desenho da 5.9b pré-registrado às 09:54:58: teste oficial dividido por paciente em A (adaptação) e B (teste); 5 braços; escolha para a ferramenta pelo RSNA de seleção (não pelo teste); pontos de operação e escolha congelados às 10:39:40; B e o teste novo do RSNA lidos uma vez (10:39:40–10:43:27)",
+      "justificativa": "Mede a adaptação local sem escolher pelo teste; RSNA de seleção = dados que nenhum modelo do Kermany viu e que não são o teste novo (T32)"
+    },
+    {
+      "id": "D5.61",
+      "decisão": "Escolha pela regra: coorte_54c (AUC média dentro de AP/PA no RSNA de seleção 0,882 × 0,863 da coorte; diferença 0,019 > 0,005)",
+      "justificativa": "Regra fixa; confirmada depois no teste novo do RSNA (0,940 × 0,925)"
+    },
+    {
+      "id": "D5.62",
+      "decisão": "coorte_54c atinge as 4 metas em B na margem 0 (AUC 0,988; sens 0,985; esp 0,855; acurácia 0,936) e substitui a referência no módulo pediátrico da ferramenta (3 sementes, margem 0, T 1,575). O resultado principal do artigo continua o da 5.4",
+      "justificativa": "Regra pré-registrada; resultado 'com adaptação local' relatado à parte; IC da especificidade 0,788–0,916 (sem folga); model card declara que A (metade do teste oficial) está no treino"
+    },
+    {
+      "id": "D5.63",
+      "decisão": "Remediação 5.4c lida pela primeira vez (metade B): AUC 0,978 > referência (p Holm 0,02), esp 0,709 na margem 0; com o limiar de A, 0,959/0,940/0,952. Recalibração só do limiar da referência também atinge as metas (0,969/0,838/0,920)",
+      "justificativa": "A remediação melhora a ordenação, e o limiar local corrige o ponto de corte: a especificidade baixa é viés de domínio corrigível com dados locais"
+    },
+    {
+      "id": "D5.64",
+      "decisão": "Teste novo do RSNA (nunca lido): remediação 5.4c e coorte_54c superam a referência (0,941/0,940 × 0,920; também dentro de AP e PA), mas todos continuam detectores de incidência (AP × PA nas normais 0,93–0,96). O módulo pediátrico continua só pediátrico",
+      "justificativa": "Confirmação independente da 5.6 (T32); adultos ficam a cargo do módulo da 5.9c"
+    }
+  ],
+  "checks": [
+    {
+      "name": "critérios gravados antes dos treinos e idênticos aos do código",
+      "ok": true
+    },
+    {
+      "name": "pontos de operação e escolha congelados antes da leitura dos testes",
+      "ok": true
+    },
+    {
+      "name": "A e B sem paciente em comum",
+      "ok": true
+    },
+    {
+      "name": "referência em B coerente com a 5.4 (AUC 0,95–0,99)",
+      "ok": true
+    },
+    {
+      "name": "teste novo do RSNA: 1.897 imagens adultas da tarefa principal",
+      "ok": true
+    },
+    {
+      "name": "6 treinos completos",
+      "ok": true
+    },
+    {
+      "name": "1 figuras salvas",
+      "ok": true
+    }
+  ]
+}

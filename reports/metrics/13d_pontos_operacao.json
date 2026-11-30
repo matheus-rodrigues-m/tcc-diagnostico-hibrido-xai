@@ -1,0 +1,39 @@
+{
+  "criado_em": "2026-11-30T10:39:40",
+  "referencia": {
+    "T": 1.5240883456828545,
+    "thr_principal": 0.0
+  },
+  "recalibra": {
+    "thr_principal": 5.459635333333334,
+    "n_A": 312,
+    "T": 1.5240883456828545
+  },
+  "coorte": {
+    "T": 1.439006846565286,
+    "thr_principal": 0.0,
+    "thr_secundario": 6.707031233333333,
+    "n_A_val": 78
+  },
+  "coorte_54c": {
+    "T": 1.5751185533622556,
+    "thr_principal": 0.0,
+    "thr_secundario": 4.1549479,
+    "n_A_val": 78
+  },
+  "rem54c": {
+    "T": 1.1381102724279493,
+    "thr_principal": 0.0,
+    "thr_secundario": 5.994140625
+  },
+  "escolha": {
+    "auc_selecao": {
+      "referencia": 0.8532817628169257,
+      "rem54c": 0.8873904499206435,
+      "coorte": 0.863197640496391,
+      "coorte_54c": 0.882367512793849
+    },
+    "diferenca_54c_menos_coorte": 0.019169872297457924,
+    "escolhido": "coorte_54c"
+  }
+}

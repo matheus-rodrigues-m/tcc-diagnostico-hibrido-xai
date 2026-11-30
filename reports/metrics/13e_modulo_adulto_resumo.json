@@ -1,0 +1,246 @@
+{
+  "etapa": "5.9c",
+  "notebook": "13e_img_modulo_adulto.ipynb",
+  "treinos": [
+    {
+      "semente": 42,
+      "melhor época": 10,
+      "épocas": 17,
+      "AUC val": 0.9735522959183673,
+      "perda treino": 0.15713085356163004,
+      "perda val": 0.22640936076641083,
+      "min": 4.73343908500004
+    },
+    {
+      "semente": 43,
+      "melhor época": 12,
+      "épocas": 19,
+      "AUC val": 0.973341836734694,
+      "perda treino": 0.1075936294089981,
+      "perda val": 0.2613282799720764,
+      "min": 4.984595379999761
+    },
+    {
+      "semente": 44,
+      "melhor época": 10,
+      "épocas": 17,
+      "AUC val": 0.9737627551020408,
+      "perda treino": 0.1503415040105407,
+      "perda val": 0.22575780749320984,
+      "min": 4.533826351666358
+    }
+  ],
+  "teste_novo": [
+    {
+      "index": "AUC geral",
+      "valor": 0.976067323755802,
+      "IC inf": 0.9699556359395052,
+      "IC sup": 0.9814721001304604
+    },
+    {
+      "index": "AUC AP",
+      "valor": 0.9758712643678161,
+      "IC inf": 0.9646321249329363,
+      "IC sup": 0.9851945183848411
+    },
+    {
+      "index": "AUC PA",
+      "valor": 0.9742053963914995,
+      "IC inf": 0.9628984930564409,
+      "IC sup": 0.9838977281792226
+    },
+    {
+      "index": "sensitivity",
+      "valor": 0.9022931206380858,
+      "IC inf": 0.8823529411764706,
+      "IC sup": 0.920413846291294
+    },
+    {
+      "index": "specificity",
+      "valor": 0.9519015659955258,
+      "IC inf": 0.9370911404512614,
+      "IC sup": 0.9657772273554809
+    },
+    {
+      "index": "accuracy",
+      "valor": 0.9256721138639958,
+      "IC inf": 0.9134797619088407,
+      "IC sup": 0.9369756170184609
+    },
+    {
+      "index": "ppv",
+      "valor": 0.9546413502109705,
+      "IC inf": 0.9402325340628865,
+      "IC sup": 0.9676741518353726
+    },
+    {
+      "index": "npv",
+      "valor": 0.8967334035827187,
+      "IC inf": 0.8777998415931205,
+      "IC sup": 0.9145833333333333
+    },
+    {
+      "index": "ece",
+      "valor": 0.019443629740969578,
+      "IC inf": 0.015107656366013288,
+      "IC sup": 0.03206303853675585
+    },
+    {
+      "index": "AP × PA nas normais",
+      "valor": 0.4094747019013857,
+      "IC inf": 0.35655463269368165,
+      "IC sup": 0.4622664808735627
+    }
+  ],
+  "criterios": [
+    {
+      "critério": "C1 AUC ≥ 0,93",
+      "valor": 0.976067323755802,
+      "aprovado": true
+    },
+    {
+      "critério": "C2 AUC em AP ≥ 0,90",
+      "valor": 0.9758712643678161,
+      "aprovado": true
+    },
+    {
+      "critério": "C2 AUC em PA ≥ 0,90",
+      "valor": 0.9742053963914995,
+      "aprovado": true
+    },
+    {
+      "critério": "C3 sensibilidade ≥ 0,85",
+      "valor": 0.9022931206380858,
+      "aprovado": true
+    },
+    {
+      "critério": "C3 especificidade ≥ 0,85",
+      "valor": 0.9519015659955258,
+      "aprovado": true
+    },
+    {
+      "critério": "C4 ECE ≤ 0,05",
+      "valor": 0.019443629740969578,
+      "aprovado": true
+    },
+    {
+      "critério": "C5 AP × PA nas normais em [0,35; 0,65]",
+      "valor": 0.4094747019013857,
+      "aprovado": true
+    }
+  ],
+  "aprovado": true,
+  "descritivo": {
+    "comparacoes": [
+      {
+        "modelo": "módulo adulto (5.9c)",
+        "AUC geral": 0.976067323755802,
+        "AUC AP": 0.9758712643678161,
+        "AUC PA": 0.9742053963914995
+      },
+      {
+        "modelo": "pediátrico sem ajuste (5.3)",
+        "AUC geral": 0.9204935528983519,
+        "AUC AP": 0.845319540229885,
+        "AUC PA": 0.8628395172482942
+      },
+      {
+        "modelo": "5.6 ajuste fino, imagens limpas do teste antigo (5.9a)",
+        "AUC geral": 0.967,
+        "AUC AP": 0.976,
+        "AUC PA": 0.952
+      }
+    ],
+    "alvo_oficial_auc": 0.8702100369204033,
+    "nao_normais_positivos": 0.613903743315508,
+    "menores18": {
+      "n": 135,
+      "auc": 0.9577777777777776
+    }
+  },
+  "localizacao": [
+    {
+      "mapa": "módulo adulto",
+      "pointing game": 0.6520438683948155,
+      "energia na caixa": 0.2703853249549866,
+      "IoU": 0.2777074812062854
+    },
+    {
+      "mapa": "mapa médio das caixas (treino)",
+      "pointing game": 0.4675972083748754,
+      "energia na caixa": 0.24205350380878973,
+      "IoU": 0.25948149524303493
+    },
+    {
+      "mapa": "uniforme",
+      "pointing game": 0.08627342621370582,
+      "energia na caixa": 0.08627342621370582,
+      "IoU": 0.08627342621370582
+    },
+    {
+      "mapa": "módulo adulto — AP",
+      "pointing game": 0.672,
+      "energia na caixa": 0.2870437502861023,
+      "IoU": 0.2740719541935271
+    },
+    {
+      "mapa": "módulo adulto — PA",
+      "pointing game": 0.5928853754940712,
+      "energia na caixa": 0.2210026979446411,
+      "IoU": 0.28848473519667606
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D5.65",
+      "decisão": "Módulo adulto pré-registrado às 10:53:50: v2 por paciente real, só adultos, treino/validação equilibrados por incidência, EfficientNet-B0 do ImageNet × 3 sementes; ponto de operação congelado às 11:08:14 (T 1,601, margem 0); teste novo lido uma vez (11:08:14–11:09:11)",
+      "justificativa": "Corrige T11 (pacientes reais) e T32 (teste nunca lido); critérios C1–C5 fixados antes, com folga sobre a 5.6 limpa"
+    },
+    {
+      "id": "D5.66",
+      "decisão": "Aprovado em C1–C5: AUC 0,976 (0,970–0,981), AP 0,976, PA 0,974, sens 0,902, esp 0,952, ECE 0,019, AP × PA nas normais 0,41. O módulo adulto entra na ferramenta",
+      "justificativa": "Regra pré-registrada; validação = teste (sem otimismo); confundidor neutralizado"
+    },
+    {
+      "id": "D5.67",
+      "decisão": "Roteamento pela idade na interface: < 18 anos → módulo pediátrico (uso pretendido 1–5 anos, perfil do Kermany); ≥ 18 → módulo adulto. Idade obrigatória; 6–17 anos fora do uso pretendido validado (aviso)",
+      "justificativa": "Cada módulo só foi validado na própria população; o pediátrico é detector de incidência em adultos (D5.64); os menores de 18 do RSNA são poucos e de hospital de adultos"
+    },
+    {
+      "id": "D5.68",
+      "decisão": "Aviso no módulo adulto: 61% dos 'não normais' (outras doenças) ficam acima do limiar; a saída é 'opacidade compatível com pneumonia ou outra anormalidade', não diagnóstico de pneumonia (alvo oficial: AUC 0,870)",
+      "justificativa": "Treino em opacidade × normal (D4.3); Abgrall 2024 (uso pretendido e limitações explícitas)"
+    },
+    {
+      "id": "D5.69",
+      "decisão": "Grad-CAM do módulo adulto vai para a interface com a mesma legenda fixa da 5.5 (pointing game 0,65 × 0,47 do mapa médio das caixas; pior em PA)",
+      "justificativa": "Localiza acima da referência, mas mapa não confirma diagnóstico (T31)"
+    }
+  ],
+  "checks": [
+    {
+      "name": "critérios gravados antes dos treinos e idênticos aos do código",
+      "ok": true
+    },
+    {
+      "name": "ponto de operação congelado antes da leitura do teste",
+      "ok": true
+    },
+    {
+      "name": "teste novo: 1.897 imagens adultas da tarefa principal",
+      "ok": true
+    },
+    {
+      "name": "Grad-CAM calculado para todas as opacidades adultas do teste novo",
+      "ok": true
+    },
+    {
+      "name": "3 treinos completos",
+      "ok": true
+    },
+    {
+      "name": "1 figuras salvas",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "criado_em": "2026-11-30T09:54:58",
+  "etapa": "5.9b",
+  "particao": "teste oficial do Kermany dividido por grupo de paciente (StratifiedGroupKFold 2, subtipo, semente 42): A (adaptação; 1/4 de A = A_val) e B (teste)",
+  "bracos": {
+    "referencia": "EfficientNet-B0 da 5.3 (3 sementes), margem 0 — releitura de B, linha de base",
+    "recalibra": "referência com limiar = maior margem com sensibilidade >= 0,95 em A",
+    "rem54c": "remediação 5.4c aleatória + faixas (3 sementes), margem 0 — teste nunca lido",
+    "coorte": "protocolo da 5.3, treino = desenvolvimento + A sem A_val, validação = validação + A_val; 3 sementes; margem 0",
+    "coorte_54c": "coorte + augmentation da 5.4c; 3 sementes; margem 0"
+  },
+  "limiar_secundario": "maior margem com sensibilidade >= 0,95 em A_val (braços treinados) ou em A (rem54c)",
+  "metas_em_B": {
+    "auc": 0.95,
+    "sensitivity": 0.95,
+    "accuracy": 0.9,
+    "specificity": 0.8
+  },
+  "ic": "bootstrap por grupo de paciente em B, 2000 reamostragens",
+  "escolha_ferramenta": "entre coorte e coorte_54c: maior AUC média dentro de AP e PA no RSNA de seleção (v2 treino + validação, adultos, opacidade x normal); diferença < 0,005 -> coorte. O escolhido substitui a referência se atingir as 4 metas em B na margem 0; senão, se recalibra atingir, a ferramenta usa a referência com o limiar de A; senão, nada muda",
+  "rsna_teste_novo": "lido uma vez para todos os braços, descritivo (módulo pediátrico)",
+  "ressalva": "B fez parte do teste lido na 5.4 (referência); a adaptação usa dados da coorte do teste: o resultado é 'com adaptação local', não substitui o da 5.4"
+}
