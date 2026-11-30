@@ -1,0 +1,11 @@
+{
+  "criado_em": "2026-11-30T03:36:45",
+  "etapa": "5.7b",
+  "motivo": "na 5.7, a divisão por imagem superou o protocolo correto no RSNA (H2 refutada) e o teste dela é 90% da coorte de desenvolvimento; a diferença pode vir da mistura das coortes, não do vazamento de paciente",
+  "controle": "misturado_paciente: todas as 5.856 imagens (desenvolvimento + teste oficial), divisão agrupada por paciente/duplicata (StratifiedGroupKFold pelo subtipo; 9 partes para o teste, depois 7 para a validação, semente 42); seleção pela validação; EfficientNet-B0, protocolo da 5.3, sementes 42–44",
+  "hipoteses": {
+    "H3": "sem vazamento de paciente, a mistura das coortes mantém ao menos metade do ganho de acurácia interna (conjunto, margem 0) da por_imagem sobre o protocolo correto",
+    "H4": "no RSNA, o controle supera o protocolo correto (DeLong, p < 0,05) e não difere da por_imagem (DeLong, p >= 0,05)"
+  },
+  "leitura": "H3 e H4 confirmadas: o que infla o resultado interno e o que muda o RSNA é a mistura das coortes, não o vazamento de paciente"
+}

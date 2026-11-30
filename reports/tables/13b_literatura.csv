@@ -1,0 +1,11 @@
+trabalho,teste,acurácia,sens,esp,AUC,protocolo,fonte
+Kermany et al. 2018,oficial (624),0.928,0.932,0.901,0.968,modelo escolhido pelo teste (p. 13),p. 7
+Salehi et al. 2021 (DenseNet-121),80/20 por imagem,0.868,,,0.86,"SMOTE/augmentation antes da divisão; mesmo paciente nos dois lados (p. 3, 6)","p. 1 (sens > 0,91)"
+Kundu et al. 2021 (ensemble),CV 5-fold por imagem,0.9881,0.988,,,divisão por imagem; sem validação separada (p. 13–15),p. 1
+Sebastian et al. 2025 (ResNet-50 padrão),15% por imagem (878),0.859,0.982,0.654,0.949,redivisão por imagem (p. 6–7),"Tab. 6, p. 14"
+Sebastian et al. 2025 (melhor variante),15% por imagem (878),0.9608,0.9595,0.9496,0.985,redivisão por imagem (p. 6–7),"Tab. 6, p. 14"
+Buriboev et al. 2025 (CLAHE),redivisão (1.066),0.987,0.986,,,"divisões inconsistentes (p. 4, 20)","p. 1, 15"
+"Este trabalho (EfficientNet-B0, 3 sementes)","oficial (624), intocado",0.8878205128205128,0.9923076923076923,0.7136752136752137,0.9739864124479509,divisão por paciente; tudo escolhido na validação; avaliação única pré-registrada,esta etapa
+"Este trabalho, divisão por imagem (3 sementes)",próprio teste da variante,0.9759615384615384,0.9736263736263736,0.9822485207100592,0.9976591455881397,divisão aleatória por imagem (leaky_split da 4.2; 56% do teste com paciente no treino); seleção pela validação vazada,etapa 5.7
+"Este trabalho, seleção pelo teste (3 sementes)",próprio teste da variante,0.905448717948718,0.9897435897435898,0.7649572649572649,0.9787968441814595,divisão correta; época/checkpoint escolhidos pela AUC do teste oficial,etapa 5.7
+"Este trabalho, augmentation antes da divisão (3 sementes)",próprio teste da variante,0.975051975051975,0.9956140350877193,0.9565217391304348,0.9990638651965882,"2 cópias aumentadas de cada normal antes da divisão; divisão aleatória por imagem estratificada, com as proporções da divisão correta",etapa 5.7

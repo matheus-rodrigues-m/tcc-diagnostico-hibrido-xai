@@ -1,0 +1,783 @@
+{
+  "etapa": "5.7",
+  "notebook": "13b_img_replicacao_vazamento.ipynb",
+  "determinismo": [
+    {
+      "semente": 42,
+      "épocas comparadas": 22,
+      "máx |Δ perda de treino|": 0.0,
+      "época escolhida (teste)": 15,
+      "época escolhida (validação, 5.3)": 25
+    },
+    {
+      "semente": 43,
+      "épocas comparadas": 12,
+      "máx |Δ perda de treino|": 0.0,
+      "época escolhida (teste)": 5,
+      "época escolhida (validação, 5.3)": 15
+    },
+    {
+      "semente": 44,
+      "épocas comparadas": 22,
+      "máx |Δ perda de treino|": 0.0,
+      "época escolhida (teste)": 16,
+      "época escolhida (validação, 5.3)": 15
+    }
+  ],
+  "interno": [
+    {
+      "variante": "correto",
+      "semente": "42",
+      "parte": "próprio teste",
+      "n": 624,
+      "AUC": 0.971772956388341,
+      "acurácia": 0.8942307692307693,
+      "sens": 0.9923076923076923,
+      "esp": 0.7307692307692307
+    },
+    {
+      "variante": "correto",
+      "semente": "43",
+      "parte": "próprio teste",
+      "n": 624,
+      "AUC": 0.9637519175980714,
+      "acurácia": 0.8717948717948718,
+      "sens": 0.9923076923076923,
+      "esp": 0.6709401709401709
+    },
+    {
+      "variante": "correto",
+      "semente": "44",
+      "parte": "próprio teste",
+      "n": 624,
+      "AUC": 0.9760355029585799,
+      "acurácia": 0.9006410256410257,
+      "sens": 0.9871794871794872,
+      "esp": 0.7564102564102564
+    },
+    {
+      "variante": "correto",
+      "semente": "conj.",
+      "parte": "próprio teste",
+      "n": 624,
+      "AUC": 0.9739864124479509,
+      "acurácia": 0.8878205128205128,
+      "sens": 0.9923076923076923,
+      "esp": 0.7136752136752137
+    },
+    {
+      "variante": "por_imagem",
+      "semente": "42",
+      "parte": "próprio teste",
+      "n": 624,
+      "AUC": 0.9980752974835815,
+      "acurácia": 0.9727564102564102,
+      "sens": 0.967032967032967,
+      "esp": 0.9881656804733728
+    },
+    {
+      "variante": "por_imagem",
+      "semente": "42",
+      "parte": "limpo",
+      "n": 272,
+      "AUC": 0.9962644144875752,
+      "acurácia": 0.9669117647058824,
+      "sens": 0.9465648854961832,
+      "esp": 0.9858156028368794
+    },
+    {
+      "variante": "por_imagem",
+      "semente": "42",
+      "parte": "com vazamento",
+      "n": 352,
+      "AUC": 1.0,
+      "acurácia": 0.9772727272727273,
+      "sens": 0.9753086419753086,
+      "esp": 1.0
+    },
+    {
+      "variante": "por_imagem",
+      "semente": "43",
+      "parte": "próprio teste",
+      "n": 624,
+      "AUC": 0.9968398465439886,
+      "acurácia": 0.9743589743589743,
+      "sens": 0.9714285714285714,
+      "esp": 0.9822485207100592
+    },
+    {
+      "variante": "por_imagem",
+      "semente": "43",
+      "parte": "limpo",
+      "n": 272,
+      "AUC": 0.9955064696009962,
+      "acurácia": 0.9705882352941176,
+      "sens": 0.9618320610687023,
+      "esp": 0.9787234042553191
+    },
+    {
+      "variante": "por_imagem",
+      "semente": "43",
+      "parte": "com vazamento",
+      "n": 352,
+      "AUC": 0.9997795414462082,
+      "acurácia": 0.9772727272727273,
+      "sens": 0.9753086419753086,
+      "esp": 1.0
+    },
+    {
+      "variante": "por_imagem",
+      "semente": "44",
+      "parte": "próprio teste",
+      "n": 624,
+      "AUC": 0.9968398465439886,
+      "acurácia": 0.967948717948718,
+      "sens": 0.9648351648351648,
+      "esp": 0.9763313609467456
+    },
+    {
+      "variante": "por_imagem",
+      "semente": "44",
+      "parte": "limpo",
+      "n": 272,
+      "AUC": 0.9949109414758269,
+      "acurácia": 0.9595588235294118,
+      "sens": 0.9465648854961832,
+      "esp": 0.9716312056737588
+    },
+    {
+      "variante": "por_imagem",
+      "semente": "44",
+      "parte": "com vazamento",
+      "n": 352,
+      "AUC": 0.999889770723104,
+      "acurácia": 0.9744318181818182,
+      "sens": 0.9722222222222222,
+      "esp": 1.0
+    },
+    {
+      "variante": "por_imagem",
+      "semente": "conj.",
+      "parte": "próprio teste",
+      "n": 624,
+      "AUC": 0.9976591455881397,
+      "acurácia": 0.9759615384615384,
+      "sens": 0.9736263736263736,
+      "esp": 0.9822485207100592
+    },
+    {
+      "variante": "por_imagem",
+      "semente": "conj.",
+      "parte": "limpo",
+      "n": 272,
+      "AUC": 0.9962102755671052,
+      "acurácia": 0.9705882352941176,
+      "sens": 0.9618320610687023,
+      "esp": 0.9787234042553191
+    },
+    {
+      "variante": "por_imagem",
+      "semente": "conj.",
+      "parte": "com vazamento",
+      "n": 352,
+      "AUC": 1.0,
+      "acurácia": 0.9801136363636364,
+      "sens": 0.9783950617283951,
+      "esp": 1.0
+    },
+    {
+      "variante": "selecao_teste",
+      "semente": "42",
+      "parte": "próprio teste",
+      "n": 624,
+      "AUC": 0.9713894367740522,
+      "acurácia": 0.8974358974358975,
+      "sens": 0.9871794871794872,
+      "esp": 0.7478632478632479
+    },
+    {
+      "variante": "selecao_teste",
+      "semente": "43",
+      "parte": "próprio teste",
+      "n": 624,
+      "AUC": 0.9730659653736576,
+      "acurácia": 0.8990384615384616,
+      "sens": 0.9717948717948718,
+      "esp": 0.7777777777777778
+    },
+    {
+      "variante": "selecao_teste",
+      "semente": "44",
+      "parte": "próprio teste",
+      "n": 624,
+      "AUC": 0.9801391628314706,
+      "acurácia": 0.9134615384615384,
+      "sens": 0.9897435897435898,
+      "esp": 0.7863247863247863
+    },
+    {
+      "variante": "selecao_teste",
+      "semente": "conj.",
+      "parte": "próprio teste",
+      "n": 624,
+      "AUC": 0.9787968441814595,
+      "acurácia": 0.905448717948718,
+      "sens": 0.9897435897435898,
+      "esp": 0.7649572649572649
+    },
+    {
+      "variante": "aug_antes",
+      "semente": "42",
+      "parte": "próprio teste",
+      "n": 962,
+      "AUC": 0.9989771860481242,
+      "acurácia": 0.9563409563409564,
+      "sens": 1.0,
+      "esp": 0.9169960474308301
+    },
+    {
+      "variante": "aug_antes",
+      "semente": "42",
+      "parte": "limpo",
+      "n": 139,
+      "AUC": 1.0,
+      "acurácia": 1.0,
+      "sens": 1.0,
+      "esp": 1.0
+    },
+    {
+      "variante": "aug_antes",
+      "semente": "42",
+      "parte": "com vazamento",
+      "n": 823,
+      "AUC": 0.9991353062964317,
+      "acurácia": 0.9489671931956257,
+      "sens": 1.0,
+      "esp": 0.9130434782608695
+    },
+    {
+      "variante": "aug_antes",
+      "semente": "43",
+      "parte": "próprio teste",
+      "n": 962,
+      "AUC": 0.9989165106441994,
+      "acurácia": 0.9698544698544699,
+      "sens": 0.9956140350877193,
+      "esp": 0.9466403162055336
+    },
+    {
+      "variante": "aug_antes",
+      "semente": "43",
+      "parte": "limpo",
+      "n": 139,
+      "AUC": 1.0,
+      "acurácia": 0.9928057553956835,
+      "sens": 0.9913793103448276,
+      "esp": 1.0
+    },
+    {
+      "variante": "aug_antes",
+      "semente": "43",
+      "parte": "com vazamento",
+      "n": 823,
+      "AUC": 0.9990256972354159,
+      "acurácia": 0.9659781287970839,
+      "sens": 0.9970588235294118,
+      "esp": 0.9440993788819876
+    },
+    {
+      "variante": "aug_antes",
+      "semente": "44",
+      "parte": "próprio teste",
+      "n": 962,
+      "AUC": 0.998175403924832,
+      "acurácia": 0.9760914760914761,
+      "sens": 0.9890350877192983,
+      "esp": 0.9644268774703557
+    },
+    {
+      "variante": "aug_antes",
+      "semente": "44",
+      "parte": "limpo",
+      "n": 139,
+      "AUC": 0.9992503748125937,
+      "acurácia": 0.9712230215827338,
+      "sens": 0.9655172413793104,
+      "esp": 1.0
+    },
+    {
+      "variante": "aug_antes",
+      "semente": "44",
+      "parte": "com vazamento",
+      "n": 823,
+      "AUC": 0.9985263670685665,
+      "acurácia": 0.976913730255164,
+      "sens": 0.9970588235294118,
+      "esp": 0.9627329192546584
+    },
+    {
+      "variante": "aug_antes",
+      "semente": "conj.",
+      "parte": "próprio teste",
+      "n": 962,
+      "AUC": 0.9990638651965882,
+      "acurácia": 0.975051975051975,
+      "sens": 0.9956140350877193,
+      "esp": 0.9565217391304348
+    },
+    {
+      "variante": "aug_antes",
+      "semente": "conj.",
+      "parte": "limpo",
+      "n": 139,
+      "AUC": 1.0,
+      "acurácia": 0.9928057553956835,
+      "sens": 0.9913793103448276,
+      "esp": 1.0
+    },
+    {
+      "variante": "aug_antes",
+      "semente": "conj.",
+      "parte": "com vazamento",
+      "n": 823,
+      "AUC": 0.9992388259651687,
+      "acurácia": 0.9720534629404617,
+      "sens": 0.9970588235294118,
+      "esp": 0.9544513457556936
+    }
+  ],
+  "youden_no_teste": [
+    {
+      "variante": "protocolo correto (5.3)",
+      "limiar (Youden no teste)": 8.414062333333334,
+      "acurácia": 0.9262820512820513,
+      "sens": 0.9307692307692308,
+      "esp": 0.9188034188034188
+    },
+    {
+      "variante": "divisão por imagem",
+      "limiar (Youden no teste)": -2.0589193333333333,
+      "acurácia": 0.9871794871794872,
+      "sens": 0.9912087912087912,
+      "esp": 0.9763313609467456
+    },
+    {
+      "variante": "seleção pelo teste",
+      "limiar (Youden no teste)": 5.586588666666667,
+      "acurácia": 0.9358974358974359,
+      "sens": 0.9435897435897436,
+      "esp": 0.9230769230769231
+    },
+    {
+      "variante": "augmentation antes da divisão",
+      "limiar (Youden no teste)": 3.320963666666666,
+      "acurácia": 0.9854469854469855,
+      "sens": 0.9824561403508771,
+      "esp": 0.9881422924901185
+    }
+  ],
+  "coortes": [
+    {
+      "variante": "protocolo correto (5.3)",
+      "coorte": "desenvolvimento",
+      "vazamento": "limpo",
+      "n": 747,
+      "AUC": 0.9993359645348946,
+      "acurácia": 0.9812583668005355,
+      "sens": 0.9783393501805054,
+      "esp": 0.9896373056994818
+    },
+    {
+      "variante": "protocolo correto (5.3)",
+      "coorte": "teste oficial",
+      "vazamento": "limpo",
+      "n": 624,
+      "AUC": 0.9739864124479509,
+      "acurácia": 0.8878205128205128,
+      "sens": 0.9923076923076923,
+      "esp": 0.7136752136752137
+    },
+    {
+      "variante": "divisão por imagem",
+      "coorte": "desenvolvimento",
+      "vazamento": "com vazamento",
+      "n": 326,
+      "AUC": 1.0,
+      "acurácia": 0.9785276073619632,
+      "sens": 0.9765100671140939,
+      "esp": 1.0
+    },
+    {
+      "variante": "divisão por imagem",
+      "coorte": "desenvolvimento",
+      "vazamento": "limpo",
+      "n": 233,
+      "AUC": 0.9994105511346891,
+      "acurácia": 0.9785407725321889,
+      "sens": 0.9568965517241379,
+      "esp": 1.0
+    },
+    {
+      "variante": "divisão por imagem",
+      "coorte": "teste oficial",
+      "vazamento": "com vazamento",
+      "n": 26,
+      "AUC": NaN,
+      "acurácia": 1.0,
+      "sens": 1.0,
+      "esp": NaN
+    },
+    {
+      "variante": "divisão por imagem",
+      "coorte": "teste oficial",
+      "vazamento": "limpo",
+      "n": 39,
+      "AUC": 0.9777777777777777,
+      "acurácia": 0.9230769230769231,
+      "sens": 1.0,
+      "esp": 0.875
+    },
+    {
+      "variante": "augmentation antes da divisão",
+      "coorte": "desenvolvimento",
+      "vazamento": "com vazamento",
+      "n": 716,
+      "AUC": 0.9997311891716673,
+      "acurácia": 0.9874301675977654,
+      "sens": 0.9968454258675079,
+      "esp": 0.9799498746867168
+    },
+    {
+      "variante": "augmentation antes da divisão",
+      "coorte": "desenvolvimento",
+      "vazamento": "limpo",
+      "n": 120,
+      "AUC": 1.0,
+      "acurácia": 0.9916666666666667,
+      "sens": 0.9897959183673469,
+      "esp": 1.0
+    },
+    {
+      "variante": "augmentation antes da divisão",
+      "coorte": "teste oficial",
+      "vazamento": "com vazamento",
+      "n": 107,
+      "AUC": 1.0,
+      "acurácia": 0.8691588785046729,
+      "sens": 1.0,
+      "esp": 0.8333333333333334
+    },
+    {
+      "variante": "augmentation antes da divisão",
+      "coorte": "teste oficial",
+      "vazamento": "limpo",
+      "n": 19,
+      "AUC": 1.0,
+      "acurácia": 1.0,
+      "sens": 1.0,
+      "esp": 1.0
+    }
+  ],
+  "rsna": {
+    "protocolo correto (5.3)": {
+      "geral": {
+        "auc": 0.9219213584788405,
+        "lo": 0.9138843459143676,
+        "hi": 0.9301613724905254
+      },
+      "AP": {
+        "auc": 0.857923199767712,
+        "lo": 0.8386020130529102,
+        "hi": 0.8762899676177172
+      },
+      "PA": {
+        "auc": 0.853819321814671,
+        "lo": 0.8318376040577756,
+        "hi": 0.8755519090400096
+      }
+    },
+    "divisão por imagem": {
+      "geral": {
+        "auc": 0.9377937081103115,
+        "lo": 0.930548924869072,
+        "hi": 0.9448801701969486
+      },
+      "AP": {
+        "auc": 0.9040969802555169,
+        "lo": 0.8882411758246461,
+        "hi": 0.9191026950448972
+      },
+      "PA": {
+        "auc": 0.8831912229443681,
+        "lo": 0.8632147045852242,
+        "hi": 0.9026380294145511
+      }
+    },
+    "seleção pelo teste": {
+      "geral": {
+        "auc": 0.9141019151481132,
+        "lo": 0.9055277181576884,
+        "hi": 0.922641525738288
+      },
+      "AP": {
+        "auc": 0.8218612078977932,
+        "lo": 0.8008268111237904,
+        "hi": 0.8425578764179732
+      },
+      "PA": {
+        "auc": 0.8445691509611372,
+        "lo": 0.8218184032254537,
+        "hi": 0.8662092245058532
+      }
+    },
+    "augmentation antes da divisão": {
+      "geral": {
+        "auc": 0.9238798997988628,
+        "lo": 0.9159843977145761,
+        "hi": 0.9315552856699437
+      },
+      "AP": {
+        "auc": 0.8459073751451801,
+        "lo": 0.8265828452323519,
+        "hi": 0.8662674602361398
+      },
+      "PA": {
+        "auc": 0.8703703279011848,
+        "lo": 0.8502018243491741,
+        "hi": 0.8906717355079782
+      }
+    }
+  },
+  "rsna_delong": [
+    {
+      "variante": "divisão por imagem",
+      "ΔAUC (variante − correto)": 0.015872349631470994,
+      "ic_inf": 0.013126212529327158,
+      "ic_sup": 0.01855917754977329,
+      "p": 7.926243127309039e-31,
+      "p Holm": 1.5852486254618078e-30
+    },
+    {
+      "variante": "seleção pelo teste",
+      "ΔAUC (variante − correto)": -0.00781944333072715,
+      "ic_inf": -0.009133149498484167,
+      "ic_sup": -0.006480102426591081,
+      "p": 1.3715172465820482e-31,
+      "p Holm": 4.114551739746144e-31
+    },
+    {
+      "variante": "augmentation antes da divisão",
+      "ΔAUC (variante − correto)": 0.0019585413200222668,
+      "ic_inf": -0.0008723121475923745,
+      "ic_sup": 0.00465931552029682,
+      "p": 0.18620931889990422,
+      "p Holm": 0.18620931889990422
+    }
+  ],
+  "hipoteses": [
+    {
+      "variante": "divisão por imagem",
+      "H1: interno acima do correto": true,
+      "H2: RSNA não acima do correto": false,
+      "Δ AUC interno": 0.023672733140188806,
+      "Δ acurácia interna": 0.08814102564102566,
+      "Δ AUC RSNA": 0.015872349631470994
+    },
+    {
+      "variante": "seleção pelo teste",
+      "H1: interno acima do correto": true,
+      "H2: RSNA não acima do correto": true,
+      "Δ AUC interno": 0.004810431733508591,
+      "Δ acurácia interna": 0.017628205128205177,
+      "Δ AUC RSNA": -0.00781944333072715
+    },
+    {
+      "variante": "augmentation antes da divisão",
+      "H1: interno acima do correto": true,
+      "H2: RSNA não acima do correto": true,
+      "Δ AUC interno": 0.025077452748637263,
+      "Δ acurácia interna": 0.08723146223146228,
+      "Δ AUC RSNA": 0.0019585413200222668
+    }
+  ],
+  "controle_interno": [
+    {
+      "variante": "misturado_paciente",
+      "semente": "42",
+      "parte": "próprio teste",
+      "n": 651,
+      "AUC": 0.9960526315789474,
+      "acurácia": 0.9754224270353302,
+      "sens": 0.9768421052631578,
+      "esp": 0.9715909090909091
+    },
+    {
+      "variante": "misturado_paciente",
+      "semente": "43",
+      "parte": "próprio teste",
+      "n": 651,
+      "AUC": 0.9961901913875598,
+      "acurácia": 0.9754224270353302,
+      "sens": 0.9789473684210527,
+      "esp": 0.9659090909090909
+    },
+    {
+      "variante": "misturado_paciente",
+      "semente": "44",
+      "parte": "próprio teste",
+      "n": 651,
+      "AUC": 0.995956937799043,
+      "acurácia": 0.9646697388632872,
+      "sens": 0.9621052631578947,
+      "esp": 0.9715909090909091
+    },
+    {
+      "variante": "misturado_paciente",
+      "semente": "conj.",
+      "parte": "próprio teste",
+      "n": 651,
+      "AUC": 0.9966507177033493,
+      "acurácia": 0.9723502304147466,
+      "sens": 0.9726315789473684,
+      "esp": 0.9715909090909091
+    }
+  ],
+  "controle_coortes": [
+    {
+      "variante": "misturado sem vazamento (controle)",
+      "coorte": "desenvolvimento",
+      "vazamento": "limpo",
+      "n": 573,
+      "AUC": 0.9995953937130407,
+      "acurácia": 0.9755671902268761,
+      "sens": 0.969047619047619,
+      "esp": 0.9934640522875817
+    },
+    {
+      "variante": "misturado sem vazamento (controle)",
+      "coorte": "teste oficial",
+      "vazamento": "limpo",
+      "n": 78,
+      "AUC": 0.9897233201581028,
+      "acurácia": 0.9487179487179487,
+      "sens": 1.0,
+      "esp": 0.8260869565217391
+    }
+  ],
+  "controle_rsna": {
+    "auc": {
+      "geral": {
+        "auc": 0.9404851101577691,
+        "lo": 0.9337483041059653,
+        "hi": 0.9474577283454346
+      },
+      "AP": {
+        "auc": 0.8983398664343787,
+        "lo": 0.8822569466600402,
+        "hi": 0.9129855247110146
+      },
+      "PA": {
+        "auc": 0.8924889805204037,
+        "lo": 0.8743066914485254,
+        "hi": 0.9107373938229034
+      }
+    },
+    "delong": [
+      {
+        "comparação": "controle − protocolo correto (5.3)",
+        "ΔAUC": 0.018563751678928764,
+        "ic_inf": 0.01578928350165098,
+        "ic_sup": 0.02138374056847382,
+        "p": 3.62168925258276e-40,
+        "p Holm": 7.24337850516552e-40
+      },
+      {
+        "comparação": "controle − divisão por imagem",
+        "ΔAUC": 0.0026914020474577693,
+        "ic_inf": 0.0008798032966286451,
+        "ic_sup": 0.004640513135220608,
+        "p": 0.005011985845679741,
+        "p Holm": 0.005011985845679741
+      }
+    ]
+  },
+  "controle_hipoteses": {
+    "H3": true,
+    "H3_fracao": 0.9590280687054885,
+    "H4": false
+  },
+  "decisions": [
+    {
+      "id": "D5.51",
+      "decisão": "Desenho da 5.7 pré-registrado às 02:17:22 (13b_criterios_vazamento.json): EfficientNet-B0 × 3 variantes (por_imagem, selecao_teste, aug_antes) × 3 sementes; medida no próprio teste, no subconjunto limpo e no teste do RSNA; H1 (interno acima do correto) e H2 (RSNA não acima); sem critério de aprovação",
+      "justificativa": "Replicar as práticas encontradas na auditoria (Kermany 2018 p. 13; Salehi 2021 p. 3, 6; Sebastian 2025; Kundu 2021) com a mesma rede, e medir o viés em vez de discuti-lo"
+    },
+    {
+      "id": "D5.52",
+      "decisão": "H1 confirmada nas 3 variantes: divisão por imagem 0,976 e augmentation antes 0,975 de acurácia (literatura 0,961–0,988); seleção + limiar pelo teste 0,936 (Kermany 2018: 0,928). O resultado relatado continua sendo o do protocolo correto (0,888; AUC 0,974)",
+      "justificativa": "Os números da literatura são reproduzidos pela própria prática, sem mudança de modelo: a diferença é de protocolo, não de rede"
+    },
+    {
+      "id": "D5.53",
+      "decisão": "H2: seleção pelo teste piora o RSNA (−0,008; p Holm < 0,001); augmentation antes empata (+0,002; p 0,19); divisão por imagem MELHORA (+0,016; p Holm < 0,001). Criada a subetapa 5.7b para separar vazamento de paciente e mistura das coortes",
+      "justificativa": "A divisão por imagem muda duas coisas ao mesmo tempo (vazamento + 474 imagens do teste oficial no treino); sem o controle, a refutação de H2 seria atribuída ao vazamento"
+    },
+    {
+      "id": "D5.54",
+      "decisão": "5.7b pré-registrada às 03:36:45 (13b_criterios_controle.json): controle misturado_paciente (todas as imagens; divisão agrupada por paciente e duplicata). H3 confirmada (96% do ganho interno sem vazamento); H4 formalmente refutada: supera o correto (+0,019; p < 10⁻³⁰), mas fica +0,003 acima da divisão por imagem (p 0,005) em vez de empatar",
+      "justificativa": "Resultado relatado como está; o desvio de H4 é na direção de 'sem vazamento generaliza igual ou melhor', o que reforça que o ganho vem da mistura das coortes"
+    },
+    {
+      "id": "D5.55",
+      "decisão": "Referência e ferramenta não mudam. Recomendação para versão futura: treinar com as duas coortes do Kermany (desenvolvimento + teste oficial) e com o augmentation da 5.4c, avaliando num conjunto externo novo",
+      "justificativa": "Trocar agora seria escolher pelo teste do RSNA (já consultado na 5.6 e na 5.7 só para comparações descritivas, T32); um modelo treinado com as duas coortes perde o teste independente do Kermany"
+    },
+    {
+      "id": "D5.56",
+      "decisão": "Mensagem para o artigo (contribuição 6, imagens): o vazamento de paciente infla pouco (+0,4 p.p.); a inflação dos resultados no Kermany vem da redivisão, que mistura a coorte do teste oficial e mede o desempenho dentro da coorte de desenvolvimento; selecionar pelo teste infla pouco e piora a generalização",
+      "justificativa": "Decomposição por coorte (5.7) + controle pré-registrado (5.7b); corrige a expectativa do plano de que todo vazamento 'não generaliza'"
+    }
+  ],
+  "checks": [
+    {
+      "name": "hipóteses gravadas antes dos treinos e idênticas às do código",
+      "ok": true
+    },
+    {
+      "name": "RSNA: mesmas 4.459 imagens e ordem da 5.6",
+      "ok": true
+    },
+    {
+      "name": "seleção pelo teste: trajetória de treino idêntica à da 5.3 (|Δ| < 1e-6)",
+      "ok": true
+    },
+    {
+      "name": "RSNA do protocolo correto reproduz a 5.6 (AUC 0,922)",
+      "ok": true
+    },
+    {
+      "name": "controle: hipóteses gravadas antes dos treinos e idênticas às do código",
+      "ok": true
+    },
+    {
+      "name": "controle: nenhum paciente nem duplicata do teste no treino",
+      "ok": true
+    },
+    {
+      "name": "controle: mesmas 4.459 imagens do RSNA",
+      "ok": true
+    },
+    {
+      "name": "9 execuções com vazamento completas",
+      "ok": true
+    },
+    {
+      "name": "3 execuções do controle completas",
+      "ok": true
+    },
+    {
+      "name": "2 figuras salvas",
+      "ok": true
+    }
+  ]
+}

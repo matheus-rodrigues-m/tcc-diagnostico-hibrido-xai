@@ -1,0 +1,11 @@
+variante,coorte,vazamento,n,AUC,acurácia,sens,esp
+protocolo correto (5.3),desenvolvimento,limpo,747,0.9993359645348946,0.9812583668005355,0.9783393501805054,0.9896373056994818
+protocolo correto (5.3),teste oficial,limpo,624,0.9739864124479509,0.8878205128205128,0.9923076923076923,0.7136752136752137
+divisão por imagem,desenvolvimento,com vazamento,326,1.0,0.9785276073619632,0.9765100671140939,1.0
+divisão por imagem,desenvolvimento,limpo,233,0.9994105511346891,0.9785407725321889,0.9568965517241379,1.0
+divisão por imagem,teste oficial,com vazamento,26,,1.0,1.0,
+divisão por imagem,teste oficial,limpo,39,0.9777777777777777,0.9230769230769231,1.0,0.875
+augmentation antes da divisão,desenvolvimento,com vazamento,716,0.9997311891716673,0.9874301675977654,0.9968454258675079,0.9799498746867168
+augmentation antes da divisão,desenvolvimento,limpo,120,1.0,0.9916666666666667,0.9897959183673469,1.0
+augmentation antes da divisão,teste oficial,com vazamento,107,1.0,0.8691588785046729,1.0,0.8333333333333334
+augmentation antes da divisão,teste oficial,limpo,19,1.0,1.0,1.0,1.0
