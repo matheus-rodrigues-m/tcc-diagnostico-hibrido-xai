@@ -34,7 +34,7 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
    - sanity check do Grad-CAM **[confirmado, etapa 5.5: aprovado nas 3 arquiteturas]**;
    - **[etapa 5.5] explicação plausível ≠ decisão correta:** uma intervenção fora dos pulmões vira a decisão e o Grad-CAM passa a mostrar evidência dentro dos pulmões (§2.29, T31);
    - localização do Grad-CAM medida contra as caixas do RSNA **[confirmada, etapa 5.6: sem ajuste, *pointing game* 0,29, abaixo do mapa médio das caixas (0,58); após o ajuste fino, 0,76]**.
-4. **Validação externa / mudança de domínio**: Kermany (pediátrico) → RSNA (adulto). **[Confirmada, etapa 5.6]** Zero-shot: 0,922 geral, mas 0,86 dentro de cada incidência; a rede é em boa parte um detector de incidência (AP × PA nas normais: 0,96). A validação externa revelou a ordem real das arquiteturas (T27) e o ganho das remediações. Ajuste fino equilibrado: 0,980, sem ganho do pré-treino pediátrico; Grad-CAM localiza só depois do ajuste (*pointing game* 0,29 → 0,76; mapa médio das caixas: 0,58) (§2.30).
+4. **Validação externa / mudança de domínio**: Kermany (pediátrico) → RSNA (adulto). **[Confirmada, etapa 5.6]** Zero-shot: 0,922 geral, mas 0,86 dentro de cada incidência; a rede é em boa parte um detector de incidência (AP × PA nas normais: 0,96). A validação externa revelou a ordem real das arquiteturas (T27) e o ganho das remediações. Ajuste fino equilibrado: 0,980, sem ganho do pré-treino pediátrico; Grad-CAM localiza só depois do ajuste (*pointing game* 0,29 → 0,76; mapa médio das caixas: 0,58) (§2.30). **[5.9]** Com pacientes reais (mapeamento para o NIH), o ajuste fino limpo fica em 0,967, e um **módulo adulto** validado num teste nunca lido chega a 0,976 (AP 0,976; PA 0,974), sem dependência da incidência (§2.33, §2.35).
 5. **Ferramenta integrada** com explicações, incerteza e avisos de uso (alinhada a Abgrall 2024, Tab. 1).
 6. **[Confirmada: tabular na etapa 2.6; imagens nas etapas 5.7–5.7b] Replicação do vazamento (experimento controlado):** os mesmos modelos são avaliados sob os protocolos com vazamento encontrados na literatura e sob o protocolo correto. A diferença **mede** quantos pontos percentuais dos resultados publicados vêm de vazamento. Etapas 2.6 (tabular) e 5.7 (imagens).
    - Tabular: CV não aninhada; SMOTE antes do split; seleção de variáveis no conjunto inteiro; `heart.csv` do Kaggle com duplicatas; variabilidade de split único.
@@ -77,6 +77,7 @@ explicações (SHAP, LIME, Grad-CAM) **validadas quantitativamente**, e não só
     - **A validação interna não distingue nenhuma dessas versões** (AUC 0,998–0,999 em todas). Só as intervenções e o domínio externo distinguem.
     - **Mensagem:** atalhos de aquisição vêm encadeados, e a validação interna é cega a eles. Redimensionar sem preservar a proporção é a prática comum (Buriboev 2025, p. 5), então o achado vale para outros trabalhos com o Kermany.
     - **Candidata a figura central da Discussão de visão:** `11_atalho_geometria.png` + `11c_invariancia.png`.
+    - **[5.9b] A especificidade baixa é corrigível com dados locais:** com metade do teste oficial no treino e o augmentation de enquadramento, a outra metade chega a especificidade 0,855 e acurácia 0,936 (metas atingidas); só um limiar local já atinge 0,838 / 0,920 (§2.34).
 
 ### 1.1b Posicionamento (resposta a "replicar ou superar?")
 Não buscamos superar os números publicados nem apenas replicá-los. As **técnicas** e os **dados** são os das referências (replicação). O **protocolo de avaliação** é deliberadamente mais rigoroso, e é nele que está a contribuição. Metas declaradas *a priori* (`PLANO_DESENVOLVIMENTO.md`): tabular com acurácia de 0,83–0,87 (faixa honesta de Detrano 1989 e Ahmadian 2025); acima de 0,95, investigar vazamento.
@@ -1372,7 +1373,9 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | validação do Kermany (coorte de desenvolvimento) | 0,999 | 0,978 | 0,990 | 0,981 | no teto: não ordena arquiteturas nem remediações |
 | **teste oficial do Kermany (coorte nova)** | **0,974** | **0,992** | **0,714** | **0,888** | avaliação única pré-registrada |
 | RSNA, zero-shot (adultos) | 0,922 | — | — | — | 0,86 dentro de AP e de PA |
-| RSNA, ajuste fino equilibrado | 0,980 | 0,907 | 0,945 | — | limite superior (T11); fora da ferramenta |
+| RSNA, ajuste fino equilibrado (5.6) | 0,980 | 0,907 | 0,945 | — | com vazamento de paciente (T11); 0,967 nas imagens limpas (5.9a) |
+| **módulo adulto, teste novo do RSNA (5.9c)** | **0,976** | **0,902** | **0,952** | — | pacientes reais, teste nunca lido; aprovado e na ferramenta |
+| metade B do teste oficial, com adaptação local (5.9b) | 0,988 | 0,985 | 0,855 | 0,936 | metas atingidas; módulo pediátrico da ferramenta |
 | redivisão do Kermany (prática da literatura) | 0,998 | 0,974 | 0,982 | 0,976 | 96% do ganho sem vazamento de paciente (5.7b) |
 
 - **Cinco mensagens:**
@@ -1386,16 +1389,69 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
   - acurácia 0,888 (≥ 0,90) ✗ e especificidade 0,714 (mínimo 0,80) ✗, explicadas pelo atalho geométrico e pela mudança de coorte (T29, T33);
   - Grad-CAM: teste de randomização aprovado ✓.
 - **Consequências para a ferramenta (Fase 7):**
-  - uso pretendido **pediátrico** (perfil do Kermany); aviso para adultos e para incidência AP (T25);
+  - **[revisto na 5.9]** dois módulos com roteamento pela idade: pediátrico (`coorte_54c`, 5.9b) e adulto (5.9c); 6–17 anos fora do uso validado; aviso de incidência AP só no pediátrico (T25);
   - conjunto das 3 sementes com o desacordo entre elas como aviso de incerteza (erro de 47% com desacordo × 9% com acordo);
   - aviso de fora da distribuição para proporção e bordas lisas fora da faixa das normais do treino (T29/T30);
   - Grad-CAM com legenda fixa ("onde a rede encontrou evidência; não confirma diagnóstico nem motivo") e mapa nulo explicado (T31);
   - probabilidade calibrada pela temperatura da validação, válida para a população de validação.
 - **Trabalho futuro registrado:**
-  - treinar com as duas coortes do Kermany e o augmentation da 5.4c (RSNA 0,939–0,940 nas duas direções), avaliando num conjunto externo novo (T32);
-  - módulo adulto com dados que tenham ID de paciente (ex.: NIH ChestX-ray14);
+  - ~~treinar com as duas coortes do Kermany e o augmentation da 5.4c~~ **feito na 5.9b** (metade A + augmentation da 5.4c); teste pediátrico externo novo: VinDr-PCXR (§2.35);
+  - ~~módulo adulto com dados que tenham ID de paciente~~ **feito na 5.9c** (mapeamento RSNA → NIH ChestX-ray14);
   - máscara de pulmão para auditar marcadores e dispositivos.
-- **Subetapas criadas durante a fase:** 5.4b e 5.4c (remediações do atalho geométrico e das bordas), 5.7b (controle das coortes) e 5.8 (esta consolidação).
+- **Subetapas criadas durante a fase:** 5.4b e 5.4c (remediações do atalho geométrico e das bordas), 5.7b (controle das coortes), 5.8 (esta consolidação) e, a pedido do discente, 5.9a–5.9c (pacientes reais do RSNA, adaptação à coorte e módulo adulto; §2.33–2.35).
+
+### 2.33 Integração RSNA ↔ NIH: pacientes reais e um teste adulto nunca lido (Etapa 5.9a)
+- **Origem:** pedido do discente depois da 5.8 ("é possível atingir as metas?"; "por que só pediátrico?"; "como corrigir o teste do RSNA consultado?"). Material baixado pelo discente da página do desafio da RSNA (2026-11-30): mapeamento RSNA → NIH ChestX-ray14, anotações completas e adjudicadas das 30.000 imagens, DICOMs.
+- **Artefatos:** notebook `13c_img_rsna_nih_integracao.ipynb` (7 verificações); `src/tcc_diag/vision/rsna_nih.py`; `scripts/ingest_rsna_nih.py`; `data/interim/rsna_nih.csv`, `data/interim/splits/rsna_v2_splits.csv`; tabela `13c_t11_auditoria.csv`; figura `13c_rsna_nih.png`; `13c_rsna_nih_ingestao.json` (SHA-256 dos arquivos), `13c_rsna_nih_resumo.json`.
+- **Conferências:** o rótulo do grupo `Calculated` reproduz 100% das classes e do nº de caixas do Kaggle nas 26.684 imagens; 200/200 imagens com pixels idênticos; 3.000 imagens novas rotuladas, todas legíveis; 316 sem rótulo final (excluídas pelos organizadores).
+- **Pacientes reais:** 30.000 imagens de **12.274 pacientes** (2,4 imagens/paciente; até 75). Pacientes com mais de 5 imagens têm 40% de opacidades; com 1 imagem, 7,6%.
+- **T11 medida:** **36,5%** do teste antigo tinha o paciente no `ft_train` equilibrado (65% no `ft_train` inteiro). Nas imagens limpas, o ajuste fino da 5.6 fica em **0,967** (AP 0,976; PA 0,952), contra 0,987 nas com vazamento; o controle sem ajuste também muda entre os subconjuntos (0,895 × 0,910), então parte da diferença é perfil de casos.
+- **Divisão v2:** `teste_novo` = 3.000 imagens nunca lidas (2.356 pacientes; adultos: 1.003 opacidades e 894 normais); 9.281 imagens antigas dos mesmos pacientes excluídas; treino/validação por paciente (`StratifiedGroupKFold`, 7 partes); subconjuntos equilibrados por incidência, só adultos (treino 3.420; validação 560). O teste antigo da 4.2 vira dado de seleção.
+- **Decisões D5.57–D5.59.**
+
+### 2.34 Adaptação à coorte do teste oficial do Kermany (Etapa 5.9b)
+- **Artefatos:** notebook `13d_img_adaptacao_coorte.ipynb` (7 verificações); `src/tcc_diag/vision/adaptation.py`; `scripts/run_xray_59.py --etapa 5.9b`; pré-registro `13d_criterios_adaptacao.json` (09:54:58, antes dos treinos); pontos de operação e escolha `13d_pontos_operacao.json` (10:39:40); leitura única `13d_teste_manifesto.json` (10:39:40–10:43:27); tabelas `13d_b_resultados.csv`, `13d_b_resultados_limiar_secundario.csv`, `13d_b_comparacoes.csv`, `13d_rsna_teste_novo.csv`, predições `13d_*_predicoes.csv`; figura `13d_adaptacao.png`.
+- **Método:** teste oficial dividido por paciente em A (234 + 78 de validação) e B (312 imagens, 212 pacientes). Braços: referência; referência + limiar de A (maior limiar com sensibilidade ≥ 0,95); remediação 5.4c (nunca adaptada); `coorte` (desenvolvimento + A); `coorte_54c` (+ augmentation da 5.4c), 3 sementes. Escolha para a ferramenta pelo **RSNA de seleção** (v2 treino + validação, adultos), não pelo teste.
+- **Resultados em B (conjunto de 3 sementes, IC por paciente):**
+
+| braço | limiar | AUC | sens | esp | acurácia | metas |
+|---|---|---|---|---|---|---|
+| referência (5.3) | margem 0 | 0,965 | 0,995 | 0,667 | 0,872 | ✗ |
+| referência + limiar de A | 5,46 | 0,965 | 0,969 | 0,838 | 0,920 | ✓ |
+| remediação 5.4c | margem 0 / limiar de A | 0,978 | 0,995 / 0,959 | 0,709 / 0,940 | 0,888 / 0,952 | ✗ / ✓ |
+| adaptação (coorte) | margem 0 | 0,984 | 0,990 | 0,795 | 0,917 | ✗ |
+| **adaptação + aug. 5.4c (escolhido)** | **margem 0** | **0,988** | **0,985** | **0,855 (0,788–0,916)** | **0,936** | **✓** |
+
+- **Achados:**
+  1. **A especificidade baixa é viés de domínio corrigível com dados locais:** só o limiar escolhido em A já atinge as metas; retreinar com A e com o augmentation de enquadramento atinge com margem maior e melhor calibração (ECE 0,124 → 0,066).
+  2. A remediação 5.4c, lida pela primeira vez, ordena melhor que a referência (AUC 0,978 × 0,965; p Holm 0,02), mas precisa do limiar local.
+  3. Escolhido × referência: ΔAUC +0,023 (p Holm 0,006); McNemar 22 × 2 (p Holm < 0,001).
+  4. **Teste novo do RSNA (resolve T32 para as comparações):** remediação 5.4c 0,941 e `coorte_54c` 0,940 > referência 0,920, também dentro de AP e PA; a adaptação pediátrica sozinha não ajuda adultos (0,925); **todos continuam detectores de incidência** (AP × PA nas normais 0,93–0,96).
+- **Decisões D5.60–D5.64:** o módulo pediátrico da ferramenta passa a usar `coorte_54c` (margem 0, T 1,575); **o resultado principal do artigo continua o da 5.4** (sem adaptação); B é relatado como "com adaptação local"; o *model card* declara que A (metade do teste oficial) está no treino.
+- **Ressalvas:** B tem 312 imagens e fez parte do teste lido na 5.4 (releitura para a referência); IC da especificidade do escolhido toca 0,80.
+
+### 2.35 Módulo adulto com pacientes reais (Etapa 5.9c)
+- **Artefatos:** notebook `13e_img_modulo_adulto.ipynb` (6 verificações); `src/tcc_diag/vision/adult.py`; `scripts/run_xray_59.py --etapa 5.9c`; pré-registro `13e_criterios_adulto.json` (10:53:50); ponto de operação `13e_ponto_operacao.json` (11:08:14; T 1,601); leitura única `13e_teste_manifesto.json` (11:08:14–11:09:11); tabelas `13e_teste_novo_resultados.csv`, `13e_criterios_resultado.csv`, `13e_gradcam_caixas.csv`, `13e_teste_novo_predicoes.csv`; figura `13e_modulo_adulto.png`.
+- **Método:** divisão v2 por paciente; adultos; treino (3.420) e validação (560) equilibrados por incidência; EfficientNet-B0 do ImageNet, protocolo da 5.3, 3 sementes; margem 0; teste novo (1.897 imagens adultas da tarefa principal) lido uma vez; IC por bootstrap de pacientes. Critérios C1–C5 fixados antes.
+- **Resultados (aprovado em C1–C5):**
+
+| medida | valor (IC 95%) | critério |
+|---|---|---|
+| AUC geral | **0,976 (0,970–0,981)** | ≥ 0,93 ✓ |
+| AUC em AP / em PA | 0,976 / 0,974 | ≥ 0,90 ✓ |
+| sensibilidade / especificidade (margem 0) | 0,902 (0,882–0,920) / 0,952 (0,937–0,966) | ≥ 0,85 ✓ |
+| ECE | 0,019 | ≤ 0,05 ✓ |
+| AP × PA nas normais | 0,41 (0,36–0,46) | 0,35–0,65 ✓ |
+
+- **Achados:** validação = teste (0,976), sem otimismo; o pediátrico sem ajuste fica em 0,920 no mesmo teste; melhor que a 5.6 limpa (0,967), sobretudo em PA (0,974 × 0,952); **"não normais": 61% acima do limiar** (alvo oficial AUC 0,870) → o módulo detecta "anormal", não só pneumonia; menores de 18 do RSNA (n = 135): 0,958, sem autorizar uso pediátrico; Grad-CAM: *pointing game* 0,65 × 0,47 do mapa médio das caixas (uniforme 0,09), pior em PA.
+- **Decisões D5.65–D5.69:** o módulo adulto entra na ferramenta; roteamento pela **idade** (< 18 → pediátrico; ≥ 18 → adulto; 6–17 anos fora do uso validado, com aviso); aviso de "opacidade compatível com pneumonia ou outra anormalidade"; Grad-CAM com a legenda fixa.
+- **Trabalho futuro (datasets avaliados, não baixados):**
+  - **VinDr-PCXR** (PhysioNet; crianças < 10 anos; 9.125 exames; acesso restrito, só termo de uso): o teste pediátrico independente que falta ao módulo pediátrico. Recomendado pedir acesso; conferir a lista de rótulos antes de baixar;
+  - **VinDr-CXR** (PhysioNet; adultos; rótulo "Pneumonia" por radiologistas; acesso credenciado com CITI): validação externa adulta de outro país, opcional. A versão da competição do Kaggle (206 GB) **não** tem rótulo de pneumonia e não serve.
+
+**Texto para Métodos (rascunho):** "Para o módulo adulto, as imagens do RSNA foram ligadas ao conjunto NIH ChestX-ray14 pelo mapeamento oficial, o que forneceu o identificador real de 12.274 pacientes. As divisões foram refeitas por paciente, e as 3.000 imagens da fase final da competição, lidas por três radiologistas com adjudicação e nunca usadas no desenvolvimento, formaram o teste. Imagens de pacientes do teste foram excluídas do treino. Os critérios de aceitação foram registrados antes do treino e o teste foi lido uma única vez."
+
+**Texto para Resultados (rascunho):** "No teste independente, o módulo adulto obteve AUC de 0,976 (IC 95% 0,970–0,981), com 0,976 e 0,974 dentro das incidências AP e PA, sensibilidade de 0,902, especificidade de 0,952 e erro de calibração de 0,019, sem dependência da incidência entre as radiografias normais. No módulo pediátrico, uma adaptação local com metade do teste oficial elevou a especificidade na outra metade de 0,667 para 0,855 (acurácia 0,936), atingindo as metas do protocolo; o resultado sem adaptação (0,714 e 0,888 no teste inteiro) permanece como a estimativa de generalização para uma coorte nova."
 
 ---
 
@@ -1413,7 +1469,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | T8 | Duplicatas exatas dentro do teste (12 imagens) | Reportar métricas também no teste deduplicado |
 | T9 | Atalho RGB ↔ pneumonia no treino | **Resolvido (D4.1):** as 283 RGB são cinza com 3 canais iguais; conversão exata para cinza na leitura, com teste |
 | T10 | Kermany é pediátrico e de um único centro (Guangzhou) | Validação externa no RSNA (adultos, NIH) |
-| T11 | RSNA sem ID de paciente real (~2,2 imagens/paciente segundo Shih) | Sem impacto na validação externa; no fine-tuning no RSNA, declarar possível vazamento e interpretar como limite superior. 5.6: IC por imagem; ajuste fino (0,980) relatado como limite superior e não levado à ferramenta |
+| T11 | RSNA sem ID de paciente real (~2,2 imagens/paciente segundo Shih) | Sem impacto na validação externa; no fine-tuning no RSNA, declarar possível vazamento e interpretar como limite superior. 5.6: IC por imagem; ajuste fino (0,980) relatado como limite superior e não levado à ferramenta. **Resolvida (5.9a):** mapeamento RSNA → NIH dá 12.274 pacientes reais; 36,5% do teste antigo tinha o paciente no treino; ajuste fino limpo 0,967; divisão v2 por paciente; módulo adulto validado sem vazamento (5.9c) |
 | T12 | Confundidor de incidência no RSNA: AP 38,3% × PA 9,3% positivos | Métricas e Grad-CAM estratificados por AP/PA; na tarefa principal a incidência sozinha dá AUC 0,795: ajuste fino só no subconjunto equilibrado por incidência (AUC 0,50; D4.9) |
 | T13 | Mapeamento do "No Lung Opacity / Not Normal" do RSNA para a tarefa binária | **Decidido (D4.3):** tarefa principal = opacidade × normal; análise secundária = alvo oficial (opacidade × todo o resto) |
 | T14 | Erros de registro no RSNA (idades 148–155) | Tratar como ausentes; usados só em análises descritivas |
@@ -1433,8 +1489,10 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | T29 | **Atalho geométrico:** a proporção da imagem original (pneumonias mais largas no desenvolvimento) fica codificada na forma do tórax ao esticar para 256×256; as normais do teste são mais largas e viram falsos-positivos (especificidade 0,92 → 0,42 por tercil de proporção) | Evidência intervencional na validação (§2.26); resultado relatado sem ajuste; duas remediações pré-registradas **não aprovadas** (5.4b: esp. sob recorte 0,87–0,88; 5.4c: 0,68–0,73; mínimo 0,90); dependência geométrica cortada pela metade (deslocamento relativo 0,36 → ~0,2); RSNA melhor; limitação parcialmente mitigável; aviso de fora da distribuição na interface (D5.38); Grad-CAM (5.5) (§2.27–2.28) |
 | T31 | **Explicação plausível, decisão por atalho:** o Grad-CAM passa no teste de sanidade, mas mostra evidência pulmonar plausível também quando a decisão foi causada pelo enquadramento (faixas cinza fora dos pulmões: esp. 0,99 → 0,25, massa central 0,20 → 0,69); FP e VP têm mapas parecidos (ρ 0,84) | Legenda fixa na interface (D5.43); intervenções como instrumento de auditoria; localização contra as caixas do RSNA (5.6); não usar o mapa como validação do diagnóstico (§2.29) |
 | T30 | **Atalho de bordas lisas (enquadramento):** 40% das normais do treino têm bordas laterais lisas, contra 7,6% das pneumonias; as redes leem região lisa nas laterais como normal e em cima/embaixo como pneumonia (especificidade 0,25 com faixas cinza na referência); o preenchimento preto de um augmentation geométrico reforça o efeito | Diagnóstico intervencional na validação (§2.27); removível: na 5.4c, faixas lisas aleatórias levam a especificidade com faixas a ≥ 0,948 (C6) e a correlação natural nas normais a ~0 (§2.28); o modelo de referência (5.3) ainda tem o atalho → limitação; Grad-CAM deve conferir atenção às bordas (5.5) |
-| T32 | O teste do RSNA foi consultado em várias comparações (5.6, 5.7, 5.7b) | Nenhuma escolha de modelo foi feita por ele; comparações por família com Holm; resultados posteriores à 5.6 são descritivos; qualquer escolha futura de modelo exige um conjunto externo novo (D5.55) |
+| T32 | O teste do RSNA foi consultado em várias comparações (5.6, 5.7, 5.7b) | Nenhuma escolha de modelo foi feita por ele; comparações por família com Holm; resultados posteriores à 5.6 são descritivos; qualquer escolha futura de modelo exige um conjunto externo novo (D5.55). **Resolvida (5.9a–c):** 3.000 imagens rotuladas nunca lidas (teste novo, leitura tripla adjudicada) confirmam os ganhos das remediações e validam o módulo adulto; o teste antigo passa a dado de seleção |
 | T33 | Comparação com a literatura do Kermany mistura perguntas diferentes: redivisão mede a coorte de desenvolvimento; o teste oficial mede uma coorte nova | Decomposição por coorte e controle sem vazamento (§2.31); comparar diretamente só com Kermany 2018 (teste oficial) |
+| T34 | O módulo pediátrico da ferramenta (5.9b) foi treinado com metade do teste oficial do Kermany | O resultado principal do artigo continua o da 5.4 (sem adaptação); B relatado como 'com adaptação local'; *model card* declara a composição do treino |
+| T35 | Módulo adulto treinado para opacidade × normal; 61% dos 'não normais' ficam acima do limiar | Saída descrita como 'opacidade compatível com pneumonia ou outra anormalidade' (D5.68); alvo oficial (AUC 0,870) relatado |
 | T28 | Instabilidade de predição: 0,9–1,7% das imagens trocam de classe entre sementes, algumas com p > 0,99 num dos modelos | Calibração e limiar na validação (5.4); ensemble de sementes descritivo; zona de incerteza na interface; declarar que o modelo distribuído é uma de várias realizações possíveis |
 
 ---
@@ -1509,6 +1567,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - [x] SHAP beeswarm + waterfall (etapas 3.1 e 3.3); estabilidade do LIME (etapa 3.4)
 - [x] Grad-CAM no Kermany (5.5): sanidade em cascata (`12_sanidade_cascata.png`), galeria VP/FP/VN/FN (`12_galeria_teste.png`), mapas médios (`12_mapas_medios.png`), **mapa sob intervenções** (`12_intervencoes.png`, candidata a figura central da Discussão de XAI), Grad-CAM × oclusão (`12_gradcam_oclusao.png`)
 - [x] **Figura central (parte de imagens):** replicação do vazamento (`13b_vazamento.png`: próprio teste × RSNA) e controle das coortes (`13b_controle.png`: acurácia por coorte × RSNA) — etapas 5.7–5.7b; par natural de `04b_vazamento_protocolos.png`
+- [x] **5.9:** pacientes reais e auditoria de T11 (`13c_rsna_nih.png`, suplementar); adaptação à coorte (`13d_adaptacao.png`, Resultados/Discussão); **módulo adulto** (`13e_modulo_adulto.png`: ROC por incidência, calibração, Grad-CAM × caixas; Resultados)
 - [x] RSNA (5.6): AUC geral e por incidência de todos os modelos (`13_rsna_auc.png`, figura central da validação externa), margem por classe × incidência (`13_incidencia.png`), Grad-CAM × caixas (`13_gradcam_caixas.png`), curvas do ajuste fino (`13_ajuste_fino_curvas.png`, suplementar)
 - [ ] Captura da interface
 
@@ -1553,3 +1612,6 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 5.7 | 2026-11-30 | Replicação do vazamento pré-registrada (02:17:22): divisão por imagem e augmentation antes reproduzem a literatura (0,976/0,975 × 0,888); seleção + limiar pelo teste 0,936 (Kermany: 0,928); no RSNA, seleção pelo teste piora (−0,008), augmentation antes empata e divisão por imagem melhora (+0,016, H2 refutada); decomposição por coorte: o correto já tem 0,981 na coorte de desenvolvimento (§2.31) |
 | 5.7b | 2026-11-30 | Subetapa criada para o confundidor da 5.7 (pré-registro 03:36:45): controle misturado sem vazamento mantém 96% do ganho interno (H3) e supera o correto no RSNA (+0,019), +0,003 acima da divisão por imagem (H4 formalmente refutada); inflação = redivisão/mistura de coortes, não vazamento de paciente; T32–T33 (§2.31) |
 | 5.8 | 2026-11-30 | Consolidação da Fase 5 (sem GPU): síntese para o artigo (§2.32), metas do plano conferidas (AUC e sensibilidade atingidas; acurácia e especificidade não, explicadas por T29/T33), correções de consistência (contribuições 3 e 12, T7, T23, plano), suíte completa de testes |
+| 5.9a | 2026-11-30 | A pedido do discente: mapeamento RSNA → NIH e anotações adjudicadas; 12.274 pacientes reais; 36,5% do teste antigo vazava paciente (ajuste fino limpo 0,967); teste novo de 3.000 imagens nunca lidas; divisão v2 (§2.33) |
+| 5.9b | 2026-11-30 | Adaptação à coorte do teste oficial pré-registrada (09:54:58): metade B lida uma vez; adaptação + aug. 5.4c atinge as 4 metas (0,988/0,985/0,855/0,936) e vira o módulo pediátrico; só o limiar local também atinge; teste novo do RSNA confirma as remediações (T32) (§2.34) |
+| 5.9c | 2026-11-30 | Módulo adulto pré-registrado (10:53:50), pacientes reais, teste novo lido uma vez: AUC 0,976 (AP 0,976; PA 0,974), sens/esp 0,902/0,952, ECE 0,019, sem dependência da incidência → aprovado; roteamento pela idade; 'não normais' 61% positivos (T35) (§2.35) |

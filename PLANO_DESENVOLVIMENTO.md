@@ -16,7 +16,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2 | Modelagem tabular: CV aninhada, comparação, calibração | ✅ |
 | 3 | XAI tabular: SHAP e LIME | ✅ |
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ✅ |
-| 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | 🟨 (5.1–5.5 ✅; 5.6, 5.7, 5.7b e 5.8 concluídas — fase executada de forma autônoma por autorização do discente; revisão do discente pendente) |
+| 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | 🟨 (5.1–5.5 ✅; 5.6–5.8 concluídas de forma autônoma; 5.9a–5.9c concluídas a pedido do discente — revisão do discente pendente) |
 | 6 | Consolidação em `src/` + pytest | ⬜ |
 | 7 | Integração: serviços + Streamlit | ⬜ |
 | 8 | Consolidação científica para o texto do TCC | ⬜ |
@@ -85,6 +85,9 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
   - comparar com o protocolo correto (5.3/5.4); as variantes com vazamento são avaliadas também no teste limpo e no RSNA, para mostrar que o ganho aparente não generaliza
 - [x] 5.7b (subetapa criada na execução) — **controle das coortes** `misturado_paciente`: todas as imagens, divisão agrupada por paciente (3 treinos, 0,4 h), H3/H4 pré-registradas; H3 confirmada (96% do ganho interno sem vazamento); H4 formalmente refutada (RSNA +0,019 sobre o correto e +0,003 sobre a divisão por imagem) → a inflação vem da redivisão/mistura de coortes, não do vazamento de paciente (no mesmo notebook 13b) — ✅
 - [x] 5.8 (subetapa criada na execução) — **consolidação da Fase 5**, sem GPU: síntese dos achados de visão nas notas (§2.32), auditoria de consistência entre notas, plano e glossário, suíte completa de testes e ruff — ✅
+- [x] 5.9a (pedido do discente) `13c_img_rsna_nih_integracao.ipynb` + `src/tcc_diag/vision/rsna_nih.py` + `scripts/ingest_rsna_nih.py` — mapeamento RSNA → NIH (12.274 pacientes reais), anotações adjudicadas (rótulo = Kaggle em 100%), 3.000 imagens nunca lidas, T11 medida (36,5%; ajuste fino limpo 0,967), divisão v2 por paciente (7 asserts + `pytest tests/test_vision_59.py`) — ✅
+- [x] 5.9b `13d_img_adaptacao_coorte.ipynb` + `src/tcc_diag/vision/adaptation.py` + `scripts/run_xray_59.py --etapa 5.9b` — adaptação à coorte do teste oficial (A/B por paciente; 6 treinos); escolha pelo RSNA de seleção; `coorte_54c` atinge as 4 metas em B (0,988/0,985/0,855/0,936) e vira o módulo pediátrico (7 asserts) — ✅
+- [x] 5.9c `13e_img_modulo_adulto.ipynb` + `src/tcc_diag/vision/adult.py` + `scripts/run_xray_59.py --etapa 5.9c` — módulo adulto (3 treinos) aprovado em C1–C5 no teste novo: AUC 0,976, AP 0,976, PA 0,974, sens/esp 0,902/0,952, ECE 0,019 (6 asserts) — ✅
 
 ### Fase 6 — Consolidação em `src/`
 - [ ] 6.1 Refatoração para `src/tcc_diag/` (tabular, vision, inference)
@@ -96,6 +99,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 - [ ] 7.2 App Streamlit (Início, Raio-X, Risco Cardíaco, Sobre os Modelos). Explicação por paciente = só SHAP (top-3); o LIME vai para "Sobre os Modelos" como validação cruzada (D3.14–D3.15); sem simulação "e se" (D3.17); categorias descritas por nome, não por código (D3.19)
 - [ ] 7.3 Testes de entradas inválidas + e2e (`AppTest`) + latência
 - [ ] 7.x Avisos da tela de raio-X (D5.26, D5.27, D5.38, D5.43): Grad-CAM com legenda fixa e mapa nulo explicado; probabilidade calibrada para a população de validação; desacordo entre as 3 sementes; **proporção da imagem ou bordas lisas fora da faixa das normais do treino** (proporção 0,93–1,53); incidência AP (T25)
+- [ ] 7.y Roteamento pela idade (D5.67): < 18 → módulo pediátrico (`coorte_54c`, 5.9b); ≥ 18 → módulo adulto (5.9c); 6–17 anos fora do uso validado (aviso); no adulto, saída 'opacidade compatível com pneumonia ou outra anormalidade' (D5.68); Grad-CAM com legenda fixa nos dois (D5.69)
 
 ### Fase 8 — Consolidação científica
 - [ ] 8.1 `14_consolidacao_resultados_tcc.ipynb` — tabelas finais (CSV/LaTeX) com IC
@@ -110,9 +114,9 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 |---|---|---|---|
 | Visão (teste oficial Kermany, 624) | ROC-AUC | ≥ 0,95 | Kermany 2018: 0,968 · **obtido (5.4): 0,974 ✓** |
 | | Sensibilidade | ≥ 0,95 | Kermany 2018: 93,2% · **obtido: 0,992 ✓** |
-| | Acurácia | ≥ 0,90 | Kermany 2018: 92,8% · **obtido: 0,888 ✗** (mudança de coorte, T29/T33) |
-| | Especificidade | ≥ 0,80 (mínimo) | Kermany 2018: 90,1%; ResNet-50 puro (Sebastian): 65,4% · **obtido: 0,714 ✗** (atalho geométrico, T29) |
-| Visão (RSNA externo) | ROC-AUC | relatar (queda esperada) | Kundu 2021 (CV no RSNA): 0,87, não comparável (auditoria 5.6) · **obtido (5.6): zero-shot 0,922 (0,86 por incidência); ajuste fino 0,980** |
+| | Acurácia | ≥ 0,90 | Kermany 2018: 92,8% · **obtido: 0,888 ✗** (mudança de coorte, T29/T33); com adaptação local (5.9b, metade B): **0,936 ✓** |
+| | Especificidade | ≥ 0,80 (mínimo) | Kermany 2018: 90,1%; ResNet-50 puro (Sebastian): 65,4% · **obtido: 0,714 ✗** (atalho geométrico, T29); com adaptação local (5.9b): **0,855 ✓** (IC 0,788–0,916) |
+| Visão (RSNA externo) | ROC-AUC | relatar (queda esperada) | Kundu 2021 (CV no RSNA): 0,87, não comparável (auditoria 5.6) · **obtido (5.6): zero-shot 0,922 (0,86 por incidência); ajuste fino 0,980 (0,967 sem vazamento, 5.9a); módulo adulto no teste novo (5.9c): 0,976** |
 | Tabular (CV aninhada) | ROC-AUC | ≥ 0,88 | — |
 | | Acurácia | 0,83–0,87 | Detrano 1989: 77–81%; Ahmadian 2025 (CV): 86,2% |
 | | MCC | ≥ 0,65 | — |
@@ -160,6 +164,9 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 04b | `04b_tab_replicacao_vazamento.ipynb` | 2 | ✅ |
 | 13 | `13_img_validacao_externa_rsna.ipynb` | 5 | ✅ |
 | 13b | `13b_img_replicacao_vazamento.ipynb` | 5 | ✅ |
+| 13c | `13c_img_rsna_nih_integracao.ipynb` | 5 | ✅ |
+| 13d | `13d_img_adaptacao_coorte.ipynb` | 5 | ✅ |
+| 13e | `13e_img_modulo_adulto.ipynb` | 5 | ✅ |
 | 14 | `14_consolidacao_resultados_tcc.ipynb` | 8 | ⬜ |
 
 ---
@@ -246,6 +253,9 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-29 | 5.4b: remediação por estiramento anisotrópico (2 braços × 3 sementes) com critérios C1–C5 pré-registrados antes dos treinos | Goodfellow 2016 §7.4; Shorten & Khoshgoftaar 2019 p. 7; aceitação sem o teste já consultado |
 | 2026-11-29 | Nenhum braço aprovado (C1 0,870/0,881 < 0,90): referência da 5.3 mantida, teste do Kermany não relido; efeito parcial registrado | Regra pré-registrada; o limite não é rediscutido depois do resultado |
 | 2026-11-30 | 5.6: RSNA com pré-registro e leitura única; zero-shot das 21 redes, ajuste fino 3 arquiteturas × 3 sementes (de Kermany) + EfficientNet-B0 × 3 (só ImageNet); AUC dentro de AP/PA | Primeira evidência independente; confundidor de incidência (T12) |
+| 2026-11-30 | 5.9a: dados da página da RSNA (mapeamento para o NIH, anotações adjudicadas) integrados; divisão v2 por paciente real; teste novo de 3.000 imagens; teste antigo vira dado de seleção | Resolve T11 e T32; pedido do discente |
+| 2026-11-30 | 5.9b: módulo pediátrico da ferramenta passa a `coorte_54c` (metade A do teste oficial + augmentation da 5.4c), escolhido pelo RSNA de seleção e aprovado nas 4 metas em B; resultado principal do artigo continua o da 5.4 | Regra pré-registrada; especificidade baixa era viés de domínio (T34) |
+| 2026-11-30 | 5.9c: módulo adulto aprovado (AUC 0,976 no teste novo) e incluído na ferramenta com roteamento pela idade (< 18 pediátrico; ≥ 18 adulto) e aviso de 'outra anormalidade' | Critérios C1–C5 pré-registrados; T35 |
 | 2026-11-30 | 5.7: replicação do vazamento com EfficientNet-B0 × 3 variantes × 3 sementes, hipóteses H1/H2 pré-registradas; 5.7b criada para separar vazamento de paciente e mistura de coortes (H3/H4 pré-registradas) | Kermany 2018 p. 13; Salehi 2021 p. 3, 6; a divisão por imagem confunde as duas causas |
 | 2026-11-30 | Resultado relatado continua o do protocolo correto; referência e ferramenta não mudam; recomendação futura: treinar com as duas coortes do Kermany + augmentation da 5.4c e avaliar num externo novo | A inflação vem da redivisão (o vazamento de paciente vale ≈ 0,4 p.p.); o teste do RSNA não pode mais escolher modelo (T32) |
 | 2026-11-30 | Referência e ferramenta mantidas apesar de T27 confirmada e das remediações melhores no RSNA; módulo de raio-X com uso pretendido pediátrico; modelo ajustado no RSNA fora da ferramenta | Trocar seria escolher pelo teste do RSNA; o teste do Kermany das remediações nunca foi lido; ajuste fino otimista (T11) e outra população |
@@ -295,6 +305,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 5.1 Loop de treino | 2026-11-29 | 14 asserts + 15 testes OK; perda inicial = ln 2 (cabeça zerada); decora 1 lote; reprodutível bit a bit; decisões D5.1–D5.8 |
 | 5.2 Ablação | 2026-11-29 | 12 asserts + testes OK; 20 treinos; rede inteira sem realce; regra de 1 EP; dependência da incidência no RSNA (T25); decisões D5.9–D5.16 |
 | 5.3 Principal | 2026-11-29 | 12 asserts + testes OK; 9 treinos; EfficientNet-B0 de referência; instabilidade entre sementes (T28); RSNA inverte a ordem (T27); decisões D5.17–D5.21 |
+| 5.9a–5.9c Pacientes reais, adaptação, módulo adulto | 2026-11-30 | 7 + 7 + 6 asserts + testes OK; decisões D5.57–D5.69; executada a pedido do discente; aguarda revisão |
 | 5.8 Consolidação da Fase 5 | 2026-11-30 | Síntese (§2.32), auditoria de consistência e suíte completa; execução autônoma autorizada; aguarda revisão do discente |
 | 5.7–5.7b Vazamento | 2026-11-30 | 10 asserts + testes OK; H1 confirmada, H2 refutada para a divisão por imagem; controle: H3 confirmada, H4 formalmente refutada; decisões D5.51–D5.56; execução autônoma autorizada |
 | 5.6 RSNA | 2026-11-30 | 7 asserts + testes OK; zero-shot 0,922 (0,86 por incidência); ajuste fino 0,980; decisões D5.44–D5.50; execução autônoma autorizada |

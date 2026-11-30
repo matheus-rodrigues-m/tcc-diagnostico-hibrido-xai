@@ -6,7 +6,7 @@ Termos técnicos, siglas, conjuntos de dados, modelos e referências que aparece
 explicados para quem não é da área. Quando ajuda, há uma nota **no projeto** com o uso concreto.
 
 > **Manutenção:** o glossário é atualizado a cada etapa com os termos novos. Última atualização:
-> **etapa 5.8**.
+> **etapa 5.9**.
 
 **Seções:**
 1. [Contexto clínico](#1-contexto-clínico)
@@ -120,6 +120,17 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Divisão (*split*)** — separação dos dados em treino, validação e teste (ver seção 4).
 - **Manifesto (`manifest.json`, `data_manifest.json`)** — lista dos arquivos com os seus hashes,
   para provar que os dados e os modelos não mudaram.
+- **NIH ChestX-ray14** — conjunto de 112 mil radiografias de tórax de ~30 mil pacientes do NIH
+  (EUA), com rótulos extraídos dos laudos por processamento de texto. O RSNA é um subconjunto dele.
+  - **No projeto (5.9a):** o **mapeamento** RSNA → NIH (publicado pela RSNA) dá o ID real do paciente
+    pelo nome do arquivo (`00012773_000.png` → paciente 00012773).
+- **Anotações adjudicadas** — rótulos em que vários especialistas leram a mesma imagem e as
+  discordâncias foram resolvidas por adjudicação. Mais confiáveis que uma leitura única.
+  - **No projeto:** as 3.000 imagens do teste final da competição do RSNA (o **teste novo** da 5.9).
+- **VinDr-CXR / VinDr-PCXR** — conjuntos vietnamitas de radiografias rotuladas por radiologistas,
+  no PhysioNet: o CXR é de adultos (tem o rótulo "Pneumonia"; acesso credenciado) e o PCXR de
+  crianças menores de 10 anos (acesso restrito). Avaliados na 5.9 como trabalho futuro; a versão do
+  Kaggle (VinBigData, 206 GB) não tem rótulo de pneumonia.
 
 ## 3. Variáveis do Cleveland
 
@@ -306,6 +317,18 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
     vinha da mistura e não do vazamento.
 - **Decomposição por subgrupo** — repartir uma métrica por origem dos dados (por exemplo, por coorte
   e por vazamento) para ver de onde vem a diferença entre dois números.
+
+- **Adaptação local (de domínio)** — ajustar um modelo a um hospital ou coorte nova usando alguns
+  exemplos rotulados de lá: só o limiar (**recalibração local**) ou um retreino com esses dados.
+  - **No projeto (5.9b):** com metade do teste oficial do Kermany, a especificidade na outra metade
+    foi de 0,667 para 0,855.
+- **Conjunto de seleção** — dados usados só para escolher entre modelos candidatos, separados do
+  teste. **No projeto (5.9b):** imagens do RSNA que nenhum modelo pediátrico viu e que não são o
+  teste novo.
+- **Teste novo (nunca lido)** — dados que nenhum modelo nem nenhuma decisão usou antes da leitura
+  final. **No projeto (5.9):** 3.000 imagens adjudicadas do RSNA.
+- **Roteamento pela idade** — a interface escolhe o modelo pela idade informada, porque cada módulo
+  só foi validado na própria população (pediátrico × adulto).
 
 ### Escolhas e reprodutibilidade
 - **Regra de 1 erro-padrão (1 EP)** — entre as opções cujo desempenho está a até 1 erro-padrão da
