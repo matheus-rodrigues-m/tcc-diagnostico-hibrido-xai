@@ -1,0 +1,24 @@
+{
+  "criado_em": "2026-12-01T07:56:24",
+  "vindr": {
+    "T": 1.1195124914102645,
+    "thr_principal": -2.2026367133333333,
+    "thr_secundario": 0.0,
+    "auc_val": 0.8365356713509928,
+    "n_val": 863
+  },
+  "kermany_vindr": {
+    "T": 0.907408198699765,
+    "thr_principal": -2.1347656333333336,
+    "thr_secundario": 0.0,
+    "auc_val": 0.8426138954524728,
+    "n_val": 863
+  },
+  "escolha": {
+    "escolhido": "kermany_vindr",
+    "auc_val": {
+      "vindr": 0.8365356713509928,
+      "kermany_vindr": 0.8426138954524728
+    }
+  }
+}

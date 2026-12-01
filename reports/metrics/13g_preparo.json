@@ -1,0 +1,37 @@
+{
+  "criado_em": "2026-12-01T06:59:54",
+  "n_treino_oficial": 7728,
+  "partes_na_populacao": {
+    "treino": 5187,
+    "validacao": 863
+  },
+  "positivos_por_parte": {
+    "treino": 788,
+    "validacao": 132
+  },
+  "excluidas_idade_18_ou_mais": 13,
+  "faixas_na_populacao": {
+    "1-5": 2989,
+    "<1": 2280,
+    "6-17": 568,
+    "sem idade": 213
+  },
+  "fotometria": {
+    "MONOCHROME1": 7487,
+    "MONOCHROME2": 241
+  },
+  "sintaxe": {
+    "Implicit VR Little Endian": 5669,
+    "JPEG Lossless, Non-Hierarchical (Process 14)": 1841,
+    "JPEG 2000 Image Compression (Lossless Only)": 180,
+    "Explicit VR Little Endian": 38
+  },
+  "duplicatas_phash_treino_teste_dist_le_4": 261,
+  "duplicatas_exatas_dist_0": 0,
+  "imagens_do_teste_com_duplicata": 121,
+  "imagens_do_teste_populacao_com_duplicata": 101,
+  "n_teste_populacao": 1073,
+  "analise_sem_duplicatas_e_principal": true,
+  "duplicatas_treino_validacao_dist_le_4": 74,
+  "imagens_da_validacao_com_duplicata": 49
+}

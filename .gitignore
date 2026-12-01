@@ -50,3 +50,10 @@ desktop.ini
 
 # VinDr-PCXR (termo de uso do PhysioNet): dados por imagem não são redistribuídos
 reports/tables/13f_vindr_predicoes.csv
+reports/tables/13g_vindr_teste_predicoes.csv
+reports/metrics/13g_duplicatas_phash.csv
+# rótulos por imagem do treino do VinDr (refeitos de forma determinística pelo código)
+data/interim/splits/vindr_pcxr_treino_divisao.csv
+# figuras com radiografias do VinDr (imagens não podem ser redistribuídas)
+reports/figures/13f_gradcam_vindr.png
+reports/figures/13g_gradcam_vindr_adaptado.png

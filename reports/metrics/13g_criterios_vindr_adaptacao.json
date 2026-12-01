@@ -1,0 +1,17 @@
+{
+  "criado_em": "2026-12-01T00:11:40",
+  "etapa": "5.9e",
+  "dados_vindr": "treino oficial do VinDr-PCXR (7.728), tarefa da 5.9d (pneumonia x 'No finding', idade < 18 ou ausente); divisão por imagem (sem ID de paciente) treino 85% / validação 15%, estratificada pelo rótulo, semente 42; mesmo pré-processamento da 5.9d (janela por percentis 0,5-99,5)",
+  "bracos": {
+    "vindr": "EfficientNet-B0 ImageNet, protocolo 5.3 + augmentation 5.4c, treino = treino do VinDr, validação = validação do VinDr; 3 sementes",
+    "kermany_vindr": "igual, treino = treino do coorte_54c (Kermany desenvolvimento + A) + treino do VinDr; validação = validação do VinDr; 3 sementes"
+  },
+  "ponto_operacao": "temperatura e limiar na validação do VinDr; limiar principal = maior margem com sensibilidade >= 0,90 na validação; margem 0 secundária",
+  "escolha": "maior AUC (conjunto das 3 sementes) na validação do VinDr; diferença < 0,005 -> kermany_vindr",
+  "criterios_teste_vindr": "os da 5.9d no limiar principal: aprovado = AUC >= 0,90, sensibilidade >= 0,85 e especificidade >= 0,70; parcial = AUC >= 0,80; reprovado = AUC < 0,80",
+  "substituicao_na_ferramenta": "o escolhido substitui o coorte_54c se for aprovado no teste do VinDr E tiver AUC >= 0,95 na metade B do teste oficial do Kermany; senão, nada muda",
+  "leituras": "teste do VinDr e metade B do Kermany lidos uma vez para os dois braços, depois de congelados pontos de operação e escolha",
+  "ressalva": "o teste do VinDr já foi lido na 5.9d para outros modelos; o resultado é 'com adaptação local' e não substitui o da 5.9d; divisão por imagem (possível mesmo paciente em treino e validação, não no teste oficial, separado pelos autores)",
+  "descritivo": "IC por bootstrap de imagens; faixas de idade; outros grupos; Grad-CAM do escolhido x caixas (como na 5.9d); duplicatas pHash entre o treino e o teste do VinDr",
+  "duplicatas": "pHash 64 bits, distância de Hamming <= 4, entre o treino oficial e o teste do VinDr e entre as partes treino e validação da divisão; as métricas do teste também são relatadas sem as imagens do teste que têm duplicata no treino; se mais de 5% das imagens do teste (população da tarefa) tiverem duplicata, essa análise sem duplicatas passa a ser a principal"
+}

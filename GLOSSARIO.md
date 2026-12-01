@@ -752,6 +752,21 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   Serve para provar que o arquivo é o mesmo e para achar duplicatas exatas.
 - **pHash (hash perceptual)** — impressão digital da **aparência** da imagem, que serve para achar
   imagens parecidas. Em radiografias de tórax, só a igualdade exata é confiável.
+  - **No projeto:** no VinDr-PCXR (5.9e), a distância ≤ 4 marcou 9,4% do teste como "duplicata" do
+    treino, mas os pares eram crianças diferentes com enquadramento parecido (sexo coincidindo só
+    pelo acaso).
+- **Adaptação de domínio (*domain adaptation*)** — retreinar ou ajustar um modelo com dados do
+  local onde ele vai ser usado. No projeto (5.9e), treinar com o Kermany e o VinDr juntos subiu o
+  AUC no VinDr de 0,69 para 0,85 sem perder o Kermany.
+- **Esquecimento catastrófico (*catastrophic forgetting*)** — perda do que o modelo sabia sobre os
+  dados antigos quando é treinado com dados novos. Treinar com as duas fontes juntas evita isso; no
+  projeto, o modelo adaptado manteve AUC 0,987 no Kermany.
+- **Teste de fumaça (*smoke test*)** — rodada curta e barata do código completo (poucas épocas,
+  poucos dados) só para ver se tudo funciona de ponta a ponta antes da rodada longa. O resultado
+  dele não é usado em nenhuma decisão.
+- **Ponto de operação por população** — com outra prevalência e outro equipamento, as margens do
+  modelo mudam de escala, e o limiar escolhido numa população não serve na outra. No projeto, o
+  limiar do VinDr derrubou a especificidade no Kermany de 0,86 para 0,68.
 - **Duplicata / quase-duplicata** — imagem repetida (idêntica) ou quase idêntica.
 - **Sonda (*probe*)** — classificador simples usado para testar se uma informação (por exemplo, a
   compressão) separa as classes. Se separa, há risco de atalho.

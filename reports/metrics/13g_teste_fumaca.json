@@ -1,0 +1,44 @@
+{
+  "etapa": "5.9e.1 teste de fumaça",
+  "data": "2026-12-01",
+  "dados": "1.879 DICOMs do treino do VinDr já baixados (1.468 na tarefa: 1.249 treino, 219 validação); teste do VinDr não lido",
+  "config": "1 semente (42), 2 épocas (1 cabeça + 1 rede inteira), paciência 1; código real de vindr_adapt.run_arm",
+  "verificado": [
+    "cache 256 px relido igual ao gravado",
+    "val_preds alinhado por image_id e y",
+    "margens recalculadas por margins_on iguais às do treino (64 imagens, tol 1e-3)",
+    "temperatura, limiar de sensibilidade 0,90 e regra de escolha executam",
+    "Grad-CAM do escolhido normaliza para massa 1",
+    "cross_pairs do pHash executa"
+  ],
+  "resultado": {
+    "vindr": {
+      "auc_val_2_epocas": 0.6750453720508167,
+      "T": 19.99998916257548,
+      "thr": -0.23876953,
+      "post": {
+        "n_train": 1249,
+        "n_val": 219,
+        "origens": {
+          "vindr": 1249
+        }
+      }
+    },
+    "kermany_vindr": {
+      "auc_val_2_epocas": 0.7098911070780399,
+      "T": 1.4273510572086883,
+      "thr": -3.2382812,
+      "post": {
+        "n_train": 5968,
+        "n_val": 219,
+        "origens": {
+          "kermany": 4719,
+          "vindr": 1249
+        }
+      }
+    },
+    "escolha": "kermany_vindr",
+    "pares_phash_amostra": 1
+  },
+  "observacao": "AUC de 2 épocas em dados parciais: só verificação de código, sem uso em decisões; T no teto (20) no braço vindr indica modelo ainda fraco"
+}

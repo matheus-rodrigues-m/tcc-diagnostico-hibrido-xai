@@ -1,0 +1,587 @@
+{
+  "etapa": "5.9e",
+  "notebook": "13g_img_vindr_adaptacao.ipynb",
+  "registros": {
+    "critérios": "2026-12-01T00:11:40",
+    "preparo": "2026-12-01T06:59:54",
+    "pontos de operação": "2026-12-01T07:56:24",
+    "leitura do teste": "2026-12-01T07:56:24 → 2026-12-01T07:58:31"
+  },
+  "dados": {
+    "criado_em": "2026-12-01T06:59:54",
+    "n_treino_oficial": 7728,
+    "partes_na_populacao": {
+      "treino": 5187,
+      "validacao": 863
+    },
+    "positivos_por_parte": {
+      "treino": 788,
+      "validacao": 132
+    },
+    "excluidas_idade_18_ou_mais": 13,
+    "faixas_na_populacao": {
+      "1-5": 2989,
+      "<1": 2280,
+      "6-17": 568,
+      "sem idade": 213
+    },
+    "fotometria": {
+      "MONOCHROME1": 7487,
+      "MONOCHROME2": 241
+    },
+    "sintaxe": {
+      "Implicit VR Little Endian": 5669,
+      "JPEG Lossless, Non-Hierarchical (Process 14)": 1841,
+      "JPEG 2000 Image Compression (Lossless Only)": 180,
+      "Explicit VR Little Endian": 38
+    },
+    "duplicatas_phash_treino_teste_dist_le_4": 261,
+    "duplicatas_exatas_dist_0": 0,
+    "imagens_do_teste_com_duplicata": 121,
+    "imagens_do_teste_populacao_com_duplicata": 101,
+    "n_teste_populacao": 1073,
+    "analise_sem_duplicatas_e_principal": true,
+    "duplicatas_treino_validacao_dist_le_4": 74,
+    "imagens_da_validacao_com_duplicata": 49
+  },
+  "duplicatas_descritivo": {
+    "pares treino × teste": 261,
+    "distância": {
+      "2": 19,
+      "4": 242
+    },
+    "correlação mediana (pares pHash)": 0.8724893692616704,
+    "correlação mediana (pares aleatórios)": 0.6269133922725758,
+    "máximo dos aleatórios": 0.8664985115243916,
+    "fração dos pares pHash acima do máximo aleatório": 0.5517241379310345,
+    "mesmo sexo": 0.47509578544061304,
+    "diferença de idade mediana (anos)": 2.0
+  },
+  "treinos": [
+    {
+      "braço": "vindr",
+      "semente": 42,
+      "n treino": 5187,
+      "origens": {
+        "vindr": 5187
+      },
+      "épocas": 13,
+      "melhor época": 6,
+      "AUC treino (amostra)": 0.882506051390268,
+      "AUC validação": 0.8173423703519463,
+      "gap": 0.06516368103832171,
+      "min": 5.312638383333494
+    },
+    {
+      "braço": "vindr",
+      "semente": 43,
+      "n treino": 5187,
+      "origens": {
+        "vindr": 5187
+      },
+      "épocas": 13,
+      "melhor época": 6,
+      "AUC treino (amostra)": 0.8914745220953326,
+      "AUC validação": 0.8222806035733533,
+      "gap": 0.06919391852197931,
+      "min": 4.8668682333334194
+    },
+    {
+      "braço": "vindr",
+      "semente": 44,
+      "n treino": 5187,
+      "origens": {
+        "vindr": 5187
+      },
+      "épocas": 18,
+      "melhor época": 11,
+      "AUC treino (amostra)": 0.9429966794935452,
+      "AUC validação": 0.8302087219665879,
+      "gap": 0.11278795752695725,
+      "min": 6.406051356666527
+    },
+    {
+      "braço": "kermany_vindr",
+      "semente": 42,
+      "n treino": 9906,
+      "origens": {
+        "vindr": 5187,
+        "kermany": 4719
+      },
+      "épocas": 15,
+      "melhor época": 8,
+      "AUC treino (amostra)": 0.976203590371277,
+      "AUC validação": 0.8389451975293288,
+      "gap": 0.13725839284194818,
+      "min": 9.064920689999902
+    },
+    {
+      "braço": "kermany_vindr",
+      "semente": 43,
+      "n treino": 9906,
+      "origens": {
+        "vindr": 5187,
+        "kermany": 4719
+      },
+      "épocas": 14,
+      "melhor época": 7,
+      "AUC treino (amostra)": 0.9745165238678091,
+      "AUC validação": 0.8392405588028022,
+      "gap": 0.13527596506500683,
+      "min": 8.180831294999614
+    },
+    {
+      "braço": "kermany_vindr",
+      "semente": 44,
+      "n treino": 9906,
+      "origens": {
+        "vindr": 5187,
+        "kermany": 4719
+      },
+      "épocas": 19,
+      "melhor época": 12,
+      "AUC treino (amostra)": 0.9856752345981232,
+      "AUC validação": 0.8230267794221282,
+      "gap": 0.16264845517599502,
+      "min": 11.113474305000272
+    }
+  ],
+  "ponto_operacao": [
+    {
+      "index": "vindr",
+      "AUC validação (conjunto)": 0.8365356713509928,
+      "T": 1.1195124914102645,
+      "limiar principal": -2.2026367133333333,
+      "sens val no limiar": 0.9015151515151515,
+      "esp val no limiar": 0.4008207934336525
+    },
+    {
+      "index": "kermany_vindr",
+      "AUC validação (conjunto)": 0.8426138954524728,
+      "T": 0.907408198699765,
+      "limiar principal": -2.1347656333333336,
+      "sens val no limiar": 0.9015151515151515,
+      "esp val no limiar": 0.5170998632010944
+    }
+  ],
+  "escolhido": "kermany_vindr",
+  "vindr": [
+    {
+      "análise": "todas as imagens da tarefa",
+      "modelo": "sem adaptação (coorte_54c, 5.9d)",
+      "limiar": "principal",
+      "margem": 0.0,
+      "AUC": 0.698390984300697,
+      "AUC IC": "0,652–0,742",
+      "sensibilidade": 0.08823529411764706,
+      "sens IC": "0,048–0,132",
+      "especificidade": 0.9889258028792912,
+      "esp IC": "0,982–0,996",
+      "VPP": 0.6,
+      "VPN": 0.8520992366412213,
+      "ECE": 0.12480216610327134,
+      "veredito": "reprovado"
+    },
+    {
+      "análise": "todas as imagens da tarefa",
+      "modelo": "adaptado: só VinDr",
+      "limiar": "principal",
+      "margem": -2.2026367133333333,
+      "AUC": 0.8534753436258223,
+      "AUC IC": "0,820–0,883",
+      "sensibilidade": 0.9647058823529412,
+      "sens IC": "0,934–0,989",
+      "especificidade": 0.4141749723145072,
+      "esp IC": "0,382–0,447",
+      "VPP": 0.23665223665223664,
+      "VPN": 0.9842105263157894,
+      "ECE": 0.15102087204574763,
+      "veredito": "parcial"
+    },
+    {
+      "análise": "todas as imagens da tarefa",
+      "modelo": "adaptado: só VinDr",
+      "limiar": "margem 0",
+      "margem": 0.0,
+      "AUC": 0.8534753436258223,
+      "AUC IC": "0,820–0,883",
+      "sensibilidade": 0.6647058823529411,
+      "sens IC": "0,594–0,733",
+      "especificidade": 0.8482834994462901,
+      "esp IC": "0,824–0,871",
+      "VPP": 0.452,
+      "VPN": 0.9307411907654921,
+      "ECE": 0.15102087204574763,
+      "veredito": "parcial"
+    },
+    {
+      "análise": "todas as imagens da tarefa",
+      "modelo": "adaptado: Kermany + VinDr",
+      "limiar": "principal",
+      "margem": -2.1347656333333336,
+      "AUC": 0.8545925346882939,
+      "AUC IC": "0,821–0,885",
+      "sensibilidade": 0.9117647058823529,
+      "sens IC": "0,866–0,953",
+      "especificidade": 0.5459579180509413,
+      "esp IC": "0,514–0,579",
+      "VPP": 0.2743362831858407,
+      "VPN": 0.9704724409448819,
+      "ECE": 0.04976526754480817,
+      "veredito": "parcial"
+    },
+    {
+      "análise": "todas as imagens da tarefa",
+      "modelo": "adaptado: Kermany + VinDr",
+      "limiar": "margem 0",
+      "margem": 0.0,
+      "AUC": 0.8545925346882939,
+      "AUC IC": "0,821–0,885",
+      "sensibilidade": 0.49411764705882355,
+      "sens IC": "0,418–0,566",
+      "especificidade": 0.9302325581395349,
+      "esp IC": "0,912–0,946",
+      "VPP": 0.5714285714285714,
+      "VPN": 0.9071274298056156,
+      "ECE": 0.04976526754480817,
+      "veredito": "parcial"
+    },
+    {
+      "análise": "sem duplicatas pHash",
+      "modelo": "sem adaptação (coorte_54c, 5.9d)",
+      "limiar": "principal",
+      "margem": 0.0,
+      "AUC": 0.6921160566216537,
+      "AUC IC": "0,647–0,734",
+      "sensibilidade": 0.08928571428571429,
+      "sens IC": "0,048–0,134",
+      "especificidade": 0.9875621890547264,
+      "esp IC": "0,979–0,995",
+      "VPP": 0.6,
+      "VPN": 0.8384371700105596,
+      "ECE": 0.13660489245906451,
+      "veredito": "reprovado"
+    },
+    {
+      "análise": "sem duplicatas pHash",
+      "modelo": "adaptado: só VinDr",
+      "limiar": "principal",
+      "margem": -2.2026367133333333,
+      "AUC": 0.8432169509594882,
+      "AUC IC": "0,810–0,872",
+      "sensibilidade": 0.9642857142857143,
+      "sens IC": "0,932–0,989",
+      "especificidade": 0.38681592039800994,
+      "esp IC": "0,353–0,421",
+      "VPP": 0.24732824427480915,
+      "VPN": 0.9810725552050473,
+      "ECE": 0.15372117077578484,
+      "veredito": "parcial"
+    },
+    {
+      "análise": "sem duplicatas pHash",
+      "modelo": "adaptado: só VinDr",
+      "limiar": "margem 0",
+      "margem": 0.0,
+      "AUC": 0.8432169509594882,
+      "AUC IC": "0,810–0,872",
+      "sensibilidade": 0.6666666666666666,
+      "sens IC": "0,593–0,736",
+      "especificidade": 0.832089552238806,
+      "esp IC": "0,807–0,856",
+      "VPP": 0.4534412955465587,
+      "VPN": 0.9227586206896552,
+      "ECE": 0.15372117077578484,
+      "veredito": "parcial"
+    },
+    {
+      "análise": "sem duplicatas pHash",
+      "modelo": "adaptado: Kermany + VinDr",
+      "limiar": "principal",
+      "margem": -2.1347656333333336,
+      "AUC": 0.8459858445865909,
+      "AUC IC": "0,813–0,877",
+      "sensibilidade": 0.9166666666666666,
+      "sens IC": "0,872–0,956",
+      "especificidade": 0.5211442786069652,
+      "esp IC": "0,488–0,555",
+      "VPP": 0.2857142857142857,
+      "VPN": 0.9676674364896074,
+      "ECE": 0.05044452708573581,
+      "veredito": "parcial"
+    },
+    {
+      "análise": "sem duplicatas pHash",
+      "modelo": "adaptado: Kermany + VinDr",
+      "limiar": "margem 0",
+      "margem": 0.0,
+      "AUC": 0.8459858445865909,
+      "AUC IC": "0,813–0,877",
+      "sensibilidade": 0.5,
+      "sens IC": "0,423–0,574",
+      "especificidade": 0.9216417910447762,
+      "esp IC": "0,904–0,939",
+      "VPP": 0.5714285714285714,
+      "VPN": 0.8981818181818182,
+      "ECE": 0.05044452708573581,
+      "veredito": "parcial"
+    }
+  ],
+  "comparacoes": [
+    {
+      "análise": "todas as imagens da tarefa",
+      "comparação": "adaptado: Kermany + VinDr × sem adaptação (coorte_54c, 5.9d)",
+      "ΔAUC": 0.15620155038759698,
+      "p": 3.741437145171114e-16,
+      "p Holm": 7.482874290342228e-16
+    },
+    {
+      "análise": "todas as imagens da tarefa",
+      "comparação": "adaptado: Kermany + VinDr × adaptado: só VinDr",
+      "ΔAUC": 0.0011171910624715453,
+      "p": 0.8921234268497253,
+      "p Holm": 0.8921234268497253
+    },
+    {
+      "análise": "sem duplicatas pHash",
+      "comparação": "adaptado: Kermany + VinDr × sem adaptação (coorte_54c, 5.9d)",
+      "ΔAUC": 0.15386978796493722,
+      "p": 3.669329916805491e-15,
+      "p Holm": 7.338659833610982e-15
+    },
+    {
+      "análise": "sem duplicatas pHash",
+      "comparação": "adaptado: Kermany + VinDr × adaptado: só VinDr",
+      "ΔAUC": 0.002768893627102642,
+      "p": 0.7394108025975072,
+      "p Holm": 0.7394108025975072
+    }
+  ],
+  "veredito_vindr": "parcial",
+  "kermany_b": [
+    {
+      "modelo": "sem adaptação (coorte_54c, 5.9d)",
+      "AUC": 0.9878807801884726,
+      "AUC IC": "0,974–0,997",
+      "sens (limiar do VinDr)": 0.9846153846153847,
+      "esp (limiar do VinDr)": 0.8547008547008547,
+      "sens (margem 0)": 0.9846153846153847,
+      "esp (margem 0)": 0.8547008547008547
+    },
+    {
+      "modelo": "adaptado: só VinDr",
+      "AUC": 0.8451457374534298,
+      "AUC IC": "0,793–0,893",
+      "sens (limiar do VinDr)": 1.0,
+      "esp (limiar do VinDr)": 0.017094017094017096,
+      "sens (margem 0)": 0.9948717948717949,
+      "esp (margem 0)": 0.1794871794871795
+    },
+    {
+      "modelo": "adaptado: Kermany + VinDr",
+      "AUC": 0.987289064212141,
+      "AUC IC": "0,971–0,998",
+      "sens (limiar do VinDr)": 1.0,
+      "esp (limiar do VinDr)": 0.6752136752136753,
+      "sens (margem 0)": 1.0,
+      "esp (margem 0)": 0.8632478632478633
+    }
+  ],
+  "substitui_na_ferramenta": false,
+  "descritivo": {
+    "faixas": [
+      {
+        "faixa": "<1",
+        "n": 394,
+        "pneumonias": 75,
+        "AUC adaptado": 0.8129989550679206,
+        "AUC sem adaptação": 0.6222988505747127,
+        "sens adaptado": 0.96,
+        "esp adaptado": 0.3730407523510972
+      },
+      {
+        "faixa": "1-5",
+        "n": 535,
+        "pneumonias": 71,
+        "AUC adaptado": 0.8480148130160272,
+        "AUC sem adaptação": 0.6675874210781932,
+        "sens adaptado": 0.8591549295774648,
+        "esp adaptado": 0.5926724137931034
+      },
+      {
+        "faixa": "6-17",
+        "n": 97,
+        "pneumonias": 3,
+        "AUC adaptado": NaN,
+        "AUC sem adaptação": NaN,
+        "sens adaptado": 0.3333333333333333,
+        "esp adaptado": 0.9468085106382979
+      },
+      {
+        "faixa": "sem idade",
+        "n": 47,
+        "pneumonias": 21,
+        "AUC adaptado": 0.8882783882783882,
+        "AUC sem adaptação": 0.847985347985348,
+        "sens adaptado": 1.0,
+        "esp adaptado": 0.38461538461538464
+      }
+    ],
+    "grupos": [
+      {
+        "grupo": "pneumonia",
+        "n": 170,
+        "acima do limiar (adaptado)": 0.9117647058823529,
+        "acima do limiar (sem adaptação)": 0.08823529411764706
+      },
+      {
+        "grupo": "sem_achados",
+        "n": 907,
+        "acima do limiar (adaptado)": 0.4520396912899669,
+        "acima do limiar (sem adaptação)": 0.011025358324145534
+      },
+      {
+        "grupo": "bronquiolite",
+        "n": 81,
+        "acima do limiar (adaptado)": 0.8518518518518519,
+        "acima do limiar (sem adaptação)": 0.024691358024691357
+      },
+      {
+        "grupo": "bronquite",
+        "n": 158,
+        "acima do limiar (adaptado)": 0.6962025316455697,
+        "acima do limiar (sem adaptação)": 0.0189873417721519
+      },
+      {
+        "grupo": "outra",
+        "n": 71,
+        "acima do limiar (adaptado)": 0.704225352112676,
+        "acima do limiar (sem adaptação)": 0.0
+      }
+    ],
+    "localizacao": [
+      {
+        "mapa": "adaptado (kermany_vindr)",
+        "pointing game": 0.41975308641975306,
+        "energia na caixa": 0.1608001466049121,
+        "IoU": 0.18238963479996362,
+        "pico no terço inferior": 0.12345679012345678
+      },
+      {
+        "mapa": "sem adaptação (coorte_54c)",
+        "pointing game": 0.0,
+        "energia na caixa": 0.02232063357114772,
+        "IoU": 0.006539861321573129,
+        "pico no terço inferior": 0.7222222222222222
+      },
+      {
+        "mapa": "mapa médio das caixas",
+        "pointing game": 0.5493827160493827,
+        "energia na caixa": 0.285672493147423,
+        "IoU": 0.2657866029601748,
+        "pico no terço inferior": NaN
+      },
+      {
+        "mapa": "uniforme (acaso)",
+        "pointing game": 0.05281311019778282,
+        "energia na caixa": 0.05281311019778282,
+        "IoU": NaN,
+        "pico no terço inferior": NaN
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "id": "D5.77",
+      "decisão": "5.9e executada sem novo gate, a pedido do discente (2026-12-01). Subetapas de qualidade criadas: 5.9e.0 reforço do pré-registro (duplicatas pHash também entre treino e validação; duplicatas em > 5% do teste → análise sem elas é a principal), critérios congelados às 00:11:40, antes de qualquer treino; 5.9e.1 teste de fumaça com 1.879 imagens do treino (código ponta a ponta, sem ler o teste); nova conferência do SHA-256 dos 7.728 arquivos",
+      "justificativa": "Pré-registro antes dos dados completos; erros de código encontrados antes dos treinos longos"
+    },
+    {
+      "id": "D5.78",
+      "decisão": "9,4% do teste (101/1.073) com par pHash ≤ 4 no treino → análise sem duplicatas é a principal (regra pré-registrada). A caracterização indica falsos positivos do pHash (sexo coincide em 47,5%, diferença de idade mediana de 2 anos, nenhum par idêntico), e o AUC muda só 0,009",
+      "justificativa": "Regra fixada antes; conservadora (só remove imagens); as duas análises são relatadas"
+    },
+    {
+      "id": "D5.79",
+      "decisão": "Escolhido na validação do VinDr: kermany_vindr (AUC 0,843 × 0,837); T 0,907 e limiar −2,135 (sensibilidade 0,90 na validação), congelados às 07:56:24. Teste: PARCIAL (AUC 0,846 [0,813–0,877]; sens 0,917; esp 0,521), +0,154 sobre o coorte_54c (p < 0,001)",
+      "justificativa": "Regras e critérios da 5.9d pré-registrados; teste lido uma vez (07:56–07:58)"
+    },
+    {
+      "id": "D5.80",
+      "decisão": "O coorte_54c continua sendo o módulo pediátrico da ferramenta: o adaptado manteve AUC 0,987 na metade B do Kermany, mas não foi aprovado no VinDr. O aviso da D5.73 continua. Adotar o kermany_vindr como 'parcial', com aviso e limiar por população, exigiria nova decisão do discente e um pré-registro próprio",
+      "justificativa": "Regra de substituição pré-registrada (aprovado no VinDr E AUC ≥ 0,95 no Kermany B)"
+    },
+    {
+      "id": "D5.81",
+      "decisão": "Grad-CAM do adaptado sobre as lesões: pointing game 0,420 (antes 0,000), pico no abdome 12% (antes 72%). No limiar escolhido, o adaptado sinaliza também 70–85% das bronquiolites, bronquites e outras doenças: descrito como detector de radiografia anormal, não específico de pneumonia",
+      "justificativa": "Descritivo pré-registrado; mesmo padrão do módulo adulto (D5.68)"
+    },
+    {
+      "id": "D5.82",
+      "decisão": "Termo de uso do PhysioNet: figuras com radiografias do VinDr (13f_gradcam_vindr.png e 13g_gradcam_vindr_adaptado.png), a divisão com rótulos por imagem e as duplicatas ficam fora do git; as saídas de imagem do notebook 13f foram retiradas e o 13g não embute essa figura. A 13f_gradcam_vindr.png já foi publicada no repositório público (commit 2a049aa): retirar do repositório e decidir sobre o histórico cabe ao discente",
+      "justificativa": "DUA: não compartilhar os dados; o código vai ao repositório aberto (item 7), as imagens não"
+    }
+  ],
+  "checks": [
+    {
+      "name": "ordem: critérios → preparo → pontos de operação → leitura do teste",
+      "ok": true
+    },
+    {
+      "name": "critérios gravados idênticos aos do código",
+      "ok": true
+    },
+    {
+      "name": "predições idênticas às gravadas na leitura (SHA-256)",
+      "ok": true
+    },
+    {
+      "name": "7.728 imagens do treino no cache e na tabela",
+      "ok": true
+    },
+    {
+      "name": "divisão recalculada só dos rótulos é a gravada",
+      "ok": true
+    },
+    {
+      "name": "treino e validação do VinDr disjuntos e só da tarefa",
+      "ok": true
+    },
+    {
+      "name": "6 treinos completos (2 braços × 3 sementes)",
+      "ok": true
+    },
+    {
+      "name": "temperaturas dentro da faixa de busca (0,05–20), longe dos limites",
+      "ok": true
+    },
+    {
+      "name": "escolha e limiares recalculados das predições de validação",
+      "ok": true
+    },
+    {
+      "name": "regra das duplicatas igual à do preparo",
+      "ok": true
+    },
+    {
+      "name": "veredito recalculado pela regra do código",
+      "ok": true
+    },
+    {
+      "name": "coorte_54c reproduz o AUC da 5.9d (0,698)",
+      "ok": true
+    },
+    {
+      "name": "coorte_54c reproduz a metade B da 5.9b (mesmas predições)",
+      "ok": true
+    },
+    {
+      "name": "Grad-CAM nas mesmas pneumonias com caixa da 5.9d",
+      "ok": true
+    },
+    {
+      "name": "2 figuras salvas",
+      "ok": true
+    }
+  ]
+}

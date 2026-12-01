@@ -16,7 +16,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2 | Modelagem tabular: CV aninhada, comparação, calibração | ✅ |
 | 3 | XAI tabular: SHAP e LIME | ✅ |
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ✅ |
-| 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | 🟨 (5.1–5.5 ✅; 5.6–5.8 concluídas de forma autônoma; 5.9a–5.9c concluídas a pedido do discente — revisão do discente pendente; 5.9d concluída: módulo pediátrico reprovado no teste externo, correção a decidir) |
+| 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | 🟨 (5.1–5.5 ✅; 5.6–5.8 concluídas de forma autônoma; 5.9a–5.9c concluídas a pedido do discente — revisão do discente pendente; 5.9d concluída: módulo pediátrico reprovado no teste externo; 5.9e concluída de forma autônoma: adaptação parcial, módulo mantido) |
 | 6 | Consolidação em `src/` + pytest | ⬜ |
 | 7 | Integração: serviços + Streamlit | ⬜ |
 | 8 | Consolidação científica para o texto do TCC | ⬜ |
@@ -87,6 +87,15 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 - [x] 5.8 (subetapa criada na execução) — **consolidação da Fase 5**, sem GPU: síntese dos achados de visão nas notas (§2.32), auditoria de consistência entre notas, plano e glossário, suíte completa de testes e ruff — ✅
 - [x] 5.9a (pedido do discente) `13c_img_rsna_nih_integracao.ipynb` + `src/tcc_diag/vision/rsna_nih.py` + `scripts/ingest_rsna_nih.py` — mapeamento RSNA → NIH (12.274 pacientes reais), anotações adjudicadas (rótulo = Kaggle em 100%), 3.000 imagens nunca lidas, T11 medida (36,5%; ajuste fino limpo 0,967), divisão v2 por paciente (7 asserts + `pytest tests/test_vision_59.py`) — ✅
 - [x] 5.9b `13d_img_adaptacao_coorte.ipynb` + `src/tcc_diag/vision/adaptation.py` + `scripts/run_xray_59.py --etapa 5.9b` — adaptação à coorte do teste oficial (A/B por paciente; 6 treinos); escolha pelo RSNA de seleção; `coorte_54c` atinge as 4 metas em B (0,988/0,985/0,855/0,936) e vira o módulo pediátrico (7 asserts) — ✅
+- [x] 5.9e (escolha do discente, opção 1 da D5.75) `13g_img_vindr_adaptacao.ipynb` + `src/tcc_diag/vision/vindr_adapt.py` + `scripts/run_vindr_59e.py` (`--fase preparo` / `treino` / `teste`) — adaptação ao VinDr-PCXR: braços `vindr` e `kermany_vindr` × 3 sementes; escolha e limiar (sensibilidade ≥ 0,90) só na validação do VinDr; teste do VinDr relido como 'com adaptação local'; substitui o `coorte_54c` se aprovado nos critérios da 5.9d **e** AUC ≥ 0,95 na metade B do Kermany — código e testes prontos; aguarda o download do treino do VinDr (`download_vindr_pcxr.py --parte train/`)
+  - **Autorização (2026-12-01):** o discente pediu para monitorar o download e executar a 5.9e inteira sem novo gate, criando as subetapas de qualidade necessárias e documentando tudo
+  - [x] 5.9e.0 Reforço do pré-registro antes de qualquer treino: duplicatas pHash também entre treino e validação do VinDr (divisão por imagem); regra 'duplicatas em > 5% do teste → análise sem elas é a principal' (`dup_analysis_is_primary`); critérios congelados em 2026-12-01T00:11:40 (`13g_criterios_vindr_adaptacao.json`)
+  - [x] 5.9e.1 Teste de fumaça com 1.879 DICOMs do treino já baixados (2 épocas, semente 42, os dois braços; teste do VinDr não lido): alinhamento das predições, margens recalculadas, temperatura, limiar, escolha, Grad-CAM e pHash OK (`13g_teste_fumaca.json`)
+  - [x] 5.9e.2 Preparo (06:59:54), depois de o download terminar (06:55; SHA-256 dos 7.728 conferido de novo): treino 5.187 (788 pneumonias), validação 863 (132); duplicatas pHash em 9,4% do teste → análise sem elas é a principal (D5.78)
+  - [x] 5.9e.3 Treino: 6 modelos em 45 min (AUC de validação 0,817–0,839)
+  - [x] 5.9e.4 Pontos de operação congelados às 07:56:24 (escolhido `kermany_vindr`), depois de 10 min de pausa da GPU → leitura única do teste do VinDr e da metade B do Kermany → Grad-CAM
+  - [x] 5.9e.5 `13g_img_vindr_adaptacao.ipynb` (15/15 verificações): **parcial** no VinDr (AUC 0,846; sens 0,917; esp 0,521), Kermany B 0,987, Grad-CAM nas lesões (0,42); **não substitui** o `coorte_54c` (D5.77–D5.82)
+  - [ ] **Pendência do discente (D5.82):** retirar `reports/figures/13f_gradcam_vindr.png` (radiografias do VinDr) do repositório público e decidir sobre o histórico
 - [x] 5.9d `13f_img_vindr_pcxr_externo.ipynb` + `src/tcc_diag/vision/vindr.py` + `scripts/run_vindr_59d.py` (`--fase preparo` / `--fase teste`) — teste pediátrico externo no VinDr-PCXR, pré-registrado e lido uma vez: módulo pediátrico **reprovado** (AUC 0,698; sens 0,088; esp 0,989); Grad-CAM no abdome; decisões D5.71–D5.75 (7 asserts + testes OK) — ✅ (aguarda decisão do discente sobre a correção)
 - [x] 5.9c `13e_img_modulo_adulto.ipynb` + `src/tcc_diag/vision/adult.py` + `scripts/run_xray_59.py --etapa 5.9c` — módulo adulto (3 treinos) aprovado em C1–C5 no teste novo: AUC 0,976, AP 0,976, PA 0,974, sens/esp 0,902/0,952, ECE 0,019 (6 asserts) — ✅
 
@@ -100,7 +109,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 - [ ] 7.2 App Streamlit (Início, Raio-X, Risco Cardíaco, Sobre os Modelos). Explicação por paciente = só SHAP (top-3); o LIME vai para "Sobre os Modelos" como validação cruzada (D3.14–D3.15); sem simulação "e se" (D3.17); categorias descritas por nome, não por código (D3.19)
 - [ ] 7.3 Testes de entradas inválidas + e2e (`AppTest`) + latência
 - [ ] 7.x Avisos da tela de raio-X (D5.26, D5.27, D5.38, D5.43): Grad-CAM com legenda fixa e mapa nulo explicado; probabilidade calibrada para a população de validação; desacordo entre as 3 sementes; **proporção da imagem ou bordas lisas fora da faixa das normais do treino** (proporção 0,93–1,53); incidência AP (T25)
-- [ ] 7.y Roteamento pela idade (D5.67): < 18 → módulo pediátrico (`coorte_54c`, 5.9b); ≥ 18 → módulo adulto (5.9c); 6–17 anos fora do uso validado (aviso); no adulto, saída 'opacidade compatível com pneumonia ou outra anormalidade' (D5.68); Grad-CAM com legenda fixa nos dois (D5.69); **no pediátrico, aviso de que só foi validado na população do Kermany e foi reprovado no teste externo do VinDr-PCXR (D5.73)**
+- [ ] 7.y Roteamento pela idade (D5.67): < 18 → módulo pediátrico (`coorte_54c`, 5.9b); ≥ 18 → módulo adulto (5.9c); 6–17 anos fora do uso validado (aviso); no adulto, saída 'opacidade compatível com pneumonia ou outra anormalidade' (D5.68); Grad-CAM com legenda fixa nos dois (D5.69); **no pediátrico, aviso de que só foi validado na população do Kermany e foi reprovado no teste externo do VinDr-PCXR (D5.73)**; a adaptação ao VinDr (5.9e) foi só parcial e não substitui o módulo (D5.80)
 
 ### Fase 8 — Consolidação científica
 - [ ] 8.1 `14_consolidacao_resultados_tcc.ipynb` — tabelas finais (CSV/LaTeX) com IC
@@ -169,6 +178,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 13d | `13d_img_adaptacao_coorte.ipynb` | 5 | ✅ |
 | 13e | `13e_img_modulo_adulto.ipynb` | 5 | ✅ |
 | 13f | `13f_img_vindr_pcxr_externo.ipynb` | 5 | ✅ |
+| 13g | `13g_img_vindr_adaptacao.ipynb` | 5 | ✅ |
 | 14 | `14_consolidacao_resultados_tcc.ipynb` | 8 | ⬜ |
 
 ---
@@ -259,6 +269,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-30 | 5.9b: módulo pediátrico da ferramenta passa a `coorte_54c` (metade A do teste oficial + augmentation da 5.4c), escolhido pelo RSNA de seleção e aprovado nas 4 metas em B; resultado principal do artigo continua o da 5.4 | Regra pré-registrada; especificidade baixa era viés de domínio (T34) |
 | 2026-11-30 | Dois módulos de raio-X (pediátrico e adulto, roteados pela idade) confirmados pelo discente (D5.70); roteiro de obtenção dos datasets VinDr registrado (NOTAS §2.35) | Nenhum modelo funcionou nas duas populações; cada módulo validado só na própria; VinDr-PCXR seria o teste pediátrico externo que falta |
 | 2026-11-30 | Termo de uso do VinDr-PCXR assinado pelo discente (https://physionet.org/sign-dua/vindr-pcxr/1.0.0/); rótulos conferidos (teste: 170 pneumonias, 907 sem achados, leitura única); só o teste será baixado agora; pasta `data/raw/vindr-pcxr/` | Teste pediátrico externo da 5.9d; o treino fica para depois da leitura do teste; item 7 do termo exige código aberto |
+| 2026-12-01 | 5.9e: adaptação ao VinDr (`kermany_vindr`) parcial (AUC 0,846; esp 0,521) e mantém o Kermany (0,987); o `coorte_54c` continua na ferramenta; figuras com radiografias do VinDr fora do git | Regras pré-registradas (D5.80, D5.82) |
 | 2026-11-30 | 5.9d: módulo pediátrico reprovado no teste externo do VinDr-PCXR (AUC 0,698; sens 0,088); interface e *model card* passam a declarar que ele só foi validado na população do Kermany; nenhuma correção sem novo pré-registro | Regra pré-registrada; Grad-CAM com evidência no abdome (T36) |
 | 2026-11-30 | 5.9c: módulo adulto aprovado (AUC 0,976 no teste novo) e incluído na ferramenta com roteamento pela idade (< 18 pediátrico; ≥ 18 adulto) e aviso de 'outra anormalidade' | Critérios C1–C5 pré-registrados; T35 |
 | 2026-11-30 | 5.7: replicação do vazamento com EfficientNet-B0 × 3 variantes × 3 sementes, hipóteses H1/H2 pré-registradas; 5.7b criada para separar vazamento de paciente e mistura de coortes (H3/H4 pré-registradas) | Kermany 2018 p. 13; Salehi 2021 p. 3, 6; a divisão por imagem confunde as duas causas |
@@ -310,6 +321,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 5.1 Loop de treino | 2026-11-29 | 14 asserts + 15 testes OK; perda inicial = ln 2 (cabeça zerada); decora 1 lote; reprodutível bit a bit; decisões D5.1–D5.8 |
 | 5.2 Ablação | 2026-11-29 | 12 asserts + testes OK; 20 treinos; rede inteira sem realce; regra de 1 EP; dependência da incidência no RSNA (T25); decisões D5.9–D5.16 |
 | 5.3 Principal | 2026-11-29 | 12 asserts + testes OK; 9 treinos; EfficientNet-B0 de referência; instabilidade entre sementes (T28); RSNA inverte a ordem (T27); decisões D5.17–D5.21 |
+| 5.9e Adaptação ao VinDr-PCXR | 2026-12-01 | Executada sem novo gate, a pedido do discente; 15 verificações + 6 testes (309 na suíte); parcial; não substitui o módulo; decisões D5.77–D5.82; revisão do discente pendente |
 | 5.9d Teste pediátrico externo (VinDr-PCXR) | 2026-11-30 | 7 asserts + 7 testes OK (303 na suíte); aprovado pelo discente para execução; módulo reprovado; decisões D5.71–D5.75; aguarda decisão sobre a correção |
 | 5.9a–5.9c Pacientes reais, adaptação, módulo adulto | 2026-11-30 | 7 + 7 + 6 asserts + testes OK; decisões D5.57–D5.69; executada a pedido do discente; aguarda revisão |
 | 5.8 Consolidação da Fase 5 | 2026-11-30 | Síntese (§2.32), auditoria de consistência e suíte completa; execução autônoma autorizada; aguarda revisão do discente |

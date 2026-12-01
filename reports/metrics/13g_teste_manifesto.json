@@ -1,0 +1,11 @@
+{
+  "criterios_criado_em": "2026-12-01T00:11:40",
+  "pontos_operacao_criado_em": "2026-12-01T07:56:24",
+  "inicio": "2026-12-01T07:56:24",
+  "fim": "2026-12-01T07:58:31",
+  "vindr_teste": 1397,
+  "kermany_B": 312,
+  "gradcam": 162,
+  "predicoes_vindr_sha256": "fe285d3fa6e77317263e337a110e6899450fec06ab08329ef36e91513dd70e01",
+  "predicoes_b_sha256": "5a1f1fc2fc64e55436b3c8c6377a2c31b4a1334f8e2e4a156391c33c25a083dd"
+}

@@ -1,0 +1,5 @@
+análise,comparação,ΔAUC,p,p Holm
+todas as imagens da tarefa,"adaptado: Kermany + VinDr × sem adaptação (coorte_54c, 5.9d)",0.15620155038759698,3.741437145171114e-16,7.482874290342228e-16
+todas as imagens da tarefa,adaptado: Kermany + VinDr × adaptado: só VinDr,0.0011171910624715453,0.8921234268497253,0.8921234268497253
+sem duplicatas pHash,"adaptado: Kermany + VinDr × sem adaptação (coorte_54c, 5.9d)",0.15386978796493722,3.669329916805491e-15,7.338659833610982e-15
+sem duplicatas pHash,adaptado: Kermany + VinDr × adaptado: só VinDr,0.002768893627102642,0.7394108025975072,0.7394108025975072
