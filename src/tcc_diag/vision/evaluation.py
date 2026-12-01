@@ -146,6 +146,21 @@ def operating_point(margin, y) -> dict:
             "val_ece_depois": ece(y, calibrated_proba(margin, T))}
 
 
+def val_ensemble(dirs, keep: tuple[str, ...] = ()) -> pd.DataFrame:
+    """Validação salva das sementes (`val_preds.csv` de cada execução) → colunas `keep`, `y` e a
+    margem média do conjunto. Base da temperatura e dos limiares congelados das etapas 5.9b, 5.9c
+    e 5.9e (antes copiada nos scripts; etapa 6.3)."""
+    vs = [pd.read_csv(Path(d) / "val_preds.csv") for d in dirs]
+    if not vs:
+        raise ValueError("nenhuma execução")
+    for v in vs[1:]:
+        if not np.array_equal(v["y"].to_numpy(), vs[0]["y"].to_numpy()):
+            raise RuntimeError("as sementes não usam a mesma validação (ordem ou rótulos)")
+    out = vs[0][[*keep, "y"]].copy()
+    out["margin"] = np.mean([v["margin"].to_numpy() for v in vs], axis=0)
+    return out
+
+
 def ensemble_margins(margins: dict, archs, seeds) -> dict:
     """{"ens_<arch>": média das margens das sementes}."""
     return {f"ens_{a}": np.mean([margins[(a, s)] for s in seeds], axis=0) for a in archs}

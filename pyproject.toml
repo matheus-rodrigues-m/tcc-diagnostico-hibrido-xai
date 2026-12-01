@@ -76,6 +76,13 @@ torchvision = [{ index = "pytorch-cu128" }]
 testpaths = ["tests"]
 addopts = "-q"
 
+# Etapa 6.3: meta de cobertura do código de src/ (medida com os dados locais; ver PLANO, D6.10)
+[tool.coverage.run]
+source = ["src/tcc_diag"]
+
+[tool.coverage.report]
+fail_under = 80
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"

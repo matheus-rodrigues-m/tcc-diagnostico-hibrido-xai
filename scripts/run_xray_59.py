@@ -42,13 +42,6 @@ def now() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
-def val_ensemble(dirs) -> pd.DataFrame:
-    vs = [pd.read_csv(d / "val_preds.csv") for d in dirs]
-    out = vs[0][["y"]].copy()
-    out["margin"] = np.mean([v["margin"].to_numpy() for v in vs], axis=0)
-    return out
-
-
 def rsna_v2() -> pd.DataFrame:
     S = pd.read_csv(N.SPLITS_V2)
     S["y"] = S["primary_label"]
@@ -67,8 +60,8 @@ def stage_b(log) -> int:
     inA = KT["ab_part"].isin(["A", "A_val"]).to_numpy()
     ref = KT[[V.model_key(A.ARCH, s) for s in E.SEEDS]].mean(axis=1).to_numpy()
     yk = KT["y"].to_numpy()
-    op: dict = {"referencia": {"T": V.fit_temperature(val_ensemble(dirs["referencia"])["margin"],
-                                                     val_ensemble(dirs["referencia"])["y"]),
+    op: dict = {"referencia": {"T": V.fit_temperature(V.val_ensemble(dirs["referencia"])["margin"],
+                                                     V.val_ensemble(dirs["referencia"])["y"]),
                                "thr_principal": 0.0},
                 "recalibra": {"thr_principal": A.sens_threshold(ref[inA], yk[inA]),
                               "n_A": int(inA.sum())}}
@@ -76,13 +69,13 @@ def stage_b(log) -> int:
     val = K[K[A.SPLIT_COL] == "val"].reset_index(drop=True)
     is_aval = (val["ab_part"] == "A_val").to_numpy()
     for arm in A.ARMS:
-        v = val_ensemble(dirs[arm])
+        v = V.val_ensemble(dirs[arm])
         op[arm] = {"T": V.fit_temperature(v["margin"], v["y"]), "thr_principal": 0.0,
                    "thr_secundario": A.sens_threshold(v["margin"][is_aval], v["y"][is_aval]),
                    "n_A_val": int(is_aval.sum())}
     Ka = K[K["ab_part"].isin(["A", "A_val"])]
     mA = A.margins_on(Ka["cache_path"], dirs["rem54c"], DEV).mean(axis=1)
-    v = val_ensemble(dirs["rem54c"])
+    v = V.val_ensemble(dirs["rem54c"])
     op["rem54c"] = {"T": V.fit_temperature(v["margin"], v["y"]), "thr_principal": 0.0,
                     "thr_secundario": A.sens_threshold(mA, Ka["y"].to_numpy())}
     log("pontos de operação calculados (validação, A, A_val)")
@@ -138,7 +131,7 @@ def stage_c(log) -> int:
     if len(done) != len(E.SEEDS):
         return 1
     dirs = [AD.run_dir(s) for s in E.SEEDS]
-    v = val_ensemble(dirs)
+    v = V.val_ensemble(dirs)
     op = V.freeze_document(AD.OP_FILE, {"T": V.fit_temperature(v["margin"], v["y"]),
                                         "thr_principal": 0.0, "n_val": len(v)})
     log(f"ponto de operação congelado em {op['criado_em']} (T = {op['T']:.3f})")

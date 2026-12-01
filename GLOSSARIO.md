@@ -819,6 +819,16 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   - **commit:** um "salvamento" registrado;
   - **push:** o envio para o GitHub.
 - **pytest / teste automatizado** — programas que verificam o código sozinhos.
+  - **teste pulado (*skip*):** o teste não roda porque falta algo que ele exige (aqui, dados
+    locais fora do git) e diz o motivo. Diferente de falha.
+  - **`conftest.py`:** arquivo de configuração comum a todos os testes do pytest.
+- **Cobertura de testes** — fração das linhas do código que é executada por algum teste. Não
+  prova que o código está certo, mas mostra o que nunca foi exercitado. Meta do projeto: 80%.
+- **Replay (reprodução das decisões)** — refazer, com o código atual e os arquivos guardados,
+  cada escolha já congelada (limiar, temperatura, modelo escolhido) e cada número publicado, e
+  exigir o mesmo resultado. No projeto, cobre toda a Fase 5 (`tests/test_phase5_replay.py`).
+- **Orquestrador** — função que só coordena outras (o laço que treina cada semente, pula as já
+  feitas e grava os resultados), sem fazer a conta principal.
 - **ruff** — verificador de estilo e de erros comuns no código.
 - **assert / verificação** — checagem dentro do notebook que interrompe a execução se algo estiver
   errado. As seções "✅ Verificações" usam esse recurso.

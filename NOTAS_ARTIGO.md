@@ -1628,6 +1628,35 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Verificação:** 24 testes novos (`tests/test_vision_artifact.py`); suíte completa com **353 testes**; cobertura 73%; ruff limpo.
 - **Mensagem para o artigo (Métodos/engenharia):** o artefato da ferramenta reproduz bit a bit as predições avaliadas quando se repete a precisão do experimento, e a escolha de float32 para uso foi tomada com o custo medido (ΔAUC ≤ 10⁻⁴; 2 decisões em 2.209). Documentação gerada do manifesto evita que a ficha do modelo e o artefato divirjam, o que aconteceu uma vez no próprio projeto.
 
+### 2.40 Suíte de testes: replay da Fase 5, orquestradores e cobertura (Etapa 6.3)
+- **Ponto de partida:** 353 testes, cobertura de 72%. A Fase 5 não tinha teste que conferisse os números publicados nem a ordem do pré-registro (as Fases 1–4 já tinham testes dos resumos dos notebooks). A cobertura baixa estava nos orquestradores (laços de treino e de análise).
+- **Lista do plano → onde está testado:**
+  - integridade dos dados: `test_data_heart`, `test_data_kermany`, `test_data_rsna`, `test_vindr_download`; divisão v2 do RSNA/NIH refeita dos arquivos brutos (`test_phase5_replay`);
+  - vazamento: `test_tabular_preprocessing` (escalonador no fold, rótulos embaralhados), `test_leakage_replication`, `test_vision_leakage`, `test_vision_data` (pacientes disjuntos), `test_vision_59`; novos: metade B fora do treino, pacientes do NIH disjuntos entre treino e validação do adulto;
+  - pipelines: `test_tabular_preprocessing`, `test_nested_cv`, `test_heart_final_model`;
+  - aditividade do SHAP: `test_explain`;
+  - transformações: `test_vision_loader`, `test_vision_data`, `test_vision_prepare`;
+  - artefatos: `test_heart_final_model`, `test_vision_artifact`;
+  - paridade notebook ↔ `src/`: resumos das Fases 1–4 (testes já existentes) e **replay da Fase 5** (novo, abaixo);
+  - ruff: limpo.
+- **Replay da Fase 5 (`tests/test_phase5_replay.py`, 34 testes).** O código de `src/` refaz, a partir dos arquivos guardados, cada decisão congelada e cada número publicado:
+  - **protocolo:** em 8 etapas (5.4, 5.4b, 5.4c, 5.6, 5.9b–5.9e), critérios → (preparo) → pontos de operação → leitura do teste, pelos horários registrados; o SHA-256 das predições e dos pontos de operação gravado no momento da leitura é igual ao dos arquivos versionados hoje; as verificações internas dos 13 notebooks da Fase 5 estão aprovadas;
+  - **números publicados** (diferença ≤ 10⁻¹²): as 9 redes e os 3 conjuntos no teste oficial (5.4; todas as 11 métricas), o RSNA sem ajuste com o IC por bootstrap (5.6), a metade B com os dois limiares e as metas (5.9b), o módulo adulto com os critérios C1–C5 (5.9c), o VinDr (5.9d) e a adaptação (5.9e);
+  - **decisões** (execuções locais): escolha da ablação (5.2) e da arquitetura (5.3); temperaturas e limiares congelados (5.4, 5.6, 5.9b, inclusive o limiar recalibrado na metade A, 5.9c e 5.9e); SHA-256 das validações usadas; tabelas de aceitação das remediações (5.4b, 5.4c; ≤ 10⁻⁹, o arredondamento do JSON) e a conclusão "nenhum braço aprovado"; escolha entre `coorte` e `coorte_54c` pelo RSNA de seleção;
+  - **Grad-CAM (5.5):** veredito S1 e contagem de mapas nulos por grupo;
+  - **divisão v2 (5.8):** refeita a partir dos arquivos brutos do NIH/RSNA, **idêntica** à versionada nas 30.000 imagens (parte, equilíbrio, adulto, paciente), com concordância 1,0 com o Kaggle e nenhum paciente compartilhado entre teste, treino e validação.
+- **Orquestradores (`tests/test_vision_orchestration.py`, 14 testes):** o treino é trocado por uma versão falsa que só grava os arquivos de saída, sem GPU:
+  - **retomada:** execuções completas são puladas, `force` refaz, e a 5.3 copia as execuções equivalentes da ablação; o projeto foi interrompido com Ctrl+C várias vezes e depende disso;
+  - **encanamento dos dados**, com as tabelas reais: as predições de validação gravadas ficam alinhadas aos identificadores certos (paciente no RSNA/NIH, imagem no VinDr), a metade B nunca entra no treino e o treino da 5.9e mistura Kermany e VinDr como registrado.
+- **Achados:**
+  1. **Função copiada em 3 lugares (D6.8):** a média das validações das sementes, base da temperatura e dos limiares congelados da 5.9b, da 5.9c e da 5.9e, existia em `run_xray_59.py`, `run_vindr_59e.py` e no export da 6.2. Agora é `evaluation.val_ensemble`, com uma checagem nova (as sementes precisam ter a mesma validação). O replay prova que as decisões não mudam.
+  2. **A suíte quebrava num clone sem dados (D6.11):** sem `data/`, o primeiro teste que lê o Cleveland dava erro, e o repositório é público. Um gancho em `tests/conftest.py` transforma `FileNotFoundError` de arquivos locais fora do git (`data/`, `models/`, tabelas por imagem do VinDr) em "pulado: dado local ausente: <arquivo>"; qualquer outro erro continua sendo falha. O teste de caminhos contradizia o próprio `TCC_DATA_DIR` (dados fora do projeto, como no Kaggle) e foi corrigido.
+- **Resultado:**
+  - com os dados locais: **405 testes, todos aprovados, 0 pulados, em 4,5–7,5 min**; cobertura **86%** (era 72%); a meta de 80% fica registrada em `pyproject.toml` (`fail_under = 80`);
+  - sem a pasta `data/`: **280 aprovados, 125 pulados com o motivo, 0 falhas, em 41 s**. Quem clonar o repositório confere o pré-registro e os números da 5.4, da 5.6, da 5.9b e da 5.9c sem baixar dado nenhum;
+  - **abaixo de 80% (D6.10):** só as rotinas que executam experimentos na GPU (calcular mapas de Grad-CAM, oclusão, contrafactuais, leitura do teste, experimentos de vazamento). Executá-las nos testes exigiria GPU e horas; os **resultados** delas são conferidos pelo replay.
+- **Mensagem para o artigo (Métodos/reprodutibilidade):** todas as decisões pré-registradas e todos os números de teste da Fase 5 são refeitos por testes automatizados, a partir dos arquivos versionados e das predições guardadas. A ordem "critérios → pontos de operação → leitura do teste" e a integridade das predições lidas (SHA-256) são conferidas por qualquer pessoa com o repositório, sem os dados. É uma forma verificável de pré-registro, mais forte que a declaração no texto (Sculley et al. 2015, p. 8).
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -1799,3 +1828,4 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | Fase 5 | 2026-12-01 | Gate: "Aprovado, mantém o coorte_54c, podemos avançar para a etapa 6.1" (D5.83) |
 | 6.1 | 2026-12-01 | Caminho único arquivo → modelo (`vision/prepare.py`) com paridade bit a bit em 4 fontes; achado: o `pylibjpeg` (5.9d) mudava a decodificação do RSNA (±1 tom) → Pillow fixado em `read_rsna` (D6.2); `report.py` e `median_params` saem dos notebooks; 329 testes, cobertura 72% (§2.38) |
 | 6.2 | 2026-12-01 | Módulos de raio-X empacotados (`models/xray/pediatrico`, `adulto`): pesos com SHA-256, manifesto, predições de referência, *model card* gerado do manifesto (10 itens de Abgrall), índice `models/manifest.json` com os 4 módulos; paridade de 100% com o experimento; inferência em float32 (D6.4: 2/2.209 decisões trocadas); card cardíaco com hash desatualizado corrigido (D6.5); 353 testes (§2.39) |
+| 6.3 | 2026-12-01 | Replay da Fase 5 (34 testes: protocolo, números publicados e decisões refeitos pelo `src/`, diferença ≤ 10⁻¹²; divisão v2 refeita dos arquivos brutos); orquestradores sem GPU (14); `val_ensemble` deixou de ser copiado em 3 scripts (D6.8); a suíte passa sem `data/` (280 aprovados, 125 pulados, 0 falhas; D6.11); 405 testes, cobertura 72% → 86% (§2.40) |

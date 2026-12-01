@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import random
 import subprocess
 
@@ -25,8 +26,13 @@ def test_required_dirs_exist():
 
 
 def test_paths_are_inside_project():
+    """Pastas de dados ficam em DATA_DIR (que `TCC_DATA_DIR` pode levar para fora do projeto,
+    como no Kaggle); as demais, dentro da raiz do projeto."""
     for d in paths.REQUIRED_DIRS:
-        assert paths.PROJECT_ROOT in d.parents, f"{d} fora da raiz do projeto"
+        root = paths.DATA_DIR if d.is_relative_to(paths.DATA_DIR) else paths.PROJECT_ROOT
+        assert root == d or root in d.parents, f"{d} fora de {root}"
+    if "TCC_DATA_DIR" not in os.environ:
+        assert paths.PROJECT_ROOT in paths.DATA_DIR.parents
 
 
 def test_literature_folder_present():

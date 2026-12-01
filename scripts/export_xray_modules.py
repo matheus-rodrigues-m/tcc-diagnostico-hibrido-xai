@@ -75,9 +75,8 @@ def versions() -> dict:
 
 
 def val_T(dirs: list[Path]) -> float:
-    vs = [pd.read_csv(d / "val_preds.csv") for d in dirs]
-    m = np.mean([v["margin"].to_numpy() for v in vs], axis=0)
-    return V.fit_temperature(m, vs[0]["y"].to_numpy())
+    v = V.val_ensemble(dirs)
+    return V.fit_temperature(v["margin"], v["y"])
 
 
 def tensors_from_cache(paths) -> torch.Tensor:

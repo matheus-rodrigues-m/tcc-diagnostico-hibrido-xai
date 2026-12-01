@@ -129,13 +129,6 @@ def train(log) -> int:
     return 0 if len(done) == len(VA.grid()) else 1
 
 
-def val_ensemble(dirs) -> pd.DataFrame:
-    vs = [pd.read_csv(d / "val_preds.csv") for d in dirs]
-    out = vs[0][["image_id", "y"]].copy()
-    out["margin"] = np.mean([v["margin"].to_numpy() for v in vs], axis=0)
-    return out
-
-
 def read_test(log) -> int:
     crit = V.freeze_document(VA.CRITERIA_FILE, VA.CRITERIA)
     if VA.TEST_PREDS.exists():
@@ -147,7 +140,7 @@ def read_test(log) -> int:
         return 1
     op: dict = {}
     for arm, ds in dirs.items():
-        v = val_ensemble(ds)
+        v = V.val_ensemble(ds, keep=("image_id",))
         op[arm] = {"T": V.fit_temperature(v["margin"], v["y"]),
                    "thr_principal": A.sens_threshold(v["margin"], v["y"], VA.SENS_TARGET),
                    "thr_secundario": 0.0, "auc_val": float(roc_auc_score(v["y"], v["margin"])),
