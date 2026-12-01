@@ -439,9 +439,11 @@ def counterfactual_variants(factor: float, aspect: float, quality: int = 75,
 
 
 def cache_tensor(gray: np.ndarray) -> torch.Tensor:
-    """Mesmo caminho de uma imagem de avaliação: 256 px por área → transformação de avaliação."""
-    x = torch.from_numpy(resize_square(gray)).float().div_(255).unsqueeze(0)
-    return D.to_model_input(D.eval_transform()(x).clamp_(0, 1))
+    """Mesmo caminho de uma imagem de avaliação: 256 px por área → transformação de avaliação
+    (delegado a `prepare`, o caminho único da etapa 6.1; contraste `raw`, o vencedor da 5.2)."""
+    from tcc_diag.vision.prepare import to_tensor
+
+    return to_tensor(resize_square(gray), "raw")
 
 
 @torch.inference_mode()

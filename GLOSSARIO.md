@@ -829,6 +829,16 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   - **training-serving skew:** o modelo em uso recebe os dados preparados de forma diferente do
     treino;
   - **glue code:** código de "cola" duplicado entre etapas, que se desencontra com o tempo.
+  - **No projeto (6.1):** a troca do decodificador de JPEG (Pillow → `pylibjpeg`) mudou os pixels
+    do RSNA em ±1 tom sem nenhuma mudança no código; o teste de paridade pegou.
+- **Teste de paridade** — teste que confere se dois caminhos que deveriam dar o mesmo resultado
+  (por exemplo, o pré-processamento do treino e o da interface) dão **exatamente** o mesmo, bit a
+  bit. No projeto, roda em 60 imagens de cada fonte de dados.
+- **Decodificador (*decoder*)** — biblioteca que transforma o arquivo comprimido (JPEG, JPEG
+  2000) de volta em pixels. Em compressão com perdas, decodificadores diferentes podem arredondar
+  de forma diferente e gerar pixels um pouco diferentes do mesmo arquivo.
+- **Caminho único de inferência** — uma só função leva o arquivo enviado até a entrada do modelo,
+  usada tanto na avaliação quanto na interface (`vision/prepare.py`).
 
 ## 13. Referências citadas pelo sobrenome
 

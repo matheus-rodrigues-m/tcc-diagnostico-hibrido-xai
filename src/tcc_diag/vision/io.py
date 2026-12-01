@@ -37,11 +37,22 @@ def kermany_raw_info(path: Path | str) -> dict:
         return info
 
 
+# JPEG com perdas de 8 bits (Baseline e Extended): o cache do RSNA (4.3) e o do RSNA/NIH (5.8) foram
+# decodificados pelo Pillow. Com o `pylibjpeg` instalado na 5.9d, o pydicom passou a preferi-lo, e
+# ele arredonda a IDCT de outro jeito (pixels ±1). A etapa 6.1 encontrou a diferença pelo teste de
+# paridade e fixou o Pillow aqui, para o uso repetir o treino (D6.2).
+JPEG_LOSSY_8BIT = {"1.2.840.10008.1.2.4.50", "1.2.840.10008.1.2.4.51"}
+
+
 def read_rsna(path: Path | str) -> np.ndarray:
     import pydicom
+    from pydicom.pixels import pixel_array
 
     ds = pydicom.dcmread(str(path))
-    a = ds.pixel_array
+    if str(ds.file_meta.TransferSyntaxUID) in JPEG_LOSSY_8BIT:
+        a = pixel_array(ds, decoding_plugin="pillow")
+    else:
+        a = ds.pixel_array
     if a.dtype != np.uint8:  # não ocorre no RSNA (8 bits), mas fica genérico
         a = a.astype(np.float64)
         a = np.round(255 * (a - a.min()) / max(np.ptp(a), 1)).astype(np.uint8)

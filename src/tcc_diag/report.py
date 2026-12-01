@@ -1,0 +1,56 @@
+"""Utilitários de relatório comuns aos notebooks (etapa 6.1).
+
+Estas funções estavam copiadas em todos os 33 notebooks da Fase A (`savefig` e `fmt` em todos,
+`born` em 7). Cópias divergem com o tempo (*glue code*, Sculley et al. 2015, p. 5): já havia duas
+versões de `savefig`. Os notebooks já executados ficam como estão (são o registro dos resultados);
+os novos (Fase 8) importam daqui.
+"""
+
+from __future__ import annotations
+
+import os
+from datetime import datetime
+from pathlib import Path
+
+from tcc_diag.paths import FIGURES_DIR
+
+# paleta dos notebooks: normal / pneumonia (ou classe positiva) / alternativa; tinta e grade
+C_N, C_P, C_ALT = "#257de0", "#f47230", "#9a9a9a"
+INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
+
+STYLE = {
+    "figure.dpi": 110, "savefig.dpi": 300, "savefig.bbox": "tight",
+    "axes.spines.top": False, "axes.spines.right": False,
+    "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
+    "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True,
+    "axes.titlesize": 10, "axes.labelsize": 9, "xtick.labelsize": 8, "ytick.labelsize": 8,
+    "legend.fontsize": 8, "legend.frameon": False, "font.size": 9,
+}
+
+
+def apply_style() -> None:
+    """Estilo único das figuras (300 dpi ao salvar; sem bordas superiores e direitas)."""
+    import matplotlib.pyplot as plt
+
+    plt.rcParams.update(STYLE)
+
+
+def savefig(fig, name: str, directory: Path = FIGURES_DIR) -> Path:
+    """Salva `name`.png em reports/figures (300 dpi) e informa o caminho."""
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"{name}.png"
+    fig.savefig(path)
+    print(f"figura salva: reports/figures/{path.name}")
+    return path
+
+
+def fmt(v: float, nd: int = 3) -> str:
+    """Número com vírgula decimal (padrão do texto em português)."""
+    return f"{v:.{nd}f}".replace(".", ",")
+
+
+def born(path: Path | str) -> datetime:
+    """Momento de criação do arquivo (no Windows, `st_ctime`); usado para conferir a ordem
+    pré-registro → leitura do teste."""
+    st = os.stat(path)
+    return datetime.fromtimestamp(getattr(st, "st_birthtime", st.st_ctime))

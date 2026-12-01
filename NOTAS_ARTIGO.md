@@ -1574,6 +1574,29 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 
 **Texto para Resultados (rascunho):** "Com adaptação ao hospital do VinDr-PCXR (treino conjunto com o Kermany e 5.187 radiografias do VinDr; limiar escolhido na validação local), o AUC no teste externo subiu de 0,692 para 0,846 (IC 95% 0,813–0,877; DeLong p < 0,001), com sensibilidade de 0,917 e especificidade de 0,521. O modelo foi classificado como parcial pelos critérios pré-registrados e manteve AUC de 0,987 no teste do Kermany. O ponto de maior evidência do Grad-CAM passou a cair na lesão marcada pelo radiologista em 42% das pneumonias (antes, 0%)."
 
+### 2.38 Fase 5 encerrada e consolidação em `src/` (Etapa 6.1)
+- **Gate da Fase 5 (2026-12-01, D5.83):** o discente manteve o `coorte_54c` como módulo pediátrico. O `kermany_vindr` entra no artigo como resultado (adaptação local parcial), não na ferramenta: trocar agora seria escolher o modelo depois de ver o teste, e o adaptado exigiria um limiar por população.
+- **Levantamento:**
+  - boa parte da consolidação já tinha sido feita nas Fases 2–5: 10 módulos tabulares e 19 de visão em `src/tcc_diag/`; o modelo cardíaco já tem artefato, manifesto e *model card*;
+  - **cobertura de testes de `src/`: 71%** (meta da Fase 6: 80%); os módulos abaixo de 60% são os orquestradores de experimentos (`gradcam_study`, `rsna_nih`, `adult`, `experiment`, `external`, `remediation`, `ablation`) → etapa 6.3;
+  - **funções copiadas nos notebooks:** `savefig` e `fmt` em todos os 33 (já com 2 versões de `savefig`), `born` em 7, `median_params` em 4 (2 versões). As demais funções definidas em notebooks são análises de uma etapa só e ficam onde estão.
+  - **lacuna principal:** não havia um caminho único do arquivo enviado até a entrada do modelo. O pré-processamento estava espalhado em 4 scripts de cache e no `XrayDataset`. Para a interface (Fase 7), isso é o risco de *training-serving skew* e *glue code* de Sculley et al. (2015, p. 5).
+- **Implementado:**
+  - `src/tcc_diag/vision/prepare.py`: `read_image` (JPEG/PNG/DICOM, de bytes ou caminho) → `to_cache` (256 px) → `to_tensor` (224, ImageNet) → `prepare`. Devolve os metadados que a interface vai usar: proporção original (aviso da 7.x) e idade, sexo e incidência do DICOM (roteamento da 7.y). Recusa arquivo vazio, ilegível, pequeno demais ou de um único tom (`InvalidImageError`);
+  - **regra do DICOM (D6.1):** até 8 bits → leitor do RSNA (módulo adulto); mais de 8 bits → LUT de modalidade + percentis 0,5–99,5 (janela principal da 5.9d);
+  - `evaluation.cache_tensor` passou a usar o `prepare`; `src/tcc_diag/report.py` (estilo, `savefig`, `fmt`, `born`); `tabular.evaluation.median_params` (D6.3).
+- **Testes de paridade com o treino:**
+  - 60 imagens de cada fonte: Kermany (JPEG), RSNA (DICOM 8 bits), RSNA/NIH (5.8) e VinDr (DICOM 12+ bits);
+  - a imagem de 256 px do caminho novo tem de ser **idêntica bit a bit** à do cache do treino, e o tensor, idêntico ao do `XrayDataset` de avaliação.
+- **Achado (D6.2):** o teste de paridade **falhou no RSNA**.
+  - Os DICOMs do RSNA são JPEG Baseline (compressão com perdas). Com o `pylibjpeg`, instalado na 5.9d para ler o VinDr, o pydicom passou a preferi-lo ao Pillow. Os dois arredondam a decodificação de forma diferente: 20/20 imagens iguais ao cache com o Pillow, 0/20 com o `pylibjpeg`.
+  - **Impacto:** nenhum resultado publicado foi afetado (o cache do RSNA é anterior à 5.9d e não foi refeito). A interface, porém, leria os DICOMs do RSNA diferente do treino do módulo adulto.
+  - **Tamanho da diferença, em 300 imagens:** no máximo ±1 tom de cinza; margem do módulo adulto com Δ mediano 0,05 e máximo 0,33 (amplitude das margens ≈ 36); 0/300 decisões trocadas.
+  - **Correção:** `io.read_rsna` fixa o Pillow para o JPEG com perdas de 8 bits. Depois disso, a paridade passou nas quatro fontes.
+- **Decisão D6.3:** os 33 notebooks já executados **não** foram reescritos (são o registro dos resultados, com saídas e horários). Os notebooks novos (Fase 8) importam de `report.py`.
+- **Verificação:** 16 testes do `prepare` e 4 dos utilitários; suíte completa com **329 testes**; ruff limpo; cobertura 72%.
+- **Mensagem para o artigo (Métodos/engenharia):** um teste de paridade entre o caminho de treino e o de uso encontrou uma divergência causada só por uma dependência nova (o decodificador JPEG), sem nenhuma mudança no código do projeto. É um exemplo concreto do risco descrito por Sculley et al. (2015) e um argumento para testes de paridade bit a bit em ferramentas clínicas.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -1742,3 +1765,5 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 5.9d | 2026-11-30 | Teste pediátrico externo no VinDr-PCXR pré-registrado (20:42:15), lido uma vez: módulo pediátrico **reprovado** (AUC 0,698; sens 0,088; esp 0,989); todos os modelos do Kermany ≈ 0,70; módulo adulto 0,677 com erro oposto; Grad-CAM com pico no abdome (pointing game 0/162) (§2.36, T36) |
 | 5.9e | 2026-12-01 | Adaptação ao VinDr-PCXR executada de forma autônoma a pedido do discente: critérios 00:11:40, teste de fumaça, download (7.728) conferido, 6 treinos, pontos de operação 07:56:24 e leitura única: `kermany_vindr` **parcial** (AUC 0,846; sens 0,917; esp 0,521; +0,154 sobre o coorte_54c), Kermany B 0,987; Grad-CAM nas lesões (pointing game 0,42); não substitui o módulo da ferramenta (§2.37, T37) |
 | Termo de uso | 2026-12-01 | Radiografias do VinDr retiradas do histórico público do git pelo discente (filter-repo + push forçado; conferido em 43 commits); hashes novos: 5.9d a7609db, 5.9e 000d387 (§2.37, D5.82) |
+| Fase 5 | 2026-12-01 | Gate: "Aprovado, mantém o coorte_54c, podemos avançar para a etapa 6.1" (D5.83) |
+| 6.1 | 2026-12-01 | Caminho único arquivo → modelo (`vision/prepare.py`) com paridade bit a bit em 4 fontes; achado: o `pylibjpeg` (5.9d) mudava a decodificação do RSNA (±1 tom) → Pillow fixado em `read_rsna` (D6.2); `report.py` e `median_params` saem dos notebooks; 329 testes, cobertura 72% (§2.38) |

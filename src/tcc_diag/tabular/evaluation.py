@@ -255,3 +255,20 @@ def nested_calibrated_predictions(
             "y": oo["y"].to_numpy(), "sex": go, "raw": po, "cal": rec.transform(po, group=go),
         }))  # fmt: skip
     return pd.concat(probs, ignore_index=True), pd.DataFrame(thr)
+
+
+def median_params(folds: pd.DataFrame) -> dict:
+    """Hiperparâmetros "típicos" dos folds externos da CV aninhada (coluna `params`, JSON):
+    mediana dos numéricos (inteiros continuam inteiros) e moda dos booleanos/categóricos.
+    Estava copiada em 4 notebooks (04a, 04e, 05, 05b); movida para cá na etapa 6.1."""
+    P = pd.DataFrame([json.loads(s) for s in folds["params"]])
+    out: dict = {}
+    for c in P.columns:
+        v = P[c]
+        if pd.api.types.is_bool_dtype(v) or not pd.api.types.is_numeric_dtype(v):
+            out[c] = v.mode().iloc[0]
+        elif all(float(x).is_integer() for x in v):
+            out[c] = int(round(v.median()))
+        else:
+            out[c] = float(v.median())
+    return out
