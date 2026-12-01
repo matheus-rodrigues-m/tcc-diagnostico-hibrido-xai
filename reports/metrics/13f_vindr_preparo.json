@@ -1,0 +1,27 @@
+{
+  "criado_em": "2026-11-30T20:43:38",
+  "n": 1397,
+  "populacao_principal": 1073,
+  "positivos": 170,
+  "negativos": 903,
+  "grupos": {
+    "sem_achados": 907,
+    "pneumonia": 170,
+    "bronquite": 158,
+    "bronquiolite": 81,
+    "outra": 71,
+    "sem_rotulo": 10
+  },
+  "faixas_na_populacao": {
+    "1-5": 535,
+    "<1": 394,
+    "6-17": 97,
+    "sem idade": 47
+  },
+  "sintaxes": {
+    "Implicit VR Little Endian": 1020,
+    "JPEG Lossless, Non-Hierarchical (Process 14)": 331,
+    "JPEG 2000 Image Compression (Lossless Only)": 39,
+    "Explicit VR Little Endian": 7
+  }
+}

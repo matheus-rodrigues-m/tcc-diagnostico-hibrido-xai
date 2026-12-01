@@ -1,0 +1,326 @@
+{
+  "etapa": "5.9d",
+  "notebook": "13f_img_vindr_pcxr_externo.ipynb",
+  "dados": {
+    "criado_em": "2026-11-30T20:43:38",
+    "n": 1397,
+    "populacao_principal": 1073,
+    "positivos": 170,
+    "negativos": 903,
+    "grupos": {
+      "sem_achados": 907,
+      "pneumonia": 170,
+      "bronquite": 158,
+      "bronquiolite": 81,
+      "outra": 71,
+      "sem_rotulo": 10
+    },
+    "faixas_na_populacao": {
+      "1-5": 535,
+      "<1": 394,
+      "6-17": 97,
+      "sem idade": 47
+    },
+    "sintaxes": {
+      "Implicit VR Little Endian": 1020,
+      "JPEG Lossless, Non-Hierarchical (Process 14)": 331,
+      "JPEG 2000 Image Compression (Lossless Only)": 39,
+      "Explicit VR Little Endian": 7
+    }
+  },
+  "principal": [
+    {
+      "modelo": "pediátrico da ferramenta (coorte_54c)",
+      "AUC": 0.698390984300697,
+      "AUC IC": "0,652–0,742",
+      "sensibilidade": 0.08823529411764706,
+      "sens IC": "0,048–0,132",
+      "especificidade": 0.9889258028792912,
+      "esp IC": "0,982–0,996",
+      "acurácia": 0.8462255358807083,
+      "VPP": 0.6,
+      "ECE": 0.12480216610327134,
+      "veredito": "reprovado"
+    },
+    {
+      "modelo": "referência 5.3",
+      "AUC": 0.6810924369747899,
+      "AUC IC": "0,637–0,723",
+      "sensibilidade": 0.041176470588235294,
+      "sens IC": "0,012–0,073",
+      "especificidade": 0.9977851605758582,
+      "esp IC": "0,994–1,000",
+      "acurácia": 0.8462255358807083,
+      "VPP": 0.7777777777777778,
+      "ECE": 0.14358544764793593,
+      "veredito": "reprovado"
+    },
+    {
+      "modelo": "remediação 5.4c",
+      "AUC": 0.6952315810044949,
+      "AUC IC": "0,649–0,741",
+      "sensibilidade": 0.07058823529411765,
+      "sens IC": "0,035–0,111",
+      "especificidade": 0.991140642303433,
+      "esp IC": "0,984–0,997",
+      "acurácia": 0.8452935694315005,
+      "VPP": 0.6,
+      "ECE": 0.1373622103966858,
+      "veredito": "reprovado"
+    },
+    {
+      "modelo": "módulo adulto 5.9c",
+      "AUC": 0.6770438407921308,
+      "AUC IC": "0,627–0,723",
+      "sensibilidade": 0.8647058823529412,
+      "sens IC": "0,812–0,915",
+      "especificidade": 0.2901439645625692,
+      "esp IC": "0,261–0,319",
+      "acurácia": 0.3811742777260019,
+      "VPP": 0.1865482233502538,
+      "ECE": 0.485172616161226,
+      "veredito": "reprovado"
+    }
+  ],
+  "comparacoes": [
+    {
+      "comparação": "pediátrico da ferramenta (coorte_54c) × referência 5.3",
+      "ΔAUC": 0.017298547325907077,
+      "p": 0.19362842378387535,
+      "p Holm": 0.580885271351626
+    },
+    {
+      "comparação": "pediátrico da ferramenta (coorte_54c) × remediação 5.4c",
+      "ΔAUC": 0.0031594032962022345,
+      "p": 0.7426825872322145,
+      "p Holm": 0.9364253359427384
+    },
+    {
+      "comparação": "pediátrico da ferramenta (coorte_54c) × módulo adulto 5.9c",
+      "ΔAUC": 0.021347143508566258,
+      "p": 0.4682126679713692,
+      "p Holm": 0.9364253359427384
+    }
+  ],
+  "veredito": "reprovado",
+  "descritivo": {
+    "janela_cabecalho": [
+      {
+        "modelo": "pediátrico da ferramenta (coorte_54c)",
+        "AUC": 0.6571135430916553,
+        "AUC IC": "0,611–0,701",
+        "sensibilidade": 0.08235294117647059,
+        "sens IC": "0,044–0,124",
+        "especificidade": 0.9856035437430787,
+        "esp IC": "0,977–0,992",
+        "acurácia": 0.842497670083877,
+        "VPP": 0.5185185185185185,
+        "ECE": 0.12073630317220221,
+        "veredito": "reprovado"
+      },
+      {
+        "modelo": "referência 5.3",
+        "AUC": 0.6528076346817797,
+        "AUC IC": "0,607–0,697",
+        "sensibilidade": 0.03529411764705882,
+        "sens IC": "0,011–0,066",
+        "especificidade": 0.9944629014396457,
+        "esp IC": "0,989–0,999",
+        "acurácia": 0.842497670083877,
+        "VPP": 0.5454545454545454,
+        "ECE": 0.13893235766765694,
+        "veredito": "reprovado"
+      },
+      {
+        "modelo": "remediação 5.4c",
+        "AUC": 0.6799719887955181,
+        "AUC IC": "0,633–0,725",
+        "sensibilidade": 0.07647058823529412,
+        "sens IC": "0,040–0,118",
+        "especificidade": 0.9933554817275747,
+        "esp IC": "0,988–0,998",
+        "acurácia": 0.848089468779124,
+        "VPP": 0.6842105263157895,
+        "ECE": 0.1334052827579475,
+        "veredito": "reprovado"
+      },
+      {
+        "modelo": "módulo adulto 5.9c",
+        "AUC": 0.7064556054980131,
+        "AUC IC": "0,657–0,751",
+        "sensibilidade": 0.9,
+        "sens IC": "0,853–0,942",
+        "especificidade": 0.26688815060908083,
+        "esp IC": "0,238–0,296",
+        "acurácia": 0.36719478098788444,
+        "VPP": 0.18773006134969325,
+        "ECE": 0.5051728283106727,
+        "veredito": "reprovado"
+      }
+    ],
+    "faixas": [
+      {
+        "faixa": "<1",
+        "n": 394,
+        "pneumonias": 75,
+        "AUC": 0.6222988505747127,
+        "sensibilidade": 0.08,
+        "especificidade": 0.9811912225705329
+      },
+      {
+        "faixa": "1-5",
+        "n": 535,
+        "pneumonias": 71,
+        "AUC": 0.6675874210781932,
+        "sensibilidade": 0.04225352112676056,
+        "especificidade": 0.9935344827586207
+      },
+      {
+        "faixa": "6-17",
+        "n": 97,
+        "pneumonias": 3,
+        "AUC": NaN,
+        "sensibilidade": 0.0,
+        "especificidade": 1.0
+      },
+      {
+        "faixa": "sem idade",
+        "n": 47,
+        "pneumonias": 21,
+        "AUC": 0.847985347985348,
+        "sensibilidade": 0.2857142857142857,
+        "especificidade": 0.9615384615384616
+      }
+    ],
+    "grupos": [
+      {
+        "grupo": "pneumonia",
+        "n": 170,
+        "acima do limiar": 0.08823529411764706,
+        "margem mediana": -6.09375
+      },
+      {
+        "grupo": "sem_achados",
+        "n": 907,
+        "acima do limiar": 0.011025358324145534,
+        "margem mediana": -7.834635333333334
+      },
+      {
+        "grupo": "bronquiolite",
+        "n": 81,
+        "acima do limiar": 0.024691358024691357,
+        "margem mediana": -6.682291666666667
+      },
+      {
+        "grupo": "bronquite",
+        "n": 158,
+        "acima do limiar": 0.0189873417721519,
+        "margem mediana": -7.919921833333333
+      },
+      {
+        "grupo": "outra",
+        "n": 71,
+        "acima do limiar": 0.0,
+        "margem mediana": -7.207031000000001
+      }
+    ],
+    "esp_com_sens_085": 0.36101882613510516
+  },
+  "localizacao": {
+    "tabela": [
+      {
+        "mapa": "módulo pediátrico",
+        "pointing game": 0.0,
+        "energia na caixa": 0.02232063357114772,
+        "IoU": 0.006539861321573129
+      },
+      {
+        "mapa": "mapa médio das caixas",
+        "pointing game": 0.5493827160493827,
+        "energia na caixa": 0.285672493147423,
+        "IoU": 0.2657866029601748
+      },
+      {
+        "mapa": "uniforme",
+        "pointing game": 0.05281311019778282,
+        "energia na caixa": 0.05281311019778282,
+        "IoU": 0.05281311019778282
+      }
+    ],
+    "picos": {
+      "pico no terço inferior (abdome)": 0.7222222222222222,
+      "pico a menos de 16 px da borda": 0.345679012345679,
+      "linha mediana das caixas (0 = topo, 224 = base)": 93.75,
+      "linha mediana do pico": 175.0,
+      "mapas vazios (tudo zero) por semente": [
+        0.043209876543209874,
+        0.037037037037037035,
+        0.043209876543209874
+      ]
+    }
+  },
+  "exploratorio": {
+    "proporção mediana VinDr": 0.8057176196032673,
+    "AUC da proporção sozinha (pneumonia × sem achados)": 0.5390593446680999,
+    "Spearman margem × proporção nas sem achados — referencia": 0.15324328813941063,
+    "Spearman margem × proporção nas sem achados — rem54c": 0.1413227879095699,
+    "Spearman margem × proporção nas sem achados — coorte_54c": 0.1721068450446207
+  },
+  "decisions": [
+    {
+      "id": "D5.71",
+      "decisão": "Desenho da 5.9d pré-registrado às 20:42:15, antes de qualquer predição; janela por percentis 0,5–99,5 escolhida numa amostra de 120 imagens sem rótulos nem predições (contraste mais próximo do Kermany), janela do cabeçalho como sensibilidade; teste lido uma vez (20:44:17–20:49:06)",
+      "justificativa": "Mesmo padrão da 5.6/5.9: critérios e pré-processamento fixados antes; nada ajustado no VinDr"
+    },
+    {
+      "id": "D5.72",
+      "decisão": "Módulo pediátrico (coorte_54c) REPROVADO no VinDr-PCXR: AUC 0,698 (0,652–0,742), sens 0,088, esp 0,989 na margem 0. Referência, remediação 5.4c e módulo adulto também reprovados (AUC 0,68–0,70); janela do cabeçalho idem (0,657)",
+      "justificativa": "Regra pré-registrada (aprovado: AUC ≥ 0,90, sens ≥ 0,85, esp ≥ 0,70; reprovado: AUC < 0,80)"
+    },
+    {
+      "id": "D5.73",
+      "decisão": "Consequência pré-registrada: a interface avisa que o módulo pediátrico só foi validado na população do Kermany (um centro, Guangzhou, 1–5 anos) e que falhou num teste externo; o model card registra a falha. O resultado entra no artigo como achado principal de generalização",
+      "justificativa": "Abgrall 2024 (Tab. 1, p. 5): uso pretendido e população explícitos; resultado negativo pré-registrado deve ser relatado"
+    },
+    {
+      "id": "D5.74",
+      "decisão": "Grad-CAM no VinDr: pointing game 0,000 (acaso 0,053; mapa médio das caixas 0,549); pico no abdome em 72%. O módulo não se apoia nas lesões neste domínio",
+      "justificativa": "Evidência de atalho por mudança de enquadramento (Geirhos 2020; Zech 2018); reforça T31"
+    },
+    {
+      "id": "D5.75",
+      "decisão": "Nenhuma correção feita nesta etapa. Opções para decidir no gate: (a) adaptação com o treino do VinDr (7.728 imagens, ~31 GB), escolhida só em treino/validação do VinDr, com o teste relido como resultado 'com adaptação local' (como a 5.9b); (b) recorte do campo pulmonar antes do modelo; (c) aceitar e restringir o uso declarado",
+      "justificativa": "Qualquer correção depois de ler o teste precisa de novo pré-registro e não pode ser escolhida no teste"
+    }
+  ],
+  "checks": [
+    {
+      "name": "critérios gravados antes da leitura do teste e idênticos aos do código",
+      "ok": true
+    },
+    {
+      "name": "predições idênticas às gravadas na leitura (SHA-256)",
+      "ok": true
+    },
+    {
+      "name": "1.397 imagens no cache nas duas janelas e predições finitas",
+      "ok": true
+    },
+    {
+      "name": "população principal: 1.073 imagens (170 pneumonias, 903 sem achados)",
+      "ok": true
+    },
+    {
+      "name": "veredito recalculado pela regra do código",
+      "ok": true
+    },
+    {
+      "name": "Grad-CAM em todas as pneumonias da população com caixas de opacidade",
+      "ok": true
+    },
+    {
+      "name": "2 figuras salvas",
+      "ok": true
+    }
+  ]
+}

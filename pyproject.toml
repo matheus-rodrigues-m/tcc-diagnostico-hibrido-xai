@@ -42,6 +42,9 @@ dependencies = [
     "streamlit",
     "pydantic",
     "imbalanced-learn>=0.14.2",
+    "pylibjpeg>=2.1.0",
+    "pylibjpeg-libjpeg>=2.5.0",
+    "pylibjpeg-openjpeg>=2.6.0",
 ]
 
 [dependency-groups]

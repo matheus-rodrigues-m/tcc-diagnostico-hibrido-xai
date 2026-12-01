@@ -1497,6 +1497,27 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 
 **Texto para Resultados (rascunho):** "No teste independente, o módulo adulto obteve AUC de 0,976 (IC 95% 0,970–0,981), com 0,976 e 0,974 dentro das incidências AP e PA, sensibilidade de 0,902, especificidade de 0,952 e erro de calibração de 0,019, sem dependência da incidência entre as radiografias normais. No módulo pediátrico, uma adaptação local com metade do teste oficial elevou a especificidade na outra metade de 0,667 para 0,855 (acurácia 0,936), atingindo as metas do protocolo; o resultado sem adaptação (0,714 e 0,888 no teste inteiro) permanece como a estimativa de generalização para uma coorte nova."
 
+### 2.36 Teste pediátrico externo no VinDr-PCXR (Etapa 5.9d)
+- **Pergunta:** o módulo pediátrico (`coorte_54c`) funciona em crianças de outro país e hospital, com rótulos de radiologistas? Até aqui só tinha sido testado no próprio Kermany.
+- **Dados:** teste oficial do VinDr-PCXR (1.397 imagens; um radiologista por imagem); positivo = Pneumonia ∪ Broncopneumonia ∪ Pleuropneumonia (170), negativo = "No finding" (903 com idade < 18 ou ausente; 4 imagens ≥ 18 excluídas). Faixas: < 1 ano 75 / 319; 1–5 anos 71 / 464; 6–17 anos 3 / 94; sem idade 21 / 26.
+- **Pré-processamento (pré-registrado):** decodificadores `pylibjpeg` (JPEG Lossless e JPEG 2000; 370 arquivos) adicionados ao projeto; LUT de modalidade → janela pelos **percentis 0,5–99,5** (principal) → inversão das MONOCHROME1 → cache 256 px da 4.3. A janela do cabeçalho cobre toda a faixa de bits em 1.389 das 1.397 imagens (imagem "lavada": desvio dos tons 42 × 57 no Kermany) e ficou como análise de sensibilidade. A escolha foi feita numa amostra de 120 imagens **sem rótulos nem predições**.
+- **Ordem:** critérios às 20:42:15 → cache → leitura única 20:44:17–20:49:06 (`13f_teste_manifesto.json`, SHA-256 das predições). Nada foi ajustado no VinDr (margem 0, T 1,575 da 5.9b).
+- **Termo de uso:** a tabela de predições por imagem (`reports/tables/13f_vindr_predicoes.csv`: ID, rótulo, idade, sexo) fica **fora do git** (`.gitignore`); só resultados agregados e o SHA-256 das predições são versionados. A figura do Grad-CAM mostra 6 radiografias reduzidas e sem identificação; conferir com o orientador se elas podem ir para o artigo.
+- **Resultado principal — REPROVADO pela regra pré-registrada:**
+  - `coorte_54c`: AUC **0,698** (IC 0,652–0,742); na margem 0, sensibilidade **0,088** (0,048–0,132) e especificidade 0,989; acurácia 0,846 ≈ fração de normais (0,842);
+  - referência 5.3 0,681, remediação 5.4c 0,695: nenhuma diferença com o principal (DeLong, p Holm ≥ 0,58);
+  - módulo adulto 0,677, com o erro oposto (sensibilidade 0,865, especificidade 0,290);
+  - janela do cabeçalho: mesmo quadro (principal 0,657);
+  - não é só o limiar: com sensibilidade 0,85 (descritivo), a especificidade seria 0,361;
+  - por idade: < 1 ano 0,622; **1–5 anos (faixa do Kermany) 0,668**, sensibilidade 0,042;
+  - bronquiolite, bronquite e outras doenças: 0–2,5% acima do limiar (o módulo também não as confunde com pneumonia; ele quase não sinaliza nada).
+- **Grad-CAM × caixas dos radiologistas** (162 pneumonias com caixa de consolidação, opacidade ou infiltrado): *pointing game* **0,000** contra 0,053 do acaso e 0,549 do mapa médio das caixas; energia na caixa 0,022. Em **72%** das imagens o pico do mapa está no terço inferior (**abdome**) e em 35% junto à borda; só 4% dos mapas são vazios. O módulo não olha para as lesões neste domínio.
+- **Exploratório (não pré-registrado):** a proporção da imagem quase não separa as classes no VinDr (AUC 0,539) e acompanha pouco a margem (Spearman 0,14–0,17): o atalho de proporção (T29) não explica a queda. Hipótese mais provável: mudança de enquadramento e aparência (abdome no campo, outro equipamento e outra exportação).
+- **Decisões D5.71–D5.75:** pré-registro e janela; reprovação; aviso na interface e no *model card* (validado só na população do Kermany e reprovado num teste externo); Grad-CAM fora das lesões; nenhuma correção nesta etapa, opções para o gate (adaptação com o treino do VinDr, recorte do campo pulmonar, ou restringir o uso declarado).
+- **Mensagem para o artigo:** é o resultado de generalização mais importante do trabalho. Os ganhos obtidos contra os atalhos do Kermany (5.4c) e a adaptação local (5.9b) não transferem: no hospital novo, todos os modelos derivados do Kermany caem para AUC ≈ 0,70 e se apoiam no abdome. Confirma Zech et al. (2018) e Geirhos et al. (2020) num cenário pediátrico e com teste pré-registrado. Também mostra o valor do Grad-CAM como **ferramenta de auditoria** (não de confirmação diagnóstica).
+
+**Texto para Resultados (rascunho):** "No teste externo do VinDr-PCXR (1.073 radiografias pediátricas de um hospital do Vietnã, 170 com pneumonia), lido uma única vez com critérios definidos antes, o módulo pediátrico obteve AUC de 0,698 (IC 95% 0,652–0,742), com sensibilidade de 0,088 e especificidade de 0,989 no limiar fixado no desenvolvimento, sendo reprovado. Os demais modelos treinados no conjunto de Kermany tiveram desempenho semelhante (AUC 0,68–0,70). Nos mapas de Grad-CAM, o ponto de maior evidência não coincidiu com nenhuma das lesões marcadas pelos radiologistas (0 de 162) e estava no abdome em 72% dos casos."
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -1537,6 +1558,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | T33 | Comparação com a literatura do Kermany mistura perguntas diferentes: redivisão mede a coorte de desenvolvimento; o teste oficial mede uma coorte nova | Decomposição por coorte e controle sem vazamento (§2.31); comparar diretamente só com Kermany 2018 (teste oficial) |
 | T34 | O módulo pediátrico da ferramenta (5.9b) foi treinado com metade do teste oficial do Kermany | O resultado principal do artigo continua o da 5.4 (sem adaptação); B relatado como 'com adaptação local'; *model card* declara a composição do treino |
 | T35 | Módulo adulto treinado para opacidade × normal; 61% dos 'não normais' ficam acima do limiar | Saída descrita como 'opacidade compatível com pneumonia ou outra anormalidade' (D5.68); alvo oficial (AUC 0,870) relatado |
+| T36 | **O módulo pediátrico não generaliza para outro hospital** (VinDr-PCXR: AUC 0,698, sensibilidade 0,088) e o Grad-CAM mostra evidência no abdome, não nas lesões | Relatado como resultado principal de generalização (§2.36); aviso na interface e no *model card* (D5.73); correção só com novo pré-registro (D5.75) |
 | T28 | Instabilidade de predição: 0,9–1,7% das imagens trocam de classe entre sementes, algumas com p > 0,99 num dos modelos | Calibração e limiar na validação (5.4); ensemble de sementes descritivo; zona de incerteza na interface; declarar que o modelo distribuído é uma de várias realizações possíveis |
 
 ---
@@ -1660,3 +1682,4 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 5.9b | 2026-11-30 | Adaptação à coorte do teste oficial pré-registrada (09:54:58): metade B lida uma vez; adaptação + aug. 5.4c atinge as 4 metas (0,988/0,985/0,855/0,936) e vira o módulo pediátrico; só o limiar local também atinge; teste novo do RSNA confirma as remediações (T32) (§2.34) |
 | 5.9c | 2026-11-30 | Módulo adulto pré-registrado (10:53:50), pacientes reais, teste novo lido uma vez: AUC 0,976 (AP 0,976; PA 0,974), sens/esp 0,902/0,952, ECE 0,019, sem dependência da incidência → aprovado; roteamento pela idade; 'não normais' 61% positivos (T35) (§2.35) |
 | VinDr-PCXR | 2026-11-30 | Termo de uso do PhysioNet assinado pelo discente (https://physionet.org/sign-dua/vindr-pcxr/1.0.0/); rótulos baixados em `data/raw/vindr-pcxr/` e conferidos: teste com 170 pneumonias e 907 sem achados, leitura única; script de download dos DICOMs do teste com SHA-256 (§2.35) |
+| 5.9d | 2026-11-30 | Teste pediátrico externo no VinDr-PCXR pré-registrado (20:42:15), lido uma vez: módulo pediátrico **reprovado** (AUC 0,698; sens 0,088; esp 0,989); todos os modelos do Kermany ≈ 0,70; módulo adulto 0,677 com erro oposto; Grad-CAM com pico no abdome (pointing game 0/162) (§2.36, T36) |

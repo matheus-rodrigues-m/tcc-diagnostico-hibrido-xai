@@ -1,0 +1,18 @@
+{
+  "criado_em": "2026-11-30T20:42:15",
+  "etapa": "5.9d",
+  "dados": "VinDr-PCXR v1.0.0, teste oficial (1.397 imagens), lido uma vez; rótulos de um radiologista por imagem",
+  "tarefa": "positivo = Pneumonia, Broncopneumonia ou Pleuropneumonia; negativo = 'No finding'",
+  "populacao_principal": "imagens da tarefa com idade < 18 anos ou idade ausente (a ferramenta manda >= 18 ao módulo adulto)",
+  "preprocessamento": "LUT de modalidade; janela pelos percentis 0,5-99,5 da imagem (principal) ou WindowCenter/Width do cabeçalho (sensibilidade); inversão das MONOCHROME1; uint8; cache 256 px por área (4.3); principal escolhido numa amostra de 120 imagens sem rótulos nem predições (mais perto do contraste do teste do Kermany)",
+  "modelo_principal": "coorte_54c (módulo pediátrico da ferramenta, D5.62): 3 sementes, média das margens, margem 0, T 1,575 (13d_pontos_operacao.json); nada é ajustado no VinDr",
+  "comparacoes": "referencia (5.3), rem54c (5.4c) e módulo adulto (5.9c), mesmos dados; DeLong pareado com correção de Holm (3 comparações com o principal)",
+  "criterios": {
+    "aprovado": "AUC >= 0,90 e, na margem 0, sensibilidade >= 0,85 e especificidade >= 0,70",
+    "parcial": "não aprovado e AUC >= 0,80",
+    "reprovado": "AUC < 0,80"
+  },
+  "justificativa_limites": "metas do Kermany (0,95/0,95/0,80) relaxadas: rótulo de leitura única, outro país e espectro de doenças mais amplo",
+  "consequencias": "aprovado -> model card cita a validação externa; parcial ou reprovado -> a interface avisa que o módulo só foi validado na população do Kermany, e a adaptação com o treino do VinDr fica como etapa futura",
+  "descritivo": "IC 95% por bootstrap de imagens (2000; sem ID de paciente); faixas de idade (< 1, 1-5, 6-17, sem idade); ECE; fração acima do limiar em bronquiolite, bronquite e outras doenças; janela do cabeçalho; Grad-CAM do principal x caixas de opacidade (consolidação, opacidades, infiltrado) nas pneumonias: pointing game, energia e IoU contra o mapa uniforme e o mapa médio das caixas das outras imagens"
+}

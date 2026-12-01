@@ -262,6 +262,13 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   aparelho ou população (crianças × adultos).
 - **Validação externa** — avaliar o modelo em dados de outra origem. É a melhor prova de
   generalização.
+  - **No projeto:** no VinDr-PCXR (5.9d), o módulo pediátrico caiu para AUC 0,698 e foi reprovado.
+- **MONOCHROME1 / MONOCHROME2** — convenção de tons no DICOM. Na MONOCHROME2, valor alto = claro
+  (osso branco); na MONOCHROME1, o contrário. Imagens MONOCHROME1 precisam ser invertidas antes
+  do modelo; no VinDr-PCXR, 1.337 das 1.397 são MONOCHROME1.
+- **Janela (*window center / width*)** — faixa de valores do DICOM que é mapeada do preto ao branco
+  na tela. Uma janela que cobre toda a faixa de bits deixa a imagem "lavada"; por isso o projeto
+  usa os percentis 0,5–99,5 da própria imagem no VinDr-PCXR.
 - **Zero-shot** — avaliar em outro domínio **sem** nenhum ajuste a ele.
   - **No projeto (5.6):** a rede do Kermany aplicada a adultos do RSNA: AUC 0,922 no geral, mas
     0,86 dentro de cada incidência.
