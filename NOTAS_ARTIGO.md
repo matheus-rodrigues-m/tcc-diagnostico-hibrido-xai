@@ -1705,6 +1705,28 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
   - **ainda não feito:** envio de arquivo pelo `AppTest`, testes de entradas inválidas na tela e latência ponta a ponta (etapa 7.3); a inspeção visual do gráfico de contribuições fica para o discente ao abrir o app (exportar o gráfico em PNG exigiria mais uma dependência).
 - **Mensagem para o artigo (ferramenta/Discussão):** decidir como mostrar um aviso também é uma questão empírica. O aviso de geometria, motivado por um atalho demonstrado, não marcava casos de maior erro na população do próprio treino, porque o atalho e a doença andam juntos ali. Ele foi mantido, mas como nota, e a decisão ficou registrada com os números.
 
+### 2.43 Entradas difíceis, testes de ponta a ponta e latência (Etapa 7.3)
+- **Sondagem de entradas difíceis** no serviço de raio-X (formatos e DICOMs que um usuário real pode enviar). Nenhuma escapou como exceção sem tratamento, mas quatro problemas foram corrigidos:
+  1. **PNG de 16 bits** (exportação comum de PACS) virava uma imagem toda branca, e a mensagem dizia "imagem sem conteúdo", o que era falso. Agora usa a janela pelos percentis 0,5–99,5, a regra do projeto para imagens de mais de 8 bits (D6.1) (**D7.10**);
+  2. **DICOM colorido** (captura secundária, exame digitalizado) era recusado com "formato inesperado (300, 300, 3)". Agora vira cinza pela mesma conversão do JPEG/PNG colorido (o teste confere que DICOM RGB e PNG RGB dão a mesma imagem). **DICOM com vários quadros** é recusado com explicação (**D7.11**);
+  3. **mensagens de erro** vazavam texto técnico em inglês (por exemplo, `cannot identify image file <_io.BytesIO object at 0x…>`). Agora são 8 mensagens em português (arquivo vazio, não é imagem, imagem corrompida, DICOM corrompido, DICOM sem imagem, vários quadros, pequena demais, um único tom); o detalhe técnico fica em `.detail` (**D7.12**);
+  4. **DICOM de tomografia ou de outra região do corpo** passava como radiografia de tórax. Agora gera um alerta de fora do escopo, o primeiro da lista, quando o cabeçalho indica modalidade que não é radiografia (CR, DX, DR, RG; OT e SC aceitos por serem genéricos) ou região que não é o tórax (**D7.13**).
+- O caminho das imagens de 8 bits não mudou: a paridade bit a bit com o treino (6.1) continua passando.
+- **Testes de ponta a ponta na tela** (`AppTest`, servidor sem navegador): envio de radiografia → resultado, probabilidade igual à predição de referência, as duas imagens, alertas e notas; arquivo inválido → mensagem em português e nenhum resultado parcial; DICOM de tomografia → alerta de escopo; idade ausente; **modelo ausente** → a página para com a explicação, sem mostrar o formulário (raio-X e cardíaco); limites dos campos numéricos iguais aos limites rígidos do esquema; caminho do modelo reduzido.
+- **Latência** (`scripts/measure_latency.py` → `reports/metrics/73_latencia.json`; i5-12500H e RTX 3050 Laptop), do arquivo original ao resultado com Grad-CAM e avisos:
+
+  | | CPU (p95) | GPU (p95) | meta do plano |
+  |---|---|---|---|
+  | raio-X pediátrico (48 JPEGs) | 0,15 s | 0,09 s | < 5 s (CPU) / < 2 s (GPU) |
+  | raio-X adulto (48 DICOMs) | 0,16 s | 0,09 s | idem |
+  | cardíaco (303 pacientes) | 0,08 s | — | — |
+  | carga dos modelos de raio-X | 0,9 s | 0,9 s | uma vez por sessão |
+
+  - Na tela, do clique ao resultado: 0,19 s. A primeira análise (0,35 s) inclui a carga dos modelos, mas a medição rodou no mesmo processo que já tinha a GPU inicializada; num computador recém-ligado, a primeira análise demora mais.
+  - Todas as metas são atingidas com folga de 10 a 30 vezes. A EfficientNet-B0 é a menor das três redes estudadas (4 milhões de parâmetros), escolhida na 5.3 pela regra de simplicidade.
+- **Verificação:** 41 testes novos (`test_inference_inputs.py` 32; `test_app.py` +9); suíte completa com **489 testes**, cobertura 87%; sem a pasta `data/`: 359 aprovados, 130 pulados, 0 falhas; ruff limpo.
+- **Mensagem para o artigo (ferramenta):** a robustez da interface foi testada com entradas que um usuário real envia (PNG de 16 bits, DICOM colorido, tomografia, arquivo truncado). Dois desses casos davam resposta errada sem erro aparente: o PNG de 16 bits era recusado por "sem conteúdo", e a tomografia era analisada como radiografia. É o tipo de falha que só aparece testando a entrada, não o modelo.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -1880,3 +1902,4 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | Fase 6 | 2026-12-01 | Gate: "Aprovado, podemos avançar para a etapa 7.1"; D6.7 decidida pela recomendação (*release* na publicação) |
 | 7.1 | 2026-12-01 | Serviços cardíaco e de raio-X + esquemas Pydantic + exceções + textos fixos; faixa de entrada por módulo (pediátrico 0,93–1,65; aviso em 22% das pneumonias por causa do atalho geométrico); referência do SHAP versionada; correção da D6.4 (CPU × GPU ≤ 0,024 de margem); 433 testes (§2.41) |
 | 7.2 | 2026-12-01 | App Streamlit (Início, Raio-X, Risco cardíaco, Sobre os modelos) sobre os serviços da 7.1; aviso de geometria do pediátrico como nota com a direção do atalho (D7.8: na validação, o aviso não marcava maior erro); rampa do Grad-CAM corrigida após renderizar (D7.9); 448 testes (§2.42) |
+| 7.3 | 2026-12-01 | Entradas difíceis: PNG de 16 bits, DICOM colorido e de vários quadros, mensagens em português, alerta de escopo para tomografia e outras regiões (D7.10–D7.13); ponta a ponta na tela com `AppTest`; latência p95 0,15–0,16 s na CPU e 0,09 s na GPU (metas 5 s e 2 s); 489 testes (§2.43) |

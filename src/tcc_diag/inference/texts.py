@@ -38,6 +38,9 @@ XRAY_WARNINGS = {
     "idade_fora_pediatrico": (  # D5.67
         "Idade de {idade} fora da faixa validada do módulo pediátrico (1 a 5 anos)."),
     "idade_dicom": "A idade informada ({idade}) difere da do cabeçalho DICOM ({dicom}).",
+    "escopo_dicom": (  # 7.3: entrada fora do escopo (tomografia, outra região)
+        "O cabeçalho DICOM indica {o_que}. A ferramenta só foi feita e testada para radiografia "
+        "de tórax: o resultado não tem validade para este exame."),
     "desacordo": (  # D5.27, T28
         "As 3 redes do conjunto discordam sobre o resultado. Na validação, o erro foi de 47% "
         "nesses casos, contra 9% quando concordam."),

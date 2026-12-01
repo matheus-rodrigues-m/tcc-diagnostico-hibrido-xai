@@ -18,7 +18,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ✅ |
 | 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | ✅ (encerrada no gate de 2026-12-01: `coorte_54c` mantido como módulo pediátrico, D5.83; leitura das etapas 5.6–5.9e pelo discente e pelo orientador recomendada) |
 | 6 | Consolidação em `src/` + pytest | ✅ (gate aprovado em 2026-12-01) |
-| 7 | Integração: serviços + Streamlit | 🟨 (7.1–7.2 ✅) |
+| 7 | Integração: serviços + Streamlit | ✅ (7.1–7.3; aguarda o gate) |
 | 8 | Consolidação científica para o texto do TCC | ⬜ |
 
 ---
@@ -110,7 +110,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 - [x] 7.1 `src/tcc_diag/inference/`: `HeartRiskService` (modelo completo/reduzido, faixas, SHAP top-3, avisos) e `XRayService` (roteamento pela idade, `prepare`, conjunto de 3 redes, Grad-CAM, avisos) + esquemas Pydantic (dois níveis de checagem, D7.3) + exceções + textos fixos (D7.1); faixa de entrada por módulo (D7.2); referência do SHAP versionada (D7.4); Grad-CAM sem mapas nulos (D7.5); correção da D6.4 (D7.6); 0,17 s por imagem na CPU; 28 testes novos, 433 na suíte — ✅
   - [x] **Decidido no gate da 7.2 (D7.8):** o discente pediu a melhor opção pela evidência; o aviso de geometria do pediátrico virou nota de qualidade da imagem, com a direção do atalho no texto
 - [x] 7.2 App Streamlit (`app/streamlit_app.py`, `app/pages/`, `inference/display.py`): Início, Raio-X, Risco Cardíaco e Sobre os Modelos sobre os serviços da 7.1; só SHAP (top-3) na tela do paciente, LIME em Sobre (D3.14–D3.15), sem "e se" (D3.17), categorias pelo nome (D3.19); alertas × notas (D7.8); cores validadas e rampa do Grad-CAM corrigida após renderizar (D7.9); 10 testes (`test_app.py`), 448 na suíte — ✅
-- [ ] 7.3 Testes de entradas inválidas + e2e (`AppTest`) + latência
+- [x] 7.3 Entradas difíceis (matriz de 18 casos; PNG de 16 bits, DICOM colorido/vários quadros, mensagens em português, alerta de escopo; D7.10–D7.13) + ponta a ponta na tela (`AppTest`: envio, erros, modelo ausente) + latência (`scripts/measure_latency.py`: p95 0,16 s CPU / 0,09 s GPU por imagem com Grad-CAM); 41 testes novos, 489 na suíte — ✅
 - [x] 7.x (feito na 7.1–7.2: textos fixos, faixa por módulo D7.2, sem aviso AP D7.7, nota de geometria D7.8) Avisos da tela de raio-X (D5.26, D5.27, D5.38, D5.43): Grad-CAM com legenda fixa e mapa nulo explicado; probabilidade calibrada para a população de validação; desacordo entre as 3 sementes; **proporção da imagem ou bordas lisas fora da faixa das normais do treino** (proporção 0,93–1,53); incidência AP (T25)
 - [x] 7.y (feito na 7.1–7.2) Roteamento pela idade (D5.67): < 18 → módulo pediátrico (`coorte_54c`, 5.9b); ≥ 18 → módulo adulto (5.9c); 6–17 anos fora do uso validado (aviso); no adulto, saída 'opacidade compatível com pneumonia ou outra anormalidade' (D5.68); Grad-CAM com legenda fixa nos dois (D5.69); **no pediátrico, aviso de que só foi validado na população do Kermany e foi reprovado no teste externo do VinDr-PCXR (D5.73)**; a adaptação ao VinDr (5.9e) foi só parcial e não substitui o módulo (D5.80)
 
@@ -272,6 +272,10 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-30 | 5.9b: módulo pediátrico da ferramenta passa a `coorte_54c` (metade A do teste oficial + augmentation da 5.4c), escolhido pelo RSNA de seleção e aprovado nas 4 metas em B; resultado principal do artigo continua o da 5.4 | Regra pré-registrada; especificidade baixa era viés de domínio (T34) |
 | 2026-11-30 | Dois módulos de raio-X (pediátrico e adulto, roteados pela idade) confirmados pelo discente (D5.70); roteiro de obtenção dos datasets VinDr registrado (NOTAS §2.35) | Nenhum modelo funcionou nas duas populações; cada módulo validado só na própria; VinDr-PCXR seria o teste pediátrico externo que falta |
 | 2026-11-30 | Termo de uso do VinDr-PCXR assinado pelo discente (https://physionet.org/sign-dua/vindr-pcxr/1.0.0/); rótulos conferidos (teste: 170 pneumonias, 907 sem achados, leitura única); só o teste será baixado agora; pasta `data/raw/vindr-pcxr/` | Teste pediátrico externo da 5.9d; o treino fica para depois da leitura do teste; item 7 do termo exige código aberto |
+| 2026-12-01 | D7.10: PNG/TIFF de mais de 8 bits → janela pelos percentis 0,5–99,5 | A conversão para 8 bits saturava em branco; mesma regra das DICOMs de mais de 8 bits (D6.1) |
+| 2026-12-01 | D7.11: DICOM colorido → cinza pela luminância (como JPEG/PNG); vários quadros → recusa explicada | Era recusado com mensagem técnica |
+| 2026-12-01 | D7.12: mensagens de erro de imagem em português; detalhe técnico em `.detail` | Mensagens vazavam texto interno em inglês |
+| 2026-12-01 | D7.13: alerta de fora do escopo quando o DICOM indica modalidade que não é radiografia ou região que não é o tórax | Tomografia era analisada como radiografia sem aviso |
 | 2026-12-01 | D7.8: no pediátrico, geometria fora da faixa = nota de qualidade da imagem com a direção do atalho; alertas em destaque só para condições com erro demonstrado | Na validação o aviso disparou em 22% das pneumonias e o erro com aviso foi 0,7% × 2,5% sem; o destaque por direção só baixaria para 21,9% |
 | 2026-12-01 | D7.9: contribuições em barras divergentes azul × vermelho (validadas para daltonismo); Grad-CAM em rampa de um tom (azul médio → escuro) com transparência ∝ evidência^1,5 | Rampa iniciada no azul claro criava névoa sobre o pulmão (visto ao renderizar) |
 | 2026-12-01 | D6.7 decidida: pesos num *release* do GitHub na publicação (termos do RSNA lidos antes do módulo adulto) | Retreinar não reproduz os pesos; os números publicados só valem para estes arquivos |
@@ -346,6 +350,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 5.1 Loop de treino | 2026-11-29 | 14 asserts + 15 testes OK; perda inicial = ln 2 (cabeça zerada); decora 1 lote; reprodutível bit a bit; decisões D5.1–D5.8 |
 | 5.2 Ablação | 2026-11-29 | 12 asserts + testes OK; 20 treinos; rede inteira sem realce; regra de 1 EP; dependência da incidência no RSNA (T25); decisões D5.9–D5.16 |
 | 5.3 Principal | 2026-11-29 | 12 asserts + testes OK; 9 treinos; EfficientNet-B0 de referência; instabilidade entre sementes (T28); RSNA inverte a ordem (T27); decisões D5.17–D5.21 |
+| 7.3 Testes da interface | 2026-12-01 | 41 testes novos (489); latência dentro das metas; D7.10–D7.13 |
 | 7.2 App Streamlit | 2026-12-01 | 10 testes novos (448); D7.8–D7.9; gate da 7.1 com a decisão da proporção delegada ao assistente pela evidência |
 | 7.1 Serviços | 2026-12-01 | 28 testes novos (433); D7.1–D7.7 |
 | Fase 6 encerrada | 2026-12-01 | "Aprovado, podemos avançar para a etapa 7.1"; D6.7 pela recomendação |

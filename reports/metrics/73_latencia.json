@@ -1,0 +1,60 @@
+{
+  "criado_em": "2026-12-01T15:30:16",
+  "maquina": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "python": "3.12.16",
+    "torch": "2.11.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU"
+  },
+  "dispositivos": {
+    "cpu": {
+      "carga_raio_x_s": 0.9057483000215143,
+      "pediatrico (JPEG)": {
+        "n": 48,
+        "mediana_s": 0.1243364499823656,
+        "p95_s": 0.15131802000105382,
+        "max_s": 0.15842529997462407,
+        "meta_s": 5.0,
+        "atende": true
+      },
+      "adulto (DICOM)": {
+        "n": 48,
+        "mediana_s": 0.13139905000571162,
+        "p95_s": 0.16102999504946638,
+        "max_s": 0.1759965000092052,
+        "meta_s": 5.0,
+        "atende": true
+      }
+    },
+    "cuda": {
+      "carga_raio_x_s": 0.8866949999937788,
+      "pediatrico (JPEG)": {
+        "n": 48,
+        "mediana_s": 0.06941305001964793,
+        "p95_s": 0.09269891002040823,
+        "max_s": 0.09882720001041889,
+        "meta_s": 2.0,
+        "atende": true
+      },
+      "adulto (DICOM)": {
+        "n": 48,
+        "mediana_s": 0.07235614999081008,
+        "p95_s": 0.09257468999712729,
+        "max_s": 0.10057519999099895,
+        "meta_s": 2.0,
+        "atende": true
+      }
+    }
+  },
+  "cardiaco": {
+    "carga_s": 0.01845319999847561,
+    "n": 303,
+    "mediana_s": 0.042109399975743145,
+    "p95_s": 0.07644303998094977,
+    "max_s": 0.09805600001709536
+  },
+  "tela": {
+    "raio_x_primeira_s (inclui carga)": 0.34631410002475604,
+    "raio_x_seguinte_s": 0.18923449999419972
+  }
+}

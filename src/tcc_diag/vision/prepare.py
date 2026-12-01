@@ -61,6 +61,26 @@ def is_dicom(data: bytes) -> bool:
         data[DICOM_MAGIC_OFFSET:DICOM_MAGIC_OFFSET + 4] == b"DICM"
 
 
+MESSAGES = {  # textos para o usuário (etapa 7.3); o detalhe técnico fica em `.detail`
+    "vazio": "O arquivo está vazio.",
+    "formato": "Arquivo não reconhecido como imagem. Envie uma radiografia em JPEG, PNG ou "
+               "DICOM.",
+    "corrompida": "A imagem está corrompida ou incompleta: não foi possível ler os pixels.",
+    "dicom_ilegivel": "O arquivo DICOM está corrompido ou incompleto.",
+    "dicom_sem_imagem": "O arquivo DICOM não contém imagem.",
+    "dicom_quadros": "O DICOM tem {n} quadros (série ou vídeo). Envie uma única radiografia.",
+    "pequena": "Imagem pequena demais ({w}×{h} px): o mínimo é {m} px em cada lado.",
+    "um_tom": "A imagem não tem conteúdo (um único tom).",
+}
+HIGH_DEPTH_MODES = {"I", "I;16", "I;16B", "I;16L", "I;16N", "F"}  # PIL: mais de 8 bits
+
+
+class _Invalid(InvalidImageError):
+    def __init__(self, key: str, detail: str = "", **fmt):
+        super().__init__(MESSAGES[key].format(**fmt))
+        self.key, self.detail = key, detail
+
+
 def _dicom_meta(ds) -> dict:
     from tcc_diag.vision.vindr import parse_age
 
@@ -69,7 +89,27 @@ def _dicom_meta(ds) -> dict:
             "sex": str(ds.get("PatientSex", "") or ""),
             "view": str(ds.get("ViewPosition", "") or ""),
             "photometric": str(ds.get("PhotometricInterpretation", "")),
-            "bits": int(ds.get("BitsStored", 8) or 8)}
+            "bits": int(ds.get("BitsStored", 8) or 8),
+            "modality": str(ds.get("Modality", "") or "").upper(),
+            "body_part": str(ds.get("BodyPartExamined", "") or "").upper(),
+            "samples": int(ds.get("SamplesPerPixel", 1) or 1),
+            "frames": int(ds.get("NumberOfFrames", 1) or 1)}
+
+
+def _dicom_color_to_gray(p: Path) -> np.ndarray:
+    """DICOM colorido (captura secundária, exame digitalizado) → cinza pela luminância do PIL
+    ("L"), a mesma conversão das imagens JPEG/PNG coloridas (etapa 7.3)."""
+    import pydicom
+    from PIL import Image
+
+    ds = pydicom.dcmread(str(p))
+    rgb = np.asarray(ds.pixel_array)
+    if rgb.dtype != np.uint8:
+        from tcc_diag.vision.vindr import to_uint8
+
+        rgb = np.stack([to_uint8(rgb[..., c], lo=float(rgb.min()), hi=float(rgb.max()),
+                                 monochrome1=False) for c in range(3)], axis=-1)
+    return np.asarray(Image.fromarray(rgb, mode="RGB").convert("L"), dtype=np.uint8)
 
 
 def _read_dicom(data: bytes) -> tuple[np.ndarray, ImageInfo]:
@@ -80,44 +120,65 @@ def _read_dicom(data: bytes) -> tuple[np.ndarray, ImageInfo]:
     try:
         ds = pydicom.dcmread(_io.BytesIO(data), stop_before_pixels=True)
     except Exception as e:  # noqa: BLE001 - qualquer falha de leitura vira erro de entrada
-        raise InvalidImageError(f"DICOM ilegível: {e}") from e
+        raise _Invalid("dicom_ilegivel", repr(e)) from e
     meta = _dicom_meta(ds)
+    if meta["frames"] > 1:
+        raise _Invalid("dicom_quadros", n=meta["frames"])
     # os leitores do treino recebem caminhos; um arquivo temporário evita duplicar a lógica
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(tmp) / "upload.dcm"
         p.write_bytes(data)
         try:
-            if meta["bits"] <= 8:
+            if meta["samples"] == 3:
+                gray, reader = _dicom_color_to_gray(p), "dicom_cor"
+            elif meta["bits"] <= 8:
                 gray, reader = V.read_rsna(p), "dicom_8bits"
             else:
                 gray, reader = read_vindr(p, "percentil"), "dicom_percentil"
+        except AttributeError as e:  # sem Pixel Data
+            raise _Invalid("dicom_sem_imagem", repr(e)) from e
         except Exception as e:  # noqa: BLE001
-            raise InvalidImageError(f"DICOM sem imagem legível: {e}") from e
+            key = "dicom_sem_imagem" if "Pixel Data" in str(e) else "dicom_ilegivel"
+            raise _Invalid(key, repr(e)) from e
     return gray, ImageInfo("dicom", reader, *gray.shape[:2], dicom=meta)
 
 
 def _read_pil(data: bytes) -> tuple[np.ndarray, ImageInfo]:
-    from PIL import UnidentifiedImageError
+    """JPEG/PNG de 8 bits: o leitor do Kermany (paridade bit a bit, 6.1). PNG/TIFF de mais de
+    8 bits (exportação comum de PACS): janela pelos percentis 0,5–99,5, a regra das imagens de
+    mais de 8 bits (D6.1); antes, a conversão para 8 bits saturava tudo em branco (7.3)."""
+    from PIL import Image, ImageOps, UnidentifiedImageError
+
+    from tcc_diag.vision.vindr import PERCENTILES, to_uint8
 
     try:
-        gray = V.read_kermany(_io.BytesIO(data))
-    except (UnidentifiedImageError, OSError, ValueError) as e:
-        raise InvalidImageError(f"imagem ilegível: {e}") from e
-    return gray, ImageInfo("imagem", "pil", *gray.shape[:2])
+        with Image.open(_io.BytesIO(data)) as im:
+            high = im.mode in HIGH_DEPTH_MODES
+            if high:
+                a = np.asarray(ImageOps.exif_transpose(im), dtype=np.float64)
+                lo, hi = np.percentile(a, PERCENTILES)
+                gray = to_uint8(a, lo=lo, hi=hi, monochrome1=False)
+        if not high:
+            gray = V.read_kermany(_io.BytesIO(data))
+    except UnidentifiedImageError as e:
+        raise _Invalid("formato", repr(e)) from e
+    except (OSError, ValueError, SyntaxError) as e:
+        raise _Invalid("corrompida", repr(e)) from e
+    return gray, ImageInfo("imagem", "pil_percentil" if high else "pil", *gray.shape[:2])
 
 
 def read_image(source: bytes | Path | str) -> tuple[np.ndarray, ImageInfo]:
     """Lê JPEG/PNG/DICOM (bytes ou caminho) em tons de cinza uint8 2D, como no treino."""
     data = Path(source).read_bytes() if isinstance(source, (str, Path)) else bytes(source)
     if not data:
-        raise InvalidImageError("arquivo vazio")
+        raise _Invalid("vazio")
     gray, info = _read_dicom(data) if is_dicom(data) else _read_pil(data)
     if gray.ndim != 2 or gray.dtype != np.uint8:
-        raise InvalidImageError(f"formato inesperado: {gray.shape}, {gray.dtype}")
+        raise _Invalid("corrompida", f"formato inesperado: {gray.shape}, {gray.dtype}")
     if min(gray.shape) < MIN_SIDE:
-        raise InvalidImageError(f"imagem pequena demais: {gray.shape[1]}×{gray.shape[0]} px")
+        raise _Invalid("pequena", w=gray.shape[1], h=gray.shape[0], m=MIN_SIDE)
     if int(gray.max()) == int(gray.min()):
-        raise InvalidImageError("imagem sem conteúdo (um único tom)")
+        raise _Invalid("um_tom")
     return gray, info
 
 

@@ -823,6 +823,13 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   no mapa do Grad-CAM). O arco-íris (*jet*) distorce a leitura e não é usado.
 - **Paleta divergente** — duas cores opostas a partir de um zero (aqui, azul = diminui o risco e
   vermelho = aumenta).
+- **Profundidade de bits** — quantos tons de cinza a imagem pode ter: 8 bits = 256 tons; 12 ou
+  16 bits = milhares. Radiografias de equipamento costumam ter mais de 8 bits e precisam de uma
+  janela para virar 8 bits.
+- **Latência (p95)** — tempo de resposta; o p95 é o tempo abaixo do qual ficam 95% das
+  respostas (mais exigente que a média).
+- **Teste de ponta a ponta (*end-to-end*)** — teste que usa a interface como o usuário (envia
+  o arquivo, clica, lê a tela), passando por todas as camadas.
 - **Camada de serviço** — código entre a interface e os modelos: valida a entrada, chama o
   modelo certo e devolve resultado, explicação e avisos. A interface só exibe; assim a lógica
   fica testável sem a tela (`src/tcc_diag/inference/`).

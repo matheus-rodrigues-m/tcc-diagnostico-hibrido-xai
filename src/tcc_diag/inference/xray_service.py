@@ -31,6 +31,8 @@ from tcc_diag.vision import gradcam as G
 from tcc_diag.vision import prepare as PR
 
 ADULT_AGE = 18
+RADIOGRAPHY = {"CR", "DX", "DR", "RG", "OT", "SC"}  # OT/SC: genéricos, comuns em exportações
+CHEST = {"CHEST", "THORAX", "TORAX", "TÓRAX", "LUNG", "PULMAO", "PULMÃO"}
 PEDIATRIC_VALIDATED = (1.0, 6.0)  # 1 a 5 anos completos (perfil do Kermany)
 # Direção conhecida dos atalhos do Kermany (intervenções das etapas 5.4 e 5.4b; T29, T30):
 # True = empurra para "pneumonia". No pediátrico, geometria fora da faixa vira nota de qualidade
@@ -111,6 +113,13 @@ class XRayService:
         if dicom_age is not None and dicom_age == dicom_age and abs(dicom_age - inp.age) >= 1:
             warnings.append(TX.XRAY_WARNINGS["idade_dicom"].format(
                 idade=fmt_age(inp.age), dicom=fmt_age(float(dicom_age))))
+        scope = []
+        if info.dicom.get("modality") and info.dicom["modality"] not in RADIOGRAPHY:
+            scope.append(f"modalidade {info.dicom['modality']}")
+        if info.dicom.get("body_part") and info.dicom["body_part"] not in CHEST:
+            scope.append(f"região {info.dicom['body_part']}")
+        if scope:
+            warnings.insert(0, TX.XRAY_WARNINGS["escopo_dicom"].format(o_que=" e ".join(scope)))
         agree = len({mg >= mod.threshold for mg in margins}) == 1
         if not agree:
             warnings.append(TX.XRAY_WARNINGS["desacordo"])
@@ -147,5 +156,6 @@ class XRayService:
             image_info={"formato": info.fmt, "leitor": info.reader, "altura": info.height,
                         "largura": info.width, "proporcao": info.aspect,
                         "dicom": {k: v for k, v in (info.dicom or {}).items()
-                                  if k in ("age", "sex", "view", "photometric", "bits")}},
+                                  if k in ("age", "sex", "view", "photometric", "bits",
+                                           "modality", "body_part")}},
             disclaimer=TX.DISCLAIMER, image_256=small)
