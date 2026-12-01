@@ -817,6 +817,12 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Pydantic** — valida os dados de entrada da interface (faixas plausíveis, tipos).
   - **No projeto (7.1):** dois níveis. Valor implausível → erro com mensagem em português;
     valor plausível, mas fora do visto no treino → estimativa com aviso de extrapolação.
+- **Alerta × nota (interface)** — o alerta (em destaque) fica para condições em que o erro do
+  modelo é comprovadamente maior; a nota (discreta) informa sem disputar a atenção (D7.8).
+- **Rampa sequencial** — escala de cor de um só tom, do claro ao escuro, para intensidade (como
+  no mapa do Grad-CAM). O arco-íris (*jet*) distorce a leitura e não é usado.
+- **Paleta divergente** — duas cores opostas a partir de um zero (aqui, azul = diminui o risco e
+  vermelho = aumenta).
 - **Camada de serviço** — código entre a interface e os modelos: valida a entrada, chama o
   modelo certo e devolve resultado, explicação e avisos. A interface só exibe; assim a lógica
   fica testável sem a tela (`src/tcc_diag/inference/`).

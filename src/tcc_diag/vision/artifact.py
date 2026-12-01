@@ -197,10 +197,12 @@ def border_fractions(small: np.ndarray) -> dict[str, float]:
 
 def out_of_range(aspect: float, small: np.ndarray, ranges: dict) -> dict:
     """Regra D5.38/D7.2: proporção fora de [p1, p99] das normais do treino do módulo, ou faixa
-    lisa em algum lado maior que o p99 desse lado. Devolve {"proporcao": bool, "bordas": [...]}."""
+    lisa em algum lado maior que o p99 desse lado. Devolve {"proporcao": None | "alta" |
+    "baixa", "bordas": [lados]}."""
     lo, hi = ranges["proporcao"]
     b = border_fractions(small)
-    return {"proporcao": not (lo - 1e-9 <= aspect <= hi + 1e-9),
+    side = "alta" if aspect > hi + 1e-9 else "baixa" if aspect < lo - 1e-9 else None
+    return {"proporcao": side,
             "bordas": [s for s in SIDES if b[s] > ranges["bordas_max"][s] + 1e-9]}
 
 

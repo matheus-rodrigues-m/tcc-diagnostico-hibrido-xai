@@ -47,6 +47,10 @@ XRAY_WARNINGS = {
     "bordas": (  # D5.38, T30; D7.2
         "Faixas lisas nas bordas ({lados}) maiores que as das radiografias normais do treino. "
         "Bordas e molduras já mudaram as respostas destas redes: interprete com cautela."),
+    # D7.8: no pediátrico, a direção conhecida do atalho entra no texto da nota de qualidade
+    "direcao_a_favor": " Neste exame, o enquadramento empurra para o resultado obtido.",
+    "direcao_contra": (" Neste exame, o enquadramento empurraria para o resultado oposto ao "
+                       "obtido."),
     "calibracao": (  # D5.26
         "A probabilidade está calibrada para a população de validação do módulo; em outro "
         "hospital pode não estar."),

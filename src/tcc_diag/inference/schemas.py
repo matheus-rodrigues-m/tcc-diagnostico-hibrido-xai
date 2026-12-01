@@ -72,7 +72,7 @@ def _message(err: dict) -> tuple[str, str]:
     field = str(err["loc"][0]) if err["loc"] else "?"
     label = FEATURE_LABELS.get(field, "idade" if field == "age" else field)
     t = err["type"]
-    if t == "missing":
+    if t == "missing" or err.get("input", 0) is None:  # ausente ou deixado em branco
         return field, f"{label}: campo obrigatório"
     if t == "extra_forbidden":
         return field, f"{field}: campo desconhecido"

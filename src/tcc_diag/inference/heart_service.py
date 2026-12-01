@@ -8,7 +8,7 @@ mesmo cálculo do SHAP da Fase 3 (`explain.lr_shap_from_reference`), sem cópias
 Regras (já decididas):
 - `ca` **e** `thal` informados → modelo completo; senão → reduzido, com aviso (2.5b, D3.12);
 - três faixas: baixo risco / indeterminado / alto risco (zona equívoca, Kuhn p. 254);
-- explicação = 3 maiores contribuições, com valor e sinal, sem eleger um fator principal (D3.9);
+- explicação = 3 maiores contribuições, com valor e sinal, sem eleger um fator principal (D3.8);
   o LIME não aparece aqui (D3.14); contribuições rotuladas como descrição do modelo (D3.17).
 """
 

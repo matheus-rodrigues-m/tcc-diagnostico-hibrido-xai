@@ -73,11 +73,12 @@ def test_out_of_range_rule():
     ranges = {"proporcao": [0.9, 1.6], "bordas_max": {"top": 0.0, "bottom": 0.0,
                                                       "left": 0.1, "right": 0.1}}
     img = chest_like(256, 256)
-    assert AR.out_of_range(1.2, img, ranges) == {"proporcao": False, "bordas": []}
+    assert AR.out_of_range(1.2, img, ranges) == {"proporcao": None, "bordas": []}
+    assert AR.out_of_range(0.5, img, ranges)["proporcao"] == "baixa"
     top = img.copy()
     top[:20] = 0  # faixa lisa em cima: o padrão perigoso do pediátrico (T30)
     r = AR.out_of_range(2.0, top, ranges)
-    assert r["proporcao"] and r["bordas"] == ["top"]
+    assert r["proporcao"] == "alta" and r["bordas"] == ["top"]
     side = img.copy()
     side[:, -40:] = 90  # faixa lateral de 16% (> 10%); 20 px (8%) passaria
     assert AR.out_of_range(1.2, side, ranges)["bordas"] == ["right"]
@@ -146,19 +147,60 @@ def test_routing_and_age_warnings(svc):
     assert any("12 anos" in w for w in teen.warnings)
     ok = svc.predict(img, 3)
     assert not any("faixa validada" in w for w in ok.warnings)
-    assert ok.notes == [TX.XRAY_WARNINGS["calibracao"]]
+    assert ok.notes[-1] == TX.XRAY_WARNINGS["calibracao"]
+
+
+def force(svc, monkeypatch, module: str, margin: float):
+    """Fixa as margens das 3 redes (sem mapa) para testar a regra dos avisos."""
+    mod = svc.modules[module]
+    monkeypatch.setattr(XS.G, "gradcam", lambda m, arch, x: (np.zeros((1, 7, 7)),
+                                                            np.array([margin])))
+    monkeypatch.setattr(mod, "seed_margins", lambda x: np.array([[margin] * 3]))
+
+
+def _has(texts, s):
+    return any(s in t for t in texts)
+
+
+A_FAVOR, CONTRA = TX.XRAY_WARNINGS["direcao_a_favor"], TX.XRAY_WARNINGS["direcao_contra"]
 
 
 @needs_weights
-def test_aspect_and_border_warnings(svc):
-    wide = svc.predict(png(chest_like(300, 600)), 3)  # proporção 2,0 > 1,65
-    assert any("Proporção da imagem (largura/altura 2,00)" in w for w in wide.warnings)
+@pytest.mark.parametrize("margin,direction", [(3.0, A_FAVOR), (-3.0, CONTRA)])
+def test_wide_image_note_states_shortcut_direction(svc, monkeypatch, margin, direction):
+    """Pediátrico: geometria fora da faixa é nota de qualidade, nunca alerta; imagem larga
+    empurra para pneumonia (T29), e o texto diz se isso favorece o resultado obtido (D7.8)."""
+    force(svc, monkeypatch, "pediatrico", margin)
+    r = svc.predict(png(chest_like(300, 600)), 3)  # proporção 2,0 > 1,65
+    assert _has(r.notes, "Proporção da imagem (largura/altura 2,00)")
+    assert _has(r.notes, direction) and not _has(r.warnings, "Proporção")
+
+
+@needs_weights
+@pytest.mark.parametrize("margin,direction", [(3.0, CONTRA), (-3.0, A_FAVOR)])
+def test_narrow_and_lateral_bands_push_to_normal(svc, monkeypatch, margin, direction):
+    force(svc, monkeypatch, "pediatrico", margin)
+    narrow = svc.predict(png(chest_like(600, 300)), 3)  # proporção 0,5 < 0,93
+    assert _has(narrow.notes, "largura/altura 0,50") and _has(narrow.notes, direction)
+    side = chest_like(400, 400)
+    side[:, -60:] = 90  # faixa lateral de 15% (> 7%)
+    r = svc.predict(png(side), 3)
+    assert _has(r.notes, "à direita") and _has(r.notes, direction)
+
+
+@needs_weights
+@pytest.mark.parametrize("margin", [3.0, -3.0])
+def test_top_band_note_and_adult_alert(svc, monkeypatch, margin):
     banded = chest_like(400, 400)
-    banded[:40] = 0
+    banded[:40] = 0  # faixa em cima empurra para pneumonia (T30)
+    force(svc, monkeypatch, "pediatrico", margin)
     r = svc.predict(png(banded), 3)
-    assert any("Faixas lisas" in w and "em cima" in w for w in r.warnings)
-    square = svc.predict(png(chest_like(400, 400)), 45)  # adulto: só viu imagens quadradas
-    assert not any("Proporção" in w for w in square.warnings)
+    assert _has(r.notes, "em cima") and _has(r.notes, A_FAVOR if margin > 0 else CONTRA)
+    assert r.notes[-1] == TX.XRAY_WARNINGS["calibracao"]
+    force(svc, monkeypatch, "adulto", margin)  # adulto: nunca viu imagem não quadrada → alerta
+    a = svc.predict(png(chest_like(300, 600)), 45)
+    assert _has(a.warnings, "Proporção da imagem") and not _has(a.notes, "Proporção")
+    assert not _has(svc.predict(png(chest_like(400, 400)), 45).warnings, "Proporção")
 
 
 @needs_weights

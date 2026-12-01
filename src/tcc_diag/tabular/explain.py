@@ -291,6 +291,7 @@ _CODES: dict[str, dict[int, str]] = {
     "slope": {1: "ascendente", 2: "plano", 3: "descendente"},
     "thal": {3: "normal", 6: "defeito fixo", 7: "defeito reversível"},
 }
+CODES = _CODES  # nomes das categorias, para a interface (D3.11, D3.19)
 _UNITS = {
     "age": " anos", "trestbps": " mmHg", "chol": " mg/dL", "thalach": " bpm", "oldpeak": " mm",
 }  # fmt: skip

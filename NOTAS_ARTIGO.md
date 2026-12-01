@@ -1682,6 +1682,29 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
   - suíte completa: **433 testes**, cobertura 87%; ruff limpo.
 - **Mensagem para o artigo (Métodos/ferramenta):** os avisos da interface não são genéricos. Cada um vem de um achado medido (atalho geométrico, bordas lisas, desacordo entre sementes, população validada, reprovação externa) e tem a regra e a taxa de disparo documentadas. O caso do aviso de proporção mostra o limite dessa estratégia: ele dispara em 22% das pneumonias, porque o atalho e a doença estão correlacionados nos dados de treino.
 
+### 2.42 Interface Streamlit (Etapa 7.2)
+- **Gate da 7.1 (2026-12-01):** aprovado; sobre o aviso de proporção, o discente pediu a melhor opção pela evidência ("pode seguir suas recomendações").
+- **O app** (`app/streamlit_app.py` + `app/pages/`; `streamlit run app/streamlit_app.py`) tem quatro páginas e só exibe. Validação, modelos, explicações e avisos vêm dos serviços da 7.1:
+  - **Início:** uso pretendido dos dois módulos (sem fusão), supervisão humana, população validada, privacidade (nada é gravado) e links (Abgrall et al. 2024, Tab. 1);
+  - **Raio-X:** arquivo (JPEG/PNG/DICOM) + idade obrigatória (anos e meses) → módulo pela idade, resultado em texto, probabilidade calibrada, concordância das 3 redes, radiografia e mapa de evidência lado a lado com a legenda fixa, alertas em destaque, notas discretas e detalhes técnicos recolhidos;
+  - **Risco cardíaco:** formulário em blocos (paciente, repouso, teste ergométrico, exames de imagem opcionais) com as categorias pelo nome (D3.19) e campos em branco no início; resultado com probabilidade, faixa, as 3 maiores contribuições com seta e sentido (D3.8), legenda das contribuições (D3.17) e, recolhido, o gráfico e a tabela de todas as contribuições com as notas da idade e da dor torácica (D3.18);
+  - **Sobre os modelos:** as quatro fichas (os `model_card.md` versionados), a validação cruzada do SHAP pelo LIME e as auditorias do Grad-CAM (D3.15, D5.43), com os números lidos dos resumos em `reports/metrics`.
+- **Decisão D7.8 — aviso de geometria do pediátrico (gate da 7.1):**
+  - **primeira proposta:** destacar o aviso só quando a direção conhecida do atalho aponta para o resultado obtido. Imagem larga e faixas em cima/embaixo empurram para pneumonia; imagem estreita e faixas laterais, para normal (intervenções da 5.4 e da 5.4b);
+  - **medição na validação do módulo** (825 imagens, predições reais): o destaque cairia só de 22,1% para 21,9% das pneumonias, porque as pneumonias do Kermany são justamente as imagens largas. Pior: o erro entre as imagens com aviso foi **menor** (0,7%) que entre as sem aviso (2,5%). Onde os dados são parecidos com os do treino, o aviso não marca casos de maior risco; o risco que ele cobre é o de outro hospital, com normais mais largas (o que derrubou a especificidade no teste oficial, 5.4);
+  - **decisão:** os alertas em destaque ficam para o que tem erro demonstrado (população validada e reprovação externa, desacordo entre as redes com erro de 47% × 9%, idade fora da faixa ou diferente do DICOM, geometria nunca vista pelo módulo adulto). A geometria fora da faixa no pediátrico vira **nota de qualidade da imagem**, sempre visível, com a direção no texto: "o enquadramento empurra para o resultado obtido" ou "empurraria para o resultado oposto";
+  - fundamento: Abgrall et al. (2024, p. 4), excesso de alerta gera confiança indevida ou fadiga; o aviso que aparece em 1 de cada 5 positivos sem marcar maior erro perderia o efeito dos que marcam.
+- **Decisão D7.9 — cores (método de visualização do projeto):**
+  - contribuições: barras divergentes azul (diminui) × vermelho (aumenta) a partir do zero, ordenadas por tamanho, com dica ao passar o mouse; o par passou no validador de cores (separação para daltonismo ΔE 21; contraste ≥ 3:1), e o sentido também está no texto e no lado da barra;
+  - Grad-CAM: rampa de **um só tom** (azul), nunca arco-íris. **Achado ao renderizar:** começar a rampa no azul claro criava uma névoa sobre o pulmão claro e atrapalhava a leitura da radiografia. A rampa passou a começar num azul médio, com a transparência crescendo mais devagar que a evidência; a evidência fraca fica transparente.
+- **Ajustes encontrados ao testar a tela:** campos deixados em branco diziam "valor inválido" → agora "campo obrigatório"; a decisão do top-3 é a D3.8 (o código citava D3.9); os nomes das categorias passaram a ser públicos em `tabular.explain` (`CODES`).
+- **Verificação:**
+  - as 4 páginas abrem sem erro (`AppTest`); o servidor real sobe e responde em ~1 s;
+  - formulário cardíaco de ponta a ponta: o paciente 0 do Cleveland dá 38% e "indeterminado", como nas predições de referência; o formulário em branco lista os campos obrigatórios, sem exigir os exames opcionais;
+  - 10 testes novos (`tests/test_app.py`); os testes dos avisos de geometria foram refeitos para a D7.8; suíte completa com **448 testes**, cobertura 87%; ruff limpo;
+  - **ainda não feito:** envio de arquivo pelo `AppTest`, testes de entradas inválidas na tela e latência ponta a ponta (etapa 7.3); a inspeção visual do gráfico de contribuições fica para o discente ao abrir o app (exportar o gráfico em PNG exigiria mais uma dependência).
+- **Mensagem para o artigo (ferramenta/Discussão):** decidir como mostrar um aviso também é uma questão empírica. O aviso de geometria, motivado por um atalho demonstrado, não marcava casos de maior erro na população do próprio treino, porque o atalho e a doença andam juntos ali. Ele foi mantido, mas como nota, e a decisão ficou registrada com os números.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -1856,3 +1879,4 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 6.3 | 2026-12-01 | Replay da Fase 5 (34 testes: protocolo, números publicados e decisões refeitos pelo `src/`, diferença ≤ 10⁻¹²; divisão v2 refeita dos arquivos brutos); orquestradores sem GPU (14); `val_ensemble` deixou de ser copiado em 3 scripts (D6.8); a suíte passa sem `data/` (280 aprovados, 125 pulados, 0 falhas; D6.11); 405 testes, cobertura 72% → 86% (§2.40) |
 | Fase 6 | 2026-12-01 | Gate: "Aprovado, podemos avançar para a etapa 7.1"; D6.7 decidida pela recomendação (*release* na publicação) |
 | 7.1 | 2026-12-01 | Serviços cardíaco e de raio-X + esquemas Pydantic + exceções + textos fixos; faixa de entrada por módulo (pediátrico 0,93–1,65; aviso em 22% das pneumonias por causa do atalho geométrico); referência do SHAP versionada; correção da D6.4 (CPU × GPU ≤ 0,024 de margem); 433 testes (§2.41) |
+| 7.2 | 2026-12-01 | App Streamlit (Início, Raio-X, Risco cardíaco, Sobre os modelos) sobre os serviços da 7.1; aviso de geometria do pediátrico como nota com a direção do atalho (D7.8: na validação, o aviso não marcava maior erro); rampa do Grad-CAM corrigida após renderizar (D7.9); 448 testes (§2.42) |

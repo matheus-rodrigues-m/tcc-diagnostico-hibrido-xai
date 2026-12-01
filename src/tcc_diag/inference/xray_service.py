@@ -32,6 +32,13 @@ from tcc_diag.vision import prepare as PR
 
 ADULT_AGE = 18
 PEDIATRIC_VALIDATED = (1.0, 6.0)  # 1 a 5 anos completos (perfil do Kermany)
+# Direção conhecida dos atalhos do Kermany (intervenções das etapas 5.4 e 5.4b; T29, T30):
+# True = empurra para "pneumonia". No pediátrico, geometria fora da faixa vira nota de qualidade
+# da imagem, com a direção do atalho no texto: na validação o aviso disparou em 22% das pneumonias
+# e não marcou casos de maior erro (0,7% × 2,5% sem aviso), então não fica entre os alertas
+# (D7.8). No adulto, que nunca viu imagem não quadrada e cuja direção não foi estudada, é alerta.
+SHORTCUT_PUSHES_POSITIVE = {"alta": True, "baixa": False, "top": True, "bottom": True,
+                            "left": False, "right": False}
 MARGIN_TOL = 0.05  # Grad-CAM × artefato; float32 varia até 0,03 entre CPU e GPU (7.1)
 
 
@@ -107,16 +114,27 @@ class XRayService:
         agree = len({mg >= mod.threshold for mg in margins}) == 1
         if not agree:
             warnings.append(TX.XRAY_WARNINGS["desacordo"])
+        notes = []
         ranges = mod.manifest["entrada"]["faixas_normais_treino"]
         ood = AR.out_of_range(info.aspect, small, ranges)
+
+        def place(text: str, keys: list[str]) -> None:
+            if name == "adulto":
+                warnings.append(text)
+                return
+            aligned = any(SHORTCUT_PUSHES_POSITIVE[k] == pred.positive for k in keys)
+            notes.append(text + TX.XRAY_WARNINGS["direcao_a_favor" if aligned
+                                                 else "direcao_contra"])
+
         if ood["proporcao"]:
-            warnings.append(TX.XRAY_WARNINGS["proporcao"].format(
+            place(TX.XRAY_WARNINGS["proporcao"].format(
                 valor=f"{info.aspect:.2f}".replace(".", ","),
                 lo=f"{ranges['proporcao'][0]:.2f}".replace(".", ","),
-                hi=f"{ranges['proporcao'][1]:.2f}".replace(".", ",")))
+                hi=f"{ranges['proporcao'][1]:.2f}".replace(".", ",")), [ood["proporcao"]])
         if ood["bordas"]:
-            warnings.append(TX.XRAY_WARNINGS["bordas"].format(
-                lados=", ".join(TX.BORDER_NAMES[s] for s in ood["bordas"])))
+            place(TX.XRAY_WARNINGS["bordas"].format(
+                lados=", ".join(TX.BORDER_NAMES[s] for s in ood["bordas"])), ood["bordas"])
+        notes.append(TX.XRAY_WARNINGS["calibracao"])
 
         pos_text, neg_text = TX.XRAY_OUTPUT[name]
         return XrayResult(
@@ -125,7 +143,7 @@ class XRayService:
             seed_margins=list(pred.margins), agreement=agree,
             gradcam=GradCamResult(mass=None if mass is None else mass.tolist(),
                                   null_seeds=n_null, legend=TX.GRADCAM_LEGEND),
-            warnings=warnings, notes=[TX.XRAY_WARNINGS["calibracao"]],
+            warnings=warnings, notes=notes,
             image_info={"formato": info.fmt, "leitor": info.reader, "altura": info.height,
                         "largura": info.width, "proporcao": info.aspect,
                         "dicom": {k: v for k, v in (info.dicom or {}).items()

@@ -53,6 +53,9 @@ def test_missing_and_unknown_fields():
     d.pop("thalach")
     with pytest.raises(InvalidInputError, match="campo obrigatório"):
         validate(HeartInput, d)
+    with pytest.raises(InvalidInputError, match="sexo: campo obrigatório") as e:
+        validate(HeartInput, {**BASE, "sex": None})  # campo deixado em branco no formulário
+    assert e.value.fields == ["sex"]
     with pytest.raises(InvalidInputError, match="campo desconhecido"):
         validate(HeartInput, {**BASE, "num": 1})
 
