@@ -1,0 +1,289 @@
+{
+  "modulo": "adulto",
+  "titulo": "Opacidade pulmonar em radiografia de tórax de adultos (EfficientNet-B0, conjunto de 3)",
+  "versao": "1.0",
+  "criado": "2026-12-01",
+  "etapa_origem": "5.9c",
+  "decisoes": [
+    "D5.65",
+    "D5.66",
+    "D5.67",
+    "D5.68",
+    "D5.69",
+    "D6.1",
+    "D6.2",
+    "D6.4"
+  ],
+  "arquitetura": {
+    "arch": "efficientnet_b0",
+    "nome": "EfficientNet-B0 (torchvision)",
+    "dropout": 0.3,
+    "pesos_iniciais": "inicializada com os pesos do ImageNet",
+    "classes": [
+      "normal",
+      "opacidade"
+    ]
+  },
+  "entrada": {
+    "descricao": "arquivo → `tcc_diag.vision.prepare.prepare` (caminho único da 6.1, com paridade bit a bit com o cache do treino):",
+    "leitura": [
+      "JPEG/PNG: tons de cinza (PIL 'L') com a orientação EXIF aplicada;",
+      "DICOM com até 8 bits: leitor do RSNA (Pillow para JPEG com perdas; inverte MONOCHROME1);",
+      "DICOM com mais de 8 bits: LUT de modalidade + janela pelos percentis 0,5–99,5 (D6.1);",
+      "redimensionamento por área para 256 × 256 → 224 × 224 → 3 canais normalizados pelo ImageNet; sem equalização de contraste (5.2)."
+    ],
+    "contraste": "raw",
+    "cache_px": 256,
+    "entrada_px": 224,
+    "normalizacao": {
+      "media": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "desvio": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    "minimo_px": 64
+  },
+  "conjunto": {
+    "sementes": [
+      42,
+      43,
+      44
+    ],
+    "regra": "margem = média, sobre as sementes, de (logit da classe positiva − logit da normal)."
+  },
+  "ponto_operacao": {
+    "T": 1.6014328675678822,
+    "limiar_margem": 0.0,
+    "prob_equivalente": 0.5,
+    "regra_p": "p = σ(margem / T)",
+    "ajustada_em": "validação (560 imagens, equilibrada por incidência), margem média das 3 sementes",
+    "regra_limiar": "regra pré-registrada da 5.9c (margem 0)",
+    "fonte": {
+      "arquivo": "reports/metrics/13e_ponto_operacao.json",
+      "sha256": "786b0b58c68e4e0240ae0e269ca21a19f27dee2e678116ec3825c4d69e17b4a9",
+      "criado_em": "2026-11-30T11:08:14"
+    }
+  },
+  "limiares_relatados": [],
+  "precisao": {
+    "canonica": "float32",
+    "descricao": "float32 na CPU ou na GPU (D6.4); a avaliação da Fase 5 usou precisão mista float16 na GPU (diferença medida na §9)."
+  },
+  "pesos": [
+    {
+      "semente": 42,
+      "arquivo": "efficientnet_b0_s42.pt",
+      "sha256": "d8583cf9522d1e06efd66aaa346d19c1edd93af1629344180e646e37c348339b",
+      "bytes": 16317679,
+      "origem": "models/xray/runs/59c_adulto/efficientnet_b0_s42/best.pt",
+      "origem_sha256": "809ead5b7c630e8de496af377bc1ac954353a0c84c1555fa7248e03284cb0d2f",
+      "epoca": 10
+    },
+    {
+      "semente": 43,
+      "arquivo": "efficientnet_b0_s43.pt",
+      "sha256": "7239a2f54e1590050546bfc250ec813600c144c7062afcccdf1075e7706b8132",
+      "bytes": 16317679,
+      "origem": "models/xray/runs/59c_adulto/efficientnet_b0_s43/best.pt",
+      "origem_sha256": "775c73b058a60b51ccc9cba695ce56c70504737140cbd7630522acbf7ec6a257",
+      "epoca": 12
+    },
+    {
+      "semente": 44,
+      "arquivo": "efficientnet_b0_s44.pt",
+      "sha256": "9cb1b678d37d309df63ed6236742722c927d4cfd32102eaba1abfe4a71003735",
+      "bytes": 16317679,
+      "origem": "models/xray/runs/59c_adulto/efficientnet_b0_s44/best.pt",
+      "origem_sha256": "6a08faceee9f8b5c1db098c82eaaf67a11f009a3e4474163e447adfea9045902",
+      "epoca": 10
+    }
+  ],
+  "uso": {
+    "pretendido": "sinalizar, para revisão médica, radiografias de tórax de adultos com opacidade pulmonar compatível com pneumonia ou outra anormalidade (D5.68).",
+    "populacao_alvo": "adultos (≥ 18 anos), incidências AP e PA, do perfil do NIH Clinical Center (RSNA Pneumonia Detection Challenge, rótulos de radiologistas).",
+    "roteamento": "idade ≥ 18 anos (D5.67).",
+    "saida_positiva": "opacidade compatível com pneumonia ou outra anormalidade",
+    "saida_negativa": "sem opacidade detectada",
+    "nao_usar": [
+      "como diagnóstico de pneumonia: 61% das radiografias com outras doenças (\"não normal\" sem opacidade) também ficam acima do limiar;",
+      "em crianças: no VinDr-PCXR a especificidade foi 0,290;",
+      "em hospitais diferentes sem validação local."
+    ]
+  },
+  "dados": {
+    "origem": "RSNA Pneumonia Detection Challenge (imagens do NIH ChestX-ray14, EUA), divisão v2 pelo paciente real do NIH (5.8), só adultos.",
+    "treino": "3420 imagens (1710 opacidades), equilibradas por classe e incidência (AP × PA); protocolo da 5.3 (augmentation, pesos do ImageNet).",
+    "validacao": "560 imagens (280 opacidades), mesmo equilíbrio.",
+    "teste": "teste_novo: 1897 imagens adultas da tarefa principal (1003 opacidades), pacientes sem imagem no treino, lido uma vez (5.9c).",
+    "adaptacao_local": "não há: treino, validação e teste vêm da mesma fonte (RSNA/NIH).",
+    "codigo": "scripts/run_xray_59.py --etapa 5.9c (treino) e scripts/export_xray_modules.py (artefato)."
+  },
+  "desempenho": {
+    "tabela": [
+      {
+        "conjunto": "RSNA teste_novo, adultos (5.9c)",
+        "n": 1897,
+        "positivos": 1003,
+        "auc": 0.976067323755802,
+        "auc_ic": "0,970–0,981",
+        "sens": 0.9022931206380858,
+        "esp": 0.9519015659955258,
+        "acc": 0.9256721138639958,
+        "ece": 0.019443629740969578
+      },
+      {
+        "conjunto": "VinDr-PCXR, crianças (fora do uso; 5.9d)",
+        "n": 1073,
+        "positivos": 170,
+        "auc": 0.6770438407921308,
+        "auc_ic": "0,627–0,723",
+        "sens": 0.8647058823529412,
+        "esp": 0.2901439645625692,
+        "acc": 0.3811742777260019,
+        "ece": 0.485172616161226
+      }
+    ],
+    "notas": [
+      "Critérios pré-registrados C1–C5 aprovados (D5.66): AUC em AP 0,976 e em PA 0,974; VPP 0,955; VPN 0,897; nas normais, AUC AP × PA 0,409 (incidência não decide a saída).",
+      "Alvo oficial do RSNA (opacidade × todo o resto): AUC 0,870.",
+      "IC 95% por bootstrap de imagens (sem ID de paciente no RSNA para o bootstrap por grupo; T11), 2000 reamostras.",
+      "Sem comparação com um modelo mais simples ou interpretável (o projeto não tem linha de base não profunda para imagens). No mesmo teste: pediátrico sem ajuste 0,920 (5.9b); ajuste fino da 5.6 nas imagens limpas, 0,967."
+    ]
+  },
+  "limitacoes": [
+    "**Opacidade não é pneumonia:** o treino é opacidade × normal (D4.3); outras doenças que opacificam o pulmão também disparam o alerta (61% dos 'não normais').",
+    "**Uma só fonte** (NIH Clinical Center, rótulos do desafio RSNA); sem teste externo em adultos.",
+    "**Incidência:** pior localização em PA (pointing game 0,593 × 0,672 em AP).",
+    "**Decodificação:** DICOMs JPEG com perdas são lidos com o Pillow, como no treino (D6.2)."
+  ],
+  "integracao": [
+    "Sinalização para revisão por médico; nunca substitui a leitura da radiografia.",
+    "A interface mostra a probabilidade calibrada, a concordância entre as 3 redes e o Grad-CAM com legenda fixa.",
+    "A idade é obrigatória para o roteamento (pediátrico × adulto)."
+  ],
+  "equidade": {
+    "tabela": [
+      {
+        "conjunto": "RSNA teste novo",
+        "grupo": "sexo: F",
+        "n": 782,
+        "positivos": 412,
+        "auc": 0.9770926266071898,
+        "sens": 0.912621359223301,
+        "esp": 0.9459459459459459
+      },
+      {
+        "conjunto": "RSNA teste novo",
+        "grupo": "sexo: M",
+        "n": 1115,
+        "positivos": 591,
+        "auc": 0.9753167745185415,
+        "sens": 0.8950930626057529,
+        "esp": 0.9561068702290076
+      },
+      {
+        "conjunto": "RSNA teste novo",
+        "grupo": "idade (anos): 18–39",
+        "n": 589,
+        "positivos": 303,
+        "auc": 0.9853216090839853,
+        "sens": 0.9108910891089109,
+        "esp": 0.965034965034965
+      },
+      {
+        "conjunto": "RSNA teste novo",
+        "grupo": "idade (anos): 40–59",
+        "n": 847,
+        "positivos": 446,
+        "auc": 0.9749281504758283,
+        "sens": 0.8901345291479821,
+        "esp": 0.9600997506234414
+      },
+      {
+        "conjunto": "RSNA teste novo",
+        "grupo": "idade (anos): ≥ 60",
+        "n": 461,
+        "positivos": 254,
+        "auc": 0.9665259233900111,
+        "sens": 0.9133858267716536,
+        "esp": 0.9178743961352657
+      },
+      {
+        "conjunto": "RSNA teste novo",
+        "grupo": "incidência: AP",
+        "n": 895,
+        "positivos": 750,
+        "auc": 0.9758712643678161,
+        "sens": 0.9093333333333333,
+        "esp": 0.9586206896551724
+      },
+      {
+        "conjunto": "RSNA teste novo",
+        "grupo": "incidência: PA",
+        "n": 1002,
+        "positivos": 253,
+        "auc": 0.9742053963914995,
+        "sens": 0.8814229249011858,
+        "esp": 0.9506008010680908
+      }
+    ],
+    "notas": [
+      "Análise descritiva feita na 6.2 com as predições já gravadas do teste (nenhuma decisão depende dela).",
+      "Raça/etnia e nível socioeconômico não estão disponíveis: equidade não auditável nessas dimensões."
+    ]
+  },
+  "explicabilidade": {
+    "metodo": "Grad-CAM sobre a margem, na última camada convolucional (`features[-1]`); o método passou no teste de randomização dos pesos (5.5)",
+    "resultados": "pointing game 0,652 × 0,468 do mapa médio das caixas (5.9c)",
+    "legenda": "regiões que mais pesaram na saída do modelo; não indicam a localização da doença e não confirmam o diagnóstico"
+  },
+  "regulatorio": [
+    "Protótipo acadêmico, sem registro na ANVISA; uso em pacientes exigiria validação clínica e enquadramento como software como dispositivo médico (SaMD).",
+    "Requisito da Fase 7: processar a imagem localmente, sem gravar imagens nem metadados.",
+    "Dados do RSNA Pneumonia Detection Challenge (regras da competição no Kaggle) e do NIH ChestX-ray14; nenhuma imagem está no artefato nem no repositório.",
+    "Responsabilidade pela decisão clínica: do médico que interpreta o exame."
+  ],
+  "retorno": [
+    "Sem canal de retorno clínico (protótipo acadêmico). Problemas e resultados inesperados: issues do repositório do projeto.",
+    "Antes de qualquer uso local: medir sensibilidade e especificidade numa amostra rotulada do próprio hospital."
+  ],
+  "golden": {
+    "arquivo": "golden_predictions.csv",
+    "sha256": "f59af83cdf1022fb2542de0edd5882a0b41d9692ded62ff5197bc91f4cc33636",
+    "n": 48,
+    "amostra": "24 por classe do teste do módulo, random_state 0",
+    "precisao": "float32 na CPU",
+    "tolerancia_teste": 0.0001
+  },
+  "paridade_experimento": {
+    "conjunto": "RSNA teste_novo, todas as imagens",
+    "n": 3000,
+    "n_avaliacao": 1897,
+    "amp_max_abs_diff": 5.000000005139782e-07,
+    "fp32_max_abs_diff": 0.42771148681640625,
+    "fp32_mediana_abs_diff": 0.048067606174469146,
+    "fp32_delta_auc": 9.813958571713854e-05,
+    "fp32_decisoes_trocadas": 2,
+    "fp32_max_abs_diff_proba": 0.025607608666317172,
+    "amplitude_margens": 43.059896,
+    "amp_dentro_de_2_ulp_fp16": true,
+    "amp_fracao_identica_1e-5": 1.0
+  },
+  "versoes": {
+    "python": "3.12.16",
+    "torch": "2.11.0+cu128",
+    "torchvision": "0.26.0+cu128",
+    "numpy": "2.5.4",
+    "pillow": "13.0.0",
+    "pydicom": "3.0.2",
+    "opencv-python-headless": "5.0.0.93",
+    "pylibjpeg": "2.1.0",
+    "scikit-learn": "1.9.1"
+  }
+}

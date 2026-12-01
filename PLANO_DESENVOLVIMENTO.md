@@ -17,7 +17,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 3 | XAI tabular: SHAP e LIME | ✅ |
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ✅ |
 | 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | ✅ (encerrada no gate de 2026-12-01: `coorte_54c` mantido como módulo pediátrico, D5.83; leitura das etapas 5.6–5.9e pelo discente e pelo orientador recomendada) |
-| 6 | Consolidação em `src/` + pytest | 🟨 (6.1 ✅) |
+| 6 | Consolidação em `src/` + pytest | 🟨 (6.1–6.2 ✅) |
 | 7 | Integração: serviços + Streamlit | ⬜ |
 | 8 | Consolidação científica para o texto do TCC | ⬜ |
 
@@ -102,7 +102,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 
 ### Fase 6 — Consolidação em `src/`
 - [x] 6.1 Consolidação em `src/tcc_diag/`: levantamento (cobertura 71%; funções copiadas nos 33 notebooks; sem caminho único de inferência) → `vision/prepare.py` (arquivo JPEG/PNG/DICOM → 256 px → tensor, com metadados para roteamento e avisos; D6.1) com testes de **paridade bit a bit** contra o cache do treino (Kermany, RSNA, RSNA/NIH, VinDr); achado e correção do decodificador JPEG do RSNA (D6.2); `report.py` e `tabular.median_params` (D6.3); 20 testes novos, 329 na suíte, cobertura 72% — ✅
-- [ ] 6.2 Serialização + `models/manifest.json` (sha256) + model cards
+- [x] 6.2 Artefatos dos módulos de raio-X (`scripts/export_xray_modules.py`, `vision/artifact.py`, `vision/model_card.py`, `model_index.py`): pesos (`state_dict`, `weights_only`) com SHA-256, manifesto, predições de referência e *model card* gerado do manifesto em `models/xray/{pediatrico,adulto}/`; índice `models/manifest.json` com os 4 módulos (D6.6); paridade de 100% com as predições da Fase 5 na mesma precisão; inferência canônica em float32 (D6.4); card cardíaco com hash desatualizado corrigido + teste (D6.5); item 10 de Abgrall nos cards; equidade descritiva; 24 testes novos, 353 na suíte — ✅
+  - [ ] **Pendência (D6.7, decisão do discente):** distribuição dos pesos (fora do git): *release* do GitHub (conferir as regras do RSNA para o adulto) ou regeneração pelos scripts de treino
 - [ ] 6.3 Suíte pytest (integridade, vazamento, pipelines, aditividade SHAP, transforms, artefatos, paridade notebook↔src) + ruff
 
 ### Fase 7 — Integração e interface
@@ -270,6 +271,10 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-30 | 5.9b: módulo pediátrico da ferramenta passa a `coorte_54c` (metade A do teste oficial + augmentation da 5.4c), escolhido pelo RSNA de seleção e aprovado nas 4 metas em B; resultado principal do artigo continua o da 5.4 | Regra pré-registrada; especificidade baixa era viés de domínio (T34) |
 | 2026-11-30 | Dois módulos de raio-X (pediátrico e adulto, roteados pela idade) confirmados pelo discente (D5.70); roteiro de obtenção dos datasets VinDr registrado (NOTAS §2.35) | Nenhum modelo funcionou nas duas populações; cada módulo validado só na própria; VinDr-PCXR seria o teste pediátrico externo que falta |
 | 2026-11-30 | Termo de uso do VinDr-PCXR assinado pelo discente (https://physionet.org/sign-dua/vindr-pcxr/1.0.0/); rótulos conferidos (teste: 170 pneumonias, 907 sem achados, leitura única); só o teste será baixado agora; pasta `data/raw/vindr-pcxr/` | Teste pediátrico externo da 5.9d; o treino fica para depois da leitura do teste; item 7 do termo exige código aberto |
+| 2026-12-01 | D6.4: inferência canônica dos módulos de raio-X em float32 | Em float16 a margem depende do tamanho do lote (até 1/32); float32 é igual na CPU e na GPU; custo medido: ΔAUC ≤ 1·10⁻⁴, 0/312 e 2/1.897 decisões trocadas; números publicados continuam os da Fase 5 |
+| 2026-12-01 | D6.5: *model cards* gerados do manifesto (raio-X) e teste de hashes dos cards contra os manifestos (todos) | O card cardíaco citava o SHA-256 da 2.5 depois do novo export da 2.5b |
+| 2026-12-01 | D6.6: índice `models/manifest.json` com os 4 módulos da ferramenta e `check_index` | Uma só lista do que a interface carrega, conferida contra o disco (Sculley et al. 2015, p. 8) |
+| 2026-12-01 | D6.7 (pendente): distribuição dos pesos fora do git | Repositório público sem pesos não roda a ferramenta; decisão do discente (licenças do Kermany e do RSNA) |
 | 2026-12-01 | D6.1: DICOM com até 8 bits → leitor do RSNA; com mais de 8 bits → LUT de modalidade + percentis 0,5–99,5 (5.9d); JPEG/PNG → leitor do Kermany | Repete o pré-processamento de cada fonte de treino; paridade bit a bit testada |
 | 2026-12-01 | D6.2: `io.read_rsna` fixa o Pillow para DICOM JPEG com perdas | O `pylibjpeg` (5.9d) decodificava ±1 tom diferente do cache do treino (0/20 iguais × 20/20 com o Pillow); Δ margem do adulto ≤ 0,33, 0/300 decisões trocadas |
 | 2026-12-01 | D6.3: notebooks executados não são reescritos; utilitários comuns em `report.py` e `median_params` para os notebooks novos | Notebooks são o registro dos resultados; cópias já tinham divergido |
@@ -326,6 +331,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 5.1 Loop de treino | 2026-11-29 | 14 asserts + 15 testes OK; perda inicial = ln 2 (cabeça zerada); decora 1 lote; reprodutível bit a bit; decisões D5.1–D5.8 |
 | 5.2 Ablação | 2026-11-29 | 12 asserts + testes OK; 20 treinos; rede inteira sem realce; regra de 1 EP; dependência da incidência no RSNA (T25); decisões D5.9–D5.16 |
 | 5.3 Principal | 2026-11-29 | 12 asserts + testes OK; 9 treinos; EfficientNet-B0 de referência; instabilidade entre sementes (T28); RSNA inverte a ordem (T27); decisões D5.17–D5.21 |
+| 6.2 Artefatos de raio-X | 2026-12-01 | 24 testes novos (353 na suíte); paridade 100% com a Fase 5; D6.4–D6.7 |
 | 6.1 Consolidação em `src/` | 2026-12-01 | 20 testes novos (329 na suíte); paridade bit a bit em 4 fontes; D6.1–D6.3 |
 | Fase 5 encerrada | 2026-12-01 | "Aprovado, mantém o coorte_54c, podemos avançar para a etapa 6.1" (D5.83) |
 | 5.9e Adaptação ao VinDr-PCXR | 2026-12-01 | Executada sem novo gate, a pedido do discente; 15 verificações + 6 testes (309 na suíte); parcial; não substitui o módulo; decisões D5.77–D5.82; revisão do discente pendente |

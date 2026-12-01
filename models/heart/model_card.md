@@ -73,6 +73,16 @@
   e enquadramento como software como dispositivo médico (SaMD).
 
 ## 9. Manutenção e auditoria
-- Artefato `heart_lr.joblib` (SHA-256 `b703b7ed39779be0…`), versões das bibliotecas no
+- Artefato `heart_lr.joblib` (SHA-256 `0bc6722f6be05d15…`), versões das bibliotecas no
   `manifest.json`. Qualquer retreino deve repetir a CV aninhada, a recalibração e os limiares.
 - Data de criação: 2026-11-28.
+- **Correção (2026-12-01, etapa 6.2, D6.5):** o SHA-256 acima era o do artefato da 2.5
+  (`b703b7ed…`). O artefato foi regravado na 2.5b com as mesmas predições (paridade 1e-12), e o
+  manifesto foi atualizado, mas este card não. Agora um teste confere o hash do card contra o
+  manifesto.
+
+## 10. Retorno e notificação
+- Sem canal de retorno clínico (protótipo acadêmico). Problemas e resultados inesperados: issues
+  do repositório do projeto.
+- Antes de qualquer uso local: medir a calibração numa amostra do próprio serviço e recalibrar no
+  mínimo o intercepto (§3).

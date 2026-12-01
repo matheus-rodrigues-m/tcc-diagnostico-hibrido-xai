@@ -785,6 +785,10 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   16 bits economiza memória e tempo; 64 bits dá mais precisão.
   - **GradScaler:** evita que gradientes pequenos virem zero em fp16 e pula os passos com valores
     inválidos.
+  - **No projeto (6.2):** em fp16 até o tamanho do lote muda a margem (até 1/32); a ferramenta
+    prevê em float32 (D6.4).
+- **ULP (*unit in the last place*)** — a distância entre um número e o próximo que o formato
+  consegue representar. Cresce com o valor: em float16, entre 32 e 64 o passo é 1/32.
 - **Saturação numérica** — quando um número fica tão perto de 1 (ou de 0) que o computador o
   arredonda para exatamente 1.
   - **No projeto:** em float32 a probabilidade vira 1,0 a partir de margem ≈ 17. Por isso a AUC é
@@ -825,6 +829,17 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Model card** — ficha do modelo: uso pretendido, dados, desempenho, limitações.
 - **Predições de referência (*golden predictions*)** — previsões guardadas para conferir que o
   modelo recarregado responde igual.
+- **`state_dict`** — o dicionário com os pesos de uma rede do PyTorch (nome da camada → tensor),
+  sem código. É o que o artefato de raio-X guarda.
+- **`weights_only` / *pickle*** — o formato *pickle* do Python pode guardar instruções que rodam
+  ao abrir o arquivo. `torch.load(weights_only=True)` só aceita tensores e tipos simples e
+  recusa o resto: abrir um arquivo de pesos não executa código.
+- **Conjunto (*ensemble*) de sementes** — as mesmas redes treinadas com sementes diferentes; a
+  saída é a média das margens. A diferença entre elas mostra a concordância do conjunto.
+- **Índice de artefatos (`models/manifest.json`)** — lista única dos módulos da ferramenta com o
+  SHA-256 de cada arquivo; `check_index` confere tudo contra o disco.
+- **Equidade (auditoria por subgrupo)** — comparar o desempenho entre grupos de pacientes (sexo,
+  idade, incidência) para ver se o modelo falha mais em algum deles (Abgrall et al. 2024, item 7).
 - **Training-serving skew / glue code** — riscos de engenharia de ML (Sculley et al. 2015):
   - **training-serving skew:** o modelo em uso recebe os dados preparados de forma diferente do
     treino;

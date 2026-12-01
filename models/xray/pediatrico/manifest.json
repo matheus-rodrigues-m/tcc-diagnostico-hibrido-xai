@@ -1,0 +1,297 @@
+{
+  "modulo": "pediatrico",
+  "titulo": "Pneumonia em radiografia de tórax pediátrica (EfficientNet-B0, conjunto de 3)",
+  "versao": "1.0",
+  "criado": "2026-12-01",
+  "etapa_origem": "5.9b (braço coorte_54c)",
+  "decisoes": [
+    "D5.62",
+    "D5.67",
+    "D5.69",
+    "D5.73",
+    "D5.83",
+    "D6.1",
+    "D6.4"
+  ],
+  "arquitetura": {
+    "arch": "efficientnet_b0",
+    "nome": "EfficientNet-B0 (torchvision)",
+    "dropout": 0.3,
+    "pesos_iniciais": "inicializada com os pesos do ImageNet",
+    "classes": [
+      "normal",
+      "pneumonia"
+    ]
+  },
+  "entrada": {
+    "descricao": "arquivo → `tcc_diag.vision.prepare.prepare` (caminho único da 6.1, com paridade bit a bit com o cache do treino):",
+    "leitura": [
+      "JPEG/PNG: tons de cinza (PIL 'L') com a orientação EXIF aplicada;",
+      "DICOM com até 8 bits: leitor do RSNA (Pillow para JPEG com perdas; inverte MONOCHROME1);",
+      "DICOM com mais de 8 bits: LUT de modalidade + janela pelos percentis 0,5–99,5 (D6.1);",
+      "redimensionamento por área para 256 × 256 → 224 × 224 → 3 canais normalizados pelo ImageNet; sem equalização de contraste (5.2)."
+    ],
+    "contraste": "raw",
+    "cache_px": 256,
+    "entrada_px": 224,
+    "normalizacao": {
+      "media": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "desvio": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    "minimo_px": 64
+  },
+  "conjunto": {
+    "sementes": [
+      42,
+      43,
+      44
+    ],
+    "regra": "margem = média, sobre as sementes, de (logit da classe positiva − logit da normal)."
+  },
+  "ponto_operacao": {
+    "T": 1.5751185533622556,
+    "limiar_margem": 0.0,
+    "prob_equivalente": 0.5,
+    "regra_p": "p = σ(margem / T)",
+    "ajustada_em": "validação (desenvolvimento + A_val, 825 imagens), margem média das 3 sementes",
+    "regra_limiar": "regra pré-registrada da 5.9b (margem 0)",
+    "fonte": {
+      "arquivo": "reports/metrics/13d_pontos_operacao.json",
+      "sha256": "eb5e7017d8a2e079ab6f69d917cf6aaf353ea354db889ae736eb91e630cc1ca9",
+      "criado_em": "2026-11-30T10:39:40"
+    }
+  },
+  "limiares_relatados": [
+    {
+      "margem": 4.1549479,
+      "regra": "maior margem com sensibilidade ≥ 0,95 em A_val; análise secundária da 5.9b"
+    }
+  ],
+  "precisao": {
+    "canonica": "float32",
+    "descricao": "float32 na CPU ou na GPU (D6.4); a avaliação da Fase 5 usou precisão mista float16 na GPU (diferença medida na §9)."
+  },
+  "pesos": [
+    {
+      "semente": 42,
+      "arquivo": "efficientnet_b0_s42.pt",
+      "sha256": "27e68b5e8d75c3ad68d292efae5961a13ecc8ceb0c416fc64b30e7b0073c03c2",
+      "bytes": 16317679,
+      "origem": "models/xray/runs/59b_adaptacao/coorte_54c_s42/best.pt",
+      "origem_sha256": "a7d02c8841528190f9d133e6e7771b18f6bf0e2f6634aee9c4b39f5031ed5468",
+      "epoca": 14
+    },
+    {
+      "semente": 43,
+      "arquivo": "efficientnet_b0_s43.pt",
+      "sha256": "7f8c812eaecba715f8d838c94db4ae21b66b5b48c68d0f50b10779a412a44a3c",
+      "bytes": 16317679,
+      "origem": "models/xray/runs/59b_adaptacao/coorte_54c_s43/best.pt",
+      "origem_sha256": "da6e6af1613c6d44aa62750b9486e2b1894d23128dd460112c570a5d274f6076",
+      "epoca": 12
+    },
+    {
+      "semente": 44,
+      "arquivo": "efficientnet_b0_s44.pt",
+      "sha256": "c778572b9cc43d1c290233c6787b60d319d564565290aa8793cc9634581a5816",
+      "bytes": 16317679,
+      "origem": "models/xray/runs/59b_adaptacao/coorte_54c_s44/best.pt",
+      "origem_sha256": "e6f5886bfbe15e56702f0c7b67238bc5405c53c0c71c11c7acafabc16ce8a29a",
+      "epoca": 15
+    }
+  ],
+  "uso": {
+    "pretendido": "sinalizar, para revisão médica, radiografias de tórax de crianças com padrão compatível com pneumonia (bacteriana ou viral).",
+    "populacao_alvo": "crianças de 1 a 5 anos, radiografia anteroposterior, do perfil do Guangzhou Women and Children's Medical Center (Kermany et al. 2018).",
+    "roteamento": "idade < 18 anos (D5.67); só de 1 a 5 anos é uso validado; 6–17 anos e menores de 1 ano recebem aviso de uso fora da população validada.",
+    "saida_positiva": "padrão compatível com pneumonia",
+    "saida_negativa": "sem padrão de pneumonia detectado",
+    "nao_usar": [
+      "para **descartar** pneumonia: no teste externo (VinDr-PCXR) deixou passar 91% das pneumonias;",
+      "em adultos (use o módulo adulto);",
+      "em hospitais diferentes do Kermany sem validação local (D5.73)."
+    ]
+  },
+  "dados": {
+    "origem": "Kermany et al. 2018 (Guangzhou, China; CC BY 4.0), divisão por paciente (etapa 4.2); duplicatas tratadas como grupo.",
+    "treino": "4719 imagens (3475 pneumonias): treino do desenvolvimento + 3/4 da metade A do teste oficial; augmentation da 5.3 + estiramento aleatório da proporção e faixas (5.4c).",
+    "validacao": "825 imagens (603 pneumonias): validação do desenvolvimento + A_val.",
+    "teste": "metade B do teste oficial (312 imagens, 195 pneumonias; pacientes sem imagem no treino), lida uma vez (5.9b).",
+    "adaptacao_local": "o treino inclui metade do teste oficial do Kermany (A): o desempenho em B é 'com adaptação local' e não substitui o resultado principal do artigo (5.4, sem adaptação; T34).",
+    "codigo": "scripts/run_xray_59.py --etapa 5.9b (treino) e scripts/export_xray_modules.py (artefato)."
+  },
+  "desempenho": {
+    "tabela": [
+      {
+        "conjunto": "Kermany, metade B (com adaptação local; 5.9b)",
+        "n": 312,
+        "positivos": 195,
+        "auc": 0.9878807801884726,
+        "auc_ic": "0,973–0,997",
+        "sens": 0.9846153846153847,
+        "esp": 0.8547008547008547,
+        "acc": 0.9358974358974359,
+        "ece": 0.06591273243440685
+      },
+      {
+        "conjunto": "VinDr-PCXR, teste externo (Vietnã; 5.9d)",
+        "n": 1073,
+        "positivos": 170,
+        "auc": 0.698390984300697,
+        "auc_ic": "0,652–0,742",
+        "sens": 0.08823529411764706,
+        "esp": 0.9889258028792912,
+        "acc": 0.8462255358807083,
+        "ece": 0.12480216610327134
+      },
+      {
+        "conjunto": "contexto: referência sem adaptação, teste oficial (5.4)",
+        "n": 624,
+        "positivos": 390,
+        "auc": 0.9739864124479509,
+        "sens": 0.9923076923076923,
+        "esp": 0.7136752136752137,
+        "acc": 0.8878205128205128,
+        "ece": 0.10470495691532447
+      }
+    ],
+    "notas": [
+      "IC 95% por bootstrap de grupos de paciente (B) e de imagens (VinDr), 2000 reamostras.",
+      "**Reprovado no teste externo pediátrico** (critérios pré-registrados da 5.9d): no VinDr-PCXR a sensibilidade foi 0,088 (IC 0,048–0,132).",
+      "No RSNA (adultos, fora do uso pretendido) a AUC foi 0,940, mas a margem separa as incidências AP × PA nas normais (AUC 0,930): detector de incidência em adultos (D5.64).",
+      "A metade B entrou na escolha só pelas 4 metas do plano; a escolha entre braços foi feita no RSNA de seleção, antes de ler B (D5.60–D5.62)."
+    ]
+  },
+  "limitacoes": [
+    "**Um só hospital.** Validado só na população do Kermany; reprovado no VinDr-PCXR (D5.73). A adaptação ao VinDr (5.9e) foi só parcial e não entrou na ferramenta (D5.83).",
+    "**Especificidade sem folga** em B: 0,855 (IC 0,788–0,916).",
+    "**Proporção da imagem:** fora da faixa das normais do treino (largura/altura 0,93–1,53), a imagem recebe aviso na interface (D5.38).",
+    "**Atalhos de aquisição:** no Kermany, normais e pneumonias diferem na proporção e nas bordas da imagem (5.4b); o augmentation da 5.4c, usado neste módulo, removeu o atalho das bordas (C6). Rótulos sem adjudicação independente.",
+    "**Confiança:** a probabilidade calibrada (T) vale para a população do Kermany; em outro hospital não está calibrada (ECE 0,125 no VinDr)."
+  ],
+  "integracao": [
+    "Sinalização para revisão por médico; nunca substitui a leitura da radiografia.",
+    "A interface mostra a probabilidade calibrada, a concordância entre as 3 redes, o Grad-CAM com legenda fixa e os avisos de população e proporção.",
+    "Resultado negativo não exclui pneumonia (sensibilidade externa 0,088)."
+  ],
+  "equidade": {
+    "tabela": [
+      {
+        "conjunto": "VinDr-PCXR (externo)",
+        "grupo": "sexo: F",
+        "n": 438,
+        "positivos": 71,
+        "auc": 0.6890279003722608,
+        "sens": 0.07042253521126761,
+        "esp": 0.989100817438692
+      },
+      {
+        "conjunto": "VinDr-PCXR (externo)",
+        "grupo": "sexo: M",
+        "n": 624,
+        "positivos": 94,
+        "auc": 0.6960457647531113,
+        "sens": 0.09574468085106383,
+        "esp": 0.9886792452830189
+      },
+      {
+        "conjunto": "VinDr-PCXR (externo)",
+        "grupo": "idade (anos): <1",
+        "n": 394,
+        "positivos": 75,
+        "auc": 0.6222988505747127,
+        "sens": 0.08,
+        "esp": 0.9811912225705329
+      },
+      {
+        "conjunto": "VinDr-PCXR (externo)",
+        "grupo": "idade (anos): 1-5",
+        "n": 535,
+        "positivos": 71,
+        "auc": 0.6675874210781932,
+        "sens": 0.04225352112676056,
+        "esp": 0.9935344827586207
+      },
+      {
+        "conjunto": "VinDr-PCXR (externo)",
+        "grupo": "idade (anos): 6-17",
+        "n": 97,
+        "positivos": 3,
+        "auc": 0.48226950354609927,
+        "sens": 0.0,
+        "esp": 1.0
+      },
+      {
+        "conjunto": "VinDr-PCXR (externo)",
+        "grupo": "idade (anos): sem idade",
+        "n": 47,
+        "positivos": 21,
+        "auc": 0.847985347985348,
+        "sens": 0.2857142857142857,
+        "esp": 0.9615384615384616
+      }
+    ],
+    "notas": [
+      "O Kermany não traz sexo nem idade por imagem: equidade não auditável na população de validação.",
+      "No VinDr (externo) o módulo falha em todos os subgrupos; não há subgrupo em que o uso seja seguro."
+    ]
+  },
+  "explicabilidade": {
+    "metodo": "Grad-CAM sobre a margem, na última camada convolucional (`features[-1]`); o método passou no teste de randomização dos pesos (5.5)",
+    "resultados": "no VinDr, pointing game 0,000 (mapa médio das caixas 0,549); pico no abdome em 72% das pneumonias",
+    "legenda": "regiões que mais pesaram na saída do modelo; não indicam a localização da doença e não confirmam o diagnóstico"
+  },
+  "regulatorio": [
+    "Protótipo acadêmico, sem registro na ANVISA; uso em pacientes exigiria validação clínica e enquadramento como software como dispositivo médico (SaMD).",
+    "Requisito da Fase 7: processar a imagem localmente, sem gravar imagens nem metadados.",
+    "Dados de treino públicos (Kermany, CC BY 4.0). O VinDr-PCXR (PhysioNet) foi usado só na avaliação; nenhuma imagem dele está no artefato nem no repositório.",
+    "Responsabilidade pela decisão clínica: do médico que interpreta o exame."
+  ],
+  "retorno": [
+    "Sem canal de retorno clínico (protótipo acadêmico). Problemas e resultados inesperados: issues do repositório do projeto.",
+    "Antes de qualquer uso local: medir sensibilidade e especificidade numa amostra rotulada do próprio hospital e, se necessário, recalibrar o limiar (5.9b mostrou que só o limiar local já recupera a especificidade no Kermany)."
+  ],
+  "golden": {
+    "arquivo": "golden_predictions.csv",
+    "sha256": "885eac0ab58e71412355d4af665f62547963ca8408c71a88b6d014aa5c3d1e99",
+    "n": 48,
+    "amostra": "24 por classe do teste do módulo, random_state 0",
+    "precisao": "float32 na CPU",
+    "tolerancia_teste": 0.0001
+  },
+  "paridade_experimento": {
+    "conjunto": "Kermany, metade B",
+    "n": 312,
+    "n_avaliacao": 312,
+    "amp_max_abs_diff": 5.000000005139782e-07,
+    "fp32_max_abs_diff": 0.42618560791015625,
+    "fp32_mediana_abs_diff": 0.0463020917358401,
+    "fp32_delta_auc": -2.1915406530848003e-05,
+    "fp32_decisoes_trocadas": 0,
+    "fp32_max_abs_diff_proba": 0.010366389631651596,
+    "amplitude_margens": 45.692708,
+    "fp32_decisoes_trocadas_limiar_secundario": 0,
+    "amp_dentro_de_2_ulp_fp16": true,
+    "amp_fracao_identica_1e-5": 1.0,
+    "golden_arquivo_bruto_max_abs_diff": 1.2715657550899095e-05
+  },
+  "versoes": {
+    "python": "3.12.16",
+    "torch": "2.11.0+cu128",
+    "torchvision": "0.26.0+cu128",
+    "numpy": "2.5.4",
+    "pillow": "13.0.0",
+    "pydicom": "3.0.2",
+    "opencv-python-headless": "5.0.0.93",
+    "pylibjpeg": "2.1.0",
+    "scikit-learn": "1.9.1"
+  }
+}

@@ -454,7 +454,7 @@ Notebook `04c_tab_modelo_final.ipynb`; código em `src/tcc_diag/tabular/final_mo
   - Hungria: AUC 0,893 (0,853–0,931), com risco subestimado (0,28 contra 0,36).
   - VA: 0,705. Suíça: 0,729 (IC 0,55–0,89; só 8 sadios).
   - Coerente com Detrano 1989 (p. 307). Tratado como **teste de estresse**, não como validação externa.
-- **Model card** com os 9 grupos da Tabela 1 de Abgrall et al. 2024 (p. 5), gerado a partir do manifesto para que os números não divirjam.
+- **Model card** com os 9 grupos da Tabela 1 de Abgrall et al. 2024 (p. 5), gerado a partir do manifesto para que os números não divirjam. **Correção (6.2, §2.39):** a tabela tem 10 itens (o 10º, retorno e notificação, foi acrescentado), e o hash do card ficou desatualizado depois do novo export da 2.5b (D6.5).
 - **Citação para a Discussão (Abgrall et al. 2024, p. 6):** "em IA médica, quando os modelos se baseiam em dados estruturados e fundamentados na fisiopatologia, a diferença de desempenho entre modelos interpretáveis e complexos costuma ser mínima." Sustenta diretamente o resultado das etapas 2.2–2.3.
 
 ### 2.14 Viés × variância, treino/validação/teste e otimização (análise complementar 2.5c)
@@ -1597,6 +1597,37 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Verificação:** 16 testes do `prepare` e 4 dos utilitários; suíte completa com **329 testes**; ruff limpo; cobertura 72%.
 - **Mensagem para o artigo (Métodos/engenharia):** um teste de paridade entre o caminho de treino e o de uso encontrou uma divergência causada só por uma dependência nova (o decodificador JPEG), sem nenhuma mudança no código do projeto. É um exemplo concreto do risco descrito por Sculley et al. (2015) e um argumento para testes de paridade bit a bit em ferramentas clínicas.
 
+### 2.39 Artefatos dos módulos de raio-X, *model cards* e índice (Etapa 6.2)
+- **O que foi feito:** os dois módulos de raio-X da ferramenta foram empacotados no mesmo padrão do cardíaco (2.5), em `models/xray/pediatrico/` (`coorte_54c`, 5.9b) e `models/xray/adulto/` (5.9c), por `scripts/export_xray_modules.py`:
+  - **pesos:** só o `state_dict` de cada semente (42–44), lido com `torch.load(weights_only=True)`, que não executa código do arquivo; fora do git (16 MB cada), regeneráveis dos checkpoints de treino;
+  - **`manifest.json`:** SHA-256 dos pesos e dos checkpoints de origem, regra de decisão (margem média das 3 sementes; p = σ(margem/T); alerta se margem ≥ 0), T e o SHA-256 do arquivo congelado de onde ela vem, pré-processamento (D6.1), uso pretendido, avisos, desempenho esperado, equidade e versões;
+  - **predições de referência:** 48 imagens fixas do teste de cada módulo (24 por classe), em float32 na CPU;
+  - ***model card*** **gerado do manifesto** (`vision/model_card.py`) com os **10 itens** da Tabela 1 de Abgrall et al. (2024, p. 5); um teste exige que o arquivo seja igual ao gerado;
+  - **índice `models/manifest.json`** com os 4 módulos da ferramenta (cardíaco completo e reduzido; raio-X pediátrico e adulto) e os SHA-256 de manifestos, cards, predições de referência e pesos (D6.6);
+  - `XrayModule` (`vision/artifact.py`): carrega conferindo o SHA-256 de cada arquivo, aplica a regra de decisão e liga o arquivo enviado ao modelo pelo `prepare` da 6.1 (`predict_file`).
+- **Conferências do export (todas passaram):**
+  - a T recalculada das validações salvas das 3 sementes é igual à congelada na Fase 5 (1,575119 e 1,601433): os checkpoints são os avaliados;
+  - pesos regravados idênticos, tensor a tensor, aos dos checkpoints;
+  - **paridade com o experimento:** com a mesma precisão mista e o mesmo lote da Fase 5, o artefato reproduz **100%** das margens gravadas da metade B (312) e do teste novo do RSNA (3.000), com diferença ≤ 5·10⁻⁷ (arredondamento do CSV);
+  - arquivo JPEG original → `predict_file` dá a mesma margem que o cache (diferença ≤ 1,3·10⁻⁵).
+- **Achado 1 — precisão numérica (D6.4):**
+  - Na primeira tentativa de paridade (lote 32 em vez de 64), a margem diferiu em até **1/32**: em float16, o passo entre números vizinhos (ULP) é 1/32 para logits entre 32 e 64, e **o tamanho do lote** muda o arredondamento. Com o mesmo lote, a reprodução é exata.
+  - Por isso a inferência canônica do artefato é **float32**, que dá o mesmo resultado na CPU e na GPU e não depende do lote (≤ 10⁻⁴).
+  - **Custo de trocar a precisão em relação aos números publicados:** margem com Δ máximo 0,43 e mediano 0,05 (amplitude ≈ 45); ΔAUC −2·10⁻⁵ (pediátrico) e +1·10⁻⁴ (adulto); decisões trocadas: 0/312 no pediátrico (também no limiar secundário) e **2/1.897 no adulto**, as duas opacidades com margem entre −0,09 e 0 que passam a ser detectadas (sensibilidade 0,902 → 0,904; especificidade igual). Os números publicados continuam os da Fase 5; o card registra a diferença.
+- **Achado 2 — card cardíaco desatualizado (D6.5):**
+  - O `model_card.md` cardíaco citava o SHA-256 do artefato da 2.5 (`b703b7ed…`), mas o arquivo e o manifesto são os da 2.5b (`0bc6722f…`). Na 2.5b, o script regravou o artefato (mesmas predições, paridade 10⁻¹²) e o manifesto, mas o card tinha sido escrito pelo notebook 04c, que não foi reexecutado.
+  - Corrigido, com nota no próprio card. Novo teste: todo prefixo de SHA-256 citado num card tem de pertencer ao manifesto do mesmo módulo. Os cards de raio-X já nascem gerados do manifesto.
+  - É o mesmo risco de duas fontes da verdade que motivou a 6.1 (Sculley et al. 2015, p. 5), agora na documentação.
+- **Achado 3 — a Tabela 1 de Abgrall et al. (2024, p. 5) tem 10 itens, não 9.** O 10º, *Feedback & Reporting* (canais de retorno e eventos adversos), foi acrescentado aos cards cardíacos (correção da §2.13).
+- **Achado 4 — o `torch.save` grava o nome do arquivo** dentro do zip: os mesmos pesos com outro nome geram outro SHA-256. O export usa nomes fixos (`efficientnet_b0_s<semente>.pt`), e os bytes se repetem a cada execução (teste).
+- **Equidade (Abgrall item 7; análise descritiva nova, com as predições já gravadas, sem nenhuma decisão):**
+  - **adulto (RSNA teste novo, 1.897):** AUC por sexo F 0,977 × M 0,975; por idade 18–39 0,985, 40–59 0,975, ≥ 60 0,967 (especificidade 0,918, a menor); AP 0,976 × PA 0,974 (sensibilidade em PA 0,881);
+  - **pediátrico:** o Kermany não tem sexo nem idade por imagem (equidade não auditável na população de validação); no VinDr (externo) o módulo falha em todos os subgrupos (F 0,689; M 0,696; < 1 ano 0,622; 1–5 anos 0,668).
+- **Segurança:** os pesos são lidos com `weights_only=True`; um teste confirma que um arquivo com objeto Python embutido é recusado **mesmo com o SHA-256 certo**.
+- **Pendência levada ao gate (D6.7):** como distribuir os pesos, que hoje só existem nesta máquina. Clonar o repositório público não basta para rodar a ferramenta. Opções: anexar ao *release* do GitHub (Kermany CC BY 4.0; verificar as regras do RSNA para o módulo adulto) ou documentar a regeneração pelos scripts de treino (horas de GPU).
+- **Verificação:** 24 testes novos (`tests/test_vision_artifact.py`); suíte completa com **353 testes**; cobertura 73%; ruff limpo.
+- **Mensagem para o artigo (Métodos/engenharia):** o artefato da ferramenta reproduz bit a bit as predições avaliadas quando se repete a precisão do experimento, e a escolha de float32 para uso foi tomada com o custo medido (ΔAUC ≤ 10⁻⁴; 2 decisões em 2.209). Documentação gerada do manifesto evita que a ficha do modelo e o artefato divirjam, o que aconteceu uma vez no próprio projeto.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -1767,3 +1798,4 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | Termo de uso | 2026-12-01 | Radiografias do VinDr retiradas do histórico público do git pelo discente (filter-repo + push forçado; conferido em 43 commits); hashes novos: 5.9d a7609db, 5.9e 000d387 (§2.37, D5.82) |
 | Fase 5 | 2026-12-01 | Gate: "Aprovado, mantém o coorte_54c, podemos avançar para a etapa 6.1" (D5.83) |
 | 6.1 | 2026-12-01 | Caminho único arquivo → modelo (`vision/prepare.py`) com paridade bit a bit em 4 fontes; achado: o `pylibjpeg` (5.9d) mudava a decodificação do RSNA (±1 tom) → Pillow fixado em `read_rsna` (D6.2); `report.py` e `median_params` saem dos notebooks; 329 testes, cobertura 72% (§2.38) |
+| 6.2 | 2026-12-01 | Módulos de raio-X empacotados (`models/xray/pediatrico`, `adulto`): pesos com SHA-256, manifesto, predições de referência, *model card* gerado do manifesto (10 itens de Abgrall), índice `models/manifest.json` com os 4 módulos; paridade de 100% com o experimento; inferência em float32 (D6.4: 2/2.209 decisões trocadas); card cardíaco com hash desatualizado corrigido (D6.5); 353 testes (§2.39) |

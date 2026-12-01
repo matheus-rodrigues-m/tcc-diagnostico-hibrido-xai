@@ -36,7 +36,7 @@
 - **Outras populações.** Hungria: AUC 0,887, risco médio 0,42 contra
   prevalência 0,36. Recomenda-se recalibração local.
 
-## 6–9. Integração clínica, equidade, regulação e manutenção
-- Iguais às do modelo completo (`model_card.md`, §6–9). A interface escolhe o modelo pela regra:
+## 6–10. Integração clínica, equidade, regulação, manutenção e retorno
+- Iguais às do modelo completo (`model_card.md`, §6–10). A interface escolhe o modelo pela regra:
   `ca` **e** `thal` presentes → completo; caso contrário → reduzido, com aviso.
 - Data de criação: 2026-11-28.

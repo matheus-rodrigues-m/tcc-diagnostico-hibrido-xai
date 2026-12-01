@@ -1,0 +1,191 @@
+{
+  "pediatrico": {
+    "pesos": [
+      {
+        "arquivo": "efficientnet_b0_s42.pt",
+        "sha256": "27e68b5e8d75c3ad68d292efae5961a13ecc8ceb0c416fc64b30e7b0073c03c2",
+        "origem_sha256": "a7d02c8841528190f9d133e6e7771b18f6bf0e2f6634aee9c4b39f5031ed5468"
+      },
+      {
+        "arquivo": "efficientnet_b0_s43.pt",
+        "sha256": "7f8c812eaecba715f8d838c94db4ae21b66b5b48c68d0f50b10779a412a44a3c",
+        "origem_sha256": "da6e6af1613c6d44aa62750b9486e2b1894d23128dd460112c570a5d274f6076"
+      },
+      {
+        "arquivo": "efficientnet_b0_s44.pt",
+        "sha256": "c778572b9cc43d1c290233c6787b60d319d564565290aa8793cc9634581a5816",
+        "origem_sha256": "e6f5886bfbe15e56702f0c7b67238bc5405c53c0c71c11c7acafabc16ce8a29a"
+      }
+    ],
+    "paridade_experimento": {
+      "conjunto": "Kermany, metade B",
+      "n": 312,
+      "n_avaliacao": 312,
+      "amp_max_abs_diff": 5.000000005139782e-07,
+      "fp32_max_abs_diff": 0.42618560791015625,
+      "fp32_mediana_abs_diff": 0.0463020917358401,
+      "fp32_delta_auc": -2.1915406530848003e-05,
+      "fp32_decisoes_trocadas": 0,
+      "fp32_max_abs_diff_proba": 0.010366389631651596,
+      "amplitude_margens": 45.692708,
+      "fp32_decisoes_trocadas_limiar_secundario": 0,
+      "amp_dentro_de_2_ulp_fp16": true,
+      "amp_fracao_identica_1e-5": 1.0,
+      "golden_arquivo_bruto_max_abs_diff": 1.2715657550899095e-05
+    },
+    "equidade": [
+      {
+        "conjunto": "VinDr-PCXR (externo)",
+        "grupo": "sexo: F",
+        "n": 438,
+        "positivos": 71,
+        "auc": 0.6890279003722608,
+        "sens": 0.07042253521126761,
+        "esp": 0.989100817438692
+      },
+      {
+        "conjunto": "VinDr-PCXR (externo)",
+        "grupo": "sexo: M",
+        "n": 624,
+        "positivos": 94,
+        "auc": 0.6960457647531113,
+        "sens": 0.09574468085106383,
+        "esp": 0.9886792452830189
+      },
+      {
+        "conjunto": "VinDr-PCXR (externo)",
+        "grupo": "idade (anos): <1",
+        "n": 394,
+        "positivos": 75,
+        "auc": 0.6222988505747127,
+        "sens": 0.08,
+        "esp": 0.9811912225705329
+      },
+      {
+        "conjunto": "VinDr-PCXR (externo)",
+        "grupo": "idade (anos): 1-5",
+        "n": 535,
+        "positivos": 71,
+        "auc": 0.6675874210781932,
+        "sens": 0.04225352112676056,
+        "esp": 0.9935344827586207
+      },
+      {
+        "conjunto": "VinDr-PCXR (externo)",
+        "grupo": "idade (anos): 6-17",
+        "n": 97,
+        "positivos": 3,
+        "auc": 0.48226950354609927,
+        "sens": 0.0,
+        "esp": 1.0
+      },
+      {
+        "conjunto": "VinDr-PCXR (externo)",
+        "grupo": "idade (anos): sem idade",
+        "n": 47,
+        "positivos": 21,
+        "auc": 0.847985347985348,
+        "sens": 0.2857142857142857,
+        "esp": 0.9615384615384616
+      }
+    ]
+  },
+  "adulto": {
+    "pesos": [
+      {
+        "arquivo": "efficientnet_b0_s42.pt",
+        "sha256": "d8583cf9522d1e06efd66aaa346d19c1edd93af1629344180e646e37c348339b",
+        "origem_sha256": "809ead5b7c630e8de496af377bc1ac954353a0c84c1555fa7248e03284cb0d2f"
+      },
+      {
+        "arquivo": "efficientnet_b0_s43.pt",
+        "sha256": "7239a2f54e1590050546bfc250ec813600c144c7062afcccdf1075e7706b8132",
+        "origem_sha256": "775c73b058a60b51ccc9cba695ce56c70504737140cbd7630522acbf7ec6a257"
+      },
+      {
+        "arquivo": "efficientnet_b0_s44.pt",
+        "sha256": "9cb1b678d37d309df63ed6236742722c927d4cfd32102eaba1abfe4a71003735",
+        "origem_sha256": "6a08faceee9f8b5c1db098c82eaaf67a11f009a3e4474163e447adfea9045902"
+      }
+    ],
+    "paridade_experimento": {
+      "conjunto": "RSNA teste_novo, todas as imagens",
+      "n": 3000,
+      "n_avaliacao": 1897,
+      "amp_max_abs_diff": 5.000000005139782e-07,
+      "fp32_max_abs_diff": 0.42771148681640625,
+      "fp32_mediana_abs_diff": 0.048067606174469146,
+      "fp32_delta_auc": 9.813958571713854e-05,
+      "fp32_decisoes_trocadas": 2,
+      "fp32_max_abs_diff_proba": 0.025607608666317172,
+      "amplitude_margens": 43.059896,
+      "amp_dentro_de_2_ulp_fp16": true,
+      "amp_fracao_identica_1e-5": 1.0
+    },
+    "equidade": [
+      {
+        "conjunto": "RSNA teste novo",
+        "grupo": "sexo: F",
+        "n": 782,
+        "positivos": 412,
+        "auc": 0.9770926266071898,
+        "sens": 0.912621359223301,
+        "esp": 0.9459459459459459
+      },
+      {
+        "conjunto": "RSNA teste novo",
+        "grupo": "sexo: M",
+        "n": 1115,
+        "positivos": 591,
+        "auc": 0.9753167745185415,
+        "sens": 0.8950930626057529,
+        "esp": 0.9561068702290076
+      },
+      {
+        "conjunto": "RSNA teste novo",
+        "grupo": "idade (anos): 18–39",
+        "n": 589,
+        "positivos": 303,
+        "auc": 0.9853216090839853,
+        "sens": 0.9108910891089109,
+        "esp": 0.965034965034965
+      },
+      {
+        "conjunto": "RSNA teste novo",
+        "grupo": "idade (anos): 40–59",
+        "n": 847,
+        "positivos": 446,
+        "auc": 0.9749281504758283,
+        "sens": 0.8901345291479821,
+        "esp": 0.9600997506234414
+      },
+      {
+        "conjunto": "RSNA teste novo",
+        "grupo": "idade (anos): ≥ 60",
+        "n": 461,
+        "positivos": 254,
+        "auc": 0.9665259233900111,
+        "sens": 0.9133858267716536,
+        "esp": 0.9178743961352657
+      },
+      {
+        "conjunto": "RSNA teste novo",
+        "grupo": "incidência: AP",
+        "n": 895,
+        "positivos": 750,
+        "auc": 0.9758712643678161,
+        "sens": 0.9093333333333333,
+        "esp": 0.9586206896551724
+      },
+      {
+        "conjunto": "RSNA teste novo",
+        "grupo": "incidência: PA",
+        "n": 1002,
+        "positivos": 253,
+        "auc": 0.9742053963914995,
+        "sens": 0.8814229249011858,
+        "esp": 0.9506008010680908
+      }
+    ]
+  }
+}

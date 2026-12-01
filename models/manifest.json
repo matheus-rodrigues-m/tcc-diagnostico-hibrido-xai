@@ -1,0 +1,109 @@
+{
+  "descricao": "Índice dos artefatos da ferramenta (etapa 6.2). Pesos fora do git; regeneráveis por scripts/train_heart_final.py e scripts/export_xray_modules.py.",
+  "modulos": {
+    "cardiaco_completo": {
+      "tipo": "tabular",
+      "pasta": "models/heart",
+      "manifesto": {
+        "arquivo": "manifest.json",
+        "sha256": "4fdee09f66186248ce6936b121ae758a04f9773c80502a13c890ed0a153f2664"
+      },
+      "model_card": {
+        "arquivo": "model_card.md",
+        "sha256": "d9a83b2cff0141cfd8eb80a84417a721042ae3313aae2d88dc3203ab850509f2"
+      },
+      "predicoes_referencia": {
+        "arquivo": "golden_predictions.csv",
+        "sha256": "5bdfe26d8b7c28fe71d818a438c7abac1545dc96f9150ce449298c42baa0e30d"
+      },
+      "pesos": [
+        {
+          "arquivo": "heart_lr.joblib",
+          "sha256": "0bc6722f6be05d15257a9e2228496e0d1b235d6b1946f1b44535d185d6b187ab"
+        }
+      ]
+    },
+    "cardiaco_reduzido": {
+      "tipo": "tabular",
+      "pasta": "models/heart",
+      "manifesto": {
+        "arquivo": "manifest_reduzido.json",
+        "sha256": "cb377f95ad132b703408aa5660c03fe84b9e9e14062f7beee22f6455e67893ed"
+      },
+      "model_card": {
+        "arquivo": "model_card_reduzido.md",
+        "sha256": "a6f7a38df5c3a167133052eaab47a82b41657d508d676a9af4f2272065f8786f"
+      },
+      "predicoes_referencia": {
+        "arquivo": "golden_predictions_reduzido.csv",
+        "sha256": "b8e9a939dfc0c75637b6855a8cdcac92882bfc6d72f2dc692f8bfa29e0013a5e"
+      },
+      "pesos": [
+        {
+          "arquivo": "heart_lr_reduced.joblib",
+          "sha256": "61638baa89dbe90ef9b0ef3ed6c25a53204763aaafe9fe74188d7a5965e9f300"
+        }
+      ]
+    },
+    "raiox_pediatrico": {
+      "tipo": "raio-x",
+      "pasta": "models/xray/pediatrico",
+      "manifesto": {
+        "arquivo": "manifest.json",
+        "sha256": "1e54f072141543c6b2763ddc7bd8f13bd515f385e2b0d41eaf18cc7c08de2b96"
+      },
+      "model_card": {
+        "arquivo": "model_card.md",
+        "sha256": "68649a42baa56f826b3ed99c9e8c3e8805cb10bb633e0fb81b37a462d1a4863f"
+      },
+      "predicoes_referencia": {
+        "arquivo": "golden_predictions.csv",
+        "sha256": "885eac0ab58e71412355d4af665f62547963ca8408c71a88b6d014aa5c3d1e99"
+      },
+      "pesos": [
+        {
+          "arquivo": "efficientnet_b0_s42.pt",
+          "sha256": "27e68b5e8d75c3ad68d292efae5961a13ecc8ceb0c416fc64b30e7b0073c03c2"
+        },
+        {
+          "arquivo": "efficientnet_b0_s43.pt",
+          "sha256": "7f8c812eaecba715f8d838c94db4ae21b66b5b48c68d0f50b10779a412a44a3c"
+        },
+        {
+          "arquivo": "efficientnet_b0_s44.pt",
+          "sha256": "c778572b9cc43d1c290233c6787b60d319d564565290aa8793cc9634581a5816"
+        }
+      ]
+    },
+    "raiox_adulto": {
+      "tipo": "raio-x",
+      "pasta": "models/xray/adulto",
+      "manifesto": {
+        "arquivo": "manifest.json",
+        "sha256": "df1ab1fe5d1efba3180bd4c765c667e767f3236c2ae6b50704f51ca18e5e96c4"
+      },
+      "model_card": {
+        "arquivo": "model_card.md",
+        "sha256": "cf6c9bd27a23b0b9f3e4a83c1c1c1a24c2d13624bc085311aa28f5e2cd6dc31f"
+      },
+      "predicoes_referencia": {
+        "arquivo": "golden_predictions.csv",
+        "sha256": "f59af83cdf1022fb2542de0edd5882a0b41d9692ded62ff5197bc91f4cc33636"
+      },
+      "pesos": [
+        {
+          "arquivo": "efficientnet_b0_s42.pt",
+          "sha256": "d8583cf9522d1e06efd66aaa346d19c1edd93af1629344180e646e37c348339b"
+        },
+        {
+          "arquivo": "efficientnet_b0_s43.pt",
+          "sha256": "7239a2f54e1590050546bfc250ec813600c144c7062afcccdf1075e7706b8132"
+        },
+        {
+          "arquivo": "efficientnet_b0_s44.pt",
+          "sha256": "9cb1b678d37d309df63ed6236742722c927d4cfd32102eaba1abfe4a71003735"
+        }
+      ]
+    }
+  }
+}
