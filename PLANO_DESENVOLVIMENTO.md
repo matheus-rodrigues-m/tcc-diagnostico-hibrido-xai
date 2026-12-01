@@ -18,7 +18,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ✅ |
 | 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | ✅ (encerrada no gate de 2026-12-01: `coorte_54c` mantido como módulo pediátrico, D5.83; leitura das etapas 5.6–5.9e pelo discente e pelo orientador recomendada) |
 | 6 | Consolidação em `src/` + pytest | ✅ (gate aprovado em 2026-12-01) |
-| 7 | Integração: serviços + Streamlit | ⬜ |
+| 7 | Integração: serviços + Streamlit | 🟨 (7.1 ✅) |
 | 8 | Consolidação científica para o texto do TCC | ⬜ |
 
 ---
