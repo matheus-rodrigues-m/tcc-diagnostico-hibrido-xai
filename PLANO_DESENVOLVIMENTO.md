@@ -17,7 +17,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 3 | XAI tabular: SHAP e LIME | ✅ |
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ✅ |
 | 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | ✅ (encerrada no gate de 2026-12-01: `coorte_54c` mantido como módulo pediátrico, D5.83; leitura das etapas 5.6–5.9e pelo discente e pelo orientador recomendada) |
-| 6 | Consolidação em `src/` + pytest | ✅ (6.1–6.3; aguarda o gate) |
+| 6 | Consolidação em `src/` + pytest | ✅ (gate aprovado em 2026-12-01) |
 | 7 | Integração: serviços + Streamlit | ⬜ |
 | 8 | Consolidação científica para o texto do TCC | ⬜ |
 
@@ -103,11 +103,12 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 ### Fase 6 — Consolidação em `src/`
 - [x] 6.1 Consolidação em `src/tcc_diag/`: levantamento (cobertura 71%; funções copiadas nos 33 notebooks; sem caminho único de inferência) → `vision/prepare.py` (arquivo JPEG/PNG/DICOM → 256 px → tensor, com metadados para roteamento e avisos; D6.1) com testes de **paridade bit a bit** contra o cache do treino (Kermany, RSNA, RSNA/NIH, VinDr); achado e correção do decodificador JPEG do RSNA (D6.2); `report.py` e `tabular.median_params` (D6.3); 20 testes novos, 329 na suíte, cobertura 72% — ✅
 - [x] 6.2 Artefatos dos módulos de raio-X (`scripts/export_xray_modules.py`, `vision/artifact.py`, `vision/model_card.py`, `model_index.py`): pesos (`state_dict`, `weights_only`) com SHA-256, manifesto, predições de referência e *model card* gerado do manifesto em `models/xray/{pediatrico,adulto}/`; índice `models/manifest.json` com os 4 módulos (D6.6); paridade de 100% com as predições da Fase 5 na mesma precisão; inferência canônica em float32 (D6.4); card cardíaco com hash desatualizado corrigido + teste (D6.5); item 10 de Abgrall nos cards; equidade descritiva; 24 testes novos, 353 na suíte — ✅
-  - [ ] **Pendência (D6.7, decisão do discente):** distribuição dos pesos (fora do git): *release* do GitHub (conferir as regras do RSNA para o adulto) ou regeneração pelos scripts de treino. **Recomendação (6.3):** *release* do GitHub no momento da publicação, com os 6 arquivos (≈ 98 MB) e os manifestos; retreinar não reproduz os mesmos pesos (não determinismo da GPU), então os números publicados só valem para estes arquivos; ler os termos do RSNA antes de anexar o módulo adulto
+  - [x] **D6.7 decidida em 2026-12-01 (pela recomendação; executar na publicação):** distribuição dos pesos (fora do git): *release* do GitHub (conferir as regras do RSNA para o adulto) ou regeneração pelos scripts de treino. **Recomendação (6.3):** *release* do GitHub no momento da publicação, com os 6 arquivos (≈ 98 MB) e os manifestos; retreinar não reproduz os mesmos pesos (não determinismo da GPU), então os números publicados só valem para estes arquivos; ler os termos do RSNA antes de anexar o módulo adulto
 - [x] 6.3 Suíte pytest: lista do plano mapeada para os testes; **replay da Fase 5** (`test_phase5_replay.py`, 34: ordem do pré-registro, SHA-256 das predições lidas, números publicados e decisões refeitos pelo `src/`, divisão v2 refeita dos brutos); orquestradores sem GPU (`test_vision_orchestration.py`, 14: retomada e alinhamento das predições); funções do Grad-CAM (4); `evaluation.val_ensemble` (D6.8); `tests/conftest.py`: dado local ausente → pulado (D6.11); 405 testes em 4,5–7,5 min, cobertura 86% (`fail_under = 80`, D6.10); sem `data/`: 280 aprovados, 125 pulados, 0 falhas; ruff limpo — ✅
 
 ### Fase 7 — Integração e interface
-- [ ] 7.1 Serviços `HeartRiskService` / `XRayService` + esquemas Pydantic + exceções
+- [x] 7.1 `src/tcc_diag/inference/`: `HeartRiskService` (modelo completo/reduzido, faixas, SHAP top-3, avisos) e `XRayService` (roteamento pela idade, `prepare`, conjunto de 3 redes, Grad-CAM, avisos) + esquemas Pydantic (dois níveis de checagem, D7.3) + exceções + textos fixos (D7.1); faixa de entrada por módulo (D7.2); referência do SHAP versionada (D7.4); Grad-CAM sem mapas nulos (D7.5); correção da D6.4 (D7.6); 0,17 s por imagem na CPU; 28 testes novos, 433 na suíte — ✅
+  - [ ] **Para o gate da 7.2 (decisão do discente):** o aviso de proporção do pediátrico aparece em 22% das pneumonias da validação (atalho geométrico): manter como aviso destacado ou mostrar como nota junto do resultado?
 - [ ] 7.2 App Streamlit (Início, Raio-X, Risco Cardíaco, Sobre os Modelos). Explicação por paciente = só SHAP (top-3); o LIME vai para "Sobre os Modelos" como validação cruzada (D3.14–D3.15); sem simulação "e se" (D3.17); categorias descritas por nome, não por código (D3.19)
 - [ ] 7.3 Testes de entradas inválidas + e2e (`AppTest`) + latência
 - [ ] 7.x Avisos da tela de raio-X (D5.26, D5.27, D5.38, D5.43): Grad-CAM com legenda fixa e mapa nulo explicado; probabilidade calibrada para a população de validação; desacordo entre as 3 sementes; **proporção da imagem ou bordas lisas fora da faixa das normais do treino** (proporção 0,93–1,53); incidência AP (T25)
@@ -271,6 +272,14 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-30 | 5.9b: módulo pediátrico da ferramenta passa a `coorte_54c` (metade A do teste oficial + augmentation da 5.4c), escolhido pelo RSNA de seleção e aprovado nas 4 metas em B; resultado principal do artigo continua o da 5.4 | Regra pré-registrada; especificidade baixa era viés de domínio (T34) |
 | 2026-11-30 | Dois módulos de raio-X (pediátrico e adulto, roteados pela idade) confirmados pelo discente (D5.70); roteiro de obtenção dos datasets VinDr registrado (NOTAS §2.35) | Nenhum modelo funcionou nas duas populações; cada módulo validado só na própria; VinDr-PCXR seria o teste pediátrico externo que falta |
 | 2026-11-30 | Termo de uso do VinDr-PCXR assinado pelo discente (https://physionet.org/sign-dua/vindr-pcxr/1.0.0/); rótulos conferidos (teste: 170 pneumonias, 907 sem achados, leitura única); só o teste será baixado agora; pasta `data/raw/vindr-pcxr/` | Teste pediátrico externo da 5.9d; o treino fica para depois da leitura do teste; item 7 do termo exige código aberto |
+| 2026-12-01 | D6.7 decidida: pesos num *release* do GitHub na publicação (termos do RSNA lidos antes do módulo adulto) | Retreinar não reproduz os pesos; os números publicados só valem para estes arquivos |
+| 2026-12-01 | D7.1: textos da interface e dos cards num só módulo (`inference/texts.py`) | A legenda do Grad-CAM dos cards da 6.2 divergia da decidida na 5.5 |
+| 2026-12-01 | D7.2: aviso de fora da distribuição com a faixa das normais do treino **de cada módulo** (proporção p1–p99; bordas lisas p99 por lado); pediátrico 0,93–1,65, adulto 1,00 | 0,93–1,53 era do modelo da 5.3; aviso em 3,6%/22% (normais/pneumonias) no pediátrico e 1,8%/3,6% no adulto |
+| 2026-12-01 | D7.3: dados clínicos com limite rígido (erro) e faixa do treino (aviso de extrapolação) | *Action limits* (Sculley et al. 2015, p. 7) |
+| 2026-12-01 | D7.4: referência do SHAP cardíaco em JSON versionado | Explica sem os dados de treino; idêntico à Fase 3 (≤ 10⁻¹²) |
+| 2026-12-01 | D7.5: Grad-CAM = média das massas não nulas; três nulas → 'nenhuma evidência localizada'; margem conferida contra o artefato | Regra da 5.5 (D5.43) |
+| 2026-12-01 | D7.6: correção da D6.4 — float32 difere até 0,024 de margem entre CPU e GPU (0/96 decisões) | Medido na 7.1; a escolha continua válida |
+| 2026-12-01 | D7.7: sem aviso de incidência AP; novo aviso de idade divergente do DICOM | O roteamento pela idade elimina a condição do T25 |
 | 2026-12-01 | D6.8: `evaluation.val_ensemble` substitui as 3 cópias nos scripts (5.9b/c/e e export) | Base dos pontos de operação congelados; *glue code* (Sculley et al. 2015, p. 5); replay confirma as mesmas decisões |
 | 2026-12-01 | D6.9: paridade notebook ↔ `src/` da Fase 5 por replay (protocolo, números, decisões) | Prova automatizada do pré-registro; diferença ≤ 10⁻¹² em todos os números |
 | 2026-12-01 | D6.10: meta de cobertura de 80% em `pyproject.toml`, medida com os dados locais; rotinas que executam experimentos na GPU ficam abaixo | Executá-las exigiria GPU e horas; os resultados delas são conferidos pelo replay |
@@ -335,6 +344,8 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 5.1 Loop de treino | 2026-11-29 | 14 asserts + 15 testes OK; perda inicial = ln 2 (cabeça zerada); decora 1 lote; reprodutível bit a bit; decisões D5.1–D5.8 |
 | 5.2 Ablação | 2026-11-29 | 12 asserts + testes OK; 20 treinos; rede inteira sem realce; regra de 1 EP; dependência da incidência no RSNA (T25); decisões D5.9–D5.16 |
 | 5.3 Principal | 2026-11-29 | 12 asserts + testes OK; 9 treinos; EfficientNet-B0 de referência; instabilidade entre sementes (T28); RSNA inverte a ordem (T27); decisões D5.17–D5.21 |
+| 7.1 Serviços | 2026-12-01 | 28 testes novos (433); D7.1–D7.7 |
+| Fase 6 encerrada | 2026-12-01 | "Aprovado, podemos avançar para a etapa 7.1"; D6.7 pela recomendação |
 | 6.3 Suíte de testes | 2026-12-01 | 52 testes novos (405); replay da Fase 5; cobertura 86%; D6.8–D6.11 |
 | 6.2 Artefatos de raio-X | 2026-12-01 | 24 testes novos (353 na suíte); paridade 100% com a Fase 5; D6.4–D6.7 |
 | 6.1 Consolidação em `src/` | 2026-12-01 | 20 testes novos (329 na suíte); paridade bit a bit em 4 fontes; D6.1–D6.3 |

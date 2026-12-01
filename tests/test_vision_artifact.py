@@ -173,8 +173,10 @@ def test_cards_carry_required_warnings():
     assert "VinDr" in ped and "Reprovado no teste externo" in ped and "91%" in ped  # D5.73
     assert "com adaptação local" in ped  # D5.62 / T34
     assert "outra anormalidade" in adu and "61%" in adu  # D5.68
-    for c in (ped, adu):
-        assert "não diagnóstico" in c and "não confirmam o diagnóstico" in c  # D5.69
+    from tcc_diag.inference import texts as TX
+
+    for c in (ped, adu):  # D5.43, D5.69: a mesma legenda da interface (fonte única, 7.1)
+        assert "não diagnóstico" in c and TX.GRADCAM_LEGEND in c
 
 
 @pytest.mark.parametrize("name,op_file,key", [

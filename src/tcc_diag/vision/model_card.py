@@ -41,6 +41,21 @@ def _sub(items) -> str:
     return "\n".join(f"  - {s}" for s in items)
 
 
+def _faixas(f: dict | None) -> str:
+    if not f:
+        return ""
+    sides = ", ".join(f"{k} {fmt(v, 3)}" for k, v in f["bordas_max"].items())
+    return (f"- **Aviso de fora da distribuição** (D5.38, D7.2): {f['regra']} "
+            f"({f['n_normais_treino']} normais). Proporção {fmt(f['proporcao'][0], 2)}–"
+            f"{fmt(f['proporcao'][1], 2)}; bordas lisas máximas (fração da imagem): {sides}. Na "
+            f"validação, o aviso aparece em {_pct1(f['aviso_na_validacao']['normais'])} das "
+            f"normais e {_pct1(f['aviso_na_validacao']['positivas'])} das positivas.")
+
+
+def _pct1(v: float) -> str:
+    return f"{100 * v:.1f}%".replace(".", ",")
+
+
 def _perf_table(rows: list[dict]) -> str:
     head = ("| conjunto | n (positivos) | AUC (IC 95%) | sensibilidade | especificidade | "
             "acurácia | ECE |\n|---|---|---|---|---|---|---|")
@@ -103,6 +118,7 @@ def render(m: dict) -> str:
         f"{fmt(op['prob_equivalente'], 2)}); {op['regra_limiar']}.{other_thr}",
         f"- **Entrada:** {ent['descricao']}",
         _sub(ent["leitura"]),
+        _faixas(ent.get("faixas_normais_treino")),
         f"- **Inferência:** {m['precisao']['descricao']}",
         f"- **Explicabilidade:** {xai['metodo']}; {xai['resultados']}. Legenda fixa na interface: "
         f"\"{xai['legenda']}\".",

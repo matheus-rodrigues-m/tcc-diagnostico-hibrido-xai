@@ -25,8 +25,9 @@
   - DICOM com até 8 bits: leitor do RSNA (Pillow para JPEG com perdas; inverte MONOCHROME1);
   - DICOM com mais de 8 bits: LUT de modalidade + janela pelos percentis 0,5–99,5 (D6.1);
   - redimensionamento por área para 256 × 256 → 224 × 224 → 3 canais normalizados pelo ImageNet; sem equalização de contraste (5.2).
+- **Aviso de fora da distribuição** (D5.38, D7.2): aviso se a proporção sai de [p1, p99] ou se algum lado tem faixa lisa maior que o p99 desse lado, nas normais do treino do módulo (1244 normais). Proporção 0,93–1,65; bordas lisas máximas (fração da imagem): top 0,000, bottom 0,000, left 0,062, right 0,074. Na validação, o aviso aparece em 3,6% das normais e 22,1% das positivas.
 - **Inferência:** float32 na CPU ou na GPU (D6.4); a avaliação da Fase 5 usou precisão mista float16 na GPU (diferença medida na §9).
-- **Explicabilidade:** Grad-CAM sobre a margem, na última camada convolucional (`features[-1]`); o método passou no teste de randomização dos pesos (5.5); no VinDr, pointing game 0,000 (mapa médio das caixas 0,549); pico no abdome em 72% das pneumonias. Legenda fixa na interface: "regiões que mais pesaram na saída do modelo; não indicam a localização da doença e não confirmam o diagnóstico".
+- **Explicabilidade:** Grad-CAM sobre a margem, na última camada convolucional (`features[-1]`); o método passou no teste de randomização dos pesos (5.5); no VinDr, pointing game 0,000 (mapa médio das caixas 0,549); pico no abdome em 72% das pneumonias. Legenda fixa na interface: "Onde a rede encontrou evidência; não confirma o diagnóstico nem o motivo, e pode parecer plausível mesmo quando a rede erra.".
 
 ## 3. Fonte dos dados
 - **Origem:** Kermany et al. 2018 (Guangzhou, China; CC BY 4.0), divisão por paciente (etapa 4.2); duplicatas tratadas como grupo.

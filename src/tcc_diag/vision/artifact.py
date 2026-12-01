@@ -18,7 +18,8 @@ O artefato fica em `models/xray/<módulo>/`:
   não se desencontrem.
 
 `XrayModule.load` confere o SHA-256 de cada arquivo antes de carregar e recusa pesos diferentes dos
-registrados. A inferência canônica é em float32 (mesmo resultado na CPU e na GPU; D6.4).
+registrados. A inferência canônica é em float32 (D6.4): não depende do lote, e CPU e GPU
+diferem em até 0,03 de margem (probabilidade ≤ 0,002), contra até 0,43 do float16 (7.1).
 """
 
 from __future__ import annotations
@@ -138,8 +139,9 @@ class XrayModule:
     def seed_margins(self, x: torch.Tensor, batch: int = 32, amp: bool = False) -> np.ndarray:
         """Margens (n × sementes) para tensores (n, 3, 224, 224) já preparados.
 
-        Padrão: float32 (canônico, D6.4). `amp=True` repete a precisão mista float16 da avaliação
-        da Fase 5 (só na GPU); serve para a paridade com as predições do experimento."""
+        Padrão: float32 (canônico, D6.4; CPU × GPU ≤ 0,03 de margem). `amp=True` repete a
+        precisão mista float16 da avaliação da Fase 5 (só na GPU); serve para a paridade com as
+        predições do experimento."""
         if x.ndim == 3:
             x = x.unsqueeze(0)
         use_amp = amp and self.device.type == "cuda"
@@ -174,6 +176,32 @@ class XrayModule:
         da 6.1."""
         x, small, info = PR.prepare(source, self.contrast)
         return self.predict_tensor(x)[0], small, info
+
+
+# ------------------------------------------------------------------ faixa das normais do treino
+
+
+SIDES = ("top", "bottom", "left", "right")
+
+
+def border_fractions(small: np.ndarray) -> dict[str, float]:
+    """Fração da imagem de 256 px ocupada por linhas/colunas lisas contíguas a cada borda
+    (`evaluation.flat_border_runs`, o diagnóstico do atalho das bordas, T30)."""
+    from tcc_diag.vision.evaluation import flat_border_runs
+
+    h, w = small.shape[:2]
+    r = flat_border_runs(small)
+    return {"top": r["top"] / h, "bottom": r["bottom"] / h, "left": r["left"] / w,
+            "right": r["right"] / w}
+
+
+def out_of_range(aspect: float, small: np.ndarray, ranges: dict) -> dict:
+    """Regra D5.38/D7.2: proporção fora de [p1, p99] das normais do treino do módulo, ou faixa
+    lisa em algum lado maior que o p99 desse lado. Devolve {"proporcao": bool, "bordas": [...]}."""
+    lo, hi = ranges["proporcao"]
+    b = border_fractions(small)
+    return {"proporcao": not (lo - 1e-9 <= aspect <= hi + 1e-9),
+            "bordas": [s for s in SIDES if b[s] > ranges["bordas_max"][s] + 1e-9]}
 
 
 # ------------------------------------------------------------------ exportação

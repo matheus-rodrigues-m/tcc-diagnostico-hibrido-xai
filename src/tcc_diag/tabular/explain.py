@@ -50,16 +50,33 @@ def lr_shap(pipeline, X: pd.DataFrame, background: pd.DataFrame, recalibrator=No
     Returns:
         (phi: DataFrame n × colunas pré-processadas, base: float, margin: ndarray n).
     """
+    return lr_shap_from_reference(pipeline, X, lr_shap_reference(pipeline, background),
+                                  recalibrator=recalibrator)
+
+
+def lr_shap_reference(pipeline, background: pd.DataFrame) -> dict:
+    """O que o SHAP linear usa do conjunto de referência: a média de cada coluna pré-processada
+    e a fração de homens (etapa 7.1). Guardar só isto permite explicar na interface sem os
+    dados de treino, com o mesmo resultado de `lr_shap(..., background)`."""
+    Zb = pipeline.named_steps["prep"].transform(background)
+    return {"columns": list(Zb.columns), "mu": Zb.to_numpy().mean(axis=0).tolist(),
+            "sex_mean": float(background["sex"].to_numpy(float).mean()), "n": len(background)}
+
+
+def lr_shap_from_reference(pipeline, X: pd.DataFrame, ref: dict, recalibrator=None):
+    """`lr_shap` com a referência pré-calculada (`lr_shap_reference`)."""
     prep, model = pipeline.named_steps["prep"], pipeline.named_steps["model"]
-    Z, Zb = prep.transform(X), prep.transform(background)
+    Z = prep.transform(X)
+    if list(Z.columns) != ref["columns"]:
+        raise ValueError("referência do SHAP calculada para outras colunas")
     beta, b0 = model.coef_[0], float(model.intercept_[0])
-    mu = Zb.to_numpy().mean(axis=0)
+    mu = np.asarray(ref["mu"], dtype=float)
     phi = (Z.to_numpy() - mu) * beta
     base = b0 + float(mu @ beta)
     margin = Z.to_numpy() @ beta + b0
     if recalibrator is not None:
         a, b, c = map(float, recalibrator.coef_)
-        sex, sex_bg = X["sex"].to_numpy(float), background["sex"].to_numpy(float).mean()
+        sex, sex_bg = X["sex"].to_numpy(float), ref["sex_mean"]
         phi = b * phi
         phi[:, list(Z.columns).index("sex")] += c * (sex - sex_bg)
         base = a + b * base + c * sex_bg

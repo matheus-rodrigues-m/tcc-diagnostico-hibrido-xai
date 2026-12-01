@@ -24,8 +24,9 @@
   - DICOM com até 8 bits: leitor do RSNA (Pillow para JPEG com perdas; inverte MONOCHROME1);
   - DICOM com mais de 8 bits: LUT de modalidade + janela pelos percentis 0,5–99,5 (D6.1);
   - redimensionamento por área para 256 × 256 → 224 × 224 → 3 canais normalizados pelo ImageNet; sem equalização de contraste (5.2).
+- **Aviso de fora da distribuição** (D5.38, D7.2): aviso se a proporção sai de [p1, p99] ou se algum lado tem faixa lisa maior que o p99 desse lado, nas normais do treino do módulo (1710 normais). Proporção 1,00–1,00; bordas lisas máximas (fração da imagem): top 0,039, bottom 0,047, left 0,070, right 0,062. Na validação, o aviso aparece em 1,8% das normais e 3,6% das positivas.
 - **Inferência:** float32 na CPU ou na GPU (D6.4); a avaliação da Fase 5 usou precisão mista float16 na GPU (diferença medida na §9).
-- **Explicabilidade:** Grad-CAM sobre a margem, na última camada convolucional (`features[-1]`); o método passou no teste de randomização dos pesos (5.5); pointing game 0,652 × 0,468 do mapa médio das caixas (5.9c). Legenda fixa na interface: "regiões que mais pesaram na saída do modelo; não indicam a localização da doença e não confirmam o diagnóstico".
+- **Explicabilidade:** Grad-CAM sobre a margem, na última camada convolucional (`features[-1]`); o método passou no teste de randomização dos pesos (5.5); pointing game 0,652 × 0,468 do mapa médio das caixas (5.9c). Legenda fixa na interface: "Onde a rede encontrou evidência; não confirma o diagnóstico nem o motivo, e pode parecer plausível mesmo quando a rede erra.".
 
 ## 3. Fonte dos dados
 - **Origem:** RSNA Pneumonia Detection Challenge (imagens do NIH ChestX-ray14, EUA), divisão v2 pelo paciente real do NIH (5.8), só adultos.

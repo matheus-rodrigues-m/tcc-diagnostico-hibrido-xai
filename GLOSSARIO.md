@@ -815,6 +815,13 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **`src/tcc_diag/`** — o código reutilizável do projeto (módulos Python), chamado pelos notebooks.
 - **Streamlit** — biblioteca para criar a interface web da ferramenta.
 - **Pydantic** — valida os dados de entrada da interface (faixas plausíveis, tipos).
+  - **No projeto (7.1):** dois níveis. Valor implausível → erro com mensagem em português;
+    valor plausível, mas fora do visto no treino → estimativa com aviso de extrapolação.
+- **Camada de serviço** — código entre a interface e os modelos: valida a entrada, chama o
+  modelo certo e devolve resultado, explicação e avisos. A interface só exibe; assim a lógica
+  fica testável sem a tela (`src/tcc_diag/inference/`).
+- **Extrapolação** — usar o modelo com valores fora da faixa vista no treino. O resultado pode
+  parecer normal e ainda assim não ter base nos dados.
 - **git / GitHub / commit / push** — controle de versões:
   - **commit:** um "salvamento" registrado;
   - **push:** o envio para o GitHub.

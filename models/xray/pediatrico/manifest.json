@@ -46,7 +46,25 @@
         0.225
       ]
     },
-    "minimo_px": 64
+    "minimo_px": 64,
+    "faixas_normais_treino": {
+      "proporcao": [
+        0.9330852360469096,
+        1.6512743192630803
+      ],
+      "bordas_max": {
+        "top": 0.0,
+        "bottom": 0.0,
+        "left": 0.0625,
+        "right": 0.07421875
+      },
+      "regra": "aviso se a proporção sai de [p1, p99] ou se algum lado tem faixa lisa maior que o p99 desse lado, nas normais do treino do módulo",
+      "n_normais_treino": 1244,
+      "aviso_na_validacao": {
+        "normais": 0.036036036036036036,
+        "positivas": 0.22056384742951907
+      }
+    }
   },
   "conjunto": {
     "sementes": [
@@ -247,7 +265,7 @@
   "explicabilidade": {
     "metodo": "Grad-CAM sobre a margem, na última camada convolucional (`features[-1]`); o método passou no teste de randomização dos pesos (5.5)",
     "resultados": "no VinDr, pointing game 0,000 (mapa médio das caixas 0,549); pico no abdome em 72% das pneumonias",
-    "legenda": "regiões que mais pesaram na saída do modelo; não indicam a localização da doença e não confirmam o diagnóstico"
+    "legenda": "Onde a rede encontrou evidência; não confirma o diagnóstico nem o motivo, e pode parecer plausível mesmo quando a rede erra."
   },
   "regulatorio": [
     "Protótipo acadêmico, sem registro na ANVISA; uso em pacientes exigiria validação clínica e enquadramento como software como dispositivo médico (SaMD).",

@@ -47,7 +47,25 @@
         0.225
       ]
     },
-    "minimo_px": 64
+    "minimo_px": 64,
+    "faixas_normais_treino": {
+      "proporcao": [
+        1.0,
+        1.0
+      ],
+      "bordas_max": {
+        "top": 0.0390625,
+        "bottom": 0.04652343750000032,
+        "left": 0.06996093750000032,
+        "right": 0.0625
+      },
+      "regra": "aviso se a proporção sai de [p1, p99] ou se algum lado tem faixa lisa maior que o p99 desse lado, nas normais do treino do módulo",
+      "n_normais_treino": 1710,
+      "aviso_na_validacao": {
+        "normais": 0.017857142857142856,
+        "positivas": 0.03571428571428571
+      }
+    }
   },
   "conjunto": {
     "sementes": [
@@ -241,7 +259,7 @@
   "explicabilidade": {
     "metodo": "Grad-CAM sobre a margem, na última camada convolucional (`features[-1]`); o método passou no teste de randomização dos pesos (5.5)",
     "resultados": "pointing game 0,652 × 0,468 do mapa médio das caixas (5.9c)",
-    "legenda": "regiões que mais pesaram na saída do modelo; não indicam a localização da doença e não confirmam o diagnóstico"
+    "legenda": "Onde a rede encontrou evidência; não confirma o diagnóstico nem o motivo, e pode parecer plausível mesmo quando a rede erra."
   },
   "regulatorio": [
     "Protótipo acadêmico, sem registro na ANVISA; uso em pacientes exigiria validação clínica e enquadramento como software como dispositivo médico (SaMD).",

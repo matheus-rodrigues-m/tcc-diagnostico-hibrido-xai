@@ -34,6 +34,7 @@ import torch
 from sklearn.metrics import roc_auc_score
 
 from tcc_diag import model_index as MI
+from tcc_diag.inference import texts as TX
 from tcc_diag.paths import KERMANY_RAW_DIR, METRICS_DIR, PROJECT_ROOT, TABLES_DIR
 from tcc_diag.vision import adaptation as A
 from tcc_diag.vision import adult as AD
@@ -110,6 +111,37 @@ def equity_rows(conjunto: str, df: pd.DataFrame, col: str, margin: np.ndarray) -
     return rows
 
 
+def input_ranges(train_normals: pd.DataFrame, val: pd.DataFrame) -> dict:
+    """Faixa das normais do treino do próprio módulo (D5.38, D7.2): proporção original entre os
+    percentis 1 e 99 e, por lado, o p99 da fração de bordas lisas na imagem de 256 px. Mede
+    também quantas imagens da validação do módulo receberiam o aviso (descritivo)."""
+    smalls = [read_png(D.CACHE_DIR / p) for p in train_normals["cache_path"]]
+    b = pd.DataFrame([AR.border_fractions(x) for x in smalls])
+    ranges = {"proporcao": [float(np.quantile(train_normals["aspect"], 0.01)),
+                            float(np.quantile(train_normals["aspect"], 0.99))],
+              "bordas_max": {s: float(np.quantile(b[s], 0.99)) for s in AR.SIDES}}
+    flags = [AR.out_of_range(a, read_png(D.CACHE_DIR / p), ranges)
+             for a, p in zip(val["aspect"], val["cache_path"], strict=True)]
+    any_flag = np.array([f["proporcao"] or bool(f["bordas"]) for f in flags])
+    y = val["y"].to_numpy().astype(int)
+    return {**ranges, "regra": "aviso se a proporção sai de [p1, p99] ou se algum lado tem faixa "
+                               "lisa maior que o p99 desse lado, nas normais do treino do módulo",
+            "n_normais_treino": len(train_normals),
+            "aviso_na_validacao": {"normais": float(any_flag[y == 0].mean()),
+                                   "positivas": float(any_flag[y == 1].mean())}}
+
+
+def adult_aspects(df: pd.DataFrame) -> pd.Series:
+    """Proporção original das DICOMs do RSNA/NIH (largura/altura), dos inventários."""
+    from tcc_diag.paths import INTERIM_DIR
+    from tcc_diag.vision import rsna_nih as N
+
+    inv = pd.concat([pd.read_csv(INTERIM_DIR / "rsna_inventory.csv")[["patientId", "rows", "cols"]],
+                     pd.read_csv(N.NIH_DIR / "novas_metadados.csv")[["patientId", "rows", "cols"]]])
+    s = inv.drop_duplicates("patientId").set_index("patientId")
+    return (s.loc[df["patientId"], "cols"] / s.loc[df["patientId"], "rows"]).to_numpy()
+
+
 # ------------------------------------------------------------------ especificação dos módulos
 
 
@@ -164,8 +196,8 @@ def spec_pediatrico() -> dict:
                               "2018).",
             "roteamento": "idade < 18 anos (D5.67); só de 1 a 5 anos é uso validado; 6–17 anos e "
                           "menores de 1 ano recebem aviso de uso fora da população validada.",
-            "saida_positiva": "padrão compatível com pneumonia",
-            "saida_negativa": "sem padrão de pneumonia detectado",
+            "saida_positiva": TX.XRAY_OUTPUT["pediatrico"][0],
+            "saida_negativa": TX.XRAY_OUTPUT["pediatrico"][1],
             "nao_usar": [
                 "para **descartar** pneumonia: no teste externo (VinDr-PCXR) deixou passar 91% "
                 "das pneumonias;",
@@ -250,8 +282,7 @@ def spec_pediatrico() -> dict:
                           f"médio das caixas {MC.fmt(pg('mapa médio das caixas'))}); pico no "
                           f"abdome em {MC._pct(picos['pico no terço inferior (abdome)'])} das "
                           f"pneumonias",
-            "legenda": "regiões que mais pesaram na saída do modelo; não indicam a localização "
-                       "da doença e não confirmam o diagnóstico",
+            "legenda": TX.GRADCAM_LEGEND,
         },
         "regulatorio": [
             "Protótipo acadêmico, sem registro na ANVISA; uso em pacientes exigiria validação "
@@ -274,6 +305,7 @@ def spec_pediatrico() -> dict:
                      "eval_mask": np.ones(len(B), bool)},
         "golden_raw": lambda r: KERMANY_RAW_DIR / r["relpath"],
         "golden_key": "relpath",
+        "faixas": input_ranges(tr[tr["y"] == 0], va),
     }
 
 
@@ -320,8 +352,8 @@ def spec_adulto() -> dict:
                               "Clinical Center (RSNA Pneumonia Detection Challenge, rótulos de "
                               "radiologistas).",
             "roteamento": "idade ≥ 18 anos (D5.67).",
-            "saida_positiva": "opacidade compatível com pneumonia ou outra anormalidade",
-            "saida_negativa": "sem opacidade detectada",
+            "saida_positiva": TX.XRAY_OUTPUT["adulto"][0],
+            "saida_negativa": TX.XRAY_OUTPUT["adulto"][1],
             "nao_usar": [
                 "como diagnóstico de pneumonia: 61% das radiografias com outras doenças "
                 "(\"não normal\" sem opacidade) também ficam acima do limiar;",
@@ -402,8 +434,7 @@ def spec_adulto() -> dict:
             "resultados": f"pointing game {MC.fmt(loc['módulo adulto']['pointing game'])} × "
                           f"{MC.fmt(loc['mapa médio das caixas (treino)']['pointing game'])} do "
                           f"mapa médio das caixas (5.9c)",
-            "legenda": "regiões que mais pesaram na saída do modelo; não indicam a localização "
-                       "da doença e não confirmam o diagnóstico",
+            "legenda": TX.GRADCAM_LEGEND,
         },
         "regulatorio": [
             "Protótipo acadêmico, sem registro na ANVISA; uso em pacientes exigiria validação "
@@ -425,6 +456,8 @@ def spec_adulto() -> dict:
                      "eval_mask": main},
         "golden_raw": None,
         "golden_key": "patientId",
+        "faixas": input_ranges(tr[tr["y"] == 0].assign(aspect=adult_aspects(tr[tr["y"] == 0])),
+                               va.assign(aspect=adult_aspects(va))),
     }
 
 
@@ -481,6 +514,7 @@ def export(name: str, dev: torch.device, log=print) -> dict:
             "contraste": "raw", "cache_px": 256, "entrada_px": D.INPUT_SIZE,
             "normalizacao": {"media": list(D.IMAGENET_MEAN), "desvio": list(D.IMAGENET_STD)},
             "minimo_px": PR.MIN_SIDE,
+            "faixas_normais_treino": sp["faixas"],
         },
         "conjunto": {"sementes": list(E.SEEDS),
                      "regra": "margem = média, sobre as sementes, de (logit da classe positiva − "
