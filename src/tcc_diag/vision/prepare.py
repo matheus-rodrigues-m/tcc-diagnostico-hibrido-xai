@@ -81,11 +81,22 @@ class _Invalid(InvalidImageError):
         self.key, self.detail = key, detail
 
 
-def _dicom_meta(ds) -> dict:
+def dicom_age(raw) -> float:
+    """Idade do cabeçalho em anos. Aceita o formato DICOM ('041Y', '006M', ...) e, como o RSNA,
+    o número puro ('41' = anos), que o leitor do VinDr ignorava (etapa 7.3, D7.14). Fora de
+    0–120 anos → NaN."""
     from tcc_diag.vision.vindr import parse_age
 
+    s = str(raw or "").strip()
+    age = parse_age(s)
+    if age != age and s.isdigit():
+        age = float(s)
+    return age if 0 <= age <= 120 else float("nan")
+
+
+def _dicom_meta(ds) -> dict:
     age_raw = str(ds.get("PatientAge", "") or "")
-    return {"age": parse_age(age_raw) if age_raw else float("nan"), "age_raw": age_raw,
+    return {"age": dicom_age(age_raw), "age_raw": age_raw,
             "sex": str(ds.get("PatientSex", "") or ""),
             "view": str(ds.get("ViewPosition", "") or ""),
             "photometric": str(ds.get("PhotometricInterpretation", "")),

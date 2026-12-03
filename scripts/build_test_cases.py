@@ -1,0 +1,333 @@
+"""Monta `casos_teste/`: fichas cardíacas, radiografias com idade e os resultados esperados.
+
+Uso:
+    python scripts/build_test_cases.py
+
+Pasta para **testes manuais** no app. Os resultados esperados são calculados pelos próprios
+serviços da ferramenta (CPU), não digitados à mão; rode de novo se os modelos mudarem.
+
+Origem dos casos (nenhum deles foi visto no treino do respectivo módulo):
+- cardíaco: pacientes do Cleveland (UCI, CC BY 4.0) e variações sintéticas;
+- raio-X pediátrico: metade B do teste oficial do Kermany (CC BY 4.0), escolhidos pelas predições
+  já gravadas da 5.9b (acerto, erro, desacordo, geometria);
+- raio-X adulto: teste novo do RSNA/NIH (5.9c). **Ficam só nesta máquina** (`.gitignore`), pelas
+  regras do desafio do RSNA;
+- entradas inválidas e fora do escopo: sintéticas.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from tcc_diag.inference.errors import InferenceError
+from tcc_diag.inference.heart_service import HeartRiskService
+from tcc_diag.inference.xray_service import XRayService
+from tcc_diag.paths import KERMANY_RAW_DIR, PROJECT_ROOT
+from tcc_diag.tabular.data import load_cleveland_raw
+from tcc_diag.tabular.explain import CODES
+from tcc_diag.vision import rsna_nih as N
+
+OUT = PROJECT_ROOT / "casos_teste"
+
+# ------------------------------------------------------------------ cardíaco
+
+LABELS = [  # (campo, rótulo exatamente como na tela)
+    ("age", "Idade (anos)"), ("sex", "Sexo"), ("cp", "Tipo de dor torácica"),
+    ("trestbps", "PA sistólica em repouso (mmHg)"), ("chol", "Colesterol sérico (mg/dL)"),
+    ("fbs", "Glicemia de jejum > 120 mg/dL"), ("restecg", "ECG em repouso"),
+    ("thalach", "FC máxima atingida (bpm)"), ("exang", "Angina no esforço"),
+    ("oldpeak", "Depressão do ST (mm)"), ("slope", "Inclinação do ST no pico"),
+    ("ca", "Vasos principais na fluoroscopia (0–3)"), ("thal", "Cintilografia com tálio"),
+]
+INTS = {"age", "sex", "cp", "fbs", "restecg", "exang", "slope", "ca", "thal"}
+
+
+def cleveland(i: int) -> dict:
+    r = load_cleveland_raw().drop(columns="num").iloc[i]
+    return {k: (None if v != v else (int(v) if k in INTS else float(v))) for k, v in r.items()}
+
+
+def num_label(i: int) -> str:
+    n = int(load_cleveland_raw().iloc[i]["num"])
+    return "sem doença (num = 0)" if n == 0 else f"com doença (num = {n})"
+
+
+def heart_cases() -> list[dict]:
+    p0 = cleveland(0)
+    return [
+        {"id": "C01", "titulo": "Homem de 63 anos, exames normais", "dados": p0,
+         "real": num_label(0), "objetivo": "faixa indeterminada; top-3 com dois fatores que "
+                                           "diminuem e um que aumenta o risco"},
+        {"id": "C02", "titulo": "Homem de 51 anos, 3 vasos e defeito reversível",
+         "dados": cleveland(191), "real": num_label(191), "objetivo": "alto risco extremo"},
+        {"id": "C03", "titulo": "Mulher de 39 anos, dor não anginosa", "dados": cleveland(222),
+         "real": num_label(222), "objetivo": "baixo risco, com o aviso de que não exclui "
+                                             "doença de 1 vaso"},
+        {"id": "C04", "titulo": "Mulher de 62 anos", "dados": cleveland(6), "real": num_label(6),
+         "objetivo": "alto risco numa mulher"},
+        {"id": "C05", "titulo": "Mulher de 53 anos sem cintilografia (dado real ausente)",
+         "dados": cleveland(87), "real": num_label(87),
+         "objetivo": "modelo reduzido escolhido sozinho, com aviso"},
+        {"id": "C06", "titulo": "O paciente C01 sem fluoroscopia e sem cintilografia",
+         "dados": {**p0, "ca": None, "thal": None}, "real": num_label(0),
+         "objetivo": "comparar com C01: mesmo paciente, modelo reduzido"},
+        {"id": "C07", "titulo": "O paciente C01 com 85 anos e colesterol 600",
+         "dados": {**p0, "age": 85, "chol": 600.0}, "real": "caso sintético",
+         "objetivo": "dois avisos de extrapolação (fora da faixa do treino)"},
+        {"id": "C08", "titulo": "Formulário enviado em branco", "dados": {k: None for k, _ in
+                                                                         LABELS},
+         "real": "—", "objetivo": "mensagem listando os campos obrigatórios"},
+    ]
+
+
+def show_value(field: str, v) -> str:
+    if v is None:
+        return "não informado" if field in ("ca", "thal") else "(deixe em branco)"
+    if field == "ca":
+        return f"{v} vaso(s)"
+    if field in CODES:
+        return CODES[field][v]
+    return str(v).replace(".0", "") if field != "oldpeak" else str(v)
+
+
+def ficha(case: dict) -> str:
+    lines = [f"# Ficha {case['id']} — {case['titulo']}", "",
+             "Preencha na página **Risco cardíaco** e clique em **Estimar o risco**.", "",
+             "| campo na tela | valor |", "|---|---|"]
+    lines += [f"| {lab} | {show_value(f, case['dados'].get(f))} |" for f, lab in LABELS]
+    lines += ["", f"Objetivo do teste: {case['objetivo']}.", ""]
+    return "\n".join(lines)
+
+
+def heart_expected(svc: HeartRiskService, case: dict) -> dict:
+    try:
+        r = svc.predict(case["dados"])
+    except InferenceError as e:
+        return {"erro": str(e)}
+    return {"modelo": r.model, "probabilidade": round(r.probability, 4),
+            "na_tela": f"{r.probability:.0%}", "faixa": r.zone_text,
+            "top3": [f"{'▲' if c.direction == 'aumenta' else '▼'} {c.label}: {c.value} — "
+                     f"{c.direction} o risco" for c in r.top3],
+            "alertas": r.warnings}
+
+
+# ------------------------------------------------------------------ raio-X
+
+K = "test/{}"
+XRAY = [  # id, arquivo de destino, origem, idade (anos, meses), diagnóstico real, objetivo
+    ("R01", "R01_crianca_normal.jpeg", K.format("NORMAL/IM-0070-0001.jpeg"), (3, 0),
+     "normal", "acerto claro: sem padrão de pneumonia"),
+    ("R02", "R02_pneumonia_bacteriana.jpeg", K.format("PNEUMONIA/person108_bacteria_504.jpeg"),
+     (4, 0), "pneumonia bacteriana", "acerto claro: padrão de pneumonia, mapa sobre a lesão"),
+    ("R03", "R03_pneumonia_viral.jpeg", K.format("PNEUMONIA/person15_virus_46.jpeg"), (2, 0),
+     "pneumonia viral", "acerto em pneumonia viral"),
+    ("R04", "R04_falso_positivo_imagem_larga.jpeg", K.format("NORMAL/IM-0022-0001.jpeg"), (3, 0),
+     "normal", "ERRO do modelo (falso positivo) pelo atalho geométrico: imagem muito larga; "
+               "a nota diz que o enquadramento empurra para o resultado obtido"),
+    ("R05", "R05_normal_larga_acerto.jpeg", K.format("NORMAL/IM-0049-0001.jpeg"), (3, 0),
+     "normal", "imagem larga, mas acerto: a nota diz que o enquadramento empurraria para o "
+               "resultado oposto"),
+    ("R06", "R06_falso_negativo_desacordo.jpeg",
+     K.format("PNEUMONIA/person117_bacteria_557.jpeg"), (3, 0), "pneumonia bacteriana",
+     "ERRO do modelo (falso negativo) com as 3 redes discordando: alerta de desacordo"),
+    ("R07", "R07_normal_desacordo.jpeg", K.format("NORMAL/NORMAL2-IM-0195-0001.jpeg"), (3, 0),
+     "normal", "redes discordam; o conjunto erra (falso positivo)"),
+    ("R08", "R08_pneumonia_larga.jpeg", K.format("PNEUMONIA/person109_bacteria_526.jpeg"),
+     (3, 0), "pneumonia bacteriana", "acerto em imagem larga: nota a favor do resultado"),
+    ("R09", "R01_crianca_normal.jpeg", None, (0, 6), "normal",
+     "mesma imagem do R01 com 6 meses: aviso de idade fora da faixa validada"),
+    ("R10", "R01_crianca_normal.jpeg", None, (12, 0), "normal",
+     "mesma imagem do R01 com 12 anos: aviso de idade fora da faixa validada"),
+    ("R11", "R01_crianca_normal.jpeg", None, (45, 0), "normal (criança)",
+     "imagem de criança com idade de adulto: vai para o módulo adulto, que avisa que nunca "
+     "viu imagem não quadrada"),
+    ("R12", "R12_adulto_opacidade_AP_rsna.dcm", "rsna:252e33a2-395e-4abd-bc4b-b67e6e8e7fdf",
+     (49, 0), "opacidade pulmonar", "acerto no adulto (incidência AP)"),
+    ("R13", "R13_adulto_normal_PA_rsna.dcm", "rsna:1f6f5cb0-c537-4346-9300-98cf782d434f",
+     (41, 0), "normal", "acerto no adulto (incidência PA)"),
+    ("R14", "R14_adulto_outra_doenca_rsna.dcm", "rsna:1dc3dc9e-6ba7-4e2e-9323-b81ec65ba210",
+     (79, 0), "outra anormalidade (não é pneumonia)",
+     "positivo sem ser pneumonia: por isso a saída diz 'ou outra anormalidade'"),
+    ("R15", "R15_adulto_falso_negativo_rsna.dcm", "rsna:1eda3687-bdf5-469f-8fba-5000c559f48b",
+     (27, 0), "opacidade pulmonar", "ERRO do modelo (falso negativo) no adulto"),
+    ("R16", "R13_adulto_normal_PA_rsna.dcm", None, (60, 0), "normal",
+     "mesma DICOM do R13 com idade digitada diferente da do cabeçalho: alerta"),
+    ("R17", "R17_tomografia_sintetica.dcm", "sintetico:ct", (4, 0), "—",
+     "DICOM marcada como tomografia (CT): alerta de fora do escopo em primeiro lugar"),
+    ("R18", "R18_png_16bits.png", "sintetico:png16", (4, 0), "pneumonia bacteriana",
+     "a radiografia do R02 salva em PNG de 16 bits: lida pela janela de percentis"),
+    ("R19", "R19_nao_e_imagem.png", "sintetico:pdf", (3, 0), "—",
+     "arquivo que não é imagem: mensagem de erro"),
+    ("R20", "R20_vazio.png", "sintetico:vazio", (3, 0), "—", "arquivo vazio: mensagem de erro"),
+    ("R21", "R21_pequena_demais.png", "sintetico:pequena", (3, 0), "—",
+     "imagem de 400 × 40 px: mensagem de erro"),
+]
+
+
+def make_source(origin: str, dest: Path) -> bool:
+    """Cria o arquivo de teste; devolve False se a origem não existir nesta máquina."""
+    if origin.startswith("rsna:"):
+        src = N.NEW_DICOM_DIR / f"{origin[5:]}.dcm"
+        if not src.is_file():
+            return False
+        shutil.copyfile(src, dest)
+        return True
+    if origin.startswith("sintetico:"):
+        kind = origin.split(":")[1]
+        base = np.asarray(Image.open(KERMANY_RAW_DIR / XRAY[1][2]).convert("L"))
+        if kind == "ct":
+            sys.path.insert(0, str(PROJECT_ROOT / "tests"))
+            from pydicom import dcmread
+            from test_vision_prepare import _dicom_bytes  # gera DICOM válida a partir de pixels
+
+            ds = dcmread(io.BytesIO(_dicom_bytes(base, bits=8, age="004Y")))
+            ds.Modality = "CT"
+            ds.BodyPartExamined = "CHEST"
+            ds.save_as(dest, enforce_file_format=True)
+        elif kind == "png16":
+            Image.fromarray(base.astype(np.uint16) * 256).save(dest)
+        elif kind == "pdf":
+            dest.write_bytes(b"%PDF-1.4\n% isto nao e uma radiografia\n" + b"x" * 400)
+        elif kind == "vazio":
+            dest.write_bytes(b"")
+        elif kind == "pequena":
+            Image.fromarray(base[:40, :400]).save(dest)
+        return True
+    shutil.copyfile(KERMANY_RAW_DIR / origin, dest)
+    return True
+
+
+def xray_expected(svc: XRayService, path: Path, years: int, months: int) -> dict:
+    try:
+        r = svc.predict(path.read_bytes(), years + months / 12)
+    except InferenceError as e:
+        return {"erro": str(e)}
+    return {"modulo": r.module, "resultado": r.output_text,
+            "probabilidade": round(r.probability, 4), "na_tela": f"{r.probability:.0%}",
+            "redes_concordam": r.agreement, "mapa": "nenhuma evidência localizada"
+            if r.gradcam.mass is None else "com evidência",
+            "alertas": r.warnings, "notas": r.notes}
+
+
+# ------------------------------------------------------------------ documentos
+
+
+MODULE = {"pediatrico": "pediátrico", "adulto": "adulto"}
+
+
+def fmt_age(years: int, months: int) -> str:
+    return f"{years} anos" + (f" e {months} meses" if months else "")
+
+
+def render_md(heart: list[dict], xray: list[dict]) -> str:
+    L = ["# Resultados esperados dos casos de teste", "",
+         "Gerado por `scripts/build_test_cases.py` com os serviços da ferramenta (CPU). A "
+         "probabilidade na tela pode variar **±1 ponto percentual** se o app usar a GPU "
+         "(diferença numérica medida na 7.1). Os textos dos alertas devem ser idênticos.", "",
+         "## Risco cardíaco", ""]
+    for c in heart:
+        e = c["esperado"]
+        L += [f"### {c['id']} — {c['titulo']}", f"- Ficha: `cardiaco/{c['arquivo']}`",
+              f"- Diagnóstico real: {c['real']}"]
+        if "erro" in e:
+            L += [f"- **Esperado: mensagem de erro** — \"{e['erro']}\"", ""]
+            continue
+        L += [f"- **Modelo:** {e['modelo']} · **Probabilidade:** {e['na_tela']} · "
+              f"**Faixa:** {e['faixa']}", "- **Top-3:**"]
+        L += [f"  - {t}" for t in e["top3"]]
+        L += ["- **Alertas:** " + ("nenhum" if not e["alertas"] else "")]
+        L += [f"  - {a}" for a in e["alertas"]]
+        L += [""]
+    L += ["## Raio-X de tórax", "",
+          "Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) e "
+          "clique em **Analisar**. Os arquivos marcados *(local)* vêm do RSNA e não vão para o "
+          "git; numa cópia sem eles, esses casos não estão disponíveis.", ""]
+    for c in xray:
+        e = c["esperado"]
+        local = " *(local)*" if c["local"] else ""
+        L += [f"### {c['id']} — {c['objetivo']}",
+              f"- Arquivo: `raio_x/{c['arquivo']}`{local} · Idade: **{c['idade']}** · "
+              f"Diagnóstico real: {c['real']}"]
+        if e is None:
+            L += ["- Arquivo ausente nesta máquina.", ""]
+            continue
+        if "erro" in e:
+            L += [f"- **Esperado: mensagem de erro** — \"{e['erro']}\"", ""]
+            continue
+        L += [f"- **Módulo:** {MODULE[e['modulo']]} · **Resultado:** {e['resultado']} · "
+              f"**Probabilidade:** {e['na_tela']} · **Redes:** "
+              f"{'concordam' if e['redes_concordam'] else 'discordam'} · **Mapa:** {e['mapa']}",
+              "- **Alertas (em destaque):**"]
+        L += [f"  - {a}" for a in e["alertas"]] or ["  - nenhum"]
+        L += ["- **Notas (discretas):**"] + [f"  - {n}" for n in e["notas"]] + [""]
+    return "\n".join(L)
+
+
+README = """# Casos de teste manuais da ferramenta
+
+Pasta para testar o app (`streamlit run app/streamlit_app.py`) à mão.
+
+- `cardiaco/`: fichas com os valores a preencher na página **Risco cardíaco**, já com os nomes
+  exatos dos campos e das opções da tela.
+- `raio_x/`: radiografias para a página **Raio-X de tórax**. A idade de cada caso está em
+  `RESULTADOS_ESPERADOS.md` (alguns casos reusam a mesma imagem com outra idade).
+- `RESULTADOS_ESPERADOS.md`: o que a tela deve mostrar em cada caso (para conferir à mão);
+  `resultados_esperados.json`: o mesmo em formato de máquina.
+
+Como usar: abra o app, escolha um caso em `RESULTADOS_ESPERADOS.md`, preencha a ficha ou envie a
+imagem com a idade indicada e compare a tela com o esperado (resultado, probabilidade, faixa,
+alertas em destaque e notas).
+
+Alguns casos são **erros do modelo** escolhidos de propósito (R04, R06, R07, R15): servem para
+ver como a ferramenta se comporta quando erra e quais avisos aparecem.
+
+Para regenerar tudo: `python scripts/build_test_cases.py`.
+
+## Origem e licenças
+- Fichas cardíacas: pacientes do *Heart Disease* (Cleveland), UCI Machine Learning Repository
+  (Janosi, Steinbrunn, Pfisterer, Detrano, 1988), CC BY 4.0; C06–C08 são variações sintéticas.
+- Radiografias pediátricas (R01–R11): Kermany, Zhang & Goldbaum (2018), *Labeled Optical
+  Coherence Tomography (OCT) and Chest X-Ray Images for Classification*, Mendeley Data, v2,
+  CC BY 4.0. Pacientes do teste oficial (metade B), que o módulo não viu no treino.
+- Radiografias adultas (R12–R16, arquivos `*_rsna.dcm`): RSNA Pneumonia Detection Challenge
+  (imagens do NIH Clinical Center). **Não são versionadas** (regras do desafio); existem só na
+  máquina onde os dados foram baixados.
+- R17–R21: arquivos sintéticos (R17 e R18 reaproveitam os pixels do R02).
+"""
+
+
+def main() -> int:
+    (OUT / "cardiaco").mkdir(parents=True, exist_ok=True)
+    (OUT / "raio_x").mkdir(parents=True, exist_ok=True)
+    hs, xs = HeartRiskService.load(), XRayService.load("cpu")
+    heart = []
+    for c in heart_cases():
+        name = f"ficha_{c['id']}.md"
+        (OUT / "cardiaco" / name).write_text(ficha(c), encoding="utf-8")
+        heart.append({**c, "arquivo": name, "esperado": heart_expected(hs, c)})
+    xray = []
+    for cid, name, origin, (y, m), real, goal in XRAY:
+        dest = OUT / "raio_x" / name
+        ok = dest.is_file() if origin is None else make_source(origin, dest)
+        xray.append({"id": cid, "arquivo": name, "idade": fmt_age(y, m), "idade_anos": y,
+                     "idade_meses": m, "real": real, "objetivo": goal,
+                     "local": name.endswith("_rsna.dcm"),
+                     "esperado": xray_expected(xs, dest, y, m) if ok else None})
+        print(cid, name, "ok" if ok else "ausente")
+    (OUT / "LEIA-ME.md").write_text(README, encoding="utf-8")
+    (OUT / "RESULTADOS_ESPERADOS.md").write_text(render_md(heart, xray), encoding="utf-8")
+    (OUT / "resultados_esperados.json").write_text(json.dumps(
+        {"cardiaco": heart, "raio_x": xray}, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

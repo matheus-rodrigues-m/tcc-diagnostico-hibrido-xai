@@ -57,3 +57,5 @@ data/interim/splits/vindr_pcxr_treino_divisao.csv
 # figuras com radiografias do VinDr (imagens não podem ser redistribuídas)
 reports/figures/13f_gradcam_vindr.png
 reports/figures/13g_gradcam_vindr_adaptado.png
+# casos de teste manuais: DICOMs do RSNA ficam só na máquina (regras do desafio)
+casos_teste/raio_x/*_rsna.dcm

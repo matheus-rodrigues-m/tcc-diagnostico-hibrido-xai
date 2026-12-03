@@ -142,3 +142,17 @@ def test_chest_dicom_has_no_scope_alert(svc):
                                           setattr(ds, "BodyPartExamined", "CHEST"))), 5)
     prefix = TX.XRAY_WARNINGS["escopo_dicom"].split("{")[0]
     assert not any(w.startswith(prefix) for w in r.warnings)
+
+
+@pytest.mark.parametrize("raw,years", [("041Y", 41), ("41", 41), ("006M", 0.5), (" 7 ", 7),
+                                       ("", None), ("abc", None), ("999", None)])
+def test_dicom_age_formats(raw, years):
+    """O RSNA grava a idade como número puro ('41'), fora do formato DICOM ('041Y'): antes ela
+    virava 'ausente' e o aviso de idade divergente nunca disparava nesses arquivos (D7.14)."""
+    got = PR.dicom_age(raw)
+    assert (got != got) if years is None else got == pytest.approx(years)
+
+
+def test_rsna_style_age_triggers_mismatch_alert(svc):
+    data = dicom_mod(lambda ds: setattr(ds, "PatientAge", "41"))
+    assert any("cabeçalho DICOM (41 anos)" in w for w in svc.predict(data, 60).warnings)

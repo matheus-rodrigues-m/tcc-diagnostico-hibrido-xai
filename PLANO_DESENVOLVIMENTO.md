@@ -18,7 +18,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 4 | Dados de visão: inspeção, splits por paciente, CLAHE, augmentation | ✅ |
 | 5 | Transfer learning, avaliação clínica, Grad-CAM, RSNA externo | ✅ (encerrada no gate de 2026-12-01: `coorte_54c` mantido como módulo pediátrico, D5.83; leitura das etapas 5.6–5.9e pelo discente e pelo orientador recomendada) |
 | 6 | Consolidação em `src/` + pytest | ✅ (gate aprovado em 2026-12-01) |
-| 7 | Integração: serviços + Streamlit | ✅ (7.1–7.3; aguarda o gate) |
+| 7 | Integração: serviços + Streamlit | ✅ (7.1–7.3 + casos de teste manuais; aguarda o gate) |
 | 8 | Consolidação científica para o texto do TCC | ⬜ |
 
 ---
@@ -111,6 +111,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
   - [x] **Decidido no gate da 7.2 (D7.8):** o discente pediu a melhor opção pela evidência; o aviso de geometria do pediátrico virou nota de qualidade da imagem, com a direção do atalho no texto
 - [x] 7.2 App Streamlit (`app/streamlit_app.py`, `app/pages/`, `inference/display.py`): Início, Raio-X, Risco Cardíaco e Sobre os Modelos sobre os serviços da 7.1; só SHAP (top-3) na tela do paciente, LIME em Sobre (D3.14–D3.15), sem "e se" (D3.17), categorias pelo nome (D3.19); alertas × notas (D7.8); cores validadas e rampa do Grad-CAM corrigida após renderizar (D7.9); 10 testes (`test_app.py`), 448 na suíte — ✅
 - [x] 7.3 Entradas difíceis (matriz de 18 casos; PNG de 16 bits, DICOM colorido/vários quadros, mensagens em português, alerta de escopo; D7.10–D7.13) + ponta a ponta na tela (`AppTest`: envio, erros, modelo ausente) + latência (`scripts/measure_latency.py`: p95 0,16 s CPU / 0,09 s GPU por imagem com Grad-CAM); 41 testes novos, 489 na suíte — ✅
+  - [x] Complemento (pedido do discente): pasta `casos_teste/` para testes manuais (`scripts/build_test_cases.py`): 8 fichas cardíacas, 21 casos de raio-X e resultados esperados calculados pelos serviços; achado D7.14 (idade DICOM do RSNA) — ✅
 - [x] 7.x (feito na 7.1–7.2: textos fixos, faixa por módulo D7.2, sem aviso AP D7.7, nota de geometria D7.8) Avisos da tela de raio-X (D5.26, D5.27, D5.38, D5.43): Grad-CAM com legenda fixa e mapa nulo explicado; probabilidade calibrada para a população de validação; desacordo entre as 3 sementes; **proporção da imagem ou bordas lisas fora da faixa das normais do treino** (proporção 0,93–1,53); incidência AP (T25)
 - [x] 7.y (feito na 7.1–7.2) Roteamento pela idade (D5.67): < 18 → módulo pediátrico (`coorte_54c`, 5.9b); ≥ 18 → módulo adulto (5.9c); 6–17 anos fora do uso validado (aviso); no adulto, saída 'opacidade compatível com pneumonia ou outra anormalidade' (D5.68); Grad-CAM com legenda fixa nos dois (D5.69); **no pediátrico, aviso de que só foi validado na população do Kermany e foi reprovado no teste externo do VinDr-PCXR (D5.73)**; a adaptação ao VinDr (5.9e) foi só parcial e não substitui o módulo (D5.80)
 
@@ -272,6 +273,7 @@ Discente: Matheus Rodrigues Silva Maia · Orientador: Prof. Matheus Wanderley Ro
 | 2026-11-30 | 5.9b: módulo pediátrico da ferramenta passa a `coorte_54c` (metade A do teste oficial + augmentation da 5.4c), escolhido pelo RSNA de seleção e aprovado nas 4 metas em B; resultado principal do artigo continua o da 5.4 | Regra pré-registrada; especificidade baixa era viés de domínio (T34) |
 | 2026-11-30 | Dois módulos de raio-X (pediátrico e adulto, roteados pela idade) confirmados pelo discente (D5.70); roteiro de obtenção dos datasets VinDr registrado (NOTAS §2.35) | Nenhum modelo funcionou nas duas populações; cada módulo validado só na própria; VinDr-PCXR seria o teste pediátrico externo que falta |
 | 2026-11-30 | Termo de uso do VinDr-PCXR assinado pelo discente (https://physionet.org/sign-dua/vindr-pcxr/1.0.0/); rótulos conferidos (teste: 170 pneumonias, 907 sem achados, leitura única); só o teste será baixado agora; pasta `data/raw/vindr-pcxr/` | Teste pediátrico externo da 5.9d; o treino fica para depois da leitura do teste; item 7 do termo exige código aberto |
+| 2026-12-01 | D7.14: idade do cabeçalho DICOM em número puro (formato do RSNA) lida como anos, só no caminho da interface | O aviso de idade divergente nunca disparava nos arquivos do RSNA; `parse_age` do VinDr mantido (análises congeladas) |
 | 2026-12-01 | D7.10: PNG/TIFF de mais de 8 bits → janela pelos percentis 0,5–99,5 | A conversão para 8 bits saturava em branco; mesma regra das DICOMs de mais de 8 bits (D6.1) |
 | 2026-12-01 | D7.11: DICOM colorido → cinza pela luminância (como JPEG/PNG); vários quadros → recusa explicada | Era recusado com mensagem técnica |
 | 2026-12-01 | D7.12: mensagens de erro de imagem em português; detalhe técnico em `.detail` | Mensagens vazavam texto interno em inglês |

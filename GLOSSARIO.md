@@ -828,6 +828,9 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   janela para virar 8 bits.
 - **Latência (p95)** — tempo de resposta; o p95 é o tempo abaixo do qual ficam 95% das
   respostas (mais exigente que a média).
+- **Teste manual** — pessoa usa o app com casos preparados e compara a tela com o resultado
+  esperado (pasta `casos_teste/`). Complementa os testes automáticos: avalia a leitura humana
+  da tela.
 - **Teste de ponta a ponta (*end-to-end*)** — teste que usa a interface como o usuário (envia
   o arquivo, clica, lê a tela), passando por todas as camadas.
 - **Camada de serviço** — código entre a interface e os modelos: valida a entrada, chama o

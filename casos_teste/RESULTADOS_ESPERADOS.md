@@ -1,0 +1,256 @@
+# Resultados esperados dos casos de teste
+
+Gerado por `scripts/build_test_cases.py` com os serviços da ferramenta (CPU). A probabilidade na tela pode variar **±1 ponto percentual** se o app usar a GPU (diferença numérica medida na 7.1). Os textos dos alertas devem ser idênticos.
+
+## Risco cardíaco
+
+### C01 — Homem de 63 anos, exames normais
+- Ficha: `cardiaco/ficha_C01.md`
+- Diagnóstico real: sem doença (num = 0)
+- **Modelo:** completo · **Probabilidade:** 38% · **Faixa:** Indeterminado: a decisão volta ao julgamento clínico
+- **Top-3:**
+  - ▼ vasos na fluoroscopia: 0 vaso(s) — diminui o risco
+  - ▼ tipo de dor torácica: angina típica — diminui o risco
+  - ▲ sexo: masculino — aumenta o risco
+- **Alertas:** nenhum
+
+### C02 — Homem de 51 anos, 3 vasos e defeito reversível
+- Ficha: `cardiaco/ficha_C02.md`
+- Diagnóstico real: com doença (num = 3)
+- **Modelo:** completo · **Probabilidade:** 100% · **Faixa:** Alto risco
+- **Top-3:**
+  - ▲ vasos na fluoroscopia: 3 vaso(s) — aumenta o risco
+  - ▲ cintilografia: defeito reversível — aumenta o risco
+  - ▲ tipo de dor torácica: assintomática — aumenta o risco
+- **Alertas:** nenhum
+
+### C03 — Mulher de 39 anos, dor não anginosa
+- Ficha: `cardiaco/ficha_C03.md`
+- Diagnóstico real: sem doença (num = 0)
+- **Modelo:** completo · **Probabilidade:** 0% · **Faixa:** Baixo risco
+- **Top-3:**
+  - ▼ sexo: feminino — diminui o risco
+  - ▼ PA em repouso: 94 mmHg — diminui o risco
+  - ▼ tipo de dor torácica: dor não anginosa — diminui o risco
+- **Alertas:** 
+  - Baixo risco não exclui doença leve (1 vaso): os doentes classificados como baixo risco na validação tinham doença de 1 vaso e cintilografia normal.
+
+### C04 — Mulher de 62 anos
+- Ficha: `cardiaco/ficha_C04.md`
+- Diagnóstico real: com doença (num = 3)
+- **Modelo:** completo · **Probabilidade:** 75% · **Faixa:** Alto risco
+- **Top-3:**
+  - ▲ vasos na fluoroscopia: 2 vaso(s) — aumenta o risco
+  - ▼ sexo: feminino — diminui o risco
+  - ▲ tipo de dor torácica: assintomática — aumenta o risco
+- **Alertas:** nenhum
+
+### C05 — Mulher de 53 anos sem cintilografia (dado real ausente)
+- Ficha: `cardiaco/ficha_C05.md`
+- Diagnóstico real: sem doença (num = 0)
+- **Modelo:** reduzido · **Probabilidade:** 6% · **Faixa:** Baixo risco
+- **Top-3:**
+  - ▼ sexo: feminino — diminui o risco
+  - ▼ tipo de dor torácica: dor não anginosa — diminui o risco
+  - ▲ FC máxima no esforço: 115 bpm — aumenta o risco
+- **Alertas:** 
+  - Fluoroscopia (vasos) e/ou cintilografia não informadas: usado o modelo reduzido, sem esses exames (AUC 0,877 × 0,913 do completo). Se os exames existirem, informe-os.
+  - Baixo risco não exclui doença leve (1 vaso): os doentes classificados como baixo risco na validação tinham doença de 1 vaso e cintilografia normal.
+
+### C06 — O paciente C01 sem fluoroscopia e sem cintilografia
+- Ficha: `cardiaco/ficha_C06.md`
+- Diagnóstico real: sem doença (num = 0)
+- **Modelo:** reduzido · **Probabilidade:** 53% · **Faixa:** Indeterminado: a decisão volta ao julgamento clínico
+- **Top-3:**
+  - ▼ tipo de dor torácica: angina típica — diminui o risco
+  - ▲ depressão do ST: 2,3 mm — aumenta o risco
+  - ▲ sexo: masculino — aumenta o risco
+- **Alertas:** 
+  - Fluoroscopia (vasos) e/ou cintilografia não informadas: usado o modelo reduzido, sem esses exames (AUC 0,877 × 0,913 do completo). Se os exames existirem, informe-os.
+
+### C07 — O paciente C01 com 85 anos e colesterol 600
+- Ficha: `cardiaco/ficha_C07.md`
+- Diagnóstico real: caso sintético
+- **Modelo:** completo · **Probabilidade:** 48% · **Faixa:** Indeterminado: a decisão volta ao julgamento clínico
+- **Top-3:**
+  - ▼ vasos na fluoroscopia: 0 vaso(s) — diminui o risco
+  - ▲ colesterol: 600 mg/dL — aumenta o risco
+  - ▼ tipo de dor torácica: angina típica — diminui o risco
+- **Alertas:** 
+  - idade = 85 anos fora da faixa vista no treino (29 anos a 77 anos): a estimativa é uma extrapolação.
+  - colesterol = 600 mg/dL fora da faixa vista no treino (126 mg/dL a 564 mg/dL): a estimativa é uma extrapolação.
+
+### C08 — Formulário enviado em branco
+- Ficha: `cardiaco/ficha_C08.md`
+- Diagnóstico real: —
+- **Esperado: mensagem de erro** — "idade: campo obrigatório; sexo: campo obrigatório; tipo de dor torácica: campo obrigatório; PA em repouso: campo obrigatório; colesterol: campo obrigatório; glicemia de jejum > 120: campo obrigatório; ECG em repouso: campo obrigatório; FC máxima no esforço: campo obrigatório; angina no esforço: campo obrigatório; depressão do ST: campo obrigatório; inclinação do ST: campo obrigatório"
+
+## Raio-X de tórax
+
+Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) e clique em **Analisar**. Os arquivos marcados *(local)* vêm do RSNA e não vão para o git; numa cópia sem eles, esses casos não estão disponíveis.
+
+### R01 — acerto claro: sem padrão de pneumonia
+- Arquivo: `raio_x/R01_crianca_normal.jpeg` · Idade: **3 anos** · Diagnóstico real: normal
+- **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Probabilidade:** 0% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
+- **Alertas (em destaque):**
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+- **Notas (discretas):**
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R02 — acerto claro: padrão de pneumonia, mapa sobre a lesão
+- Arquivo: `raio_x/R02_pneumonia_bacteriana.jpeg` · Idade: **4 anos** · Diagnóstico real: pneumonia bacteriana
+- **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Probabilidade:** 100% · **Redes:** concordam · **Mapa:** com evidência
+- **Alertas (em destaque):**
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+- **Notas (discretas):**
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R03 — acerto em pneumonia viral
+- Arquivo: `raio_x/R03_pneumonia_viral.jpeg` · Idade: **2 anos** · Diagnóstico real: pneumonia viral
+- **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Probabilidade:** 100% · **Redes:** concordam · **Mapa:** com evidência
+- **Alertas (em destaque):**
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+- **Notas (discretas):**
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R04 — ERRO do modelo (falso positivo) pelo atalho geométrico: imagem muito larga; a nota diz que o enquadramento empurra para o resultado obtido
+- Arquivo: `raio_x/R04_falso_positivo_imagem_larga.jpeg` · Idade: **3 anos** · Diagnóstico real: normal
+- **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Probabilidade:** 100% · **Redes:** concordam · **Mapa:** com evidência
+- **Alertas (em destaque):**
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+- **Notas (discretas):**
+  - Proporção da imagem (largura/altura 2,11) fora da faixa das radiografias normais do treino (0,93–1,65). O modelo é sensível ao enquadramento: interprete com cautela. Neste exame, o enquadramento empurra para o resultado obtido.
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R05 — imagem larga, mas acerto: a nota diz que o enquadramento empurraria para o resultado oposto
+- Arquivo: `raio_x/R05_normal_larga_acerto.jpeg` · Idade: **3 anos** · Diagnóstico real: normal
+- **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Probabilidade:** 1% · **Redes:** concordam · **Mapa:** com evidência
+- **Alertas (em destaque):**
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+- **Notas (discretas):**
+  - Proporção da imagem (largura/altura 1,66) fora da faixa das radiografias normais do treino (0,93–1,65). O modelo é sensível ao enquadramento: interprete com cautela. Neste exame, o enquadramento empurraria para o resultado oposto ao obtido.
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R06 — ERRO do modelo (falso negativo) com as 3 redes discordando: alerta de desacordo
+- Arquivo: `raio_x/R06_falso_negativo_desacordo.jpeg` · Idade: **3 anos** · Diagnóstico real: pneumonia bacteriana
+- **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Probabilidade:** 35% · **Redes:** discordam · **Mapa:** com evidência
+- **Alertas (em destaque):**
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - As 3 redes do conjunto discordam sobre o resultado. Na validação, o erro foi de 47% nesses casos, contra 9% quando concordam.
+- **Notas (discretas):**
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R07 — redes discordam; o conjunto erra (falso positivo)
+- Arquivo: `raio_x/R07_normal_desacordo.jpeg` · Idade: **3 anos** · Diagnóstico real: normal
+- **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Probabilidade:** 73% · **Redes:** discordam · **Mapa:** com evidência
+- **Alertas (em destaque):**
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - As 3 redes do conjunto discordam sobre o resultado. Na validação, o erro foi de 47% nesses casos, contra 9% quando concordam.
+- **Notas (discretas):**
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R08 — acerto em imagem larga: nota a favor do resultado
+- Arquivo: `raio_x/R08_pneumonia_larga.jpeg` · Idade: **3 anos** · Diagnóstico real: pneumonia bacteriana
+- **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Probabilidade:** 100% · **Redes:** concordam · **Mapa:** com evidência
+- **Alertas (em destaque):**
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+- **Notas (discretas):**
+  - Proporção da imagem (largura/altura 1,89) fora da faixa das radiografias normais do treino (0,93–1,65). O modelo é sensível ao enquadramento: interprete com cautela. Neste exame, o enquadramento empurra para o resultado obtido.
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R09 — mesma imagem do R01 com 6 meses: aviso de idade fora da faixa validada
+- Arquivo: `raio_x/R01_crianca_normal.jpeg` · Idade: **0 anos e 6 meses** · Diagnóstico real: normal
+- **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Probabilidade:** 0% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
+- **Alertas (em destaque):**
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - Idade de 6 meses fora da faixa validada do módulo pediátrico (1 a 5 anos).
+- **Notas (discretas):**
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R10 — mesma imagem do R01 com 12 anos: aviso de idade fora da faixa validada
+- Arquivo: `raio_x/R01_crianca_normal.jpeg` · Idade: **12 anos** · Diagnóstico real: normal
+- **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Probabilidade:** 0% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
+- **Alertas (em destaque):**
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - Idade de 12 anos fora da faixa validada do módulo pediátrico (1 a 5 anos).
+- **Notas (discretas):**
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R11 — imagem de criança com idade de adulto: vai para o módulo adulto, que avisa que nunca viu imagem não quadrada
+- Arquivo: `raio_x/R01_crianca_normal.jpeg` · Idade: **45 anos** · Diagnóstico real: normal (criança)
+- **Módulo:** adulto · **Resultado:** sem opacidade detectada · **Probabilidade:** 7% · **Redes:** concordam · **Mapa:** com evidência
+- **Alertas (em destaque):**
+  - O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar).
+  - Proporção da imagem (largura/altura 1,46) fora da faixa das radiografias normais do treino (1,00–1,00). O modelo é sensível ao enquadramento: interprete com cautela.
+- **Notas (discretas):**
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R12 — acerto no adulto (incidência AP)
+- Arquivo: `raio_x/R12_adulto_opacidade_AP_rsna.dcm` *(local)* · Idade: **49 anos** · Diagnóstico real: opacidade pulmonar
+- **Módulo:** adulto · **Resultado:** opacidade compatível com pneumonia ou outra anormalidade · **Probabilidade:** 100% · **Redes:** concordam · **Mapa:** com evidência
+- **Alertas (em destaque):**
+  - O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar).
+- **Notas (discretas):**
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R13 — acerto no adulto (incidência PA)
+- Arquivo: `raio_x/R13_adulto_normal_PA_rsna.dcm` *(local)* · Idade: **41 anos** · Diagnóstico real: normal
+- **Módulo:** adulto · **Resultado:** sem opacidade detectada · **Probabilidade:** 0% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
+- **Alertas (em destaque):**
+  - O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar).
+- **Notas (discretas):**
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R14 — positivo sem ser pneumonia: por isso a saída diz 'ou outra anormalidade'
+- Arquivo: `raio_x/R14_adulto_outra_doenca_rsna.dcm` *(local)* · Idade: **79 anos** · Diagnóstico real: outra anormalidade (não é pneumonia)
+- **Módulo:** adulto · **Resultado:** opacidade compatível com pneumonia ou outra anormalidade · **Probabilidade:** 97% · **Redes:** concordam · **Mapa:** com evidência
+- **Alertas (em destaque):**
+  - O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar).
+- **Notas (discretas):**
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R15 — ERRO do modelo (falso negativo) no adulto
+- Arquivo: `raio_x/R15_adulto_falso_negativo_rsna.dcm` *(local)* · Idade: **27 anos** · Diagnóstico real: opacidade pulmonar
+- **Módulo:** adulto · **Resultado:** sem opacidade detectada · **Probabilidade:** 18% · **Redes:** concordam · **Mapa:** com evidência
+- **Alertas (em destaque):**
+  - O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar).
+- **Notas (discretas):**
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R16 — mesma DICOM do R13 com idade digitada diferente da do cabeçalho: alerta
+- Arquivo: `raio_x/R13_adulto_normal_PA_rsna.dcm` *(local)* · Idade: **60 anos** · Diagnóstico real: normal
+- **Módulo:** adulto · **Resultado:** sem opacidade detectada · **Probabilidade:** 0% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
+- **Alertas (em destaque):**
+  - O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar).
+  - A idade informada (60 anos) difere da do cabeçalho DICOM (41 anos).
+- **Notas (discretas):**
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R17 — DICOM marcada como tomografia (CT): alerta de fora do escopo em primeiro lugar
+- Arquivo: `raio_x/R17_tomografia_sintetica.dcm` · Idade: **4 anos** · Diagnóstico real: —
+- **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Probabilidade:** 100% · **Redes:** concordam · **Mapa:** com evidência
+- **Alertas (em destaque):**
+  - O cabeçalho DICOM indica modalidade CT. A ferramenta só foi feita e testada para radiografia de tórax: o resultado não tem validade para este exame.
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+- **Notas (discretas):**
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R18 — a radiografia do R02 salva em PNG de 16 bits: lida pela janela de percentis
+- Arquivo: `raio_x/R18_png_16bits.png` · Idade: **4 anos** · Diagnóstico real: pneumonia bacteriana
+- **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Probabilidade:** 100% · **Redes:** concordam · **Mapa:** com evidência
+- **Alertas (em destaque):**
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+- **Notas (discretas):**
+  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+
+### R19 — arquivo que não é imagem: mensagem de erro
+- Arquivo: `raio_x/R19_nao_e_imagem.png` · Idade: **3 anos** · Diagnóstico real: —
+- **Esperado: mensagem de erro** — "Arquivo não reconhecido como imagem. Envie uma radiografia em JPEG, PNG ou DICOM."
+
+### R20 — arquivo vazio: mensagem de erro
+- Arquivo: `raio_x/R20_vazio.png` · Idade: **3 anos** · Diagnóstico real: —
+- **Esperado: mensagem de erro** — "O arquivo está vazio."
+
+### R21 — imagem de 400 × 40 px: mensagem de erro
+- Arquivo: `raio_x/R21_pequena_demais.png` · Idade: **3 anos** · Diagnóstico real: —
+- **Esperado: mensagem de erro** — "Imagem pequena demais (400×40 px): o mínimo é 64 px em cada lado."

@@ -1,0 +1,760 @@
+{
+  "cardiaco": [
+    {
+      "id": "C01",
+      "titulo": "Homem de 63 anos, exames normais",
+      "dados": {
+        "age": 63,
+        "sex": 1,
+        "cp": 1,
+        "trestbps": 145.0,
+        "chol": 233.0,
+        "fbs": 1,
+        "restecg": 2,
+        "thalach": 150.0,
+        "exang": 0,
+        "oldpeak": 2.3,
+        "slope": 3,
+        "ca": 0,
+        "thal": 6
+      },
+      "real": "sem doença (num = 0)",
+      "objetivo": "faixa indeterminada; top-3 com dois fatores que diminuem e um que aumenta o risco",
+      "arquivo": "ficha_C01.md",
+      "esperado": {
+        "modelo": "completo",
+        "probabilidade": 0.3822,
+        "na_tela": "38%",
+        "faixa": "Indeterminado: a decisão volta ao julgamento clínico",
+        "top3": [
+          "▼ vasos na fluoroscopia: 0 vaso(s) — diminui o risco",
+          "▼ tipo de dor torácica: angina típica — diminui o risco",
+          "▲ sexo: masculino — aumenta o risco"
+        ],
+        "alertas": []
+      }
+    },
+    {
+      "id": "C02",
+      "titulo": "Homem de 51 anos, 3 vasos e defeito reversível",
+      "dados": {
+        "age": 51,
+        "sex": 1,
+        "cp": 4,
+        "trestbps": 140.0,
+        "chol": 298.0,
+        "fbs": 0,
+        "restecg": 0,
+        "thalach": 122.0,
+        "exang": 1,
+        "oldpeak": 4.2,
+        "slope": 2,
+        "ca": 3,
+        "thal": 7
+      },
+      "real": "com doença (num = 3)",
+      "objetivo": "alto risco extremo",
+      "arquivo": "ficha_C02.md",
+      "esperado": {
+        "modelo": "completo",
+        "probabilidade": 0.998,
+        "na_tela": "100%",
+        "faixa": "Alto risco",
+        "top3": [
+          "▲ vasos na fluoroscopia: 3 vaso(s) — aumenta o risco",
+          "▲ cintilografia: defeito reversível — aumenta o risco",
+          "▲ tipo de dor torácica: assintomática — aumenta o risco"
+        ],
+        "alertas": []
+      }
+    },
+    {
+      "id": "C03",
+      "titulo": "Mulher de 39 anos, dor não anginosa",
+      "dados": {
+        "age": 39,
+        "sex": 0,
+        "cp": 3,
+        "trestbps": 94.0,
+        "chol": 199.0,
+        "fbs": 0,
+        "restecg": 0,
+        "thalach": 179.0,
+        "exang": 0,
+        "oldpeak": 0.0,
+        "slope": 1,
+        "ca": 0,
+        "thal": 3
+      },
+      "real": "sem doença (num = 0)",
+      "objetivo": "baixo risco, com o aviso de que não exclui doença de 1 vaso",
+      "arquivo": "ficha_C03.md",
+      "esperado": {
+        "modelo": "completo",
+        "probabilidade": 0.0038,
+        "na_tela": "0%",
+        "faixa": "Baixo risco",
+        "top3": [
+          "▼ sexo: feminino — diminui o risco",
+          "▼ PA em repouso: 94 mmHg — diminui o risco",
+          "▼ tipo de dor torácica: dor não anginosa — diminui o risco"
+        ],
+        "alertas": [
+          "Baixo risco não exclui doença leve (1 vaso): os doentes classificados como baixo risco na validação tinham doença de 1 vaso e cintilografia normal."
+        ]
+      }
+    },
+    {
+      "id": "C04",
+      "titulo": "Mulher de 62 anos",
+      "dados": {
+        "age": 62,
+        "sex": 0,
+        "cp": 4,
+        "trestbps": 140.0,
+        "chol": 268.0,
+        "fbs": 0,
+        "restecg": 2,
+        "thalach": 160.0,
+        "exang": 0,
+        "oldpeak": 3.6,
+        "slope": 3,
+        "ca": 2,
+        "thal": 3
+      },
+      "real": "com doença (num = 3)",
+      "objetivo": "alto risco numa mulher",
+      "arquivo": "ficha_C04.md",
+      "esperado": {
+        "modelo": "completo",
+        "probabilidade": 0.7538,
+        "na_tela": "75%",
+        "faixa": "Alto risco",
+        "top3": [
+          "▲ vasos na fluoroscopia: 2 vaso(s) — aumenta o risco",
+          "▼ sexo: feminino — diminui o risco",
+          "▲ tipo de dor torácica: assintomática — aumenta o risco"
+        ],
+        "alertas": []
+      }
+    },
+    {
+      "id": "C05",
+      "titulo": "Mulher de 53 anos sem cintilografia (dado real ausente)",
+      "dados": {
+        "age": 53,
+        "sex": 0,
+        "cp": 3,
+        "trestbps": 128.0,
+        "chol": 216.0,
+        "fbs": 0,
+        "restecg": 2,
+        "thalach": 115.0,
+        "exang": 0,
+        "oldpeak": 0.0,
+        "slope": 1,
+        "ca": 0,
+        "thal": null
+      },
+      "real": "sem doença (num = 0)",
+      "objetivo": "modelo reduzido escolhido sozinho, com aviso",
+      "arquivo": "ficha_C05.md",
+      "esperado": {
+        "modelo": "reduzido",
+        "probabilidade": 0.06,
+        "na_tela": "6%",
+        "faixa": "Baixo risco",
+        "top3": [
+          "▼ sexo: feminino — diminui o risco",
+          "▼ tipo de dor torácica: dor não anginosa — diminui o risco",
+          "▲ FC máxima no esforço: 115 bpm — aumenta o risco"
+        ],
+        "alertas": [
+          "Fluoroscopia (vasos) e/ou cintilografia não informadas: usado o modelo reduzido, sem esses exames (AUC 0,877 × 0,913 do completo). Se os exames existirem, informe-os.",
+          "Baixo risco não exclui doença leve (1 vaso): os doentes classificados como baixo risco na validação tinham doença de 1 vaso e cintilografia normal."
+        ]
+      }
+    },
+    {
+      "id": "C06",
+      "titulo": "O paciente C01 sem fluoroscopia e sem cintilografia",
+      "dados": {
+        "age": 63,
+        "sex": 1,
+        "cp": 1,
+        "trestbps": 145.0,
+        "chol": 233.0,
+        "fbs": 1,
+        "restecg": 2,
+        "thalach": 150.0,
+        "exang": 0,
+        "oldpeak": 2.3,
+        "slope": 3,
+        "ca": null,
+        "thal": null
+      },
+      "real": "sem doença (num = 0)",
+      "objetivo": "comparar com C01: mesmo paciente, modelo reduzido",
+      "arquivo": "ficha_C06.md",
+      "esperado": {
+        "modelo": "reduzido",
+        "probabilidade": 0.5271,
+        "na_tela": "53%",
+        "faixa": "Indeterminado: a decisão volta ao julgamento clínico",
+        "top3": [
+          "▼ tipo de dor torácica: angina típica — diminui o risco",
+          "▲ depressão do ST: 2,3 mm — aumenta o risco",
+          "▲ sexo: masculino — aumenta o risco"
+        ],
+        "alertas": [
+          "Fluoroscopia (vasos) e/ou cintilografia não informadas: usado o modelo reduzido, sem esses exames (AUC 0,877 × 0,913 do completo). Se os exames existirem, informe-os."
+        ]
+      }
+    },
+    {
+      "id": "C07",
+      "titulo": "O paciente C01 com 85 anos e colesterol 600",
+      "dados": {
+        "age": 85,
+        "sex": 1,
+        "cp": 1,
+        "trestbps": 145.0,
+        "chol": 600.0,
+        "fbs": 1,
+        "restecg": 2,
+        "thalach": 150.0,
+        "exang": 0,
+        "oldpeak": 2.3,
+        "slope": 3,
+        "ca": 0,
+        "thal": 6
+      },
+      "real": "caso sintético",
+      "objetivo": "dois avisos de extrapolação (fora da faixa do treino)",
+      "arquivo": "ficha_C07.md",
+      "esperado": {
+        "modelo": "completo",
+        "probabilidade": 0.4825,
+        "na_tela": "48%",
+        "faixa": "Indeterminado: a decisão volta ao julgamento clínico",
+        "top3": [
+          "▼ vasos na fluoroscopia: 0 vaso(s) — diminui o risco",
+          "▲ colesterol: 600 mg/dL — aumenta o risco",
+          "▼ tipo de dor torácica: angina típica — diminui o risco"
+        ],
+        "alertas": [
+          "idade = 85 anos fora da faixa vista no treino (29 anos a 77 anos): a estimativa é uma extrapolação.",
+          "colesterol = 600 mg/dL fora da faixa vista no treino (126 mg/dL a 564 mg/dL): a estimativa é uma extrapolação."
+        ]
+      }
+    },
+    {
+      "id": "C08",
+      "titulo": "Formulário enviado em branco",
+      "dados": {
+        "age": null,
+        "sex": null,
+        "cp": null,
+        "trestbps": null,
+        "chol": null,
+        "fbs": null,
+        "restecg": null,
+        "thalach": null,
+        "exang": null,
+        "oldpeak": null,
+        "slope": null,
+        "ca": null,
+        "thal": null
+      },
+      "real": "—",
+      "objetivo": "mensagem listando os campos obrigatórios",
+      "arquivo": "ficha_C08.md",
+      "esperado": {
+        "erro": "idade: campo obrigatório; sexo: campo obrigatório; tipo de dor torácica: campo obrigatório; PA em repouso: campo obrigatório; colesterol: campo obrigatório; glicemia de jejum > 120: campo obrigatório; ECG em repouso: campo obrigatório; FC máxima no esforço: campo obrigatório; angina no esforço: campo obrigatório; depressão do ST: campo obrigatório; inclinação do ST: campo obrigatório"
+      }
+    }
+  ],
+  "raio_x": [
+    {
+      "id": "R01",
+      "arquivo": "R01_crianca_normal.jpeg",
+      "idade": "3 anos",
+      "idade_anos": 3,
+      "idade_meses": 0,
+      "real": "normal",
+      "objetivo": "acerto claro: sem padrão de pneumonia",
+      "local": false,
+      "esperado": {
+        "modulo": "pediatrico",
+        "resultado": "sem padrão de pneumonia detectado",
+        "probabilidade": 0.001,
+        "na_tela": "0%",
+        "redes_concordam": true,
+        "mapa": "nenhuma evidência localizada",
+        "alertas": [
+          "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia."
+        ],
+        "notas": [
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R02",
+      "arquivo": "R02_pneumonia_bacteriana.jpeg",
+      "idade": "4 anos",
+      "idade_anos": 4,
+      "idade_meses": 0,
+      "real": "pneumonia bacteriana",
+      "objetivo": "acerto claro: padrão de pneumonia, mapa sobre a lesão",
+      "local": false,
+      "esperado": {
+        "modulo": "pediatrico",
+        "resultado": "padrão compatível com pneumonia",
+        "probabilidade": 1.0,
+        "na_tela": "100%",
+        "redes_concordam": true,
+        "mapa": "com evidência",
+        "alertas": [
+          "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia."
+        ],
+        "notas": [
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R03",
+      "arquivo": "R03_pneumonia_viral.jpeg",
+      "idade": "2 anos",
+      "idade_anos": 2,
+      "idade_meses": 0,
+      "real": "pneumonia viral",
+      "objetivo": "acerto em pneumonia viral",
+      "local": false,
+      "esperado": {
+        "modulo": "pediatrico",
+        "resultado": "padrão compatível com pneumonia",
+        "probabilidade": 0.9972,
+        "na_tela": "100%",
+        "redes_concordam": true,
+        "mapa": "com evidência",
+        "alertas": [
+          "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia."
+        ],
+        "notas": [
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R04",
+      "arquivo": "R04_falso_positivo_imagem_larga.jpeg",
+      "idade": "3 anos",
+      "idade_anos": 3,
+      "idade_meses": 0,
+      "real": "normal",
+      "objetivo": "ERRO do modelo (falso positivo) pelo atalho geométrico: imagem muito larga; a nota diz que o enquadramento empurra para o resultado obtido",
+      "local": false,
+      "esperado": {
+        "modulo": "pediatrico",
+        "resultado": "padrão compatível com pneumonia",
+        "probabilidade": 0.9981,
+        "na_tela": "100%",
+        "redes_concordam": true,
+        "mapa": "com evidência",
+        "alertas": [
+          "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia."
+        ],
+        "notas": [
+          "Proporção da imagem (largura/altura 2,11) fora da faixa das radiografias normais do treino (0,93–1,65). O modelo é sensível ao enquadramento: interprete com cautela. Neste exame, o enquadramento empurra para o resultado obtido.",
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R05",
+      "arquivo": "R05_normal_larga_acerto.jpeg",
+      "idade": "3 anos",
+      "idade_anos": 3,
+      "idade_meses": 0,
+      "real": "normal",
+      "objetivo": "imagem larga, mas acerto: a nota diz que o enquadramento empurraria para o resultado oposto",
+      "local": false,
+      "esperado": {
+        "modulo": "pediatrico",
+        "resultado": "sem padrão de pneumonia detectado",
+        "probabilidade": 0.0102,
+        "na_tela": "1%",
+        "redes_concordam": true,
+        "mapa": "com evidência",
+        "alertas": [
+          "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia."
+        ],
+        "notas": [
+          "Proporção da imagem (largura/altura 1,66) fora da faixa das radiografias normais do treino (0,93–1,65). O modelo é sensível ao enquadramento: interprete com cautela. Neste exame, o enquadramento empurraria para o resultado oposto ao obtido.",
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R06",
+      "arquivo": "R06_falso_negativo_desacordo.jpeg",
+      "idade": "3 anos",
+      "idade_anos": 3,
+      "idade_meses": 0,
+      "real": "pneumonia bacteriana",
+      "objetivo": "ERRO do modelo (falso negativo) com as 3 redes discordando: alerta de desacordo",
+      "local": false,
+      "esperado": {
+        "modulo": "pediatrico",
+        "resultado": "sem padrão de pneumonia detectado",
+        "probabilidade": 0.3493,
+        "na_tela": "35%",
+        "redes_concordam": false,
+        "mapa": "com evidência",
+        "alertas": [
+          "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.",
+          "As 3 redes do conjunto discordam sobre o resultado. Na validação, o erro foi de 47% nesses casos, contra 9% quando concordam."
+        ],
+        "notas": [
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R07",
+      "arquivo": "R07_normal_desacordo.jpeg",
+      "idade": "3 anos",
+      "idade_anos": 3,
+      "idade_meses": 0,
+      "real": "normal",
+      "objetivo": "redes discordam; o conjunto erra (falso positivo)",
+      "local": false,
+      "esperado": {
+        "modulo": "pediatrico",
+        "resultado": "padrão compatível com pneumonia",
+        "probabilidade": 0.7311,
+        "na_tela": "73%",
+        "redes_concordam": false,
+        "mapa": "com evidência",
+        "alertas": [
+          "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.",
+          "As 3 redes do conjunto discordam sobre o resultado. Na validação, o erro foi de 47% nesses casos, contra 9% quando concordam."
+        ],
+        "notas": [
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R08",
+      "arquivo": "R08_pneumonia_larga.jpeg",
+      "idade": "3 anos",
+      "idade_anos": 3,
+      "idade_meses": 0,
+      "real": "pneumonia bacteriana",
+      "objetivo": "acerto em imagem larga: nota a favor do resultado",
+      "local": false,
+      "esperado": {
+        "modulo": "pediatrico",
+        "resultado": "padrão compatível com pneumonia",
+        "probabilidade": 1.0,
+        "na_tela": "100%",
+        "redes_concordam": true,
+        "mapa": "com evidência",
+        "alertas": [
+          "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia."
+        ],
+        "notas": [
+          "Proporção da imagem (largura/altura 1,89) fora da faixa das radiografias normais do treino (0,93–1,65). O modelo é sensível ao enquadramento: interprete com cautela. Neste exame, o enquadramento empurra para o resultado obtido.",
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R09",
+      "arquivo": "R01_crianca_normal.jpeg",
+      "idade": "0 anos e 6 meses",
+      "idade_anos": 0,
+      "idade_meses": 6,
+      "real": "normal",
+      "objetivo": "mesma imagem do R01 com 6 meses: aviso de idade fora da faixa validada",
+      "local": false,
+      "esperado": {
+        "modulo": "pediatrico",
+        "resultado": "sem padrão de pneumonia detectado",
+        "probabilidade": 0.001,
+        "na_tela": "0%",
+        "redes_concordam": true,
+        "mapa": "nenhuma evidência localizada",
+        "alertas": [
+          "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.",
+          "Idade de 6 meses fora da faixa validada do módulo pediátrico (1 a 5 anos)."
+        ],
+        "notas": [
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R10",
+      "arquivo": "R01_crianca_normal.jpeg",
+      "idade": "12 anos",
+      "idade_anos": 12,
+      "idade_meses": 0,
+      "real": "normal",
+      "objetivo": "mesma imagem do R01 com 12 anos: aviso de idade fora da faixa validada",
+      "local": false,
+      "esperado": {
+        "modulo": "pediatrico",
+        "resultado": "sem padrão de pneumonia detectado",
+        "probabilidade": 0.001,
+        "na_tela": "0%",
+        "redes_concordam": true,
+        "mapa": "nenhuma evidência localizada",
+        "alertas": [
+          "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.",
+          "Idade de 12 anos fora da faixa validada do módulo pediátrico (1 a 5 anos)."
+        ],
+        "notas": [
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R11",
+      "arquivo": "R01_crianca_normal.jpeg",
+      "idade": "45 anos",
+      "idade_anos": 45,
+      "idade_meses": 0,
+      "real": "normal (criança)",
+      "objetivo": "imagem de criança com idade de adulto: vai para o módulo adulto, que avisa que nunca viu imagem não quadrada",
+      "local": false,
+      "esperado": {
+        "modulo": "adulto",
+        "resultado": "sem opacidade detectada",
+        "probabilidade": 0.0746,
+        "na_tela": "7%",
+        "redes_concordam": true,
+        "mapa": "com evidência",
+        "alertas": [
+          "O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar).",
+          "Proporção da imagem (largura/altura 1,46) fora da faixa das radiografias normais do treino (1,00–1,00). O modelo é sensível ao enquadramento: interprete com cautela."
+        ],
+        "notas": [
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R12",
+      "arquivo": "R12_adulto_opacidade_AP_rsna.dcm",
+      "idade": "49 anos",
+      "idade_anos": 49,
+      "idade_meses": 0,
+      "real": "opacidade pulmonar",
+      "objetivo": "acerto no adulto (incidência AP)",
+      "local": true,
+      "esperado": {
+        "modulo": "adulto",
+        "resultado": "opacidade compatível com pneumonia ou outra anormalidade",
+        "probabilidade": 0.9987,
+        "na_tela": "100%",
+        "redes_concordam": true,
+        "mapa": "com evidência",
+        "alertas": [
+          "O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar)."
+        ],
+        "notas": [
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R13",
+      "arquivo": "R13_adulto_normal_PA_rsna.dcm",
+      "idade": "41 anos",
+      "idade_anos": 41,
+      "idade_meses": 0,
+      "real": "normal",
+      "objetivo": "acerto no adulto (incidência PA)",
+      "local": true,
+      "esperado": {
+        "modulo": "adulto",
+        "resultado": "sem opacidade detectada",
+        "probabilidade": 0.0003,
+        "na_tela": "0%",
+        "redes_concordam": true,
+        "mapa": "nenhuma evidência localizada",
+        "alertas": [
+          "O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar)."
+        ],
+        "notas": [
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R14",
+      "arquivo": "R14_adulto_outra_doenca_rsna.dcm",
+      "idade": "79 anos",
+      "idade_anos": 79,
+      "idade_meses": 0,
+      "real": "outra anormalidade (não é pneumonia)",
+      "objetivo": "positivo sem ser pneumonia: por isso a saída diz 'ou outra anormalidade'",
+      "local": true,
+      "esperado": {
+        "modulo": "adulto",
+        "resultado": "opacidade compatível com pneumonia ou outra anormalidade",
+        "probabilidade": 0.9693,
+        "na_tela": "97%",
+        "redes_concordam": true,
+        "mapa": "com evidência",
+        "alertas": [
+          "O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar)."
+        ],
+        "notas": [
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R15",
+      "arquivo": "R15_adulto_falso_negativo_rsna.dcm",
+      "idade": "27 anos",
+      "idade_anos": 27,
+      "idade_meses": 0,
+      "real": "opacidade pulmonar",
+      "objetivo": "ERRO do modelo (falso negativo) no adulto",
+      "local": true,
+      "esperado": {
+        "modulo": "adulto",
+        "resultado": "sem opacidade detectada",
+        "probabilidade": 0.1804,
+        "na_tela": "18%",
+        "redes_concordam": true,
+        "mapa": "com evidência",
+        "alertas": [
+          "O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar)."
+        ],
+        "notas": [
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R16",
+      "arquivo": "R13_adulto_normal_PA_rsna.dcm",
+      "idade": "60 anos",
+      "idade_anos": 60,
+      "idade_meses": 0,
+      "real": "normal",
+      "objetivo": "mesma DICOM do R13 com idade digitada diferente da do cabeçalho: alerta",
+      "local": true,
+      "esperado": {
+        "modulo": "adulto",
+        "resultado": "sem opacidade detectada",
+        "probabilidade": 0.0003,
+        "na_tela": "0%",
+        "redes_concordam": true,
+        "mapa": "nenhuma evidência localizada",
+        "alertas": [
+          "O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar).",
+          "A idade informada (60 anos) difere da do cabeçalho DICOM (41 anos)."
+        ],
+        "notas": [
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R17",
+      "arquivo": "R17_tomografia_sintetica.dcm",
+      "idade": "4 anos",
+      "idade_anos": 4,
+      "idade_meses": 0,
+      "real": "—",
+      "objetivo": "DICOM marcada como tomografia (CT): alerta de fora do escopo em primeiro lugar",
+      "local": false,
+      "esperado": {
+        "modulo": "pediatrico",
+        "resultado": "padrão compatível com pneumonia",
+        "probabilidade": 1.0,
+        "na_tela": "100%",
+        "redes_concordam": true,
+        "mapa": "com evidência",
+        "alertas": [
+          "O cabeçalho DICOM indica modalidade CT. A ferramenta só foi feita e testada para radiografia de tórax: o resultado não tem validade para este exame.",
+          "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia."
+        ],
+        "notas": [
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R18",
+      "arquivo": "R18_png_16bits.png",
+      "idade": "4 anos",
+      "idade_anos": 4,
+      "idade_meses": 0,
+      "real": "pneumonia bacteriana",
+      "objetivo": "a radiografia do R02 salva em PNG de 16 bits: lida pela janela de percentis",
+      "local": false,
+      "esperado": {
+        "modulo": "pediatrico",
+        "resultado": "padrão compatível com pneumonia",
+        "probabilidade": 1.0,
+        "na_tela": "100%",
+        "redes_concordam": true,
+        "mapa": "com evidência",
+        "alertas": [
+          "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia."
+        ],
+        "notas": [
+          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+        ]
+      }
+    },
+    {
+      "id": "R19",
+      "arquivo": "R19_nao_e_imagem.png",
+      "idade": "3 anos",
+      "idade_anos": 3,
+      "idade_meses": 0,
+      "real": "—",
+      "objetivo": "arquivo que não é imagem: mensagem de erro",
+      "local": false,
+      "esperado": {
+        "erro": "Arquivo não reconhecido como imagem. Envie uma radiografia em JPEG, PNG ou DICOM."
+      }
+    },
+    {
+      "id": "R20",
+      "arquivo": "R20_vazio.png",
+      "idade": "3 anos",
+      "idade_anos": 3,
+      "idade_meses": 0,
+      "real": "—",
+      "objetivo": "arquivo vazio: mensagem de erro",
+      "local": false,
+      "esperado": {
+        "erro": "O arquivo está vazio."
+      }
+    },
+    {
+      "id": "R21",
+      "arquivo": "R21_pequena_demais.png",
+      "idade": "3 anos",
+      "idade_anos": 3,
+      "idade_meses": 0,
+      "real": "—",
+      "objetivo": "imagem de 400 × 40 px: mensagem de erro",
+      "local": false,
+      "esperado": {
+        "erro": "Imagem pequena demais (400×40 px): o mínimo é 64 px em cada lado."
+      }
+    }
+  ]
+}

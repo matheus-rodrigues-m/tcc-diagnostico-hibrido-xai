@@ -1727,6 +1727,15 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Verificação:** 41 testes novos (`test_inference_inputs.py` 32; `test_app.py` +9); suíte completa com **489 testes**, cobertura 87%; sem a pasta `data/`: 359 aprovados, 130 pulados, 0 falhas; ruff limpo.
 - **Mensagem para o artigo (ferramenta):** a robustez da interface foi testada com entradas que um usuário real envia (PNG de 16 bits, DICOM colorido, tomografia, arquivo truncado). Dois desses casos davam resposta errada sem erro aparente: o PNG de 16 bits era recusado por "sem conteúdo", e a tomografia era analisada como radiografia. É o tipo de falha que só aparece testando a entrada, não o modelo.
 
+### 2.44 Pasta de casos para testes manuais (complemento da Etapa 7.3)
+- **Pedido do discente:** uma pasta para testar o app à mão, com fichas cardíacas, radiografias com idade e o resultado esperado de cada caso.
+- **`casos_teste/`**, gerada por `scripts/build_test_cases.py`:
+  - **8 fichas cardíacas** (`cardiaco/`), com os rótulos e as opções exatamente como na tela: 5 pacientes reais do Cleveland (indeterminado, alto risco extremo, baixo risco, mulher em alto risco, cintilografia ausente no próprio dado) e 3 variações (o mesmo paciente sem os exames de imagem, idade e colesterol fora da faixa do treino, formulário em branco);
+  - **21 casos de raio-X** (`raio_x/`): 8 crianças da metade B do teste oficial do Kermany, que o módulo não viu no treino, incluindo erros escolhidos de propósito (falso positivo pelo atalho geométrico, falso negativo com desacordo entre as redes); a mesma imagem com 6 meses, 12 e 45 anos (avisos de idade e roteamento); 4 adultos do teste novo do RSNA (acerto em AP e PA, positivo em outra doença, falso negativo) e a mesma DICOM com idade divergente; e entradas sintéticas (tomografia, PNG de 16 bits, não imagem, arquivo vazio, imagem pequena);
+  - **`RESULTADOS_ESPERADOS.md`**: o que a tela deve mostrar (módulo ou modelo, resultado, probabilidade, faixa, top-3, alertas e notas), **calculado pelos próprios serviços**, não digitado; `LEIA-ME.md` com o uso e as licenças.
+- **Licenças:** Kermany e Cleveland são CC BY 4.0 (versionados, com atribuição); as DICOMs do RSNA ficam fora do git (`.gitignore`), pelas regras do desafio.
+- **Achado ao montar a pasta (D7.14):** as DICOMs do RSNA gravam a idade como número puro (`41`), fora do formato DICOM (`041Y`). O leitor tratava a idade como ausente, e o **aviso de idade divergente nunca disparava nesses arquivos**, sem erro aparente. Correção só no caminho da interface (`prepare.dicom_age`): número puro = anos. O leitor do VinDr (`parse_age`) não foi mudado, porque as análises congeladas da 5.9d/e dependem dele. Teste novo para os formatos de idade e para o aviso com idade no formato do RSNA.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -1903,3 +1912,4 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 7.1 | 2026-12-01 | Serviços cardíaco e de raio-X + esquemas Pydantic + exceções + textos fixos; faixa de entrada por módulo (pediátrico 0,93–1,65; aviso em 22% das pneumonias por causa do atalho geométrico); referência do SHAP versionada; correção da D6.4 (CPU × GPU ≤ 0,024 de margem); 433 testes (§2.41) |
 | 7.2 | 2026-12-01 | App Streamlit (Início, Raio-X, Risco cardíaco, Sobre os modelos) sobre os serviços da 7.1; aviso de geometria do pediátrico como nota com a direção do atalho (D7.8: na validação, o aviso não marcava maior erro); rampa do Grad-CAM corrigida após renderizar (D7.9); 448 testes (§2.42) |
 | 7.3 | 2026-12-01 | Entradas difíceis: PNG de 16 bits, DICOM colorido e de vários quadros, mensagens em português, alerta de escopo para tomografia e outras regiões (D7.10–D7.13); ponta a ponta na tela com `AppTest`; latência p95 0,15–0,16 s na CPU e 0,09 s na GPU (metas 5 s e 2 s); 489 testes (§2.43) |
+| 7.3 (complemento) | 2026-12-01 | Pasta `casos_teste/` para testes manuais (8 fichas cardíacas, 21 casos de raio-X, resultados esperados calculados pelos serviços); idade DICOM em número puro (RSNA) passou a ser lida (D7.14) (§2.44) |
