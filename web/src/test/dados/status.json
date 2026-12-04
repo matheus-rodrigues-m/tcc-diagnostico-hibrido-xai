@@ -1,0 +1,11 @@
+{
+ "versao": "1.0.0-dev",
+ "modelos": {
+  "raio_x": "pronto",
+  "cardiaco": "pronto"
+ },
+ "erros": {},
+ "dispositivo": "GPU",
+ "integridade_ok": true,
+ "problemas_integridade": []
+}

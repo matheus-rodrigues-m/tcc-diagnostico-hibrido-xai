@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Segunda Leitura: apoio à decisão em radiografia de tórax e risco cardíaco." />
+    <title>Segunda Leitura</title>
+    <script>
+      // aplica o tema lembrado antes da primeira pintura (sem "piscar" o tema errado)
+      try {
+        var t = localStorage.getItem("sl.tema");
+        if (t === "claro" || t === "escuro") document.documentElement.dataset.tema = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>A Segunda Leitura precisa de JavaScript ativado no navegador.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

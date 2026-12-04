@@ -160,3 +160,32 @@ def test_brand_svgs_are_valid_and_share_the_geometry():
         paths.add(root.find(f"{ns}path").get("d"))
         assert len(root.findall(f"{ns}circle")) == 2
     assert len(paths) == 1
+
+
+# ------------------------------------------------------------------ interface web (7.8)
+
+
+def test_web_interface_uses_only_tokens():
+    """Nenhuma cor literal no código da interface: tudo vem dos tokens (tokens.css gerado). As
+    exceções são a rampa do mapa de evidência (manual §4.6), o fundo preto da radiografia e o
+    branco atrás das figuras do matplotlib."""
+    src = ROOT / "web" / "src"
+    if not src.is_dir():
+        pytest.skip("interface web ausente")
+    allowed = {"#8a8f96"}
+    found = {}
+    for f in [*src.rglob("*.tsx"), *src.rglob("*.ts"), *src.rglob("*.css")]:
+        if f.name == "tokens.css" or "test" in f.parts:
+            continue
+        text = re.sub(r"/\*.*?\*/", "", f.read_text(encoding="utf-8"), flags=re.S)
+        text = re.sub(r"//[^\n]*", "", text)
+        hexes = set(re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b", text)) - allowed
+        classes = re.findall(r"(?:bg|text|border|fill|stroke)-\[(?!var\()[^\]]+\]", text)
+        arbitrary = {a for a in classes
+                     if not re.search(r"\[\d+(\.\d+)?(px|rem|em)\]$", a)}  # medida, não cor
+        arbitrary -= {"bg-[black]", "bg-[white]"}
+        if hexes or arbitrary:
+            found[f.name] = hexes | arbitrary
+    assert not found, found
+    css = (src / "styles" / "app.css").read_text(encoding="utf-8")
+    assert "--color-*: initial" in css  # a paleta padrão do Tailwind fica desligada

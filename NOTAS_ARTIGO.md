@@ -1777,6 +1777,15 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Tipografia (D7.23):** IBM Plex Sans/Mono e Atkinson Hyperlegible Next (criada para baixa visão), embutidas sob a OFL, sem internet.
 - **Verificação:** 21 testes (contraste, daltonismo, verde fora dos resultados, colisão marca × significado, paleta da D7.9 preservada, guia só com tokens existentes, fontes e licenças, SVG da marca); guia aberto no Edge nos 4 temas sem erros, com as 3 fontes carregadas.
 
+### 2.49 Aplicação web (Etapa 7.8)
+- **O que é:** a interface nova (`web/`), em React + TypeScript, servida pela API local: um comando abre a ferramenta no navegador do computador, sem internet. Quatro telas (Início, Raio-X, Risco cardíaco, Modelos e evidências), tema escuro por padrão e claro lembrado.
+- **Princípio 1 aplicado (o limite vem junto com o resultado):** o cartão de resultado traz, nesta ordem, a frase, a probabilidade numa escala com o limiar ou as faixas, a concordância das 3 redes, os alertas com nível (vermelho para limite de validade; âmbar para desacordo e extrapolação, D7.24), o mapa e as notas. Nada disso fica numa página separada.
+- **Prevenção de erro:** idade do DICOM sugerida, mas só usada com confirmação; módulo mostrado antes da análise; faixa do treino à vista em cada campo; aviso de extrapolação ao sair do campo; resultado cardíaco marcado como desatualizado quando a ficha muda (D7.27).
+- **Achados ao ligar a interface:** (1) a pré-visualização devolvia erro 500 para arquivo ilegível (D7.25), um defeito da API da 7.6 que os testes da época não cobriam; (2) no celular, a navegação era espremida até sumir; (3) num painel estreito, as contribuições quebravam palavra por palavra. Os três foram vistos ao renderizar as telas e corrigidos. Para o Método: *a verificação visual com o servidor real achou defeitos que os testes unitários não pegavam*.
+- **Design system aplicado:** a paleta padrão do Tailwind foi desligada; só existem as cores dos tokens da 7.7, e um teste recusa cor literal no código.
+- **Verificação:** 44 testes da interface (Vitest + Testing Library, usando a tela como o usuário, com respostas reais da API salvas), 28 testes Python novos (classificação dos alertas, formato "> 99%" igual nos dois lados, figuras com lista de permitidas, interface servida, página sem build) e todas as telas renderizadas no Edge com o servidor real.
+- **Registro visual:** 12 prints em `docs/interface_web/prints_7_8/` (escuro, claro e celular, com os casos R02, R06, C01 e C05), gerados como os da beta. Para o artigo, servem de figura de comparação beta (7.4) → 7.8 → 1.0 (7.11); as telas 03, 09 e 12 mostram o mesmo caso nos três modos.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -1957,4 +1966,5 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 7.4 | 2026-12-03 | Fase 7B criada a pedido do discente (interface profissional antes da Fase 8); versão beta (Streamlit) registrada em 18 prints (§2.45) |
 | 7.5 | 2026-12-03 | Descoberta de UX: personas e jornadas como hipóteses, avaliação heurística da beta (14 problemas), 5 princípios, inventário de 46 funcionalidades rastreáveis, métricas sem telemetria (D7.17–D7.18) (§2.46) |
 | 7.6 | 2026-12-03 | Tecnologia decidida (React + FastAPI, D7.15); API local com erros em português e camada do mapa; API passou a responder em 1,8 s em vez de 8,4 s (D7.19) (§2.47) |
+| 7.8 | 2026-12-04 | Aplicação web com as 4 telas sobre a API local; alertas com nível (D7.24); erro 500 da pré-visualização corrigido (D7.25); defeitos de layout no celular e no painel estreito achados ao renderizar; 44 testes da interface (§2.49) |
 | 7.7 | 2026-12-04 | Identidade visual "Segunda Leitura" (nome provisório): tokens em OKLCH numa fonte única com 4 temas e contraste medido; verde fora dos resultados clínicos; paleta clara corrigida após reprovar no daltonismo; fontes embutidas; guia renderizado (D7.20–D7.23) (§2.48) |

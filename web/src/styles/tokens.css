@@ -1,0 +1,216 @@
+/* GERADO por scripts/build_design_tokens.py a partir de tokens.json; não editar à mão.
+   Manual: docs/identidade_visual/MANUAL_IDENTIDADE_VISUAL.md */
+
+:root {
+  --fonte-texto: "IBM Plex Sans Variable", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --fonte-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+  --fonte-leitura: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --tamanho-xs: 0.75rem;
+  --tamanho-sm: 0.875rem;
+  --tamanho-base: 1rem;
+  --tamanho-lg: 1.25rem;
+  --tamanho-xl: 1.5rem;
+  --tamanho-2xl: 2rem;
+  --tamanho-destaque: 3rem;
+  --linha-titulo: 1.2;
+  --linha-compacta: 1.35;
+  --linha-texto: 1.5;
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-forte: 600;
+  --raio-controle: 6px;
+  --raio-cartao: 10px;
+  --raio-pilula: 999px;
+  --sombra-flutuante: 0 12px 32px rgb(2 5 10 / 0.32), 0 2px 6px rgb(2 5 10 / 0.18);
+  --duracao-rapida: 120ms;
+  --duracao-padrao: 200ms;
+  --curva-padrao: cubic-bezier(0.2, 0, 0, 1);
+  --layout-largura-conteudo: 80rem;
+  --layout-largura-leitura: 65ch;
+  --layout-altura-barra: 3.5rem;
+  --layout-alvo-minimo: 2.5rem;
+  --foco-largura: 2px;
+  --foco-afastamento: 2px;
+}
+
+/* tema: escuro */
+:root,
+[data-tema="escuro"] {
+  color-scheme: dark;
+  --cor-fundo: #090c11;
+  --cor-superficie: #0e1217;
+  --cor-superficie-elevada: #13181d;
+  --cor-superficie-realce: #1a1e25;
+  --cor-borda: #22272e;
+  --cor-borda-forte: #79818b;
+  --cor-texto: #f4f7fa;
+  --cor-texto-secundario: #b7bec8;
+  --cor-texto-terciario: #979faa;
+  --cor-marca: #79dede;
+  --cor-marca-fundo: #42cbcb;
+  --cor-marca-fundo-hover: #79dede;
+  --cor-marca-texto: #090c11;
+  --cor-marca-suave: #002525;
+  --cor-foco: #79dede;
+  --cor-alerta-texto: #ffc8c3;
+  --cor-alerta-icone: #f47b74;
+  --cor-alerta-fundo: #31100e;
+  --cor-alerta-borda: #e55551;
+  --cor-atencao-texto: #fedda0;
+  --cor-atencao-icone: #f5ae42;
+  --cor-atencao-fundo: #2c190a;
+  --cor-atencao-borda: #e69825;
+  --cor-nota-texto: #bddbfb;
+  --cor-nota-icone: #64a6e9;
+  --cor-nota-fundo: #051a2f;
+  --cor-nota-borda: #398ad6;
+  --cor-sucesso-texto: #b8e9c1;
+  --cor-sucesso-icone: #69c27e;
+  --cor-sucesso-fundo: #0d2111;
+  --cor-sucesso-borda: #4ca563;
+  --cor-zona-baixo: #338ced;
+  --cor-zona-indeterminado: #d48e00;
+  --cor-zona-alto: #cf4040;
+  --cor-viz-diminui: #338ced;
+  --cor-viz-aumenta: #eb6263;
+  --cor-viz-neutro: #444b54;
+  --cor-viz-grade: #22272e;
+  --cor-viz-eixo: #5c646e;
+  --cor-veu: #02050ab3;
+}
+
+/* tema: claro */
+[data-tema="claro"] {
+  color-scheme: light;
+  --cor-fundo: #f4f7fa;
+  --cor-superficie: #ffffff;
+  --cor-superficie-elevada: #ffffff;
+  --cor-superficie-realce: #edf0f6;
+  --cor-borda: #e2e7ed;
+  --cor-borda-forte: #79818b;
+  --cor-texto: #0e1217;
+  --cor-texto-secundario: #444b54;
+  --cor-texto-terciario: #5c646e;
+  --cor-marca: #007575;
+  --cor-marca-fundo: #007575;
+  --cor-marca-fundo-hover: #005959;
+  --cor-marca-texto: #ffffff;
+  --cor-marca-suave: #d5f6f6;
+  --cor-foco: #007575;
+  --cor-alerta-texto: #7f2021;
+  --cor-alerta-icone: #c8393a;
+  --cor-alerta-fundo: #ffebe9;
+  --cor-alerta-borda: #e55551;
+  --cor-atencao-texto: #774418;
+  --cor-atencao-icone: #9e5c1a;
+  --cor-atencao-fundo: #fef2d9;
+  --cor-atencao-borda: #c4781d;
+  --cor-nota-texto: #004479;
+  --cor-nota-icone: #166eb9;
+  --cor-nota-fundo: #e5f2ff;
+  --cor-nota-borda: #398ad6;
+  --cor-sucesso-texto: #20512d;
+  --cor-sucesso-icone: #296a3b;
+  --cor-sucesso-fundo: #e4f8e7;
+  --cor-sucesso-borda: #36884d;
+  --cor-zona-baixo: #2370cd;
+  --cor-zona-indeterminado: #c4781d;
+  --cor-zona-alto: #a5292b;
+  --cor-viz-diminui: #2370cd;
+  --cor-viz-aumenta: #ec4647;
+  --cor-viz-neutro: #d3dae2;
+  --cor-viz-grade: #e2e7ed;
+  --cor-viz-eixo: #979faa;
+  --cor-veu: #0b1018a6;
+}
+
+/* tema: escuro-alto-contraste */
+[data-contraste="alto"],
+[data-tema="escuro"][data-contraste="alto"] {
+  color-scheme: dark;
+  --cor-fundo: #000000;
+  --cor-superficie: #000000;
+  --cor-superficie-elevada: #090c11;
+  --cor-superficie-realce: #13181d;
+  --cor-borda: #79818b;
+  --cor-borda-forte: #d3dae2;
+  --cor-texto: #ffffff;
+  --cor-texto-secundario: #edf0f6;
+  --cor-texto-terciario: #d3dae2;
+  --cor-marca: #abeceb;
+  --cor-marca-fundo: #abeceb;
+  --cor-marca-fundo-hover: #d5f6f6;
+  --cor-marca-texto: #000000;
+  --cor-marca-suave: #002525;
+  --cor-foco: #fec76c;
+  --cor-alerta-texto: #ffebe9;
+  --cor-alerta-icone: #fda19a;
+  --cor-alerta-fundo: #31100e;
+  --cor-alerta-borda: #fda19a;
+  --cor-atencao-texto: #fef2d9;
+  --cor-atencao-icone: #fec76c;
+  --cor-atencao-fundo: #2c190a;
+  --cor-atencao-borda: #fec76c;
+  --cor-nota-texto: #e5f2ff;
+  --cor-nota-icone: #94c2f3;
+  --cor-nota-fundo: #051a2f;
+  --cor-nota-borda: #94c2f3;
+  --cor-sucesso-texto: #e4f8e7;
+  --cor-sucesso-icone: #8fd89e;
+  --cor-sucesso-fundo: #0d2111;
+  --cor-sucesso-borda: #8fd89e;
+  --cor-zona-baixo: #338ced;
+  --cor-zona-indeterminado: #d48e00;
+  --cor-zona-alto: #cf4040;
+  --cor-viz-diminui: #338ced;
+  --cor-viz-aumenta: #eb6263;
+  --cor-viz-neutro: #5c646e;
+  --cor-viz-grade: #444b54;
+  --cor-viz-eixo: #b7bec8;
+  --cor-veu: #02050ab3;
+}
+
+/* tema: claro-alto-contraste */
+[data-tema="claro"][data-contraste="alto"] {
+  color-scheme: light;
+  --cor-fundo: #ffffff;
+  --cor-superficie: #ffffff;
+  --cor-superficie-elevada: #ffffff;
+  --cor-superficie-realce: #edf0f6;
+  --cor-borda: #5c646e;
+  --cor-borda-forte: #1a1e25;
+  --cor-texto: #000000;
+  --cor-texto-secundario: #22272e;
+  --cor-texto-terciario: #2b3138;
+  --cor-marca: #003b3b;
+  --cor-marca-fundo: #003b3b;
+  --cor-marca-fundo-hover: #002525;
+  --cor-marca-texto: #ffffff;
+  --cor-marca-suave: #d5f6f6;
+  --cor-foco: #000000;
+  --cor-alerta-texto: #4c1716;
+  --cor-alerta-icone: #a5292b;
+  --cor-alerta-fundo: #ffebe9;
+  --cor-alerta-borda: #a5292b;
+  --cor-atencao-texto: #47280e;
+  --cor-atencao-icone: #774418;
+  --cor-atencao-fundo: #fef2d9;
+  --cor-atencao-borda: #774418;
+  --cor-nota-texto: #072a4a;
+  --cor-nota-icone: #005798;
+  --cor-nota-fundo: #e5f2ff;
+  --cor-nota-borda: #005798;
+  --cor-sucesso-texto: #15331c;
+  --cor-sucesso-icone: #20512d;
+  --cor-sucesso-fundo: #e4f8e7;
+  --cor-sucesso-borda: #20512d;
+  --cor-zona-baixo: #2370cd;
+  --cor-zona-indeterminado: #c4781d;
+  --cor-zona-alto: #a5292b;
+  --cor-viz-diminui: #2370cd;
+  --cor-viz-aumenta: #ec4647;
+  --cor-viz-neutro: #b7bec8;
+  --cor-viz-grade: #b7bec8;
+  --cor-viz-eixo: #444b54;
+  --cor-veu: #0b1018a6;
+}

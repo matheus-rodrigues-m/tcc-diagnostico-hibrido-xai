@@ -876,6 +876,17 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   no símbolo e nos ícones.
 - **Tom de voz** — o jeito de escrever da ferramenta (clínico, honesto, direto); a voz é
   constante, o tom muda com a situação (resultado, erro, alerta).
+- **SPA (aplicação de página única)** — a interface carrega uma vez e troca de tela sem recarregar a
+  página; os endereços (`/raio-x`) continuam funcionando se forem abertos direto.
+- **Build (compilação da interface)** — transforma o código TypeScript em arquivos prontos para o
+  navegador (`web/dist`); feito uma vez, com `npm run build`.
+- **Node.js / npm** — ambiente que roda as ferramentas da interface e instalador dos pacotes dela
+  (equivalentes, no lado web, ao Python e ao uv).
+- **Vitest / Testing Library** — testes da interface; a Testing Library usa a tela como o usuário
+  (procura botões e campos pelo nome visível), não pelo código interno.
+- **Região *live* (anúncio)** — trecho da página que o leitor de tela lê sozinho quando muda (por
+  exemplo, "Análise concluída").
+- **Foco** — o elemento que recebe o teclado; o contorno de foco mostra onde ele está.
 - **Teste manual** — pessoa usa o app com casos preparados e compara a tela com o resultado
   esperado (pasta `casos_teste/`). Complementa os testes automáticos: avalia a leitura humana
   da tela.

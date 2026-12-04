@@ -1,0 +1,124 @@
+{
+ "raio_x": [
+  {
+   "id": "R01",
+   "arquivo": "R01_crianca_normal.jpeg",
+   "idade_anos": 3,
+   "idade_meses": 0,
+   "descricao": "acerto claro: sem padrão de pneumonia"
+  },
+  {
+   "id": "R02",
+   "arquivo": "R02_pneumonia_bacteriana.jpeg",
+   "idade_anos": 4,
+   "idade_meses": 0,
+   "descricao": "acerto claro: padrão de pneumonia, mapa sobre a lesão"
+  },
+  {
+   "id": "R03",
+   "arquivo": "R03_pneumonia_viral.jpeg",
+   "idade_anos": 2,
+   "idade_meses": 0,
+   "descricao": "acerto em pneumonia viral"
+  },
+  {
+   "id": "R04",
+   "arquivo": "R04_falso_positivo_imagem_larga.jpeg",
+   "idade_anos": 3,
+   "idade_meses": 0,
+   "descricao": "ERRO do modelo (falso positivo) pelo atalho geométrico: imagem muito larga; a nota diz que o enquadramento empurra para o resultado obtido"
+  },
+  {
+   "id": "R06",
+   "arquivo": "R06_falso_negativo_desacordo.jpeg",
+   "idade_anos": 3,
+   "idade_meses": 0,
+   "descricao": "ERRO do modelo (falso negativo) com as 3 redes discordando: alerta de desacordo"
+  },
+  {
+   "id": "R08",
+   "arquivo": "R08_pneumonia_larga.jpeg",
+   "idade_anos": 3,
+   "idade_meses": 0,
+   "descricao": "acerto em imagem larga: nota a favor do resultado"
+  }
+ ],
+ "cardiaco": [
+  {
+   "id": "C01",
+   "titulo": "Homem de 63 anos, exames normais",
+   "dados": {
+    "age": 63,
+    "sex": 1,
+    "cp": 1,
+    "trestbps": 145.0,
+    "chol": 233.0,
+    "fbs": 1,
+    "restecg": 2,
+    "thalach": 150.0,
+    "exang": 0,
+    "oldpeak": 2.3,
+    "slope": 3,
+    "ca": 0,
+    "thal": 6
+   }
+  },
+  {
+   "id": "C02",
+   "titulo": "Homem de 51 anos, 3 vasos e defeito reversível",
+   "dados": {
+    "age": 51,
+    "sex": 1,
+    "cp": 4,
+    "trestbps": 140.0,
+    "chol": 298.0,
+    "fbs": 0,
+    "restecg": 0,
+    "thalach": 122.0,
+    "exang": 1,
+    "oldpeak": 4.2,
+    "slope": 2,
+    "ca": 3,
+    "thal": 7
+   }
+  },
+  {
+   "id": "C03",
+   "titulo": "Mulher de 39 anos, dor não anginosa",
+   "dados": {
+    "age": 39,
+    "sex": 0,
+    "cp": 3,
+    "trestbps": 94.0,
+    "chol": 199.0,
+    "fbs": 0,
+    "restecg": 0,
+    "thalach": 179.0,
+    "exang": 0,
+    "oldpeak": 0.0,
+    "slope": 1,
+    "ca": 0,
+    "thal": 3
+   }
+  },
+  {
+   "id": "C05",
+   "titulo": "Mulher de 53 anos sem cintilografia (dado real ausente)",
+   "dados": {
+    "age": 53,
+    "sex": 0,
+    "cp": 3,
+    "trestbps": 128.0,
+    "chol": 216.0,
+    "fbs": 0,
+    "restecg": 2,
+    "thalach": 115.0,
+    "exang": 0,
+    "oldpeak": 0.0,
+    "slope": 1,
+    "ca": 0,
+    "thal": null
+   }
+  }
+ ]
+}

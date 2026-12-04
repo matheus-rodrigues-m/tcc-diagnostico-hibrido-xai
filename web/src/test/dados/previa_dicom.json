@@ -1,0 +1,7 @@
+{
+ "formato": "dicom",
+ "largura": 1024,
+ "altura": 1024,
+ "idade_dicom": 49.0,
+ "imagem": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+}

@@ -111,7 +111,7 @@ As cores ficam em três camadas, e nenhum componente usa a primeira diretamente:
 | `borda` | divisórias decorativas | sem exigência de contraste |
 | `borda-forte` | contorno de campos e controles | ≥ 3:1 (WCAG 1.4.11) |
 | `texto`, `texto-secundario`, `texto-terciario` | hierarquia de texto | **todos ≥ 4,5:1**; o terciário (ajuda, faixa do treino) também passa |
-| `marca`, `marca-fundo`, `marca-texto`, `marca-suave` | botão primário, item ativo, seleção | **um** botão primário por tela |
+| `marca`, `marca-fundo`, `marca-texto`, `marca-suave` | botão primário, item ativo, seleção | **um** botão primário por tarefa (no Início, um por módulo) |
 | `foco` | contorno de foco | ≥ 3:1 sobre qualquer superfície; âmbar no escuro de alto contraste |
 | `alerta-*` | erro demonstrado, limite de validade | vermelho; título + ícone de triângulo |
 | `atencao-*` | modelo reduzido, desacordo, extrapolação | âmbar; ícone de círculo com exclamação |
@@ -268,7 +268,7 @@ Base: primitivas acessíveis do **Radix UI** (D7.15), estilizadas com os tokens.
 
 | Componente | Primitiva | Regras |
 |---|---|---|
-| Botão primário / secundário / discreto | `button` | verbo + objeto ("Analisar radiografia"); um primário por tela; desabilitado diz o motivo ao lado |
+| Botão primário / secundário / discreto | `button` | verbo + objeto ("Analisar radiografia"); um primário por tarefa; desabilitado diz o motivo ao lado |
 | Campo numérico com unidade | `input` + rótulo | rótulo visível em cima; unidade à direita; faixa do treino embaixo; erro ao sair do campo |
 | Opções exclusivas (sexo, sim/não) | `RadioGroup` | todas as opções à vista; selecionado com fundo, peso e sublinhado |
 | Lista de categorias (dor torácica, ECG…) | `Select` | nomes, nunca códigos (D3.19) |
@@ -281,7 +281,7 @@ Base: primitivas acessíveis do **Radix UI** (D7.15), estilizadas com os tokens.
 | Contribuições | próprio | barras divergentes a partir do zero; nome, valor, ▲/▼ e "aumenta/diminui" em texto |
 | Mensagem: alerta / atenção / nota / sucesso | `role="note"` / `"status"` | título curto + frase; o alerta não pode ser dispensado |
 | Estado dos modelos | `role="status"` | pílula na barra: carregando, prontos (GPU/CPU) ou indisponível, com instrução |
-| Detalhes técnicos | `Accordion` | recolhidos por padrão |
+| Detalhes técnicos, todas as contribuições, exemplos | `<details>` nativo (7.8: acessível sem script extra) | recolhidos por padrão |
 | Abas das fichas | `Tabs` | — |
 | Menu de acessibilidade | `Popover`/`Dialog` | 7.9 |
 | Rodapé | — | "Apoio à decisão, não diagnóstico" + versão, sempre visível |

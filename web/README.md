@@ -1,0 +1,47 @@
+# Interface web da Segunda Leitura (etapa 7.8)
+
+React + TypeScript + Vite, com Tailwind (só as cores dos tokens) e primitivas acessíveis do Radix
+(D7.15). Conversa apenas com a API local (`src/tcc_diag/web/api.py`); toda a lógica clínica fica
+nos serviços em Python.
+
+## Usar (sem Node.js depois de compilada)
+
+```bash
+cd web
+npm ci          # uma vez: instala as dependências (package-lock.json)
+npm run build   # gera web/dist
+cd ..
+python -m tcc_diag.web   # abre http://127.0.0.1:8000 no navegador
+```
+
+A API serve a pasta `web/dist`. Sem ela, a página inicial explica como gerá-la.
+
+## Desenvolver
+
+```bash
+python -m tcc_diag.web --sem-navegador   # API na porta 8000
+cd web && npm run dev                    # interface em http://127.0.0.1:5173 (/api vai para a 8000)
+```
+
+## Verificar
+
+```bash
+npm run verificar   # tsc (estrito) + oxlint + vitest + build
+```
+
+- `src/lib/*.test.ts`: formatação (mesmos casos do Python), cliente da API e regras da ficha.
+- `src/test/telas.test.tsx`: as telas usadas como o usuário (papéis, rótulos, textos), com a API
+  simulada pelas respostas reais salvas em `src/test/dados/` (imagens trocadas por 1 pixel).
+
+## Organização
+
+| Pasta | Conteúdo |
+|---|---|
+| `src/pages/` | Início, Raio-X, Risco cardíaco, Modelos e evidências, página não encontrada |
+| `src/components/` | barra e rodapé, mensagens (alerta/atenção/nota/sucesso), escalas, concordância, mapa, contribuições, campos |
+| `src/lib/` | cliente da API, tipos, formatação pt-BR, tema, regras da ficha |
+| `src/styles/` | `tokens.css` (**gerado** por `scripts/build_design_tokens.py`; não editar), `app.css`, `fontes.css` |
+
+Cores, fontes e medidas vêm só dos tokens da identidade visual
+(`docs/identidade_visual/MANUAL_IDENTIDADE_VISUAL.md`); a paleta padrão do Tailwind está desligada
+e um teste (`tests/test_design_tokens.py`) recusa cores literais no código.

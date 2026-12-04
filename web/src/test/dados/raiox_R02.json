@@ -1,0 +1,108 @@
+{
+ "module": "pediatrico",
+ "positive": true,
+ "output_text": "padrão compatível com pneumonia",
+ "probability": 0.9999992633562469,
+ "margin": 22.242502212524414,
+ "seed_margins": [
+  22.30626106262207,
+  24.421062469482422,
+  20.00018310546875
+ ],
+ "agreement": true,
+ "gradcam": {
+  "mass": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "null_seeds": 0,
+  "legend": "Onde a rede encontrou evidência; não confirma o diagnóstico nem o motivo, e pode parecer plausível mesmo quando a rede erra."
+ },
+ "warnings": [
+  "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia."
+ ],
+ "notes": [
+  "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+ ],
+ "image_info": {
+  "formato": "imagem",
+  "leitor": "pil",
+  "altura": 1040,
+  "largura": 1336,
+  "proporcao": 1.2846153846153847,
+  "dicom": {}
+ },
+ "disclaimer": "Apoio à decisão, não diagnóstico. Ferramenta acadêmica (TCC, UFSJ), sem registro na ANVISA; a decisão clínica é do profissional que interpreta o exame.",
+ "alertas": [
+  {
+   "chave": "populacao_pediatrico",
+   "nivel": "alerta",
+   "titulo": "Resultado negativo não exclui pneumonia",
+   "texto": "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia."
+  }
+ ],
+ "imagem": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+ "mapa": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+ "limiar_probabilidade": 0.5
+}

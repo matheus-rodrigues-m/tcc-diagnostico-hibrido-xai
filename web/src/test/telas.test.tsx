@@ -1,0 +1,261 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "../lib/api";
+import campos from "./dados/campos.json";
+import cardiacoC01 from "./dados/cardiaco_C01.json";
+import conteudo from "./dados/conteudo.json";
+import exemplos from "./dados/exemplos.json";
+import modelos from "./dados/modelos.json";
+import previaDicom from "./dados/previa_dicom.json";
+import raioxR02 from "./dados/raiox_R02.json";
+import raioxR06 from "./dados/raiox_R06.json";
+import status from "./dados/status.json";
+import { renderizarApp } from "./renderizar";
+
+// A API é simulada com respostas reais da API local (salvas em ./dados, imagens trocadas por 1
+// pixel). Os testes usam a tela como o usuário: papéis, rótulos e textos visíveis.
+const m = vi.hoisted(() => ({
+  status: vi.fn(),
+  conteudo: vi.fn(),
+  campos: vi.fn(),
+  cardiaco: vi.fn(),
+  previa: vi.fn(),
+  raioX: vi.fn(),
+  modelos: vi.fn(),
+  ficha: vi.fn(),
+  exemplos: vi.fn(),
+  arquivoExemplo: vi.fn(),
+}));
+vi.mock("../lib/api", async (original) => ({ ...(await original<typeof import("../lib/api")>()), api: m }));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  m.status.mockResolvedValue(status);
+  m.conteudo.mockResolvedValue(conteudo);
+  m.campos.mockResolvedValue(campos);
+  m.exemplos.mockResolvedValue(exemplos);
+  m.modelos.mockResolvedValue(modelos);
+  m.ficha.mockResolvedValue({ modulo: "raiox_pediatrico", markdown: "# Ficha de teste\n\n| a | b |\n|---|---|\n| 1 | 2 |" });
+  m.cardiaco.mockResolvedValue(cardiacoC01);
+  m.raioX.mockResolvedValue(raioxR02);
+  m.previa.mockResolvedValue({ ...previaDicom, idade_dicom: null, formato: "imagem" });
+  m.arquivoExemplo.mockImplementation(async (nome: string) => new File(["x"], nome, { type: "image/jpeg" }));
+});
+
+describe("estrutura e navegação", () => {
+  it("barra com os 4 destinos, estado dos modelos e aviso fixo", async () => {
+    renderizarApp("/");
+    const nav = screen.getByRole("navigation", { name: "Principal" });
+    for (const nome of ["Início", "Raio-X", "Risco cardíaco", "Modelos e evidências"]) {
+      expect(within(nav).getByRole("link", { name: nome })).toBeInTheDocument();
+    }
+    expect(within(nav).getByRole("link", { name: "Início" })).toHaveAttribute("aria-current", "page");
+    expect(await screen.findByRole("button", { name: /Estado dos modelos: Modelos prontos \(GPU\)/ })).toBeInTheDocument();
+    expect(await screen.findByText(/^Apoio à decisão, não diagnóstico/)).toBeInTheDocument();
+    expect(document.title).toBe("Segunda Leitura");
+  });
+
+  it("mostra 'carregando' enquanto os modelos sobem e 'servidor desligado' sem servidor", async () => {
+    m.status.mockResolvedValueOnce({ ...status, modelos: { raio_x: "carregando", cardiaco: "pronto" } });
+    renderizarApp("/");
+    expect(await screen.findByRole("button", { name: /Carregando modelos/ })).toBeInTheDocument();
+  });
+
+  it("servidor desligado vira estado visível, não erro técnico", async () => {
+    m.status.mockRejectedValue(new ApiError("sem servidor", 0));
+    renderizarApp("/");
+    expect(await screen.findByRole("button", { name: /Servidor desligado/ })).toBeInTheDocument();
+  });
+
+  it("tema escuro por padrão; o botão alterna e lembra a escolha", async () => {
+    const u = userEvent.setup();
+    renderizarApp("/");
+    expect(document.documentElement.dataset.tema).toBe("escuro");
+    await u.click(screen.getByRole("button", { name: "Usar tema claro" }));
+    expect(document.documentElement.dataset.tema).toBe("claro");
+    expect(localStorage.getItem("sl.tema")).toBe("claro");
+    expect(screen.getByRole("button", { name: "Usar tema escuro" })).toBeInTheDocument();
+  });
+
+  it("endereço inexistente leva a uma página com saída", async () => {
+    renderizarApp("/nao-existe");
+    expect(screen.getByRole("heading", { name: "Página não encontrada" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Voltar ao início" })).toHaveAttribute("href", "/");
+  });
+});
+
+describe("raio-X", () => {
+  it("sem arquivo e idade, o botão diz o que falta", () => {
+    renderizarApp("/raio-x");
+    expect(screen.getByRole("button", { name: /Analisar radiografia/ })).toBeDisabled();
+    expect(screen.getByText("Envie uma radiografia para analisar.")).toBeInTheDocument();
+  });
+
+  it("arquivo + idade → resultado com escala, concordância, alerta e mapa", async () => {
+    const u = userEvent.setup();
+    const { container } = renderizarApp("/raio-x");
+    await u.upload(container.querySelector<HTMLInputElement>("#arquivo")!, new File(["x"], "r02.jpeg", { type: "image/jpeg" }));
+    expect(await screen.findByText("r02.jpeg")).toBeInTheDocument();
+    await u.type(screen.getByLabelText("Anos"), "4");
+    expect(screen.getByText(/Módulo pediátrico \(menor de 18 anos\)/)).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: /Analisar radiografia/ }));
+
+    expect(m.raioX).toHaveBeenCalledWith(expect.any(File), 4, 0);
+    const titulo = await screen.findByRole("heading", { name: "Padrão compatível com pneumonia" });
+    expect(titulo).toHaveFocus();
+    expect(screen.getByText("> 99%")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Probabilidade > 99% numa escala de 0 a 100%; limiar de decisão em 50%, acima dele/ })).toBeInTheDocument();
+    expect(screen.getByText("As 3 redes concordam")).toBeInTheDocument();
+    const alertas = screen.getByRole("list", { name: "Alertas do resultado" });
+    expect(within(alertas).getByText("Resultado negativo não exclui pneumonia")).toBeInTheDocument();
+    expect(within(alertas).getByText("Alerta:")).toBeInTheDocument();
+    expect(screen.getByTestId("camada-mapa")).toHaveStyle({ opacity: "1" });
+  });
+
+  it("o mapa pode ser escondido para ver só a radiografia", async () => {
+    const u = userEvent.setup();
+    renderizarApp("/raio-x?exemplo=R02");
+    await screen.findByRole("heading", { name: "Padrão compatível com pneumonia" });
+    await u.click(screen.getByRole("button", { name: "Ver só a radiografia" }));
+    expect(screen.getByTestId("camada-mapa")).toHaveStyle({ opacity: "0" });
+    expect(screen.getByRole("button", { name: "Mostrar o mapa" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("desacordo entre as redes aparece no ícone, no texto e como atenção", async () => {
+    m.raioX.mockResolvedValue(raioxR06);
+    renderizarApp("/raio-x?exemplo=R06");
+    expect(await screen.findByText("1 das 3 redes discorda")).toBeInTheDocument();
+    const alertas = screen.getByRole("list", { name: "Alertas do resultado" });
+    expect(within(alertas).getByText("As 3 redes discordam")).toBeInTheDocument();
+    expect(within(alertas).getByText("Atenção:")).toBeInTheDocument();
+    expect(screen.getByText("35%")).toBeInTheDocument();
+  });
+
+  it("idade do DICOM é sugerida, mas só entra com confirmação", async () => {
+    const u = userEvent.setup();
+    m.previa.mockResolvedValue(previaDicom);
+    const { container } = renderizarApp("/raio-x");
+    await u.upload(container.querySelector<HTMLInputElement>("#arquivo")!, new File(["x"], "exame.dcm"));
+    expect(await screen.findByText("O cabeçalho DICOM indica 49 anos.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Anos")).toHaveValue("");
+    await u.click(screen.getByRole("button", { name: "Usar esta idade" }));
+    expect(screen.getByLabelText("Anos")).toHaveValue("49");
+    expect(screen.getByText("Módulo adulto (18 anos ou mais).")).toBeInTheDocument();
+  });
+
+  it("arquivo ilegível: mensagem do servidor em português, sem travar", async () => {
+    const u = userEvent.setup();
+    m.previa.mockRejectedValue(new ApiError("Arquivo não reconhecido como imagem. Envie um JPEG, PNG ou DICOM.", 422));
+    const { container } = renderizarApp("/raio-x");
+    await u.upload(container.querySelector<HTMLInputElement>("#arquivo")!, new File(["x"], "nota.png", { type: "image/png" }));
+    expect(await screen.findByText("Não foi possível usar este arquivo")).toBeInTheDocument();
+    expect(screen.getByText(/Arquivo não reconhecido/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Escolher arquivo/ })).toBeEnabled();
+  });
+
+  it("idade inválida é apontada no campo", async () => {
+    const u = userEvent.setup();
+    renderizarApp("/raio-x");
+    await u.type(screen.getByLabelText("Anos"), "200");
+    await u.tab();
+    expect(screen.getByText("Informe a idade em anos completos, de 0 a 120.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Anos")).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("nova análise limpa tudo", async () => {
+    const u = userEvent.setup();
+    renderizarApp("/raio-x?exemplo=R02");
+    await screen.findByRole("heading", { name: "Padrão compatível com pneumonia" });
+    await u.click(screen.getByRole("button", { name: "Nova análise" }));
+    expect(screen.getByText("O resultado aparece aqui")).toBeInTheDocument();
+    expect(screen.getByLabelText("Anos")).toHaveValue("");
+  });
+});
+
+describe("risco cardíaco", () => {
+  it("ficha em 4 grupos, com unidades e faixas do treino à vista", async () => {
+    renderizarApp("/risco-cardiaco");
+    for (const g of ["Paciente", "Em repouso", "Teste ergométrico", "Exames de imagem (opcionais)"]) {
+      expect(await screen.findByRole("group", { name: g })).toBeInTheDocument();
+    }
+    expect(screen.getByText("Faixa vista no treino: 94–200 mmHg")).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: "Sexo" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "O que é: Tipo de dor torácica" })).toBeInTheDocument();
+  });
+
+  it("calcular com a ficha vazia aponta os campos e não chama o modelo", async () => {
+    const u = userEvent.setup();
+    renderizarApp("/risco-cardiaco");
+    await u.click(await screen.findByRole("button", { name: /Calcular risco/ }));
+    expect(m.cardiaco).not.toHaveBeenCalled();
+    expect(screen.getAllByText("Informe o valor.")).toHaveLength(5);
+    expect(screen.getAllByText("Escolha uma opção.").length).toBeGreaterThan(0);
+    expect(screen.getByLabelText("Idade")).toHaveFocus();
+  });
+
+  it("valor fora da faixa do treino avisa ao sair do campo", async () => {
+    const u = userEvent.setup();
+    renderizarApp("/risco-cardiaco");
+    await u.type(await screen.findByLabelText("Colesterol total"), "600");
+    await u.tab();
+    expect(screen.getByText(/Fora da faixa vista no treino \(126–564 mg\/dL\)/)).toBeInTheDocument();
+  });
+
+  it("exemplo C01 → faixa indeterminada, escala, top-3 e todas as contribuições", async () => {
+    renderizarApp("/risco-cardiaco?exemplo=C01");
+    const titulo = await screen.findByRole("heading", { name: "Risco indeterminado" });
+    await waitFor(() => expect(titulo).toHaveFocus());
+    expect(m.cardiaco).toHaveBeenCalledWith(expect.objectContaining({ age: 63, ca: 0, thal: 6, oldpeak: 2.3 }));
+    expect(screen.getByText("38%", { selector: "p" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /faixa indeterminado.*baixo abaixo de 18%, indeterminado de 18% a 54%/ })).toBeInTheDocument();
+    expect(screen.getByText(/Indeterminado: a decisão volta ao julgamento clínico/)).toBeInTheDocument();
+    const top3 = screen.getByRole("list", { name: "Três maiores contribuições" });
+    expect(within(top3).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(top3).getByText("Vasos na fluoroscopia")).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Todas as contribuições" })).getAllByRole("listitem")).toHaveLength(13);
+  });
+
+  it("mudar a ficha depois do cálculo marca o resultado como desatualizado", async () => {
+    const u = userEvent.setup();
+    renderizarApp("/risco-cardiaco?exemplo=C01");
+    await screen.findByRole("heading", { name: "Risco indeterminado" });
+    const idade = screen.getByLabelText("Idade");
+    await u.clear(idade);
+    await u.type(idade, "64");
+    expect(screen.getByText("A ficha mudou depois do cálculo")).toBeInTheDocument();
+  });
+
+  it("sem os exames de imagem, explica o modelo reduzido antes do cálculo", async () => {
+    renderizarApp("/risco-cardiaco");
+    expect(await screen.findByText(/usa o modelo reduzido, menos preciso/)).toBeInTheDocument();
+  });
+
+  it("erro do servidor marca o campo certo", async () => {
+    const u = userEvent.setup();
+    m.cardiaco.mockRejectedValue(new ApiError("idade: valor fora do intervalo aceito (18–100)", 422, ["age"]));
+    renderizarApp("/risco-cardiaco?exemplo=C01");
+    expect(await screen.findByText("Não foi possível calcular")).toBeInTheDocument();
+    expect(screen.getAllByText("idade: valor fora do intervalo aceito (18–100)").length).toBeGreaterThan(0);
+    expect(screen.getByLabelText("Idade")).toHaveAttribute("aria-invalid", "true");
+    await u.type(screen.getByLabelText("Idade"), "1");
+    expect(screen.getByLabelText("Idade")).toHaveAttribute("aria-invalid", "false");
+  });
+});
+
+describe("modelos e evidências", () => {
+  it("4 módulos com desempenho e limites, ficha completa e integridade", async () => {
+    const u = userEvent.setup();
+    renderizarApp("/modelos");
+    expect(await screen.findByRole("heading", { name: "Os quatro módulos" }, { timeout: 3000 })).toBeInTheDocument();
+    for (const n of ["Raio-X pediátrico", "Raio-X adulto", "Cardíaco completo", "Cardíaco reduzido"]) {
+      expect(screen.getByRole("heading", { name: n })).toBeInTheDocument();
+    }
+    expect(screen.getByText("Integridade conferida")).toBeInTheDocument();
+    expect(screen.getByText("0,99")).toBeInTheDocument(); // AUC do pediátrico
+    expect(await screen.findByRole("heading", { name: "Ficha de teste" })).toBeInTheDocument();
+    await u.click(screen.getByRole("tab", { name: "Cardíaco completo" }));
+    expect(m.ficha).toHaveBeenLastCalledWith("cardiaco_completo");
+    expect(screen.getByText(/Por isso a tela mostra as 3 maiores contribuições/)).toBeInTheDocument();
+  });
+});

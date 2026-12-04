@@ -58,7 +58,7 @@
       "esperado": {
         "modelo": "completo",
         "probabilidade": 0.998,
-        "na_tela": "100%",
+        "na_tela": "> 99%",
         "faixa": "Alto risco",
         "top3": [
           "▲ vasos na fluoroscopia: 3 vaso(s) — aumenta o risco",
@@ -92,7 +92,7 @@
       "esperado": {
         "modelo": "completo",
         "probabilidade": 0.0038,
-        "na_tela": "0%",
+        "na_tela": "< 1%",
         "faixa": "Baixo risco",
         "top3": [
           "▼ sexo: feminino — diminui o risco",
@@ -288,7 +288,7 @@
         "modulo": "pediatrico",
         "resultado": "sem padrão de pneumonia detectado",
         "probabilidade": 0.001,
-        "na_tela": "0%",
+        "na_tela": "< 1%",
         "redes_concordam": true,
         "mapa": "nenhuma evidência localizada",
         "alertas": [
@@ -312,7 +312,7 @@
         "modulo": "pediatrico",
         "resultado": "padrão compatível com pneumonia",
         "probabilidade": 1.0,
-        "na_tela": "100%",
+        "na_tela": "> 99%",
         "redes_concordam": true,
         "mapa": "com evidência",
         "alertas": [
@@ -336,7 +336,7 @@
         "modulo": "pediatrico",
         "resultado": "padrão compatível com pneumonia",
         "probabilidade": 0.9972,
-        "na_tela": "100%",
+        "na_tela": "> 99%",
         "redes_concordam": true,
         "mapa": "com evidência",
         "alertas": [
@@ -360,7 +360,7 @@
         "modulo": "pediatrico",
         "resultado": "padrão compatível com pneumonia",
         "probabilidade": 0.9981,
-        "na_tela": "100%",
+        "na_tela": "> 99%",
         "redes_concordam": true,
         "mapa": "com evidência",
         "alertas": [
@@ -460,7 +460,7 @@
         "modulo": "pediatrico",
         "resultado": "padrão compatível com pneumonia",
         "probabilidade": 1.0,
-        "na_tela": "100%",
+        "na_tela": "> 99%",
         "redes_concordam": true,
         "mapa": "com evidência",
         "alertas": [
@@ -485,7 +485,7 @@
         "modulo": "pediatrico",
         "resultado": "sem padrão de pneumonia detectado",
         "probabilidade": 0.001,
-        "na_tela": "0%",
+        "na_tela": "< 1%",
         "redes_concordam": true,
         "mapa": "nenhuma evidência localizada",
         "alertas": [
@@ -510,7 +510,7 @@
         "modulo": "pediatrico",
         "resultado": "sem padrão de pneumonia detectado",
         "probabilidade": 0.001,
-        "na_tela": "0%",
+        "na_tela": "< 1%",
         "redes_concordam": true,
         "mapa": "nenhuma evidência localizada",
         "alertas": [
@@ -560,7 +560,7 @@
         "modulo": "adulto",
         "resultado": "opacidade compatível com pneumonia ou outra anormalidade",
         "probabilidade": 0.9987,
-        "na_tela": "100%",
+        "na_tela": "> 99%",
         "redes_concordam": true,
         "mapa": "com evidência",
         "alertas": [
@@ -584,7 +584,7 @@
         "modulo": "adulto",
         "resultado": "sem opacidade detectada",
         "probabilidade": 0.0003,
-        "na_tela": "0%",
+        "na_tela": "< 1%",
         "redes_concordam": true,
         "mapa": "nenhuma evidência localizada",
         "alertas": [
@@ -656,7 +656,7 @@
         "modulo": "adulto",
         "resultado": "sem opacidade detectada",
         "probabilidade": 0.0003,
-        "na_tela": "0%",
+        "na_tela": "< 1%",
         "redes_concordam": true,
         "mapa": "nenhuma evidência localizada",
         "alertas": [
@@ -681,7 +681,7 @@
         "modulo": "pediatrico",
         "resultado": "padrão compatível com pneumonia",
         "probabilidade": 1.0,
-        "na_tela": "100%",
+        "na_tela": "> 99%",
         "redes_concordam": true,
         "mapa": "com evidência",
         "alertas": [
@@ -706,7 +706,7 @@
         "modulo": "pediatrico",
         "resultado": "padrão compatível com pneumonia",
         "probabilidade": 1.0,
-        "na_tela": "100%",
+        "na_tela": "> 99%",
         "redes_concordam": true,
         "mapa": "com evidência",
         "alertas": [

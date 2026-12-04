@@ -1,0 +1,115 @@
+{
+ "module": "pediatrico",
+ "positive": false,
+ "output_text": "sem padrão de pneumonia detectado",
+ "probability": 0.34941808293817656,
+ "margin": -0.9790906508763632,
+ "seed_margins": [
+  -0.6365333795547485,
+  -4.226357460021973,
+  1.9256188869476318
+ ],
+ "agreement": false,
+ "gradcam": {
+  "mass": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "null_seeds": 0,
+  "legend": "Onde a rede encontrou evidência; não confirma o diagnóstico nem o motivo, e pode parecer plausível mesmo quando a rede erra."
+ },
+ "warnings": [
+  "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.",
+  "As 3 redes do conjunto discordam sobre o resultado. Na validação, o erro foi de 47% nesses casos, contra 9% quando concordam."
+ ],
+ "notes": [
+  "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+ ],
+ "image_info": {
+  "formato": "imagem",
+  "leitor": "pil",
+  "altura": 739,
+  "largura": 1086,
+  "proporcao": 1.469553450608931,
+  "dicom": {}
+ },
+ "disclaimer": "Apoio à decisão, não diagnóstico. Ferramenta acadêmica (TCC, UFSJ), sem registro na ANVISA; a decisão clínica é do profissional que interpreta o exame.",
+ "alertas": [
+  {
+   "chave": "populacao_pediatrico",
+   "nivel": "alerta",
+   "titulo": "Resultado negativo não exclui pneumonia",
+   "texto": "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia."
+  },
+  {
+   "chave": "desacordo",
+   "nivel": "atencao",
+   "titulo": "As 3 redes discordam",
+   "texto": "As 3 redes do conjunto discordam sobre o resultado. Na validação, o erro foi de 47% nesses casos, contra 9% quando concordam."
+  }
+ ],
+ "imagem": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+ "mapa": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+ "limiar_probabilidade": 0.5
+}

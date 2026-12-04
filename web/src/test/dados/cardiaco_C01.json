@@ -1,0 +1,134 @@
+{
+ "model": "completo",
+ "probability": 0.38215297018383293,
+ "zone": "indeterminado",
+ "zone_text": "Indeterminado: a decisão volta ao julgamento clínico",
+ "t_low": 0.18022968367654685,
+ "t_high": 0.5398540914687832,
+ "top3": [
+  {
+   "feature": "ca",
+   "label": "vasos na fluoroscopia",
+   "value": "0 vaso(s)",
+   "logodds": -0.7022744336310933,
+   "direction": "diminui"
+  },
+  {
+   "feature": "cp",
+   "label": "tipo de dor torácica",
+   "value": "angina típica",
+   "logodds": -0.543551421477796,
+   "direction": "diminui"
+  },
+  {
+   "feature": "sex",
+   "label": "sexo",
+   "value": "masculino",
+   "logodds": 0.3999985290381807,
+   "direction": "aumenta"
+  }
+ ],
+ "contributions": [
+  {
+   "feature": "ca",
+   "label": "vasos na fluoroscopia",
+   "value": "0 vaso(s)",
+   "logodds": -0.7022744336310933,
+   "direction": "diminui"
+  },
+  {
+   "feature": "cp",
+   "label": "tipo de dor torácica",
+   "value": "angina típica",
+   "logodds": -0.543551421477796,
+   "direction": "diminui"
+  },
+  {
+   "feature": "sex",
+   "label": "sexo",
+   "value": "masculino",
+   "logodds": 0.3999985290381807,
+   "direction": "aumenta"
+  },
+  {
+   "feature": "oldpeak",
+   "label": "depressão do ST",
+   "value": "2,3 mm",
+   "logodds": 0.3710029579705403,
+   "direction": "aumenta"
+  },
+  {
+   "feature": "trestbps",
+   "label": "PA em repouso",
+   "value": "145 mmHg",
+   "logodds": 0.2464311096113766,
+   "direction": "aumenta"
+  },
+  {
+   "feature": "restecg",
+   "label": "ECG em repouso",
+   "value": "hipertrofia VE",
+   "logodds": 0.20559024870749285,
+   "direction": "aumenta"
+  },
+  {
+   "feature": "exang",
+   "label": "angina no esforço",
+   "value": "não",
+   "logodds": -0.19184588699130456,
+   "direction": "diminui"
+  },
+  {
+   "feature": "fbs",
+   "label": "glicemia de jejum > 120",
+   "value": "sim",
+   "logodds": -0.16096210037107012,
+   "direction": "diminui"
+  },
+  {
+   "feature": "age",
+   "label": "idade",
+   "value": "63 anos",
+   "logodds": -0.10647698635391648,
+   "direction": "diminui"
+  },
+  {
+   "feature": "slope",
+   "label": "inclinação do ST",
+   "value": "descendente",
+   "logodds": 0.08918500448258457,
+   "direction": "aumenta"
+  },
+  {
+   "feature": "thal",
+   "label": "cintilografia",
+   "value": "defeito fixo",
+   "logodds": 0.0705699633259477,
+   "direction": "aumenta"
+  },
+  {
+   "feature": "thalach",
+   "label": "FC máxima no esforço",
+   "value": "150 bpm",
+   "logodds": 0.03314259387637504,
+   "direction": "aumenta"
+  },
+  {
+   "feature": "chol",
+   "label": "colesterol",
+   "value": "233 mg/dL",
+   "logodds": -0.027468603554522117,
+   "direction": "diminui"
+  }
+ ],
+ "base_logodds": -0.1637609029248271,
+ "warnings": [],
+ "explanation_caption": "As contribuições descrevem como o modelo chegou ao valor nesta população encaminhada para investigação; não são causas e não dizem o que aconteceria se um valor mudasse.",
+ "notes": {
+  "idade": "Idade: sozinha ela aumenta o risco, mas no modelo ajustado o efeito fica perto de zero ou negativo, porque a FC máxima e o número de vasos já carregam essa informação. É uma descrição do modelo, não um efeito protetor da idade.",
+  "dor_toracica": "Dor torácica: 'assintomática' aumenta o risco nesta população porque os pacientes sem dor foram encaminhados por outros achados (viés de encaminhamento)."
+ },
+ "disclaimer": "Apoio à decisão, não diagnóstico. Ferramenta acadêmica (TCC, UFSJ), sem registro na ANVISA; a decisão clínica é do profissional que interpreta o exame.",
+ "artifact_sha256": "0bc6722f6be05d15257a9e2228496e0d1b235d6b1946f1b44535d185d6b187ab",
+ "alertas": []
+}

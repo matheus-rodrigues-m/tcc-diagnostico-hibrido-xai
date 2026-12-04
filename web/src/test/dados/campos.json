@@ -1,0 +1,270 @@
+{
+ "grupos": [
+  "Paciente",
+  "Em repouso",
+  "Teste ergométrico",
+  "Exames de imagem (opcionais)"
+ ],
+ "campos": [
+  {
+   "campo": "age",
+   "grupo": "Paciente",
+   "rotulo": "Idade",
+   "unidade": "anos",
+   "ajuda": "Idade em anos completos.",
+   "opcional": false,
+   "tipo": "numero",
+   "min": 18,
+   "max": 100,
+   "treino": [
+    29,
+    77
+   ],
+   "passo": 1
+  },
+  {
+   "campo": "sex",
+   "grupo": "Paciente",
+   "rotulo": "Sexo",
+   "unidade": "",
+   "ajuda": "Sexo biológico registrado.",
+   "opcional": false,
+   "tipo": "opcoes",
+   "opcoes": [
+    {
+     "valor": 0,
+     "rotulo": "feminino"
+    },
+    {
+     "valor": 1,
+     "rotulo": "masculino"
+    }
+   ]
+  },
+  {
+   "campo": "cp",
+   "grupo": "Paciente",
+   "rotulo": "Tipo de dor torácica",
+   "unidade": "",
+   "ajuda": "Angina típica: desconforto retroesternal, desencadeado por esforço ou emoção e aliviado por repouso ou nitrato (3 critérios). Atípica: 2 critérios. Dor não anginosa: 1 ou nenhum. Assintomática: sem dor torácica.",
+   "opcional": false,
+   "tipo": "opcoes",
+   "opcoes": [
+    {
+     "valor": 1,
+     "rotulo": "angina típica"
+    },
+    {
+     "valor": 2,
+     "rotulo": "angina atípica"
+    },
+    {
+     "valor": 3,
+     "rotulo": "dor não anginosa"
+    },
+    {
+     "valor": 4,
+     "rotulo": "assintomática"
+    }
+   ]
+  },
+  {
+   "campo": "trestbps",
+   "grupo": "Em repouso",
+   "rotulo": "Pressão arterial sistólica em repouso",
+   "unidade": "mmHg",
+   "ajuda": "Pressão sistólica em repouso, medida na admissão.",
+   "opcional": false,
+   "tipo": "numero",
+   "min": 60,
+   "max": 260,
+   "treino": [
+    94,
+    200
+   ],
+   "passo": 1
+  },
+  {
+   "campo": "chol",
+   "grupo": "Em repouso",
+   "rotulo": "Colesterol total",
+   "unidade": "mg/dL",
+   "ajuda": "Colesterol sérico total.",
+   "opcional": false,
+   "tipo": "numero",
+   "min": 80,
+   "max": 700,
+   "treino": [
+    126,
+    564
+   ],
+   "passo": 1
+  },
+  {
+   "campo": "fbs",
+   "grupo": "Em repouso",
+   "rotulo": "Glicemia de jejum acima de 120 mg/dL",
+   "unidade": "",
+   "ajuda": "Glicemia de jejum > 120 mg/dL.",
+   "opcional": false,
+   "tipo": "opcoes",
+   "opcoes": [
+    {
+     "valor": 0,
+     "rotulo": "não"
+    },
+    {
+     "valor": 1,
+     "rotulo": "sim"
+    }
+   ]
+  },
+  {
+   "campo": "restecg",
+   "grupo": "Em repouso",
+   "rotulo": "ECG em repouso",
+   "unidade": "",
+   "ajuda": "Normal; alteração de ST-T (inversão de onda T ou desnível do ST > 0,05 mV); ou hipertrofia ventricular esquerda provável ou definida (critérios de Estes).",
+   "opcional": false,
+   "tipo": "opcoes",
+   "opcoes": [
+    {
+     "valor": 0,
+     "rotulo": "normal"
+    },
+    {
+     "valor": 1,
+     "rotulo": "alteração ST-T"
+    },
+    {
+     "valor": 2,
+     "rotulo": "hipertrofia VE"
+    }
+   ]
+  },
+  {
+   "campo": "thalach",
+   "grupo": "Teste ergométrico",
+   "rotulo": "Frequência cardíaca máxima",
+   "unidade": "bpm",
+   "ajuda": "Maior frequência cardíaca atingida no teste ergométrico.",
+   "opcional": false,
+   "tipo": "numero",
+   "min": 40,
+   "max": 240,
+   "treino": [
+    71,
+    202
+   ],
+   "passo": 1
+  },
+  {
+   "campo": "exang",
+   "grupo": "Teste ergométrico",
+   "rotulo": "Angina no esforço",
+   "unidade": "",
+   "ajuda": "Angina provocada pelo exercício no teste ergométrico.",
+   "opcional": false,
+   "tipo": "opcoes",
+   "opcoes": [
+    {
+     "valor": 0,
+     "rotulo": "não"
+    },
+    {
+     "valor": 1,
+     "rotulo": "sim"
+    }
+   ]
+  },
+  {
+   "campo": "oldpeak",
+   "grupo": "Teste ergométrico",
+   "rotulo": "Depressão do segmento ST",
+   "unidade": "mm",
+   "ajuda": "Depressão do ST induzida pelo exercício, em relação ao repouso (teste ergométrico).",
+   "opcional": false,
+   "tipo": "numero",
+   "min": 0.0,
+   "max": 10.0,
+   "treino": [
+    0.0,
+    6.2
+   ],
+   "passo": 0.1
+  },
+  {
+   "campo": "slope",
+   "grupo": "Teste ergométrico",
+   "rotulo": "Inclinação do ST no pico do esforço",
+   "unidade": "",
+   "ajuda": "Inclinação do segmento ST no pico do exercício: ascendente, plana ou descendente.",
+   "opcional": false,
+   "tipo": "opcoes",
+   "opcoes": [
+    {
+     "valor": 1,
+     "rotulo": "ascendente"
+    },
+    {
+     "valor": 2,
+     "rotulo": "plano"
+    },
+    {
+     "valor": 3,
+     "rotulo": "descendente"
+    }
+   ]
+  },
+  {
+   "campo": "ca",
+   "grupo": "Exames de imagem (opcionais)",
+   "rotulo": "Vasos principais na fluoroscopia",
+   "unidade": "vasos",
+   "ajuda": "Número de vasos principais (0 a 3) contrastados na fluoroscopia. Opcional: sem ele, usa-se o modelo reduzido.",
+   "opcional": true,
+   "tipo": "opcoes",
+   "opcoes": [
+    {
+     "valor": 0,
+     "rotulo": "0 vasos"
+    },
+    {
+     "valor": 1,
+     "rotulo": "1 vaso"
+    },
+    {
+     "valor": 2,
+     "rotulo": "2 vasos"
+    },
+    {
+     "valor": 3,
+     "rotulo": "3 vasos"
+    }
+   ]
+  },
+  {
+   "campo": "thal",
+   "grupo": "Exames de imagem (opcionais)",
+   "rotulo": "Cintilografia com tálio",
+   "unidade": "",
+   "ajuda": "Resultado da cintilografia de perfusão: normal, defeito fixo ou defeito reversível. Opcional: sem ela, usa-se o modelo reduzido.",
+   "opcional": true,
+   "tipo": "opcoes",
+   "opcoes": [
+    {
+     "valor": 3,
+     "rotulo": "normal"
+    },
+    {
+     "valor": 6,
+     "rotulo": "defeito fixo"
+    },
+    {
+     "valor": 7,
+     "rotulo": "defeito reversível"
+    }
+   ]
+  }
+ ]
+}

@@ -111,6 +111,15 @@ def test_xray_errors_in_portuguese(client, files, data, expect):
     assert r.status_code == 422 and r.json()["mensagem"].startswith(expect)
 
 
+@pytest.mark.parametrize("content,expect", [(b"nao e imagem", "Arquivo não reconhecido"),
+                                            (b"", "O arquivo está vazio")])
+def test_xray_preview_errors_in_portuguese(client, content, expect):
+    """A pré-visualização chama a leitura direto (sem o serviço): o erro da leitura também
+    precisa virar 422 em português, não 500 (achado ao ligar a interface na 7.8)."""
+    r = client.post("/api/raio-x/arquivo", files={"arquivo": ("x.png", content)})
+    assert r.status_code == 422 and r.json()["mensagem"].startswith(expect)
+
+
 def test_xray_negative_age_rejected(client):
     p = CASES / "raio_x" / "R01_crianca_normal.jpeg"
     r = client.post("/api/raio-x", files={"arquivo": (p.name, p.read_bytes())},
@@ -181,3 +190,94 @@ def test_api_module_imports_fast():
             "if m in sys.modules))")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "[]"
+
+
+# ------------------------------------------------------------------ nível dos alertas (7.8)
+
+
+def test_every_warning_template_has_a_level_and_title():
+    from tcc_diag.inference import texts as TX
+
+    only_notes = {"direcao_a_favor", "direcao_contra", "calibracao", "contribuicoes"}
+    keys = (set(TX.XRAY_WARNINGS) | set(TX.HEART_WARNINGS)) - only_notes
+    assert keys == set(TX.WARNING_META)
+    assert {lvl for lvl, _ in TX.WARNING_META.values()} == {"alerta", "atencao"}
+
+
+@pytest.mark.parametrize(("key", "fields"), [
+    ("populacao_pediatrico", {}), ("saida_adulto", {}),
+    ("idade_fora_pediatrico", {"idade": "9 anos"}),
+    ("idade_dicom", {"idade": "4 anos", "dicom": "41 anos"}),
+    ("escopo_dicom", {"o_que": "tomografia"}), ("desacordo", {}),
+    ("proporcao", {"valor": "2,11", "lo": "0,93", "hi": "1,65"}), ("bordas", {"lados": "em cima"}),
+    ("reduzido", {}), ("baixo_risco", {}),
+    ("fora_do_treino", {"nome": "colesterol", "valor": "600 mg/dL", "lo": "126", "hi": "564"}),
+])
+def test_formatted_warnings_are_recognized(key, fields):
+    from tcc_diag.inference import texts as TX
+    from tcc_diag.web.api import alerts
+
+    text = {**TX.XRAY_WARNINGS, **TX.HEART_WARNINGS}[key].format(**fields)
+    suffix = TX.XRAY_WARNINGS["direcao_contra"] if key in ("proporcao", "bordas") else ""
+    (a,) = alerts([text + suffix])
+    assert a["chave"] == key and (a["nivel"], a["titulo"]) == TX.WARNING_META[key]
+    assert a["texto"] == text + suffix
+
+
+def test_responses_carry_classified_alerts(client):
+    r = client.post("/api/cardiaco", json={"age": 53, "sex": 0, "cp": 3, "trestbps": 128,
+                                           "chol": 216, "fbs": 0, "restecg": 2, "thalach": 115,
+                                           "exang": 0, "oldpeak": 0, "slope": 1, "ca": 0})
+    d = r.json()
+    assert [a["texto"] for a in d["alertas"]] == d["warnings"]
+    assert {a["chave"] for a in d["alertas"]} == {"reduzido", "baixo_risco"}
+
+
+@pytest.mark.parametrize(("p", "shown"), [
+    (0.0, "< 1%"), (0.0099, "< 1%"), (0.01, "1%"), (0.382, "38%"), (0.385, "39%"),
+    (0.5, "50%"), (0.99, "99%"), (0.9901, "> 99%"), (1.0, "> 99%"),
+])
+def test_probability_is_never_shown_as_certain(p, shown):
+    """D7.21: nunca "0%" nem "100%"; os mesmos casos estão em web/src/lib/format.test.ts."""
+    from tcc_diag.inference.texts import format_probability
+
+    assert format_probability(p) == shown
+
+
+def test_evidence_figures_are_allowlisted(client):
+    figs = client.get("/api/modelos").json()["figuras"]
+    from tcc_diag.web.api import EVIDENCE_FIGURES
+
+    assert {f["nome"] for f in figs} <= set(EVIDENCE_FIGURES)
+    for f in figs:
+        r = client.get(f"/api/figuras/{f['nome']}")
+        assert r.status_code == 200 and r.content[:4] == b"\x89PNG"
+    for bad in ("..%2F..%2Fpyproject.toml", "outra.png", "08_r02.png"):
+        assert client.get(f"/api/figuras/{bad}").status_code == 404
+
+
+# ------------------------------------------------------------------ interface servida (7.8)
+
+
+def test_spa_is_served_with_deep_links():
+    import tcc_diag.web.api as A
+
+    if not (A.WEB_DIST / "index.html").is_file():
+        pytest.skip("interface não compilada (web/dist)")
+    c = TestClient(A.create_app(preload=False))
+    for path in ("/", "/raio-x", "/risco-cardiaco", "/modelos", "/nao-existe"):
+        r = c.get(path)
+        assert r.status_code == 200 and '<div id="root">' in r.text, path
+    asset = next((A.WEB_DIST / "assets").glob("*.js")).name
+    assert c.get(f"/assets/{asset}").status_code == 200
+    assert c.get("/api/status").json()["modelos"]  # a API continua respondendo
+    assert c.get("/..%2Fpyproject.toml").status_code in (200, 404)
+    assert "uv" not in c.get("/..%2Fpyproject.toml").text  # nada fora de web/dist
+
+
+def test_missing_build_shows_instructions(monkeypatch, tmp_path):
+    import tcc_diag.web.api as A
+
+    monkeypatch.setattr(A, "WEB_DIST", tmp_path / "dist")
+    r = TestClient(A.create_app(preload=False)).get("/")
+    assert r.status_code == 503 and "npm run build" in r.text

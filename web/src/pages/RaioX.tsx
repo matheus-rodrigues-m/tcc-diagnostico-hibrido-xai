@@ -1,0 +1,465 @@
+import { FileImage, Info, LoaderCircle, RotateCcw, ScanLine, Upload } from "lucide-react";
+import { useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
+import { useSearchParams } from "react-router";
+import { Concordancia } from "../components/Concordancia";
+import { EscalaProbabilidade } from "../components/Escalas";
+import { ListaAlertas, Mensagem } from "../components/Mensagem";
+import { CabecalhoPagina } from "../components/Pagina";
+import { VisualizadorMapa } from "../components/VisualizadorMapa";
+import { api, ApiError } from "../lib/api";
+import { formatarIdade, formatarMargem, formatarNumero, formatarProbabilidade, maiuscula } from "../lib/format";
+import { useCarga, useFocoAoMontar } from "../lib/hooks";
+import type { ExemploRaioX, PreviaArquivo, ResultadoRaioX } from "../lib/types";
+
+// Tela de raio-X (descoberta §10 e §11): envio + idade à esquerda; resultado com os limites à
+// direita. A idade decide o módulo (D5.67: < 18 anos → pediátrico).
+const IDADE_ADULTO = 18;
+const ACEITOS = ".dcm,.dicom,image/png,image/jpeg,application/dicom";
+
+type Fase =
+  | { tipo: "vazio" }
+  | { tipo: "analisando" }
+  | { tipo: "resultado"; r: ResultadoRaioX; idade: string }
+  | { tipo: "erro"; mensagem: string };
+
+function validarIdade(anos: string, meses: string): { anos?: string; meses?: string } {
+  const erros: { anos?: string; meses?: string } = {};
+  const a = Number(anos.replace(",", "."));
+  if (anos.trim() === "" || !Number.isInteger(a) || a < 0 || a > 120) {
+    erros.anos = "Informe a idade em anos completos, de 0 a 120.";
+  }
+  const m = meses.trim() === "" ? 0 : Number(meses);
+  if (!Number.isInteger(m) || m < 0 || m > 11) erros.meses = "Meses: de 0 a 11.";
+  return erros;
+}
+
+export function RaioX() {
+  const [arquivo, setArquivo] = useState<File | null>(null);
+  const [previa, setPrevia] = useState<PreviaArquivo | null>(null);
+  const [lendo, setLendo] = useState(false);
+  const [erroArquivo, setErroArquivo] = useState<string | null>(null);
+  const [anos, setAnos] = useState("");
+  const [meses, setMeses] = useState("");
+  const [tocouIdade, setTocouIdade] = useState(false);
+  const [arrastando, setArrastando] = useState(false);
+  const [fase, setFase] = useState<Fase>({ tipo: "vazio" });
+  const [anuncio, setAnuncio] = useState("");
+  const entrada = useRef<HTMLInputElement>(null);
+  const exemplos = useCarga(api.exemplos);
+  const [parametros, setParametros] = useSearchParams();
+  const exemploPedido = useRef(parametros.get("exemplo"));
+
+  const errosIdade = validarIdade(anos, meses);
+  const idadeOk = !errosIdade.anos && !errosIdade.meses;
+  const idadeNum = idadeOk ? Number(anos) + (meses ? Number(meses) : 0) / 12 : null;
+  const modulo = idadeNum === null ? null : idadeNum < IDADE_ADULTO ? "pediatrico" : "adulto";
+
+  async function escolher(f: File) {
+    setArquivo(null);
+    setPrevia(null);
+    setErroArquivo(null);
+    setFase({ tipo: "vazio" });
+    setLendo(true);
+    try {
+      const p = await api.previa(f);
+      setArquivo(f);
+      setPrevia(p);
+    } catch (e) {
+      setErroArquivo(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLendo(false);
+    }
+  }
+
+  async function analisar(f = arquivo, a = anos, m = meses) {
+    if (!f) return;
+    const erros = validarIdade(a, m);
+    if (erros.anos || erros.meses) {
+      setTocouIdade(true);
+      document.getElementById(erros.anos ? "idade-anos" : "idade-meses")?.focus();
+      return;
+    }
+    setFase({ tipo: "analisando" });
+    setAnuncio("Analisando a radiografia…");
+    try {
+      const r = await api.raioX(f, Number(a), m ? Number(m) : 0);
+      setFase({ tipo: "resultado", r, idade: formatarIdade(Number(a), m ? Number(m) : 0) });
+      setAnuncio(
+        `Análise concluída: ${maiuscula(r.output_text)}, probabilidade ${formatarProbabilidade(r.probability)}. ` +
+          `${r.alertas.length} alerta(s).`,
+      );
+    } catch (e) {
+      const mensagem = e instanceof ApiError || e instanceof Error ? e.message : String(e);
+      setFase({ tipo: "erro", mensagem });
+      setAnuncio(`Não foi possível analisar: ${mensagem}`);
+    }
+  }
+
+  async function usarExemplo(ex: ExemploRaioX) {
+    setErroArquivo(null);
+    try {
+      const f = await api.arquivoExemplo(ex.arquivo);
+      await escolher(f);
+      const a = String(ex.idade_anos);
+      const m = ex.idade_meses ? String(ex.idade_meses) : "";
+      setAnos(a);
+      setMeses(m);
+      await analisar(f, a, m);
+    } catch (e) {
+      setErroArquivo(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  // exemplo pedido pelo endereço (?exemplo=R02), vindo do Início
+  useEffect(() => {
+    const id = exemploPedido.current;
+    if (!id || exemplos.estado !== "pronto") return;
+    exemploPedido.current = null; // consumido uma vez só
+    setParametros({}, { replace: true });
+    const ex = exemplos.dados.raio_x.find((e) => e.id === id);
+    if (ex) void usarExemplo(ex);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- dispara só quando os exemplos chegam
+  }, [exemplos.estado]);
+
+  function recomecar() {
+    setArquivo(null);
+    setPrevia(null);
+    setErroArquivo(null);
+    setAnos("");
+    setMeses("");
+    setTocouIdade(false);
+    setFase({ tipo: "vazio" });
+    setAnuncio("Pronto para uma nova análise.");
+    requestAnimationFrame(() => document.getElementById("escolher-arquivo")?.focus());
+  }
+
+  function soltar(e: DragEvent) {
+    e.preventDefault();
+    setArrastando(false);
+    const f = e.dataTransfer.files[0];
+    if (f) void escolher(f);
+  }
+
+  function enviar(e: FormEvent) {
+    e.preventDefault();
+    void analisar();
+  }
+
+  const motivoBloqueio = !arquivo
+    ? "Envie uma radiografia para analisar."
+    : !idadeOk
+      ? "Informe a idade para analisar."
+      : null;
+  const usarIdadeDicom = () => {
+    if (previa?.idade_dicom == null) return;
+    const a = Math.floor(previa.idade_dicom);
+    const m = Math.round((previa.idade_dicom - a) * 12);
+    setAnos(String(m === 12 ? a + 1 : a));
+    setMeses(m === 12 || m === 0 ? "" : String(m));
+    setTocouIdade(true);
+  };
+
+  return (
+    <div>
+      <CabecalhoPagina titulo="Radiografia de tórax">
+        Em crianças, sinaliza padrão compatível com pneumonia; em adultos, opacidade pulmonar. O módulo é
+        escolhido pela idade.
+      </CabecalhoPagina>
+
+      <p className="sr-only" aria-live="polite" role="status">
+        {anuncio}
+      </p>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(19rem,23rem)_1fr]">
+        {/* ---------------------------------------------------------- exame */}
+        <form className="cartao grid gap-6 p-5" onSubmit={enviar} noValidate aria-labelledby="titulo-exame">
+          <h2 id="titulo-exame" className="text-lg">
+            Exame
+          </h2>
+
+          <div className="grid gap-2">
+            <input
+              ref={entrada}
+              id="arquivo"
+              type="file"
+              accept={ACEITOS}
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void escolher(f);
+                e.target.value = "";
+              }}
+            />
+            {previa && arquivo ? (
+              <div className="flex items-center gap-3 rounded-controle border border-borda bg-superficie-elevada p-2">
+                <img src={previa.imagem} alt="Pré-visualização da radiografia" className="size-20 rounded-controle bg-[black]" />
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="truncate font-medium" title={arquivo.name}>
+                    {arquivo.name}
+                  </p>
+                  <p className="text-xs text-texto-secundario">
+                    {previa.formato === "dicom" ? "DICOM" : "Imagem"}, {previa.largura} × {previa.altura} px
+                  </p>
+                  <button
+                    id="escolher-arquivo"
+                    type="button"
+                    className="mt-1 text-xs font-medium text-marca underline underline-offset-4"
+                    onClick={() => entrada.current?.click()}
+                  >
+                    Trocar arquivo
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setArrastando(true);
+                }}
+                onDragLeave={() => setArrastando(false)}
+                onDrop={soltar}
+                data-arrastando={arrastando}
+                className="grid place-items-center gap-2 rounded-cartao border-[1.5px] border-dashed border-borda-forte bg-superficie-elevada px-4 py-7 text-center data-[arrastando=true]:border-marca data-[arrastando=true]:bg-marca-suave"
+              >
+                {lendo ? (
+                  <LoaderCircle className="size-7 animate-spin text-texto-secundario motion-reduce:animate-none" aria-hidden="true" />
+                ) : (
+                  <Upload className="size-7 text-texto-secundario" strokeWidth={1.75} aria-hidden="true" />
+                )}
+                <p className="text-sm">
+                  <span className="font-semibold">Arraste a radiografia aqui</span> ou
+                </p>
+                <button
+                  id="escolher-arquivo"
+                  type="button"
+                  className="btn btn-secundario"
+                  onClick={() => entrada.current?.click()}
+                  disabled={lendo}
+                >
+                  <FileImage className="size-4" aria-hidden="true" />
+                  {lendo ? "Lendo o arquivo…" : "Escolher arquivo"}
+                </button>
+                <p className="text-xs text-texto-terciario">JPEG, PNG ou DICOM, até 50 MB. A imagem não sai deste computador.</p>
+              </div>
+            )}
+            {erroArquivo && (
+              <Mensagem nivel="alerta" titulo="Não foi possível usar este arquivo" papel="alert">
+                <p>{erroArquivo}</p>
+              </Mensagem>
+            )}
+          </div>
+
+          <fieldset className="grid gap-2">
+            <legend className="mb-2 text-sm font-medium">Idade do paciente</legend>
+            {previa?.idade_dicom != null && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-controle bg-superficie-realce px-3 py-2 text-sm">
+                <span>O cabeçalho DICOM indica {formatarNumero(previa.idade_dicom, previa.idade_dicom % 1 ? 1 : 0)} anos.</span>
+                <button type="button" className="font-medium text-marca underline underline-offset-4" onClick={usarIdadeDicom}>
+                  Usar esta idade
+                </button>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1">
+                <label htmlFor="idade-anos" className="text-xs text-texto-secundario">
+                  Anos
+                </label>
+                <div className="entrada" data-invalido={tocouIdade && !!errosIdade.anos}>
+                  <input
+                    id="idade-anos"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={anos}
+                    onChange={(e) => setAnos(e.target.value)}
+                    onBlur={() => setTocouIdade(true)}
+                    aria-invalid={tocouIdade && !!errosIdade.anos}
+                    aria-describedby="idade-ajuda idade-erro"
+                  />
+                  <span className="unidade">anos</span>
+                </div>
+              </div>
+              <div className="grid gap-1">
+                <label htmlFor="idade-meses" className="text-xs text-texto-secundario">
+                  Meses (opcional)
+                </label>
+                <div className="entrada" data-invalido={tocouIdade && !!errosIdade.meses}>
+                  <input
+                    id="idade-meses"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={meses}
+                    onChange={(e) => setMeses(e.target.value)}
+                    onBlur={() => setTocouIdade(true)}
+                    aria-invalid={tocouIdade && !!errosIdade.meses}
+                    aria-describedby="idade-ajuda idade-erro"
+                  />
+                  <span className="unidade">meses</span>
+                </div>
+              </div>
+            </div>
+            <p id="idade-erro" className="text-sm text-alerta-texto" aria-live="polite">
+              {tocouIdade ? (errosIdade.anos ?? errosIdade.meses ?? "") : ""}
+            </p>
+            <p id="idade-ajuda" className="text-xs text-texto-terciario">
+              {modulo === "pediatrico"
+                ? `Módulo pediátrico (menor de ${IDADE_ADULTO} anos), validado de 1 a 5 anos.`
+                : modulo === "adulto"
+                  ? `Módulo adulto (${IDADE_ADULTO} anos ou mais).`
+                  : `A idade escolhe o módulo: pediátrico abaixo de ${IDADE_ADULTO} anos, adulto a partir daí.`}
+            </p>
+          </fieldset>
+
+          <div className="grid gap-2">
+            <button type="submit" className="btn btn-primario w-full" disabled={!!motivoBloqueio || fase.tipo === "analisando"} aria-describedby="motivo-bloqueio">
+              <ScanLine className="size-4" aria-hidden="true" />
+              {fase.tipo === "analisando" ? "Analisando…" : "Analisar radiografia"}
+            </button>
+            <p id="motivo-bloqueio" className="text-xs text-texto-secundario">
+              {motivoBloqueio ?? ""}
+            </p>
+          </div>
+
+          {exemplos.estado === "pronto" && exemplos.dados.raio_x.length > 0 && (
+            <details className="group border-t border-borda pt-4">
+              <summary className="cursor-pointer text-sm font-medium text-texto-secundario hover:text-texto">
+                Experimentar com um exemplo público (Kermany)
+              </summary>
+              <ul className="mt-3 grid gap-1">
+                {exemplos.dados.raio_x.map((ex) => (
+                  <li key={ex.id}>
+                    <button
+                      type="button"
+                      className="w-full rounded-controle px-2 py-1.5 text-left text-sm hover:bg-superficie-realce"
+                      onClick={() => void usarExemplo(ex)}
+                    >
+                      <span className="font-medium">{ex.id}</span>
+                      <span className="text-texto-secundario">
+                        {" "}
+                        ({formatarIdade(ex.idade_anos, ex.idade_meses)}): {ex.descricao}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </form>
+
+        {/* ---------------------------------------------------------- resultado */}
+        <section aria-labelledby="titulo-resultado" aria-busy={fase.tipo === "analisando"} className="min-w-0">
+          <h2 id="titulo-resultado" className="sr-only">
+            Resultado
+          </h2>
+          {fase.tipo === "vazio" && (
+            <div className="cartao grid min-h-72 place-items-center p-8 text-center">
+              <div className="max-w-sm">
+                <p className="font-semibold">O resultado aparece aqui</p>
+                <p className="mt-1 text-sm text-texto-secundario">
+                  Envie uma radiografia e informe a idade. Você verá a probabilidade, o mapa de evidência e os limites do
+                  módulo usado.
+                </p>
+              </div>
+            </div>
+          )}
+          {fase.tipo === "analisando" && (
+            <div className="cartao grid min-h-72 place-items-center p-8 text-center">
+              <div className="grid justify-items-center gap-3">
+                <LoaderCircle className="size-8 animate-spin text-marca motion-reduce:animate-none" aria-hidden="true" />
+                <p className="font-semibold">Analisando com as 3 redes…</p>
+                <p className="text-sm text-texto-secundario">Leva poucos segundos.</p>
+              </div>
+            </div>
+          )}
+          {fase.tipo === "erro" && (
+            <Mensagem nivel="alerta" titulo="Não foi possível analisar" papel="alert">
+              <p>{fase.mensagem}</p>
+            </Mensagem>
+          )}
+          {fase.tipo === "resultado" && (
+            <ResultadoCartao r={fase.r} idade={fase.idade} onNova={recomecar} />
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function ResultadoCartao({
+  r,
+  idade,
+  onNova,
+}: {
+  r: ResultadoRaioX;
+  idade: string;
+  onNova: () => void;
+}) {
+  const tituloRef = useFocoAoMontar<HTMLHeadingElement>();
+  const modulo = r.module === "pediatrico" ? "Módulo pediátrico" : "Módulo adulto";
+  const dicom = Object.entries(r.image_info.dicom ?? {}).filter(([, v]) => v !== null && v !== "");
+  return (
+    <article className="cartao grid gap-6 p-5 sm:p-6" aria-labelledby="frase-resultado">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-xs text-texto-secundario">
+            {modulo}, escolhido pela idade ({idade})
+          </p>
+          <h3 id="frase-resultado" ref={tituloRef} tabIndex={-1} className="mt-1 text-xl outline-none">
+            {maiuscula(r.output_text)}
+          </h3>
+        </div>
+        <div className="text-right">
+          <p className="text-2xl font-semibold leading-none">{formatarProbabilidade(r.probability)}</p>
+          <p className="mt-1 text-xs text-texto-secundario">probabilidade</p>
+        </div>
+      </div>
+
+      <EscalaProbabilidade p={r.probability} limiar={r.limiar_probabilidade} />
+      <Concordancia margens={r.seed_margins} positivo={r.positive} />
+      <ListaAlertas alertas={r.alertas} />
+      <VisualizadorMapa imagem={r.imagem} mapa={r.mapa} legenda={r.gradcam.legend} />
+
+      {r.notes.length > 0 && (
+        <ul className="grid gap-2" aria-label="Notas">
+          {r.notes.map((n) => (
+            <li key={n} className="flex gap-2 text-sm text-texto-secundario">
+              <Info className="mt-0.5 size-4 shrink-0 text-nota-icone" strokeWidth={1.75} aria-hidden="true" />
+              <span>{n}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <details className="border-t border-borda pt-4">
+        <summary className="cursor-pointer text-sm font-medium text-texto-secundario hover:text-texto">
+          Detalhes técnicos
+        </summary>
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
+          <dt className="text-texto-secundario">Margem do conjunto</dt>
+          <dd className="font-mono">{formatarMargem(r.margin)} (positivo acima de 0, que equivale a 50%)</dd>
+          <dt className="text-texto-secundario">Margem de cada rede</dt>
+          <dd className="font-mono">{r.seed_margins.map(formatarMargem).join("  ")}</dd>
+          <dt className="text-texto-secundario">Arquivo</dt>
+          <dd>
+            {r.image_info.formato === "dicom" ? "DICOM" : "imagem"}, {r.image_info.largura} × {r.image_info.altura} px
+            (proporção {formatarNumero(r.image_info.proporcao, 2)})
+          </dd>
+          {dicom.map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="text-texto-secundario">DICOM: {k}</dt>
+              <dd>{String(v)}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+
+      <div className="flex flex-wrap gap-3 border-t border-borda pt-4">
+        <button type="button" className="btn btn-secundario" onClick={onNova}>
+          <RotateCcw className="size-4" aria-hidden="true" />
+          Nova análise
+        </button>
+      </div>
+    </article>
+  );
+}

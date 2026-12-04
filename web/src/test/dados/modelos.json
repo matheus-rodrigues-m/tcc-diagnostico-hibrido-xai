@@ -1,0 +1,112 @@
+{
+ "modulos": [
+  {
+   "id": "raiox_pediatrico",
+   "tipo": "raio-x",
+   "titulo": "Pneumonia em radiografia de tórax pediátrica (EfficientNet-B0, conjunto de 3)",
+   "para_quem": "crianças de 1 a 5 anos, radiografia anteroposterior, do perfil do Guangzhou Women and Children's Medical Center (Kermany et al. 2018).",
+   "uso": "sinalizar, para revisão médica, radiografias de tórax de crianças com padrão compatível com pneumonia (bacteriana ou viral).",
+   "desempenho": {
+    "conjunto": "Kermany, metade B (com adaptação local; 5.9b)",
+    "auc": 0.9878807801884726,
+    "sensibilidade": 0.9846153846153847,
+    "especificidade": 0.8547008547008547
+   },
+   "limites": [
+    "**Um só hospital.** Validado só na população do Kermany; reprovado no VinDr-PCXR (D5.73). A adaptação ao VinDr (5.9e) foi só parcial e não entrou na ferramenta (D5.83).",
+    "**Especificidade sem folga** em B: 0,855 (IC 0,788–0,916)."
+   ],
+   "nao_usar": [
+    "para **descartar** pneumonia: no teste externo (VinDr-PCXR) deixou passar 91% das pneumonias;",
+    "em adultos (use o módulo adulto);",
+    "em hospitais diferentes do Kermany sem validação local (D5.73)."
+   ]
+  },
+  {
+   "id": "raiox_adulto",
+   "tipo": "raio-x",
+   "titulo": "Opacidade pulmonar em radiografia de tórax de adultos (EfficientNet-B0, conjunto de 3)",
+   "para_quem": "adultos (≥ 18 anos), incidências AP e PA, do perfil do NIH Clinical Center (RSNA Pneumonia Detection Challenge, rótulos de radiologistas).",
+   "uso": "sinalizar, para revisão médica, radiografias de tórax de adultos com opacidade pulmonar compatível com pneumonia ou outra anormalidade (D5.68).",
+   "desempenho": {
+    "conjunto": "RSNA teste_novo, adultos (5.9c)",
+    "auc": 0.976067323755802,
+    "sensibilidade": 0.9022931206380858,
+    "especificidade": 0.9519015659955258
+   },
+   "limites": [
+    "**Opacidade não é pneumonia:** o treino é opacidade × normal (D4.3); outras doenças que opacificam o pulmão também disparam o alerta (61% dos 'não normais').",
+    "**Uma só fonte** (NIH Clinical Center, rótulos do desafio RSNA); sem teste externo em adultos."
+   ],
+   "nao_usar": [
+    "como diagnóstico de pneumonia: 61% das radiografias com outras doenças (\"não normal\" sem opacidade) também ficam acima do limiar;",
+    "em crianças: no VinDr-PCXR a especificidade foi 0,290;",
+    "em hospitais diferentes sem validação local."
+   ]
+  },
+  {
+   "id": "cardiaco_completo",
+   "tipo": "cardiaco",
+   "titulo": "Risco de doença coronariana (modelo completo)",
+   "para_quem": "adultos encaminhados para investigação de doença coronariana, com fluoroscopia e cintilografia",
+   "uso": "estimar a probabilidade de estenose > 50% em pelo menos 1 vaso",
+   "desempenho": {
+    "conjunto": "validação cruzada aninhada (Cleveland)",
+    "auc": 0.9127700118508942,
+    "sensibilidade": 0.8055,
+    "especificidade": 0.8799
+   },
+   "limites": [
+    "população de alto risco (encaminhados), dados de 1981–1984",
+    "não usar fora de populações semelhantes sem recalibração"
+   ],
+   "nao_usar": [
+    "para descartar investigação em paciente sintomático"
+   ]
+  },
+  {
+   "id": "cardiaco_reduzido",
+   "tipo": "cardiaco",
+   "titulo": "Risco de doença coronariana (modelo reduzido)",
+   "para_quem": "os mesmos pacientes, quando faltam fluoroscopia ou cintilografia",
+   "uso": "estimar a probabilidade de estenose > 50% em pelo menos 1 vaso",
+   "desempenho": {
+    "conjunto": "validação cruzada aninhada (Cleveland)",
+    "auc": 0.8773695054945055,
+    "sensibilidade": 0.7620879120879119,
+    "especificidade": 0.8412990196078431
+   },
+   "limites": [
+    "população de alto risco (encaminhados), dados de 1981–1984",
+    "não usar fora de populações semelhantes sem recalibração"
+   ],
+   "nao_usar": [
+    "para descartar investigação em paciente sintomático"
+   ]
+  }
+ ],
+ "lime": {
+  "spearman_global": 0.9395604395604396,
+  "sinal_top3_igual": 1.0,
+  "principal_igual": 0.4158,
+  "lime_principal_vasos": 0.7855
+ },
+ "figuras": [
+  {
+   "nome": "06_lime_shap_concordancia.png",
+   "legenda": "Concordância entre SHAP e LIME nos 303 pacientes"
+  },
+  {
+   "nome": "12_sanidade_cascata.png",
+   "legenda": "Teste de sanidade: randomização dos pesos em cascata"
+  },
+  {
+   "nome": "12_intervencoes.png",
+   "legenda": "Intervenções no enquadramento da imagem"
+  },
+  {
+   "nome": "12_gradcam_oclusao.png",
+   "legenda": "Grad-CAM × oclusão por borramento"
+  }
+ ]
+}

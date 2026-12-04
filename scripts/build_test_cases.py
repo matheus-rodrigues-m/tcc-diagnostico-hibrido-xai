@@ -26,6 +26,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from tcc_diag.inference import texts as TX
 from tcc_diag.inference.errors import InferenceError
 from tcc_diag.inference.heart_service import HeartRiskService
 from tcc_diag.inference.xray_service import XRayService
@@ -112,7 +113,7 @@ def heart_expected(svc: HeartRiskService, case: dict) -> dict:
     except InferenceError as e:
         return {"erro": str(e)}
     return {"modelo": r.model, "probabilidade": round(r.probability, 4),
-            "na_tela": f"{r.probability:.0%}", "faixa": r.zone_text,
+            "na_tela": TX.format_probability(r.probability), "faixa": r.zone_text,
             "top3": [f"{'▲' if c.direction == 'aumenta' else '▼'} {c.label}: {c.value} — "
                      f"{c.direction} o risco" for c in r.top3],
             "alertas": r.warnings}
@@ -210,7 +211,8 @@ def xray_expected(svc: XRayService, path: Path, years: int, months: int) -> dict
     except InferenceError as e:
         return {"erro": str(e)}
     return {"modulo": r.module, "resultado": r.output_text,
-            "probabilidade": round(r.probability, 4), "na_tela": f"{r.probability:.0%}",
+            "probabilidade": round(r.probability, 4),
+            "na_tela": TX.format_probability(r.probability),
             "redes_concordam": r.agreement, "mapa": "nenhuma evidência localizada"
             if r.gradcam.mass is None else "com evidência",
             "alertas": r.warnings, "notas": r.notes}

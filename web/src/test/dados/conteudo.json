@@ -1,0 +1,21 @@
+{
+ "aviso": "Apoio à decisão, não diagnóstico. Ferramenta acadêmica (TCC, UFSJ), sem registro na ANVISA; a decisão clínica é do profissional que interpreta o exame.",
+ "gradcam_legenda": "Onde a rede encontrou evidência; não confirma o diagnóstico nem o motivo, e pode parecer plausível mesmo quando a rede erra.",
+ "gradcam_nulo": "Nenhuma evidência localizada: nenhuma região aumentou a chance da classe positiva.",
+ "zonas": {
+  "baixo risco": "Baixo risco",
+  "indeterminado": "Indeterminado: a decisão volta ao julgamento clínico",
+  "alto risco": "Alto risco"
+ },
+ "explicacao_contribuicoes": "As contribuições descrevem como o modelo chegou ao valor nesta população encaminhada para investigação; não são causas e não dizem o que aconteceria se um valor mudasse.",
+ "saidas_raio_x": {
+  "pediatrico": {
+   "positivo": "padrão compatível com pneumonia",
+   "negativo": "sem padrão de pneumonia detectado"
+  },
+  "adulto": {
+   "positivo": "opacidade compatível com pneumonia ou outra anormalidade",
+   "negativo": "sem opacidade detectada"
+  }
+ }
+}

@@ -27,6 +27,17 @@ XRAY_OUTPUT = {  # D5.68: no adulto, opacidade não é sinônimo de pneumonia
                "sem opacidade detectada"),
 }
 
+def format_probability(p: float) -> str:
+    """Probabilidade como aparece na tela (D7.21): inteiro em %, mas nunca "0%" nem "100%",
+    porque o modelo não tem certeza: "< 1%" e "> 99%". Arredonda meio para cima, igual à
+    interface web (`web/src/lib/format.ts`)."""
+    if p < 0.01:
+        return "< 1%"
+    if p > 0.99:
+        return "> 99%"
+    return f"{int(p * 100 + 0.5)}%"
+
+
 XRAY_WARNINGS = {
     "populacao_pediatrico": (  # D5.73, D5.83
         "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de "
@@ -83,6 +94,23 @@ HEART_WARNINGS = {
     "contribuicoes": (  # D3.17; Carriero et al. 2025, p. 3
         "As contribuições descrevem como o modelo chegou ao valor nesta população encaminhada "
         "para investigação; não são causas e não dizem o que aconteceria se um valor mudasse."),
+}
+
+# Nível e título curto de cada alerta na interface web (7.8; manual de identidade visual §4.2):
+# "alerta" (vermelho) = limite de validade ou erro demonstrado; "atencao" (âmbar) = desacordo,
+# extrapolação, modelo reduzido, qualidade da imagem. O texto completo continua o de cima.
+WARNING_META = {
+    "populacao_pediatrico": ("alerta", "Resultado negativo não exclui pneumonia"),
+    "saida_adulto": ("alerta", "Opacidade não é só pneumonia"),
+    "idade_fora_pediatrico": ("alerta", "Idade fora da faixa validada"),
+    "escopo_dicom": ("alerta", "Exame fora do escopo da ferramenta"),
+    "idade_dicom": ("atencao", "Idade diferente da do DICOM"),
+    "desacordo": ("atencao", "As 3 redes discordam"),
+    "proporcao": ("atencao", "Enquadramento incomum"),
+    "bordas": ("atencao", "Bordas incomuns na imagem"),
+    "reduzido": ("atencao", "Modelo reduzido"),
+    "baixo_risco": ("alerta", "Baixo risco não exclui doença"),
+    "fora_do_treino": ("atencao", "Valor fora da faixa do treino"),
 }
 
 HEART_NOTES = {  # vista detalhada (não aparecem por padrão)

@@ -17,6 +17,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import re
 import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -30,19 +31,29 @@ from PIL import Image
 
 from tcc_diag import model_index as MI
 from tcc_diag.inference import texts as TX
-from tcc_diag.inference.errors import (
-    InvalidImageError,
-    InvalidInputError,
-    ModelUnavailableError,
-)
+from tcc_diag.inference.errors import InvalidInputError, ModelUnavailableError
 from tcc_diag.inference.schemas import HARD_RANGES, TRAIN_RANGES
-from tcc_diag.paths import HEART_MODELS_DIR, METRICS_DIR, PROJECT_ROOT, XRAY_MODELS_DIR
+from tcc_diag.paths import (
+    FIGURES_DIR,
+    HEART_MODELS_DIR,
+    METRICS_DIR,
+    PROJECT_ROOT,
+    XRAY_MODELS_DIR,
+)
 from tcc_diag.tabular.labels import CODES
+from tcc_diag.vision.input_errors import InvalidImageError  # base: também cobre a do serviço
 
 VERSION = "1.0.0-dev"
 MAX_UPLOAD_MB = 50
 WEB_DIST = PROJECT_ROOT / "web" / "dist"
 EXAMPLES_DIR = PROJECT_ROOT / "casos_teste"
+# figuras de evidência da página "Modelos e evidências" (as mesmas da beta, D3.15 e D5.43)
+EVIDENCE_FIGURES = {
+    "06_lime_shap_concordancia.png": "Concordância entre SHAP e LIME nos 303 pacientes",
+    "12_sanidade_cascata.png": "Teste de sanidade: randomização dos pesos em cascata",
+    "12_intervencoes.png": "Intervenções no enquadramento da imagem",
+    "12_gradcam_oclusao.png": "Grad-CAM × oclusão por borramento",
+}
 
 
 # ------------------------------------------------------------------ carga dos modelos
@@ -170,7 +181,7 @@ def create_app(device: str = "auto", preload: bool = True, serve_web: bool = Tru
     @app.post("/api/cardiaco")
     def cardiaco(dados: dict) -> dict:
         r = models.get("cardiaco").predict(dados)
-        return r.model_dump()
+        return {**r.model_dump(), "alertas": alerts(r.warnings)}
 
     # ---------------------------------------------------------------- raio-X
 
@@ -200,6 +211,7 @@ def create_app(device: str = "auto", preload: bool = True, serve_web: bool = Tru
         svc = models.get("raio_x")
         r = svc.predict(data, {"age": idade_anos + idade_meses / 12})
         out = r.model_dump()
+        out["alertas"] = alerts(r.warnings)
         out["imagem"] = _png(r.image_256)
         from tcc_diag.inference.display import gradcam_layer  # torch: só após a carga
 
@@ -211,8 +223,16 @@ def create_app(device: str = "auto", preload: bool = True, serve_web: bool = Tru
 
     @app.get("/api/modelos")
     def modelos() -> dict:
-        return {"modulos": _module_overview(),
-                "lime": _lime_summary()}
+        return {"modulos": _module_overview(), "lime": _lime_summary(),
+                "figuras": [{"nome": n, "legenda": c} for n, c in EVIDENCE_FIGURES.items()
+                            if (FIGURES_DIR / n).is_file()]}
+
+    @app.get("/api/figuras/{nome}")
+    def figura(nome: str):
+        p = FIGURES_DIR / nome
+        if nome not in EVIDENCE_FIGURES or not p.is_file():
+            raise HTTPException(404, {"mensagem": "Figura não encontrada."})
+        return FileResponse(p)
 
     @app.get("/api/modelos/{modulo}/ficha")
     def ficha(modulo: str) -> dict:
@@ -242,6 +262,13 @@ def create_app(device: str = "auto", preload: bool = True, serve_web: bool = Tru
 
     # ---------------------------------------------------------------- interface (7.8)
 
+    if serve_web and not WEB_DIST.is_dir():
+        from fastapi.responses import HTMLResponse
+
+        @app.get("/", include_in_schema=False)
+        def sem_interface():
+            return HTMLResponse(_SEM_INTERFACE, status_code=503)
+
     if serve_web and WEB_DIST.is_dir():
         from fastapi.staticfiles import StaticFiles
 
@@ -258,6 +285,40 @@ def create_app(device: str = "auto", preload: bool = True, serve_web: bool = Tru
 
 
 # ------------------------------------------------------------------ auxiliares
+
+_SEM_INTERFACE = """<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<title>Segunda Leitura: interface não compilada</title>
+<body style="font-family:system-ui,sans-serif;max-width:40rem;margin:3rem auto;line-height:1.5">
+<h1>A interface ainda não foi compilada</h1>
+<p>A API local está funcionando, mas a pasta <code>web/dist</code> não existe. Para gerá-la (uma
+vez só, com o Node.js instalado):</p>
+<pre>cd web
+npm ci
+npm run build</pre>
+<p>Depois, abra a ferramenta de novo com <code>python -m tcc_diag.web</code>.</p>
+</body></html>"""
+
+
+def _template_regex(template: str) -> re.Pattern:
+    parts = re.split(r"\{[a-z_]+\}", template)
+    return re.compile(".+?".join(re.escape(p) for p in parts), re.S)
+
+
+_WARNING_PATTERNS = [(key, _template_regex(text))
+                     for source in (TX.XRAY_WARNINGS, TX.HEART_WARNINGS)
+                     for key, text in source.items() if key in TX.WARNING_META]
+
+
+def alerts(warnings: list[str]) -> list[dict]:
+    """Cada aviso do serviço com chave, nível ("alerta" ou "atencao") e título curto
+    (`texts.WARNING_META`), reconhecido pelo modelo de texto de origem. Um aviso sem modelo
+    conhecido sai como "atencao" com título genérico (e um teste impede que isso aconteça)."""
+    out = []
+    for text in warnings:
+        key = next((k for k, rx in _WARNING_PATTERNS if rx.match(text)), None)
+        level, title = TX.WARNING_META.get(key, ("atencao", "Aviso"))
+        out.append({"chave": key, "nivel": level, "titulo": title, "texto": text})
+    return out
 
 
 def _png(a: np.ndarray) -> str:

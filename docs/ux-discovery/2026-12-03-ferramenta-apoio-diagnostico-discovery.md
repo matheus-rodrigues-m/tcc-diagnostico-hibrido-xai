@@ -302,6 +302,6 @@ Modelos e evidências ─ visão geral (4 cartões) · ficha completa de cada m�
 ## 12. Próximos passos
 - [x] 7.6 Arquitetura técnica e API local sobre os serviços (decisão D7.15)
 - [x] 7.7 Manual de identidade visual e design system a partir dos princípios da §6 (`docs/identidade_visual/`)
-- [ ] 7.8 Telas seguindo a §11 e o inventário da §10
+- [x] 7.8 Telas seguindo a §11 e o inventário da §10 (`web/`)
 - [ ] 7.9 Menu de acessibilidade (§10)
 - [ ] 7.10 Testes; 7.11 auditoria e teste de usabilidade com as métricas da §5

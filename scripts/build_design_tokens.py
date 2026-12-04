@@ -2,8 +2,8 @@
 
 Fonte única (Sculley et al. 2015, p. 5): as cores são definidas uma vez, em OKLCH (escala
 perceptualmente uniforme), e daqui saem
-- `tokens.css`: variáveis CSS dos quatro temas (escuro, claro e os dois de alto contraste), usadas
-  pela interface (7.8) e pelo guia visual;
+- `tokens.css` (aqui e em `web/src/styles/`): variáveis CSS dos quatro temas (escuro, claro e
+  os dois de alto contraste), usadas pela interface (7.8) e pelo guia visual;
 - `TOKENS_GERADOS.md`: tabela com o hex e o contraste medido de cada par, citada pelo manual.
 
 Checagens (falham a geração e os testes, `tests/test_design_tokens.py`):
@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "docs" / "identidade_visual"
 SOURCE = DIR / "tokens.json"
 CSS_OUT = DIR / "tokens.css"
+WEB_CSS_OUT = ROOT / "web" / "src" / "styles" / "tokens.css"  # cópia usada pela interface (7.8)
 MD_OUT = DIR / "TOKENS_GERADOS.md"
 
 THEMES = ["escuro", "claro", "escuro-alto-contraste", "claro-alto-contraste"]
@@ -265,11 +266,13 @@ def build(write: bool = True) -> list[str]:
     colors = resolve(spec)
     rows, failures = check(spec, colors)
     css, md = render_css(spec, colors), render_md(spec, colors, rows)
+    outputs = ((CSS_OUT, css), (WEB_CSS_OUT, css), (MD_OUT, md))
     if write and not failures:
-        CSS_OUT.write_text(css, encoding="utf-8", newline="\n")
-        MD_OUT.write_text(md, encoding="utf-8", newline="\n")
+        for path, text in outputs:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8", newline="\n")
     elif not write:
-        for path, text in ((CSS_OUT, css), (MD_OUT, md)):
+        for path, text in outputs:
             if not path.exists() or path.read_text(encoding="utf-8") != text:
                 failures.append(f"{path.name} desatualizado: rode scripts/build_design_tokens.py")
     return failures

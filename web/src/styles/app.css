@@ -1,0 +1,190 @@
+/* Estilos da interface (7.8). Cores, fontes, raios e durações vêm SÓ dos tokens gerados
+   (tokens.css, de docs/identidade_visual/tokens.json): a paleta padrão do Tailwind é desligada,
+   então uma cor fora do manual nem existe como classe. */
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+}
+
+@theme inline {
+  --color-fundo: var(--cor-fundo);
+  --color-superficie: var(--cor-superficie);
+  --color-superficie-elevada: var(--cor-superficie-elevada);
+  --color-superficie-realce: var(--cor-superficie-realce);
+  --color-borda: var(--cor-borda);
+  --color-borda-forte: var(--cor-borda-forte);
+  --color-texto: var(--cor-texto);
+  --color-texto-secundario: var(--cor-texto-secundario);
+  --color-texto-terciario: var(--cor-texto-terciario);
+  --color-marca: var(--cor-marca);
+  --color-marca-fundo: var(--cor-marca-fundo);
+  --color-marca-fundo-hover: var(--cor-marca-fundo-hover);
+  --color-marca-texto: var(--cor-marca-texto);
+  --color-marca-suave: var(--cor-marca-suave);
+  --color-foco: var(--cor-foco);
+  --color-alerta-texto: var(--cor-alerta-texto);
+  --color-alerta-icone: var(--cor-alerta-icone);
+  --color-alerta-fundo: var(--cor-alerta-fundo);
+  --color-alerta-borda: var(--cor-alerta-borda);
+  --color-atencao-texto: var(--cor-atencao-texto);
+  --color-atencao-icone: var(--cor-atencao-icone);
+  --color-atencao-fundo: var(--cor-atencao-fundo);
+  --color-atencao-borda: var(--cor-atencao-borda);
+  --color-nota-texto: var(--cor-nota-texto);
+  --color-nota-icone: var(--cor-nota-icone);
+  --color-nota-fundo: var(--cor-nota-fundo);
+  --color-nota-borda: var(--cor-nota-borda);
+  --color-sucesso-texto: var(--cor-sucesso-texto);
+  --color-sucesso-icone: var(--cor-sucesso-icone);
+  --color-sucesso-fundo: var(--cor-sucesso-fundo);
+  --color-sucesso-borda: var(--cor-sucesso-borda);
+  --color-zona-baixo: var(--cor-zona-baixo);
+  --color-zona-indeterminado: var(--cor-zona-indeterminado);
+  --color-zona-alto: var(--cor-zona-alto);
+  --color-viz-diminui: var(--cor-viz-diminui);
+  --color-viz-aumenta: var(--cor-viz-aumenta);
+  --color-viz-neutro: var(--cor-viz-neutro);
+  --color-viz-grade: var(--cor-viz-grade);
+  --color-viz-eixo: var(--cor-viz-eixo);
+  --color-veu: var(--cor-veu);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-sans: var(--fonte-texto);
+  --font-mono: var(--fonte-mono);
+  --font-leitura: var(--fonte-leitura);
+
+  --text-xs: var(--tamanho-xs);
+  --text-xs--line-height: var(--linha-compacta);
+  --text-sm: var(--tamanho-sm);
+  --text-sm--line-height: 1.45;
+  --text-base: var(--tamanho-base);
+  --text-base--line-height: var(--linha-texto);
+  --text-lg: var(--tamanho-lg);
+  --text-lg--line-height: var(--linha-titulo);
+  --text-xl: var(--tamanho-xl);
+  --text-xl--line-height: var(--linha-titulo);
+  --text-2xl: var(--tamanho-2xl);
+  --text-2xl--line-height: var(--linha-titulo);
+  --text-destaque: var(--tamanho-destaque);
+  --text-destaque--line-height: 1;
+
+  --radius-controle: var(--raio-controle);
+  --radius-cartao: var(--raio-cartao);
+  --radius-pilula: var(--raio-pilula);
+  --shadow-flutuante: var(--sombra-flutuante);
+  --ease-padrao: var(--curva-padrao);
+}
+
+@layer base {
+  html {
+    font-family: var(--fonte-texto);
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  body {
+    margin: 0;
+    font-size: var(--tamanho-base);
+    line-height: var(--linha-texto);
+  }
+  h1, h2, h3 {
+    font-weight: var(--peso-forte);
+    line-height: var(--linha-titulo);
+  }
+  h1 { font-size: var(--tamanho-2xl); letter-spacing: -0.01em; }
+  ::selection { background: var(--cor-marca-suave); color: var(--cor-texto); }
+  :focus-visible {
+    outline: var(--foco-largura) solid var(--cor-foco);
+    outline-offset: var(--foco-afastamento);
+  }
+  [hidden] { display: none !important; }
+}
+
+/* menos movimento quando o sistema pede (o menu da 7.9 também poderá pedir) */
+@media (prefers-reduced-motion: reduce) {
+  :root { --duracao-rapida: 0ms; --duracao-padrao: 0ms; }
+}
+
+@layer components {
+  /* botões: um primário por tela (manual §9) */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: var(--layout-alvo-minimo); padding: 0 1rem; border-radius: var(--raio-controle);
+    font-size: var(--tamanho-sm); font-weight: var(--peso-forte); border: 1px solid transparent;
+    cursor: pointer; white-space: nowrap;
+    transition: background-color var(--duracao-rapida) var(--curva-padrao),
+      color var(--duracao-rapida) var(--curva-padrao);
+  }
+  .btn-primario { background: var(--cor-marca-fundo); color: var(--cor-marca-texto); }
+  .btn-primario:hover:not(:disabled) { background: var(--cor-marca-fundo-hover); }
+  .btn-secundario { background: transparent; color: var(--cor-texto); border-color: var(--cor-borda-forte); }
+  .btn-secundario:hover:not(:disabled), .btn-discreto:hover:not(:disabled) { background: var(--cor-superficie-realce); }
+  .btn-discreto { background: transparent; color: var(--cor-texto-secundario); padding: 0 0.75rem; }
+  .btn-discreto:hover:not(:disabled) { color: var(--cor-texto); }
+  .btn:disabled {
+    background: var(--cor-superficie-realce); color: var(--cor-texto-terciario);
+    border-color: var(--cor-borda); cursor: not-allowed;
+  }
+  .btn-icone {
+    width: var(--layout-alvo-minimo); padding: 0; background: transparent;
+    color: var(--cor-texto-secundario);
+  }
+  .btn-icone:hover { background: var(--cor-superficie-realce); color: var(--cor-texto); }
+
+  .cartao {
+    background: var(--cor-superficie); border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-cartao);
+  }
+
+  /* campos */
+  .entrada {
+    display: flex; align-items: stretch; min-height: var(--layout-alvo-minimo);
+    border: 1px solid var(--cor-borda-forte); border-radius: var(--raio-controle);
+    background: var(--cor-superficie-elevada); overflow: hidden;
+  }
+  .entrada:focus-within { outline: var(--foco-largura) solid var(--cor-foco); outline-offset: 1px; }
+  .entrada input {
+    flex: 1; min-width: 0; border: 0; background: transparent; color: var(--cor-texto);
+    font: inherit; padding: 0 0.75rem; outline: none;
+  }
+  .entrada .unidade {
+    display: flex; align-items: center; padding: 0 0.75rem; font-size: var(--tamanho-sm);
+    color: var(--cor-texto-secundario); border-left: 1px solid var(--cor-borda);
+  }
+  .entrada[data-invalido="true"] {
+    border-color: var(--cor-alerta-borda); box-shadow: inset 3px 0 0 var(--cor-alerta-borda);
+  }
+
+  /* rampa do mapa de evidência (D7.9: #519ced → #0e3d7e, alfa 0,65·m^1,5) sobre cinza, como
+     aparece na radiografia; única cor fixa da interface, igual em todos os temas (manual §4.6) */
+  .rampa-mapa {
+    background: linear-gradient(90deg, rgb(81 156 237 / 0) 0%, rgb(68 135 215 / 0.13) 33%,
+      rgb(42 103 180 / 0.36) 66%, rgb(14 61 126 / 0.65) 100%), #8a8f96;
+  }
+
+  /* texto em markdown (fichas dos modelos) */
+  .prosa { font-size: var(--tamanho-sm); line-height: 1.6; color: var(--cor-texto-secundario); }
+  /* texto corrido com no máximo 75 caracteres por linha; tabelas usam a largura toda */
+  .prosa > :not(table) { max-width: 75ch; }
+  .prosa h1, .prosa h2, .prosa h3 { color: var(--cor-texto); margin: 1.5rem 0 0.5rem; }
+  .prosa h1 { font-size: var(--tamanho-xl); }
+  .prosa h2 { font-size: var(--tamanho-lg); }
+  .prosa h3 { font-size: var(--tamanho-base); }
+  .prosa p, .prosa ul, .prosa ol { margin: 0.5rem 0; }
+  .prosa ul { list-style: disc; padding-left: 1.25rem; }
+  .prosa ol { list-style: decimal; padding-left: 1.25rem; }
+  .prosa strong { color: var(--cor-texto); font-weight: var(--peso-forte); }
+  .prosa code { font-family: var(--fonte-mono); font-size: 0.92em; overflow-wrap: anywhere; }
+  .prosa table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; display: block; overflow-x: auto; }
+  .prosa th, .prosa td { border-bottom: 1px solid var(--cor-borda); padding: 0.375rem 0.625rem; text-align: left; vertical-align: top; }
+  .prosa th { color: var(--cor-texto); font-weight: var(--peso-forte); }
+  .prosa a { color: var(--cor-marca); text-decoration: underline; }
+}
