@@ -166,12 +166,8 @@ def write_artifact(name: str, det: DM.DomainDetector, res: dict, verdict: str,
                              encoding="utf-8")
 
 
-def execute(log) -> int:
-    crit = V.freeze_document(DM.CRITERIA_FILE, DM.CRITERIA)  # recusa se o código mudou
-    t0 = now()
-    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    log(f"critérios de {crit['criado_em']}; dispositivo {dev}")
-
+def build_sets() -> dict[str, pd.DataFrame]:
+    """Conjuntos usados pelas duas rodadas (cache_path, y, image_id)."""
     K = A.ab_table()
     kt = K[K[A.SPLIT_COL] == "train"]
     kv = K[K[A.SPLIT_COL] == "val"]
@@ -191,14 +187,25 @@ def execute(log) -> int:
                                     "y": df["y"].fillna(-1).astype(int).to_numpy(),
                                     "image_id": df["patientId"].to_numpy()})
     rsna_test = P["test"].assign(y=P["test"]["primary_label"])
+    return {"k_treino": kset(kt), "k_validacao": kset(kv), "kermany_B": kset(kb),
+            "vindr_dev": vdev[["cache_path", "y", "image_id"]], "vindr_teste": vtest,
+            "a_treino": aset(P["train"]), "a_validacao": aset(P["val"]),
+            "rsna_teste_novo": aset(rsna_test)}
 
+
+def execute(log) -> int:
+    crit = V.freeze_document(DM.CRITERIA_FILE, DM.CRITERIA)  # recusa se o código mudou
+    t0 = now()
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    log(f"critérios de {crit['criado_em']}; dispositivo {dev}")
+    B = build_sets()
     ped, ped_rows = run_module("pediatrico", {
-        "treino": kset(kt), "validacao": kset(kv), "kermany_B": kset(kb),
-        "vindr_dev": vdev[["cache_path", "y", "image_id"]], "vindr_teste": vtest}, dev, log)
+        "treino": B["k_treino"], "validacao": B["k_validacao"], "kermany_B": B["kermany_B"],
+        "vindr_dev": B["vindr_dev"], "vindr_teste": B["vindr_teste"]}, dev, log)
     adu, adu_rows = run_module("adulto", {
-        "treino": aset(P["train"]), "validacao": aset(P["val"]),
-        "rsna_teste_novo": aset(rsna_test), "kermany_B": kset(kb),
-        "vindr_dev": vdev[["cache_path", "y", "image_id"]]}, dev, log)
+        "treino": B["a_treino"], "validacao": B["a_validacao"],
+        "rsna_teste_novo": B["rsna_teste_novo"], "kermany_B": B["kermany_B"],
+        "vindr_dev": B["vindr_dev"]}, dev, log)
 
     v = verdicts(ped, adu)
     for name, mres in (("pediatrico", ped), ("adulto", adu)):

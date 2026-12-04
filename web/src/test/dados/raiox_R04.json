@@ -1,0 +1,125 @@
+{
+  "module": "pediatrico",
+  "status": "inconclusivo",
+  "positive": true,
+  "output_text": "inconclusivo: radiografia diferente das usadas no treino",
+  "network_text": "padrão compatível com pneumonia",
+  "probability": 0.9980619130446298,
+  "margin": 9.835219701131185,
+  "seed_margins": [
+    9.421566009521484,
+    6.848628044128418,
+    13.235465049743652
+  ],
+  "agreement": true,
+  "gradcam": {
+    "mass": [
+      [
+        0.0005474834911496233,
+        0.0,
+        0.0,
+        0.0010371341064558909,
+        0.0006146094726648299,
+        0.0009050210523543185,
+        0.0017001257946278605
+      ],
+      [
+        0.0028519696516503806,
+        0.006643371615844839,
+        0.02680794521149882,
+        0.060207624425180184,
+        0.048996932782704415,
+        0.013201835298670523,
+        0.0018693619872441785
+      ],
+      [
+        0.023201784362448307,
+        0.01379660368466197,
+        0.0474642788384917,
+        0.09599010962324844,
+        0.08259780070897842,
+        0.022170592143322496,
+        0.00010482188263853345
+      ],
+      [
+        0.0245196754463875,
+        0.016439921906867026,
+        0.04090945498281201,
+        0.05921046307740232,
+        0.05714017636106992,
+        0.03550941178300338,
+        0.0
+      ],
+      [
+        0.010164154785190688,
+        0.028450726134316266,
+        0.02378587066299666,
+        0.02542735007868696,
+        0.03687548869927581,
+        0.04588739330689298,
+        0.011634141349281077
+      ],
+      [
+        0.00240761405991594,
+        0.02307027445272877,
+        0.016959558534294254,
+        0.00830545836171974,
+        0.024140160185411822,
+        0.03560138094157872,
+        0.006400745787960527
+      ],
+      [
+        0.0,
+        0.0006085383254294748,
+        0.0030388077377571563,
+        0.0002232610032638035,
+        0.006361030881543756,
+        0.005791504313309457,
+        0.0004280307070682698
+      ]
+    ],
+    "null_seeds": 0,
+    "legend": "Onde a rede encontrou evidência; não confirma o diagnóstico nem o motivo, e pode parecer plausível mesmo quando a rede erra."
+  },
+  "domain": {
+    "inside": false,
+    "score": 1.939377993775177,
+    "threshold": 1.4038216483582375,
+    "percentile": 0.9915151515151515,
+    "decides": true
+  },
+  "warnings": [
+    "Esta radiografia é diferente das usadas no treino do módulo: fica mais distante delas que 99,2% das radiografias de validação, que vêm do mesmo hospital do treino. Fora desse domínio o desempenho do módulo não é conhecido, por isso o resultado é inconclusivo.",
+    "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia."
+  ],
+  "notes": [
+    "Proporção da imagem (largura/altura 2,11) fora da faixa das radiografias normais do treino (0,93–1,65). O modelo é sensível ao enquadramento: interprete com cautela. Neste exame, o enquadramento empurra para o resultado obtido.",
+    "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
+  ],
+  "image_info": {
+    "formato": "imagem",
+    "leitor": "pil",
+    "altura": 617,
+    "largura": 1300,
+    "proporcao": 2.106969205834684,
+    "dicom": {}
+  },
+  "disclaimer": "Apoio à decisão, não diagnóstico. Ferramenta acadêmica (TCC, UFSJ), sem registro na ANVISA; a decisão clínica é do profissional que interpreta o exame.",
+  "alertas": [
+    {
+      "chave": "fora_do_dominio",
+      "nivel": "alerta",
+      "titulo": "Radiografia diferente das do treino",
+      "texto": "Esta radiografia é diferente das usadas no treino do módulo: fica mais distante delas que 99,2% das radiografias de validação, que vêm do mesmo hospital do treino. Fora desse domínio o desempenho do módulo não é conhecido, por isso o resultado é inconclusivo."
+    },
+    {
+      "chave": "populacao_pediatrico",
+      "nivel": "alerta",
+      "titulo": "Resultado negativo não exclui pneumonia",
+      "texto": "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia."
+    }
+  ],
+  "imagem": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "mapa": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "limiar_probabilidade": 0.5
+}

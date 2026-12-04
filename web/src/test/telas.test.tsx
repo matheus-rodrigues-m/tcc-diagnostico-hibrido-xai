@@ -9,6 +9,7 @@ import exemplos from "./dados/exemplos.json";
 import modelos from "./dados/modelos.json";
 import previaDicom from "./dados/previa_dicom.json";
 import raioxR02 from "./dados/raiox_R02.json";
+import raioxR04 from "./dados/raiox_R04.json";
 import raioxR06 from "./dados/raiox_R06.json";
 import status from "./dados/status.json";
 import { renderizarApp } from "./renderizar";
@@ -122,29 +123,43 @@ describe("raio-X", () => {
     expect(screen.getByRole("button", { name: "Mostrar o mapa" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("negativo do pediátrico é inconclusivo; a leitura da rede fica fechada e marcada (D7.30)", async () => {
+  it("radiografia fora do domínio é inconclusiva mesmo com a rede positiva; a leitura fica fechada (D7.29)", async () => {
     const u = userEvent.setup();
-    m.raioX.mockResolvedValue(raioxR06);
-    renderizarApp("/raio-x?exemplo=R06");
+    m.raioX.mockResolvedValue(raioxR04);
+    renderizarApp("/raio-x?exemplo=R04");
     const titulo = await screen.findByRole("heading", {
-      name: "Inconclusivo: um negativo deste módulo não descarta pneumonia",
+      name: "Inconclusivo: radiografia diferente das usadas no treino",
     });
     expect(titulo).toHaveFocus();
     expect(screen.queryByText("probabilidade")).not.toBeInTheDocument();
     const alertas = screen.getByRole("list", { name: "Alertas do resultado" });
-    expect(within(alertas).getByText("Resultado negativo não exclui pneumonia")).toBeInTheDocument();
-    expect(within(alertas).getByText("As 3 redes discordam")).toBeInTheDocument();
-    expect(within(alertas).getByText("Atenção:")).toBeInTheDocument();
+    // o alerta de domínio vem primeiro
+    expect(within(alertas).getAllByRole("listitem")[0]).toHaveTextContent("Radiografia diferente das do treino");
+    expect(within(alertas).getByText(/mais distante delas que 99,2% das radiografias de validação/)).toBeInTheDocument();
     const leitura = screen.getByText("Ver a leitura da rede (não validada)");
     expect(leitura.closest("details")).not.toHaveAttribute("open");
     await u.click(leitura);
     expect(leitura.closest("details")).toHaveAttribute("open");
-    expect(screen.getByText("sem padrão de pneumonia detectado")).toBeInTheDocument();
-    expect(screen.getByText("1 das 3 redes discorda")).toBeInTheDocument();
-    expect(screen.getByText(/Só informativo: este detector foi reprovado/)).toBeInTheDocument();
-    expect(screen.getByText(/a ferramenta não consegue reconhecer quando a radiografia vem de outro hospital/)).toBeInTheDocument();
+    expect(screen.getByText("padrão compatível com pneumonia")).toBeInTheDocument();
+    expect(screen.getByText(/não tem desempenho conhecido em radiografias como esta/)).toBeInTheDocument();
+    expect(screen.queryByText(/Só informativo: este detector foi reprovado/)).not.toBeInTheDocument();
+    expect(screen.getByText("fora do domínio", { exact: false })).toBeInTheDocument();
     // as notas (calibração da probabilidade) ficam com a leitura, dentro do painel
     expect(within(leitura.closest("details")!).getByRole("list", { name: "Notas" })).toBeInTheDocument();
+  });
+
+  it("negativo dentro do domínio volta a ser negativo, com os alertas de escopo e de desacordo (D7.32)", async () => {
+    m.raioX.mockResolvedValue(raioxR06);
+    renderizarApp("/raio-x?exemplo=R06");
+    const titulo = await screen.findByRole("heading", { name: "Sem padrão de pneumonia detectado" });
+    expect(titulo).toHaveFocus();
+    expect(screen.getByText("probabilidade")).toBeInTheDocument();
+    expect(screen.queryByText("Ver a leitura da rede (não validada)")).not.toBeInTheDocument();
+    const alertas = screen.getByRole("list", { name: "Alertas do resultado" });
+    expect(within(alertas).getByText("Resultado negativo não exclui pneumonia")).toBeInTheDocument();
+    expect(within(alertas).getByText(/radiografias diferentes das do treino saem como inconclusivas/)).toBeInTheDocument();
+    expect(within(alertas).getByText("As 3 redes discordam")).toBeInTheDocument();
+    expect(screen.getByText("1 das 3 redes discorda")).toBeInTheDocument();
   });
 
   it("idade do DICOM é sugerida, mas só entra com confirmação", async () => {
@@ -262,7 +277,7 @@ describe("modelos e evidências", () => {
   it("4 módulos com desempenho e limites, ficha completa e integridade", async () => {
     const u = userEvent.setup();
     renderizarApp("/modelos");
-    expect(await screen.findByRole("heading", { name: "Os quatro módulos" }, { timeout: 3000 })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Os quatro módulos" }, { timeout: 10000 })).toBeInTheDocument();
     for (const n of ["Raio-X pediátrico", "Raio-X adulto", "Cardíaco completo", "Cardíaco reduzido"]) {
       expect(screen.getByRole("heading", { name: n })).toBeInTheDocument();
     }

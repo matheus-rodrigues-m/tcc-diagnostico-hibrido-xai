@@ -1,8 +1,8 @@
 {
   "module": "pediatrico",
-  "status": "inconclusivo",
+  "status": "negativo",
   "positive": false,
-  "output_text": "inconclusivo: um negativo deste módulo não descarta pneumonia",
+  "output_text": "sem padrão de pneumonia detectado",
   "network_text": "sem padrão de pneumonia detectado",
   "probability": 0.3493466700821166,
   "margin": -0.9795854886372884,
@@ -83,13 +83,13 @@
   },
   "domain": {
     "inside": true,
-    "score": 0.8772999338340933,
-    "threshold": 1.4517832245553568,
-    "percentile": 0.38303030303030305,
-    "decides": false
+    "score": 1.1196099880516936,
+    "threshold": 1.4038216483582375,
+    "percentile": 0.7381818181818182,
+    "decides": true
   },
   "warnings": [
-    "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.",
+    "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.",
     "As 3 redes do conjunto discordam sobre o resultado. Na validação, o erro foi de 47% nesses casos, contra 9% quando concordam."
   ],
   "notes": [
@@ -109,7 +109,7 @@
       "chave": "populacao_pediatrico",
       "nivel": "alerta",
       "titulo": "Resultado negativo não exclui pneumonia",
-      "texto": "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia."
+      "texto": "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia."
     },
     {
       "chave": "desacordo",

@@ -128,8 +128,12 @@ def test_pediatric_file_matches_artifact_golden(svc):
         assert r.probability == pytest.approx(row["proba"], abs=1e-4)
         assert r.positive == bool(row["alerta"])
         assert r.network_text == TX.XRAY_OUTPUT["pediatrico"][0 if r.positive else 1]
-        assert r.output_text == (r.network_text if r.positive else TX.XRAY_INCONCLUSIVE_NEGATIVE)
-        assert r.warnings[0] == TX.XRAY_WARNINGS["populacao_pediatrico"]
+        # D7.32: detector aprovado na segunda rodada; dentro do domínio vale a leitura da rede
+        assert r.domain.decides
+        assert r.output_text == (r.network_text if r.domain.inside else TX.XRAY_INCONCLUSIVE)
+        assert r.status == (("positivo" if r.positive else "negativo") if r.domain.inside
+                            else "inconclusivo")
+        assert TX.XRAY_WARNINGS["populacao_pediatrico"] in r.warnings
         assert r.gradcam.legend == TX.GRADCAM_LEGEND
         if r.gradcam.mass is not None:
             assert np.asarray(r.gradcam.mass).shape == (7, 7)
@@ -315,13 +319,18 @@ def test_pediatric_negative_is_inconclusive_when_the_detector_failed(svc, monkey
 
 @needs_weights
 def test_installed_detectors_follow_the_preregistered_verdict(svc):
-    """Os dois detectores foram reprovados na 7.8b: ficam descritivos (D7.30)."""
+    """Primeira rodada reprovada (D7.30); segunda rodada, nos blocos 3 e 4, aprovada nos dois
+    módulos e instalada: o detector decide (D7.32)."""
     from tcc_diag.vision import domain as DM
 
     for name in AR.MODULES:
         meta = DM.read_meta(AR.module_dir(name))
-        assert meta["veredito"] == "reprovado" and meta["uso"] == "descritivo"
-        assert AR.read_manifest(AR.module_dir(name))["dominio"]["uso"] == "descritivo"
+        assert meta["veredito"] == "aprovado" and meta["uso"] == "decide"
+        assert meta["rodada"] == 2 and meta["blocos"] == list(DM.BLOCKS_R2)
+        assert meta["criterios"]["arquivo"].endswith("78b_criterios_dominio_r2.json")
+        dom = AR.read_manifest(AR.module_dir(name))["dominio"]
+        assert dom["uso"] == "decide" and dom["rodada"] == 2
+        assert svc.domains[name][0].blocks == DM.BLOCKS_R2
 
 
 @needs_weights

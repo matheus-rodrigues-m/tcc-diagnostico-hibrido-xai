@@ -313,11 +313,11 @@
     "scikit-learn": "1.9.1"
   },
   "dominio": {
-    "metodo": "distância de Mahalanobis (Lee et al. 2018) nas características da penúltima camada (pooling global, 1.280) de cada uma das 3 redes; médias por classe e covariância comum com encolhimento de Ledoit-Wolf, estimadas no treino do módulo; distância de cada rede dividida pela sua mediana na validação; escore = média das 3; float32; mesma entrada da ferramenta (cache 256 px -> 224)",
+    "metodo": "distância de Mahalanobis (Lee et al. 2018) na média por canal (pooling global) da saída dos blocos features[3] (40 canais) e features[4] (80 canais) de cada uma das 3 redes do módulo; uma média única e uma covariância com encolhimento de Ledoit-Wolf por bloco e por rede, estimadas no treino do módulo; cada uma das 6 distâncias dividida pela sua mediana na validação; escore = média das 6; float32; mesma entrada da ferramenta (cache 256 px -> 224)",
     "regra_limiar": "percentil 95 do escore na validação do módulo (fixado antes de qualquer dado externo); fora do domínio = escore > limiar",
-    "limiar": 1.4517832245553568,
-    "veredito": "reprovado",
-    "uso": "descritivo",
+    "limiar": 1.4038216483582375,
+    "veredito": "aprovado",
+    "uso": "decide",
     "resultados": {
       "validacao": {
         "n": 825,
@@ -325,25 +325,34 @@
       },
       "kermany_B": {
         "n": 312,
-        "fracao_marcada": 0.04807692307692308
-      },
-      "vindr_dev": {
-        "n": 6050,
-        "fracao_marcada": 0.004297520661157025
+        "fracao_marcada": 0.041666666666666664
       },
       "vindr_teste": {
         "n": 1073,
-        "fracao_marcada": 0.007455731593662628
+        "fracao_marcada": 0.9291705498602051
+      },
+      "rsna_teste_novo": {
+        "n": 3000,
+        "fracao_marcada": 0.955
+      },
+      "vindr_dev": {
+        "n": 6050,
+        "fracao_marcada": 0.9299173553719008
       }
     },
     "criterios": {
-      "arquivo": "reports/metrics/78b_criterios_dominio.json",
-      "criado_em": "2026-12-04T09:40:21"
+      "arquivo": "reports/metrics/78b_criterios_dominio_r2.json",
+      "criado_em": "2026-12-04T13:06:52"
     },
     "arquivo": {
       "nome": "dominio.npz",
-      "sha256": "b35bee656462507f98790a38caf6718f2115fa744ae51dfe995b7bc94602d97d",
-      "bytes": 19699414
-    }
+      "sha256": "770711d88beea34df0f3a934086433d79e6592ec885e3f093649aaff7b4d877a",
+      "bytes": 108390
+    },
+    "rodada": 2,
+    "blocos": [
+      3,
+      4
+    ]
   }
 }

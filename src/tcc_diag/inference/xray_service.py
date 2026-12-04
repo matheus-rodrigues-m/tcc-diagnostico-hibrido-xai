@@ -99,7 +99,7 @@ class XRayService:
     def domain(self, name: str, x: torch.Tensor) -> DomainResult:
         det, meta = self.domains[name]
         mod = self.modules[name]
-        s = float(det.score(DM.features(mod.models, x.unsqueeze(0), mod.device))[0])
+        s = float(det.score(det.extract(mod.models, x.unsqueeze(0), mod.device))[0])
         return DomainResult(inside=not bool(det.outside(s)), score=s, threshold=det.threshold,
                             percentile=det.percentile(s), decides=meta["uso"] == "decide")
 
@@ -126,8 +126,9 @@ class XRayService:
         dom = self.domain(name, x)
         # D7.29: com detector aprovado, fora do domínio → inconclusivo nos dois sentidos.
         # D7.30 (regra pré-registrada da 7.8b, detector reprovado): o detector só aparece nos
-        # detalhes, sem alerta; no pediátrico, todo negativo vira inconclusivo, porque o módulo
-        # não consegue reconhecer o hospital estranho e lá deixou passar 91% das pneumonias.
+        # detalhes, sem alerta; no pediátrico, todo negativo vira inconclusivo. Desde a D7.32 os
+        # detectores instalados (segunda rodada, blocos 3 e 4) foram aprovados e decidem; esta
+        # regra fica como salvaguarda para um detector com uso "descritivo".
         out_of_domain = dom.decides and not dom.inside
         negative_blocked = name == "pediatrico" and not dom.decides and not pred.positive
         warnings = [TX.XRAY_WARNINGS["populacao_pediatrico" if name == "pediatrico"

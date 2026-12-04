@@ -82,14 +82,14 @@
     "legend": "Onde a rede encontrou evidência; não confirma o diagnóstico nem o motivo, e pode parecer plausível mesmo quando a rede erra."
   },
   "domain": {
-    "inside": false,
-    "score": 1.4622278111406304,
-    "threshold": 1.4517832245553568,
-    "percentile": 0.9551515151515152,
-    "decides": false
+    "inside": true,
+    "score": 1.1668933625748343,
+    "threshold": 1.4038216483582375,
+    "percentile": 0.7987878787878788,
+    "decides": true
   },
   "warnings": [
-    "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia."
+    "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia."
   ],
   "notes": [
     "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
@@ -108,7 +108,7 @@
       "chave": "populacao_pediatrico",
       "nivel": "alerta",
       "titulo": "Resultado negativo não exclui pneumonia",
-      "texto": "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia."
+      "texto": "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia."
     }
   ],
   "imagem": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",

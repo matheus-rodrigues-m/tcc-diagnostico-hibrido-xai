@@ -91,7 +91,10 @@ def _dominio(d: dict | None) -> str:
            "reprovado nos critérios pré-registrados: só informa, sem mudar o resultado")
     res = "; ".join(f"{DOMAIN_SETS.get(k, k)} {_pct1(v['fracao_marcada'])} de {v['n']}"
                     for k, v in d["resultados"].items())
-    return (f"- **Domínio de aplicabilidade (7.8b):** {d['metodo']}. Limiar "
+    rnd = (" A primeira rodada (penúltima camada) foi reprovada; esta é a segunda, pré-registrada "
+           "depois da análise exploratória e conferida em imagens que não entraram na escolha "
+           "(D7.31–D7.32)." if d.get("rodada") == 2 else "")
+    return (f"- **Domínio de aplicabilidade (7.8b):** {d['metodo']}.{rnd} Limiar "
             f"{fmt(d['limiar'], 3)} ({d['regra_limiar']}). Veredito: {d['veredito']}; {use}. "
             f"Marcadas como fora do domínio: {res}. Arquivo `{d['arquivo']['nome']}` "
             f"(`{d['arquivo']['sha256'][:16]}…`, fora do git; `DomainDetector.load` confere o "

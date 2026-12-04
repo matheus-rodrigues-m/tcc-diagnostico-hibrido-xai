@@ -1,0 +1,28 @@
+{
+  "etapa": "7.8b, segunda rodada",
+  "tipo": "exploratório, depois do veredito; não muda a ferramenta",
+  "detector": "pediátrico instalado (blocos 3 e 4)",
+  "limiar": 1.4038216483582375,
+  "linhas": {
+    "kermany_B_leitura_original": {
+      "n": 312,
+      "fracao_marcada": 0.041666666666666664,
+      "escore_mediana": 0.9957489495428653
+    },
+    "kermany_B_16bits_janela_percentis": {
+      "n": 312,
+      "fracao_marcada": 0.5608974358974359,
+      "escore_mediana": 1.4425427034480385
+    },
+    "vindr_teste_janela_percentil": {
+      "n": 1073,
+      "fracao_marcada": 0.9291705498602051,
+      "escore_mediana": 1.64968164574542
+    },
+    "vindr_teste_janela_cabecalho": {
+      "n": 1073,
+      "fracao_marcada": 0.9683131407269339,
+      "escore_mediana": 1.72155943093828
+    }
+  }
+}

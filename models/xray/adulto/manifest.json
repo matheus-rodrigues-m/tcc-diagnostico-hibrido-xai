@@ -305,11 +305,11 @@
     "scikit-learn": "1.9.1"
   },
   "dominio": {
-    "metodo": "distância de Mahalanobis (Lee et al. 2018) nas características da penúltima camada (pooling global, 1.280) de cada uma das 3 redes; médias por classe e covariância comum com encolhimento de Ledoit-Wolf, estimadas no treino do módulo; distância de cada rede dividida pela sua mediana na validação; escore = média das 3; float32; mesma entrada da ferramenta (cache 256 px -> 224)",
+    "metodo": "distância de Mahalanobis (Lee et al. 2018) na média por canal (pooling global) da saída dos blocos features[3] (40 canais) e features[4] (80 canais) de cada uma das 3 redes do módulo; uma média única e uma covariância com encolhimento de Ledoit-Wolf por bloco e por rede, estimadas no treino do módulo; cada uma das 6 distâncias dividida pela sua mediana na validação; escore = média das 6; float32; mesma entrada da ferramenta (cache 256 px -> 224)",
     "regra_limiar": "percentil 95 do escore na validação do módulo (fixado antes de qualquer dado externo); fora do domínio = escore > limiar",
-    "limiar": 1.4141971465924055,
-    "veredito": "reprovado",
-    "uso": "descritivo",
+    "limiar": 1.3279526459812652,
+    "veredito": "aprovado",
+    "uso": "decide",
     "resultados": {
       "validacao": {
         "n": 560,
@@ -317,25 +317,34 @@
       },
       "rsna_teste_novo": {
         "n": 3000,
-        "fracao_marcada": 0.06133333333333333
+        "fracao_marcada": 0.07866666666666666
       },
       "kermany_B": {
         "n": 312,
-        "fracao_marcada": 0.07051282051282051
+        "fracao_marcada": 0.9391025641025641
       },
       "vindr_dev": {
         "n": 6050,
-        "fracao_marcada": 0.08975206611570248
+        "fracao_marcada": 1.0
+      },
+      "vindr_teste": {
+        "n": 1073,
+        "fracao_marcada": 1.0
       }
     },
     "criterios": {
-      "arquivo": "reports/metrics/78b_criterios_dominio.json",
-      "criado_em": "2026-12-04T09:40:21"
+      "arquivo": "reports/metrics/78b_criterios_dominio_r2.json",
+      "criado_em": "2026-12-04T13:06:52"
     },
     "arquivo": {
       "nome": "dominio.npz",
-      "sha256": "c2aad3c7f03d20e336c88655cd22729927bb1499fcdfa13a0c18404c31d9369f",
-      "bytes": 19697294
-    }
+      "sha256": "b43552d4355c9008bd1cb8bece6551f1785ccc63accb43314d764459ee9d11bd",
+      "bytes": 106270
+    },
+    "rodada": 2,
+    "blocos": [
+      3,
+      4
+    ]
   }
 }

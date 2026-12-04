@@ -30,9 +30,9 @@ XRAY_OUTPUT = {  # D5.68: no adulto, opacidade não é sinônimo de pneumonia
 # D7.29: fora do domínio de aplicabilidade o resultado é inconclusivo nos dois sentidos; a leitura
 # da rede continua disponível como informação secundária, marcada como não validada.
 XRAY_INCONCLUSIVE = "inconclusivo: radiografia diferente das usadas no treino"
-# D7.30: regra pré-registrada da 7.8b para o detector reprovado. O módulo pediátrico não reconhece
-# radiografias de outro hospital (o VinDr fica igual ao Kermany nas características da rede) e lá
-# deixou passar 91% das pneumonias: o negativo dele não serve para descartar.
+# D7.30: regra pré-registrada da 7.8b para o detector reprovado (primeira rodada). Desde a D7.32 o
+# detector dos blocos 3 e 4 foi aprovado e decide; esta saída só volta se o detector instalado for
+# um reprovado (uso "descritivo").
 XRAY_INCONCLUSIVE_NEGATIVE = "inconclusivo: um negativo deste módulo não descarta pneumonia"
 
 
@@ -48,10 +48,11 @@ def format_probability(p: float) -> str:
 
 
 XRAY_WARNINGS = {
-    "populacao_pediatrico": (  # D5.73, D5.83
+    "populacao_pediatrico": (  # D5.73, D5.83, D7.32
         "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de "
         "1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% "
-        "das pneumonias: um resultado negativo não exclui pneumonia."),
+        "das pneumonias; por isso, radiografias diferentes das do treino saem como "
+        "inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia."),
     "saida_adulto": (  # D5.68
         "O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em "
         "outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar)."),
@@ -74,7 +75,7 @@ XRAY_WARNINGS = {
     "direcao_a_favor": " Neste exame, o enquadramento empurra para o resultado obtido.",
     "direcao_contra": (" Neste exame, o enquadramento empurraria para o resultado oposto ao "
                        "obtido."),
-    "fora_do_dominio": (  # 7.8b, D7.29 (Kuhn §20.5): só com detector aprovado (hoje, nenhum)
+    "fora_do_dominio": (  # 7.8b, D7.29 (Kuhn §20.5): só com detector aprovado (2ª rodada, D7.32)
         "Esta radiografia é diferente das usadas no treino do módulo: fica mais distante delas "
         "que {comparacao} de validação, que vêm do mesmo hospital do treino. Fora desse "
         "domínio o desempenho do módulo não é conhecido, por isso o resultado é inconclusivo."),

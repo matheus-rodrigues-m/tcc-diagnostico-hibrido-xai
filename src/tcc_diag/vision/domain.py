@@ -24,6 +24,12 @@ das radiografias do próprio domínio ficam acima dele. Nenhum dado externo entr
 Artefato (`models/xray/<módulo>/`): `dominio.npz` (médias, matrizes de precisão, medianas e os
 escores da validação; fora do git, como os pesos) e `dominio.json` (SHA-256 do `.npz`, limiar,
 regra e resultados; versionado). `DomainDetector.load` confere o SHA-256.
+
+Segunda rodada (D7.31): a primeira rodada foi reprovada, porque a última camada apaga a diferença
+entre hospitais. A análise exploratória mostrou o sinal nos blocos intermediários; o detector da
+segunda rodada usa a média por canal da saída dos blocos `features[3]` e `features[4]` de cada rede
+(`blocks=(3, 4)`), com uma média única por bloco, e foi pré-registrado em `CRITERIA_R2` antes de
+ler as imagens de confirmação. O mesmo `DomainDetector` atende às duas representações.
 """
 
 from __future__ import annotations
@@ -95,6 +101,71 @@ CRITERIA = {
     "limites": LIMITS,
 }
 
+# ------------------------------------------------------------------ segunda rodada (D7.31)
+
+BLOCKS_R2 = (3, 4)
+CRITERIA_FILE_R2: Path = METRICS_DIR / "78b_criterios_dominio_r2.json"
+SUMMARY_R2: Path = METRICS_DIR / "78b_dominio_r2_resumo.json"
+LIMITS_R2 = {**LIMITS, "P4_adultos_min": 0.80}
+
+CRITERIA_R2 = {
+    "etapa": "7.8b, segunda rodada",
+    "origem": "a primeira rodada (penúltima camada; 78b_criterios_dominio.json) foi reprovada. "
+              "A análise exploratória (78b_dominio_exploratorio.json), feita com o treino e a "
+              "validação do VinDr-PCXR e só a rede da semente 42, mostrou que os blocos "
+              "intermediários features[3] e features[4] da EfficientNet-B0 separam os hospitais "
+              "(AUC 0,98). Como essa escolha olhou o treino e a validação do VinDr, eles passam a "
+              "ser só descritivos; a confirmação usa imagens que não entraram na escolha (D7.31)",
+    "pergunta": "o detector nos blocos intermediários, escolhido na análise exploratória, "
+                "reconhece radiografias de hospitais que não entraram na escolha, sem marcar "
+                "muitas do próprio domínio?",
+    "metodo": "distância de Mahalanobis (Lee et al. 2018) na média por canal (pooling global) "
+              "da saída dos blocos features[3] (40 canais) e features[4] (80 canais) de cada uma "
+              "das 3 redes do módulo; uma média única e uma covariância com encolhimento de "
+              "Ledoit-Wolf por bloco e por rede, estimadas no treino do módulo; cada uma das 6 "
+              "distâncias dividida pela sua mediana na validação; escore = média das 6; float32; "
+              "mesma entrada da ferramenta (cache 256 px -> 224)",
+    "limiar": CRITERIA["limiar"],
+    "dados": {
+        "pediatrico": "ajuste: treino do coorte_54c (Kermany, 4.719); limiar: validação (825); "
+                      "dentro do domínio: Kermany metade B (312); fora do domínio, confirmação: "
+                      "teste do VinDr-PCXR na população da tarefa (1.073 imagens; 170 "
+                      "pneumonias; nunca usado para escolher o detector) e teste_novo do RSNA "
+                      "(3.000 radiografias de adultos, outro país e outros hospitais)",
+        "adulto": "ajuste: treino do módulo adulto (RSNA v2, 3.420); limiar: validação (560); "
+                  "dentro do domínio: teste_novo do RSNA (3.000); fora do domínio: Kermany "
+                  "metade B (crianças, 312). A representação foi escolhida no pediátrico, sem "
+                  "olhar dados do módulo adulto",
+    },
+    "criterios": {
+        "P1": "pediátrico: fração marcada no Kermany B <= 0,10 (custo no próprio domínio)",
+        "P2": "pediátrico: fração marcada no teste do VinDr >= 0,80 e AUC do escore (Kermany B "
+              "x teste do VinDr) >= 0,90",
+        "P3": "pediátrico: entre as pneumonias do teste do VinDr que o módulo chama de "
+              "negativas, fração marcada >= 0,80 (o falso negativo vira 'inconclusivo')",
+        "P4": "pediátrico: fração marcada no teste_novo do RSNA (adultos) >= 0,80",
+        "A1": "adulto: fração marcada no teste_novo do RSNA <= 0,10",
+        "A2": "adulto: fração marcada nas crianças do Kermany B >= 0,80",
+    },
+    "consequencias": {
+        "pediatrico_aprovado": "o detector substitui o da primeira rodada e decide: fora do "
+                               "domínio -> 'inconclusivo' nos dois sentidos, com alerta (D7.29); "
+                               "dentro do domínio a regra D7.30 deixa de valer e o negativo volta "
+                               "a ser mostrado como negativo, com o alerta de escopo",
+        "pediatrico_reprovado": "nada muda na ferramenta: a regra D7.30 continua (todo negativo "
+                                "do pediátrico é inconclusivo) e o detector da primeira rodada "
+                                "continua só descritivo; o da segunda rodada não é instalado",
+        "adulto_aprovado": "o detector substitui o da primeira rodada e decide: fora do domínio "
+                           "-> 'inconclusivo' nos dois sentidos, com alerta",
+        "adulto_reprovado": "nada muda: o detector da primeira rodada continua só descritivo",
+    },
+    "descritivo": "frações marcadas por rótulo; treino + validação do VinDr (usados na escolha: "
+                  "só descritivos); VinDr no módulo adulto; falsos negativos que restam dentro "
+                  "do domínio; casos de casos_teste/. Escores por imagem do VinDr fora do git "
+                  "(termo de uso)",
+    "limites": LIMITS_R2,
+}
+
 
 # ------------------------------------------------------------------ características
 
@@ -116,6 +187,38 @@ def features(models: Sequence[nn.Module], x: torch.Tensor, device: torch.device 
         parts = [penultimate(m, x[i:i + batch].to(device, torch.float32)).float().cpu().numpy()
                  for i in range(0, len(x), batch)]
         out.append(np.concatenate(parts).astype(np.float32))
+    return out
+
+
+@torch.inference_mode()
+def pooled_blocks(model: nn.Module, x: torch.Tensor, blocks: Sequence[int],
+                  with_logits: bool = False) -> tuple[list[torch.Tensor], torch.Tensor | None]:
+    """Média por canal da saída dos blocos `model.features[k]` (k em `blocks`), na ordem de
+    `blocks`. Sem `with_logits`, a passagem para no último bloco pedido; com ele, segue até a
+    cabeça e devolve também os logits (iguais a `model(x)` em modo eval)."""
+    blocks = list(blocks)
+    last = len(model.features) - 1 if with_logits else max(blocks)
+    got, h = {}, x
+    for k in range(last + 1):
+        h = model.features[k](h)
+        if k in blocks:
+            got[k] = h.mean(dim=(2, 3))
+    logits = model.classifier(torch.flatten(model.avgpool(h), 1)) if with_logits else None
+    return [got[k] for k in blocks], logits
+
+
+@torch.inference_mode()
+def block_features(models: Sequence[nn.Module], x: torch.Tensor, device: torch.device | str,
+                   blocks: Sequence[int], batch: int = 64) -> list[np.ndarray]:
+    """Características por termo, na ordem (rede 0, bloco b0), (rede 0, bloco b1), (rede 1, …)."""
+    device = torch.device(device)
+    out = []
+    for m in models:
+        parts = [pooled_blocks(m, x[i:i + batch].to(device, torch.float32), blocks)[0]
+                 for i in range(0, len(x), batch)]
+        for j in range(len(blocks)):
+            out.append(np.concatenate([p[j].float().cpu().numpy() for p in parts])
+                       .astype(np.float32))
     return out
 
 
@@ -155,25 +258,39 @@ class DomainError(RuntimeError):
 
 @dataclass
 class DomainDetector:
-    means: list[np.ndarray]        # por rede: (C, D)
-    precisions: list[np.ndarray]   # por rede: (D, D)
-    scales: np.ndarray             # mediana da distância de cada rede na validação
+    """Um termo por representação: na primeira rodada, um por rede (penúltima camada); na
+    segunda, um por rede e por bloco (`blocks`)."""
+
+    means: list[np.ndarray]        # por termo: (C, D)
+    precisions: list[np.ndarray]   # por termo: (D, D)
+    scales: np.ndarray             # mediana da distância de cada termo na validação
     val_scores: np.ndarray         # escores da validação, ordenados
     threshold: float
+    blocks: tuple[int, ...] = ()   # vazio = penúltima camada
 
     @classmethod
-    def fit(cls, train_feats: Sequence[np.ndarray], y_train: np.ndarray,
-            val_feats: Sequence[np.ndarray], quantile: float = VAL_QUANTILE) -> DomainDetector:
-        means, precs = zip(*(fit_gaussian(f, y_train) for f in train_feats), strict=True)
+    def fit(cls, train_feats: Sequence[np.ndarray], y_train: np.ndarray | None,
+            val_feats: Sequence[np.ndarray], quantile: float = VAL_QUANTILE,
+            blocks: Sequence[int] = ()) -> DomainDetector:
+        """`y_train=None`: uma média única por termo (segunda rodada)."""
+        y = (np.zeros(len(train_feats[0]), int) if y_train is None else y_train)
+        means, precs = zip(*(fit_gaussian(f, y) for f in train_feats), strict=True)
         raw = [mahalanobis(f, m, p) for f, m, p in zip(val_feats, means, precs, strict=True)]
         scales = np.array([np.median(d) for d in raw])
         val = np.mean([d / s for d, s in zip(raw, scales, strict=True)], axis=0)
         return cls(list(means), list(precs), scales, np.sort(val),
-                   float(np.quantile(val, quantile)))
+                   float(np.quantile(val, quantile)), tuple(int(b) for b in blocks))
+
+    def extract(self, models: Sequence[nn.Module], x: torch.Tensor,
+                device: torch.device | str) -> list[np.ndarray]:
+        """Características que este detector usa, na ordem dos termos."""
+        if self.blocks:
+            return block_features(models, x, device, self.blocks)
+        return features(models, x, device)
 
     def score(self, feats: Sequence[np.ndarray]) -> np.ndarray:
         if len(feats) != len(self.means):
-            raise DomainError(f"{len(feats)} redes; o detector tem {len(self.means)}")
+            raise DomainError(f"{len(feats)} termos; o detector tem {len(self.means)}")
         return np.mean([mahalanobis(f, m, p) / s for f, m, p, s in
                         zip(feats, self.means, self.precisions, self.scales, strict=True)],
                        axis=0)
@@ -192,10 +309,13 @@ class DomainDetector:
 
         p = Path(directory) / NPZ
         p.parent.mkdir(parents=True, exist_ok=True)
-        np.savez(p, means=np.stack(self.means).astype(np.float32),
-                 precisions=np.stack(self.precisions).astype(np.float32),
+        terms = {}
+        for k, (mu, pr) in enumerate(zip(self.means, self.precisions, strict=True)):
+            terms[f"means_{k}"] = mu.astype(np.float32)        # termos podem ter D diferentes
+            terms[f"precisions_{k}"] = pr.astype(np.float32)
+        np.savez(p, n_terms=np.int64(len(self.means)), blocks=np.asarray(self.blocks, np.int64),
                  scales=self.scales.astype(np.float64), val_scores=self.val_scores,
-                 threshold=np.float64(self.threshold))
+                 threshold=np.float64(self.threshold), **terms)
         return sha256_file(p)
 
     @classmethod
@@ -211,9 +331,15 @@ class DomainDetector:
         if sha256_file(npz_p) != meta["arquivo"]["sha256"]:
             raise DomainError(f"SHA-256 de {NPZ} diferente de {JSON}")
         z = np.load(npz_p)
-        det = cls([m.astype(np.float64) for m in z["means"]],
-                  [p.astype(np.float64) for p in z["precisions"]],
-                  z["scales"], z["val_scores"], float(z["threshold"]))
+        if "means" in z.files:  # formato da primeira rodada: termos empilhados, sem blocos
+            means, precs, blocks = list(z["means"]), list(z["precisions"]), ()
+        else:
+            n = int(z["n_terms"])
+            means = [z[f"means_{k}"] for k in range(n)]
+            precs = [z[f"precisions_{k}"] for k in range(n)]
+            blocks = tuple(int(b) for b in z["blocks"])
+        det = cls([m.astype(np.float64) for m in means], [p.astype(np.float64) for p in precs],
+                  z["scales"], z["val_scores"], float(z["threshold"]), blocks)
         if abs(det.threshold - meta["limiar"]) > 1e-9:
             raise DomainError("limiar do .npz diferente do registrado")
         return det
@@ -225,8 +351,10 @@ def read_meta(directory: Path) -> dict:
 
 def manifest_entry(meta: dict) -> dict:
     """Resumo do detector que vai para o manifesto do módulo (e daí para o *model card*)."""
-    return {k: meta[k] for k in ("metodo", "regra_limiar", "limiar", "veredito", "uso",
-                                 "resultados", "criterios", "arquivo")}
+    out = {k: meta[k] for k in ("metodo", "regra_limiar", "limiar", "veredito", "uso",
+                                "resultados", "criterios", "arquivo")}
+    out.update({k: meta[k] for k in ("rodada", "blocos") if k in meta})
+    return out
 
 
 def attach_to_module(name: str) -> dict:

@@ -35,7 +35,7 @@ const PASSOS = [
 ];
 
 const LIMITES = [
-  "O módulo pediátrico foi validado só em crianças de 1 a 5 anos de um hospital chinês; num teste externo deixou passar 91% das pneumonias. Um resultado negativo não exclui pneumonia.",
+  "O módulo pediátrico foi validado só em crianças de 1 a 5 anos de um hospital chinês; num teste externo deixou passar 91% das pneumonias. Por isso, radiografias diferentes das do treino saem como inconclusivas; mesmo assim, um resultado negativo não exclui pneumonia.",
   "O módulo adulto detecta opacidade pulmonar, que também aparece em outras doenças: não é diagnóstico de pneumonia.",
   "O risco cardíaco vem de 303 pacientes encaminhados para cateterismo (Cleveland, 1981–1984). Baixo risco não exclui doença de um vaso.",
 ];

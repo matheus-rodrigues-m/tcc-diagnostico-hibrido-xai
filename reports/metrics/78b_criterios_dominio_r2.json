@@ -1,0 +1,36 @@
+{
+  "criado_em": "2026-12-04T13:06:52",
+  "etapa": "7.8b, segunda rodada",
+  "origem": "a primeira rodada (penúltima camada; 78b_criterios_dominio.json) foi reprovada. A análise exploratória (78b_dominio_exploratorio.json), feita com o treino e a validação do VinDr-PCXR e só a rede da semente 42, mostrou que os blocos intermediários features[3] e features[4] da EfficientNet-B0 separam os hospitais (AUC 0,98). Como essa escolha olhou o treino e a validação do VinDr, eles passam a ser só descritivos; a confirmação usa imagens que não entraram na escolha (D7.31)",
+  "pergunta": "o detector nos blocos intermediários, escolhido na análise exploratória, reconhece radiografias de hospitais que não entraram na escolha, sem marcar muitas do próprio domínio?",
+  "metodo": "distância de Mahalanobis (Lee et al. 2018) na média por canal (pooling global) da saída dos blocos features[3] (40 canais) e features[4] (80 canais) de cada uma das 3 redes do módulo; uma média única e uma covariância com encolhimento de Ledoit-Wolf por bloco e por rede, estimadas no treino do módulo; cada uma das 6 distâncias dividida pela sua mediana na validação; escore = média das 6; float32; mesma entrada da ferramenta (cache 256 px -> 224)",
+  "limiar": "percentil 95 do escore na validação do módulo (fixado antes de qualquer dado externo); fora do domínio = escore > limiar",
+  "dados": {
+    "pediatrico": "ajuste: treino do coorte_54c (Kermany, 4.719); limiar: validação (825); dentro do domínio: Kermany metade B (312); fora do domínio, confirmação: teste do VinDr-PCXR na população da tarefa (1.073 imagens; 170 pneumonias; nunca usado para escolher o detector) e teste_novo do RSNA (3.000 radiografias de adultos, outro país e outros hospitais)",
+    "adulto": "ajuste: treino do módulo adulto (RSNA v2, 3.420); limiar: validação (560); dentro do domínio: teste_novo do RSNA (3.000); fora do domínio: Kermany metade B (crianças, 312). A representação foi escolhida no pediátrico, sem olhar dados do módulo adulto"
+  },
+  "criterios": {
+    "P1": "pediátrico: fração marcada no Kermany B <= 0,10 (custo no próprio domínio)",
+    "P2": "pediátrico: fração marcada no teste do VinDr >= 0,80 e AUC do escore (Kermany B x teste do VinDr) >= 0,90",
+    "P3": "pediátrico: entre as pneumonias do teste do VinDr que o módulo chama de negativas, fração marcada >= 0,80 (o falso negativo vira 'inconclusivo')",
+    "P4": "pediátrico: fração marcada no teste_novo do RSNA (adultos) >= 0,80",
+    "A1": "adulto: fração marcada no teste_novo do RSNA <= 0,10",
+    "A2": "adulto: fração marcada nas crianças do Kermany B >= 0,80"
+  },
+  "consequencias": {
+    "pediatrico_aprovado": "o detector substitui o da primeira rodada e decide: fora do domínio -> 'inconclusivo' nos dois sentidos, com alerta (D7.29); dentro do domínio a regra D7.30 deixa de valer e o negativo volta a ser mostrado como negativo, com o alerta de escopo",
+    "pediatrico_reprovado": "nada muda na ferramenta: a regra D7.30 continua (todo negativo do pediátrico é inconclusivo) e o detector da primeira rodada continua só descritivo; o da segunda rodada não é instalado",
+    "adulto_aprovado": "o detector substitui o da primeira rodada e decide: fora do domínio -> 'inconclusivo' nos dois sentidos, com alerta",
+    "adulto_reprovado": "nada muda: o detector da primeira rodada continua só descritivo"
+  },
+  "descritivo": "frações marcadas por rótulo; treino + validação do VinDr (usados na escolha: só descritivos); VinDr no módulo adulto; falsos negativos que restam dentro do domínio; casos de casos_teste/. Escores por imagem do VinDr fora do git (termo de uso)",
+  "limites": {
+    "P1_dentro_max": 0.1,
+    "P2_fora_min": 0.8,
+    "P2_auc_min": 0.9,
+    "P3_fn_min": 0.8,
+    "A1_dentro_max": 0.1,
+    "A2_criancas_min": 0.8,
+    "P4_adultos_min": 0.8
+  }
+}

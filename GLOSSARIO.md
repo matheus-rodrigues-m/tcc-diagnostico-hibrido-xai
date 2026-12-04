@@ -124,6 +124,16 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   (EUA), com rótulos extraídos dos laudos por processamento de texto. O RSNA é um subconjunto dele.
   - **No projeto (5.9a):** o **mapeamento** RSNA → NIH (publicado pela RSNA) dá o ID real do paciente
     pelo nome do arquivo (`00012773_000.png` → paciente 00012773).
+- **PadChest** — cerca de 160 mil radiografias de um hospital de Alicante (Espanha), com rótulos
+  de laudos.
+  - **No projeto (D5C.2):** descartado como teste final, porque entrou no pré-treino da
+    TorchXRayVision.
+- **BRAX** — base brasileira de radiografias de tórax do Hospital Israelita Albert Einstein (São
+  Paulo; Reis et al. 2022): 40.967 imagens, 14 rótulos (entre eles "Pneumonia") extraídos dos
+  laudos em português, idade em faixas de 5 anos, acesso credenciado no PhysioNet.
+  - **No projeto (5C.1):** candidata a terceira base pediátrica, se houver crianças suficientes.
+- **Contaminação pelo pré-treino** — testar um modelo pré-treinado em imagens que ele já viu no
+  pré-treino, mesmo que o projeto nunca as tenha usado. Infla o resultado desse modelo.
 - **Anotações adjudicadas** — rótulos em que vários especialistas leram a mesma imagem e as
   discordâncias foram resolvidas por adjudicação. Mais confiáveis que uma leitura única.
   - **No projeto:** as 3.000 imagens do teste final da competição do RSNA (o **teste novo** da 5.9).
@@ -321,9 +331,27 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   variáveis: um passo numa direção em que o treino varia pouco conta mais que o mesmo passo numa
   direção em que ele varia muito. Com uma variável só, é o número de desvios-padrão até a média.
   - **No projeto (7.8b):** medida nas 1.280 características que cada rede calcula antes da decisão,
-    até a média mais próxima (normal ou positiva) do treino (Lee et al. 2018).
+    até a média mais próxima (normal ou positiva) do treino (Lee et al. 2018), na primeira rodada;
+    na segunda, nas médias dos canais dos blocos 3 e 4 de cada rede, até a média única do treino.
 - **Características da penúltima camada** — o resumo numérico da imagem que a rede calcula logo
   antes da camada final de decisão. Imagens parecidas para a rede ficam próximas nesse espaço.
+  - **No projeto (7.8b):** foi a primeira tentativa, reprovada: nessa camada, uma radiografia do
+    Vietnã fica igual a uma da China.
+- **Camadas (blocos) intermediárias** — as etapas do meio da rede. As primeiras captam bordas e
+  texturas; as finais, só o que serve para a decisão. O meio ainda guarda detalhes da imagem que a
+  decisão descarta.
+  - **No projeto (7.8b, D7.32):** o detector aprovado usa os blocos 3 e 4 da EfficientNet-B0
+    (40 e 80 canais), onde a diferença entre hospitais ainda existe.
+- **Invariância aprendida** — quando a rede, ao se especializar numa tarefa, passa a ignorar
+  diferenças que não ajudaram no treino, como o hospital de origem. Bom para a tarefa no mesmo
+  hospital; ruim para perceber que a imagem veio de outro.
+- **Combinação de camadas (*feature ensemble*)** — juntar a medida de várias camadas da rede num
+  só escore (Lee et al. 2018). No projeto, média simples das distâncias normalizadas, sem pesos
+  ajustados em dados externos.
+- **Conjunto de confirmação** — dados separados para conferir uma escolha feita olhando outros
+  dados. Precisam ficar de fora da escolha; senão o resultado sofre o otimismo da seleção.
+  - **No projeto (7.8b, segunda rodada):** o teste do VinDr e os adultos do RSNA, já que as camadas
+    foram escolhidas no treino e na validação do VinDr.
 - **Encolhimento de Ledoit-Wolf** — forma de estimar a covariância quando há muitas variáveis para
   poucas amostras: puxa a estimativa um pouco em direção a uma matriz simples, o que a torna
   estável e inversível.
@@ -942,6 +970,23 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 ### Boas práticas
 - **Artefato** — arquivo produzido pelo projeto: modelo salvo, tabela, figura.
 - **Model card** — ficha do modelo: uso pretendido, dados, desempenho, limitações.
+
+### Caminho até o produto (trabalho futuro)
+- **Software como dispositivo médico (*Software as a Medical Device*, SaMD)** — software com
+  finalidade médica (diagnóstico, por exemplo) que funciona sem fazer parte do hardware de um
+  equipamento. No Brasil, regulado pela ANVISA (RDC 657/2022, específica, e RDC 751/2022, geral).
+- **ISO 13485 / IEC 62304 / ISO 14971 / IEC 62366** — normas usuais de dispositivos médicos:
+  sistema de gestão da qualidade; ciclo de vida do software; gestão de risco; usabilidade.
+- **PACS** — o sistema do hospital que guarda e distribui as imagens (em DICOM).
+- **HL7 / FHIR** — padrões de troca de dados clínicos entre sistemas; o resultado da ferramenta
+  iria para o prontuário por eles.
+- **Estudo com leitores (*reader study*)** — médicos laudam os mesmos exames com e sem a
+  ferramenta; mede se ela melhora a decisão humana, e não só a do modelo.
+- **Estudo prospectivo** — a ferramenta é usada em pacientes novos, no fluxo real, e os
+  desfechos são acompanhados depois. Os estudos deste TCC são retrospectivos (dados já existentes).
+- **Monitoramento pós-implantação** — acompanhar, no uso real, a proporção de positivos, a fração
+  fora do domínio e o desempenho, para perceber quando o modelo degrada (por exemplo, com um
+  aparelho novo).
 - **Predições de referência (*golden predictions*)** — previsões guardadas para conferir que o
   modelo recarregado responde igual.
 - **`state_dict`** — o dicionário com os pesos de uma rede do PyTorch (nome da camada → tensor),
@@ -1031,12 +1076,15 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Shih et al. (2019)** — as anotações do RSNA.
 - **He et al. (2016); Huang et al. (2017); Tan & Le (2019)** — ResNet, DenseNet e EfficientNet.
 - **Lee et al. (2018)** — detecção de entradas fora da distribuição pela distância de Mahalanobis
-  nas características da rede (usada na 7.8b).
+  nas características da rede, combinando várias camadas (usada na 7.8b; a segunda rodada usa
+  as camadas intermediárias).
 - **Ledoit & Wolf (2004)** — o encolhimento que estabiliza a covariância com muitas variáveis.
 - **Youssef et al. (2023)** — defendem trocar a validação externa única por validações locais
   recorrentes, em cada hospital (7.8c).
 - **Cohen et al. (2022)** — TorchXRayVision: redes e bases públicas de radiografias de tórax de
-  vários hospitais (candidata da Fase 5C).
+  vários hospitais (candidata da Fase 5C). O peso "all" foi treinado com NIH, PadChest, CheXpert,
+  MIMIC-CXR, OpenI e RSNA, por isso essas bases não servem como teste final (D5C.2).
+- **Reis et al. (2022)** — o BRAX (*Scientific Data* 9:487).
 - **Gulrajani & Lopez-Paz (2021)** — mostraram que o treino comum bem ajustado, com boa
   aumentação, costuma empatar com os métodos específicos de generalização de domínio (Fase 5C).
 - **Zuiderveld (1994)** — o CLAHE.

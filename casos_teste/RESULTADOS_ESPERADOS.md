@@ -91,17 +91,17 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R01 — acerto claro: sem padrão de pneumonia
 - Arquivo: `raio_x/R01_crianca_normal.jpeg` · Idade: **3 anos** · Diagnóstico real: normal
-- **Módulo:** pediátrico · **Resultado:** inconclusivo: um negativo deste módulo não descarta pneumonia · **Domínio do treino:** dentro · **Leitura da rede (não validada, dentro do detalhe):** sem padrão de pneumonia detectado, < 1% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
+- **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Domínio do treino:** dentro · **Probabilidade:** < 1% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
 - **Alertas (em destaque):**
-  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
 - **Notas (discretas):**
   - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
 
 ### R02 — acerto claro: padrão de pneumonia, mapa sobre a lesão
 - Arquivo: `raio_x/R02_pneumonia_bacteriana.jpeg` · Idade: **4 anos** · Diagnóstico real: pneumonia bacteriana
-- **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Domínio do treino:** fora · **Probabilidade:** > 99% · **Redes:** concordam · **Mapa:** com evidência
+- **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Domínio do treino:** dentro · **Probabilidade:** > 99% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
-  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
 - **Notas (discretas):**
   - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
 
@@ -109,33 +109,34 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 - Arquivo: `raio_x/R03_pneumonia_viral.jpeg` · Idade: **2 anos** · Diagnóstico real: pneumonia viral
 - **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Domínio do treino:** dentro · **Probabilidade:** > 99% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
-  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
 - **Notas (discretas):**
   - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
 
 ### R04 — ERRO do modelo (falso positivo) pelo atalho geométrico: imagem muito larga; a nota diz que o enquadramento empurra para o resultado obtido
 - Arquivo: `raio_x/R04_falso_positivo_imagem_larga.jpeg` · Idade: **3 anos** · Diagnóstico real: normal
-- **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Domínio do treino:** dentro · **Probabilidade:** > 99% · **Redes:** concordam · **Mapa:** com evidência
+- **Módulo:** pediátrico · **Resultado:** inconclusivo: radiografia diferente das usadas no treino · **Domínio do treino:** fora · **Leitura da rede (não validada, dentro do detalhe):** padrão compatível com pneumonia, > 99% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
-  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - Esta radiografia é diferente das usadas no treino do módulo: fica mais distante delas que 99,2% das radiografias de validação, que vêm do mesmo hospital do treino. Fora desse domínio o desempenho do módulo não é conhecido, por isso o resultado é inconclusivo.
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
 - **Notas (discretas):**
   - Proporção da imagem (largura/altura 2,11) fora da faixa das radiografias normais do treino (0,93–1,65). O modelo é sensível ao enquadramento: interprete com cautela. Neste exame, o enquadramento empurra para o resultado obtido.
   - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
 
 ### R05 — imagem larga, mas acerto: a nota diz que o enquadramento empurraria para o resultado oposto
 - Arquivo: `raio_x/R05_normal_larga_acerto.jpeg` · Idade: **3 anos** · Diagnóstico real: normal
-- **Módulo:** pediátrico · **Resultado:** inconclusivo: um negativo deste módulo não descarta pneumonia · **Domínio do treino:** dentro · **Leitura da rede (não validada, dentro do detalhe):** sem padrão de pneumonia detectado, 1% · **Redes:** concordam · **Mapa:** com evidência
+- **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Domínio do treino:** dentro · **Probabilidade:** 1% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
-  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
 - **Notas (discretas):**
   - Proporção da imagem (largura/altura 1,66) fora da faixa das radiografias normais do treino (0,93–1,65). O modelo é sensível ao enquadramento: interprete com cautela. Neste exame, o enquadramento empurraria para o resultado oposto ao obtido.
   - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
 
 ### R06 — ERRO do modelo (falso negativo) com as 3 redes discordando: alerta de desacordo
 - Arquivo: `raio_x/R06_falso_negativo_desacordo.jpeg` · Idade: **3 anos** · Diagnóstico real: pneumonia bacteriana
-- **Módulo:** pediátrico · **Resultado:** inconclusivo: um negativo deste módulo não descarta pneumonia · **Domínio do treino:** dentro · **Leitura da rede (não validada, dentro do detalhe):** sem padrão de pneumonia detectado, 35% · **Redes:** discordam · **Mapa:** com evidência
+- **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Domínio do treino:** dentro · **Probabilidade:** 35% · **Redes:** discordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
-  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
   - As 3 redes do conjunto discordam sobre o resultado. Na validação, o erro foi de 47% nesses casos, contra 9% quando concordam.
 - **Notas (discretas):**
   - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
@@ -144,7 +145,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 - Arquivo: `raio_x/R07_normal_desacordo.jpeg` · Idade: **3 anos** · Diagnóstico real: normal
 - **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Domínio do treino:** dentro · **Probabilidade:** 73% · **Redes:** discordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
-  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
   - As 3 redes do conjunto discordam sobre o resultado. Na validação, o erro foi de 47% nesses casos, contra 9% quando concordam.
 - **Notas (discretas):**
   - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
@@ -153,33 +154,34 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 - Arquivo: `raio_x/R08_pneumonia_larga.jpeg` · Idade: **3 anos** · Diagnóstico real: pneumonia bacteriana
 - **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Domínio do treino:** dentro · **Probabilidade:** > 99% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
-  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
 - **Notas (discretas):**
   - Proporção da imagem (largura/altura 1,89) fora da faixa das radiografias normais do treino (0,93–1,65). O modelo é sensível ao enquadramento: interprete com cautela. Neste exame, o enquadramento empurra para o resultado obtido.
   - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
 
 ### R09 — mesma imagem do R01 com 6 meses: aviso de idade fora da faixa validada
 - Arquivo: `raio_x/R01_crianca_normal.jpeg` · Idade: **0 anos e 6 meses** · Diagnóstico real: normal
-- **Módulo:** pediátrico · **Resultado:** inconclusivo: um negativo deste módulo não descarta pneumonia · **Domínio do treino:** dentro · **Leitura da rede (não validada, dentro do detalhe):** sem padrão de pneumonia detectado, < 1% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
+- **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Domínio do treino:** dentro · **Probabilidade:** < 1% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
 - **Alertas (em destaque):**
-  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
   - Idade de 6 meses fora da faixa validada do módulo pediátrico (1 a 5 anos).
 - **Notas (discretas):**
   - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
 
 ### R10 — mesma imagem do R01 com 12 anos: aviso de idade fora da faixa validada
 - Arquivo: `raio_x/R01_crianca_normal.jpeg` · Idade: **12 anos** · Diagnóstico real: normal
-- **Módulo:** pediátrico · **Resultado:** inconclusivo: um negativo deste módulo não descarta pneumonia · **Domínio do treino:** dentro · **Leitura da rede (não validada, dentro do detalhe):** sem padrão de pneumonia detectado, < 1% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
+- **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Domínio do treino:** dentro · **Probabilidade:** < 1% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
 - **Alertas (em destaque):**
-  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
   - Idade de 12 anos fora da faixa validada do módulo pediátrico (1 a 5 anos).
 - **Notas (discretas):**
   - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
 
 ### R11 — imagem de criança com idade de adulto: vai para o módulo adulto, que avisa que nunca viu imagem não quadrada
 - Arquivo: `raio_x/R01_crianca_normal.jpeg` · Idade: **45 anos** · Diagnóstico real: normal (criança)
-- **Módulo:** adulto · **Resultado:** sem opacidade detectada · **Domínio do treino:** dentro · **Probabilidade:** 7% · **Redes:** concordam · **Mapa:** com evidência
+- **Módulo:** adulto · **Resultado:** inconclusivo: radiografia diferente das usadas no treino · **Domínio do treino:** fora · **Leitura da rede (não validada, dentro do detalhe):** sem opacidade detectada, 7% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
+  - Esta radiografia é diferente das usadas no treino do módulo: fica mais distante delas que 99,8% das radiografias de validação, que vêm do mesmo hospital do treino. Fora desse domínio o desempenho do módulo não é conhecido, por isso o resultado é inconclusivo.
   - O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar).
   - Proporção da imagem (largura/altura 1,46) fora da faixa das radiografias normais do treino (1,00–1,00). O modelo é sensível ao enquadramento: interprete com cautela.
 - **Notas (discretas):**
@@ -211,8 +213,9 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R15 — ERRO do modelo (falso negativo) no adulto
 - Arquivo: `raio_x/R15_adulto_falso_negativo_rsna.dcm` *(local)* · Idade: **27 anos** · Diagnóstico real: opacidade pulmonar
-- **Módulo:** adulto · **Resultado:** sem opacidade detectada · **Domínio do treino:** dentro · **Probabilidade:** 18% · **Redes:** concordam · **Mapa:** com evidência
+- **Módulo:** adulto · **Resultado:** inconclusivo: radiografia diferente das usadas no treino · **Domínio do treino:** fora · **Leitura da rede (não validada, dentro do detalhe):** sem opacidade detectada, 18% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
+  - Esta radiografia é diferente das usadas no treino do módulo: fica mais distante delas que 96,4% das radiografias de validação, que vêm do mesmo hospital do treino. Fora desse domínio o desempenho do módulo não é conhecido, por isso o resultado é inconclusivo.
   - O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar).
 - **Notas (discretas):**
   - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
@@ -228,18 +231,19 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R17 — DICOM marcada como tomografia (CT): alerta de fora do escopo em primeiro lugar
 - Arquivo: `raio_x/R17_tomografia_sintetica.dcm` · Idade: **4 anos** · Diagnóstico real: —
-- **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Domínio do treino:** fora · **Probabilidade:** > 99% · **Redes:** concordam · **Mapa:** com evidência
+- **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Domínio do treino:** dentro · **Probabilidade:** > 99% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
   - O cabeçalho DICOM indica modalidade CT. A ferramenta só foi feita e testada para radiografia de tórax: o resultado não tem validade para este exame.
-  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
 - **Notas (discretas):**
   - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
 
 ### R18 — a radiografia do R02 salva em PNG de 16 bits: lida pela janela de percentis
 - Arquivo: `raio_x/R18_png_16bits.png` · Idade: **4 anos** · Diagnóstico real: pneumonia bacteriana
-- **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Domínio do treino:** fora · **Probabilidade:** > 99% · **Redes:** concordam · **Mapa:** com evidência
+- **Módulo:** pediátrico · **Resultado:** inconclusivo: radiografia diferente das usadas no treino · **Domínio do treino:** fora · **Leitura da rede (não validada, dentro do detalhe):** padrão compatível com pneumonia, > 99% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
-  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.
+  - Esta radiografia é diferente das usadas no treino do módulo: fica mais distante delas que 98,9% das radiografias de validação, que vêm do mesmo hospital do treino. Fora desse domínio o desempenho do módulo não é conhecido, por isso o resultado é inconclusivo.
+  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
 - **Notas (discretas):**
   - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
 

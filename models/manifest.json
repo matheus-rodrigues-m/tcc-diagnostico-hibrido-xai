@@ -50,11 +50,11 @@
       "pasta": "models/xray/pediatrico",
       "manifesto": {
         "arquivo": "manifest.json",
-        "sha256": "171cf4f6daf384c24b894391ee34dacf187e232e03070e32bdca29ea34bf0661"
+        "sha256": "c428e3f8c217144856bb81356e3feac29cf257eee868a6e458e7c075a1a31200"
       },
       "model_card": {
         "arquivo": "model_card.md",
-        "sha256": "77fe43012d198095d1c8ffcdaecf6f75724eb5e2397a7f14a45a6550c4311a3c"
+        "sha256": "48a933822e07c66657bfb4e926341f2a8a2f631a0e099c04843436dd3795de31"
       },
       "predicoes_referencia": {
         "arquivo": "golden_predictions.csv",
@@ -80,11 +80,11 @@
       "pasta": "models/xray/adulto",
       "manifesto": {
         "arquivo": "manifest.json",
-        "sha256": "70dc2b372c62adc064277fdf9cd6daa18e0d66f9bcdd5ba0d9081be1c58451f5"
+        "sha256": "b119afa2a98e4723328385c4f1ce676a607fc1bb32045ab58a0398d837e4c2bc"
       },
       "model_card": {
         "arquivo": "model_card.md",
-        "sha256": "c415fbbbaf0df56b81b359c35780ec3b17b60dca6aaa9b42e60b6a3eb9a49c4d"
+        "sha256": "12341d58845ebae81112561a732756b40e469d9c37803e145cb7ac22eb38887c"
       },
       "predicoes_referencia": {
         "arquivo": "golden_predictions.csv",
