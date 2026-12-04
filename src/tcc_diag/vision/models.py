@@ -37,7 +37,10 @@ ARCHS: dict[str, tuple] = {
 }
 # Nome do atributo que guarda a camada de classificação em cada arquitetura do torchvision.
 HEAD_NAME: dict[str, str] = {"resnet50": "fc", "densenet121": "classifier",
-                             "efficientnet_b0": "classifier"}
+                             "efficientnet_b0": "classifier", "txrv_densenet121": "classifier"}
+# DenseNet-121 pré-treinada em radiografias de tórax (TorchXRayVision; Fase 5C.2, opção (a)):
+# fica fora de ARCHS porque não vem do torchvision (ver `cxr_pretrained`).
+XRAY_PRETRAINED = "txrv_densenet121"
 DEFAULT_DROPOUT = 0.3
 
 
@@ -57,7 +60,12 @@ def _in_features(old: nn.Module) -> int:
 
 def build_model(arch: str, *, pretrained: bool = True, dropout: float = DEFAULT_DROPOUT,
                 n_classes: int = 2) -> nn.Module:
-    """Rede do torchvision com a cabeça `Dropout → Linear(d, n_classes)`."""
+    """Rede do torchvision (ou a DenseNet da TorchXRayVision, `XRAY_PRETRAINED`) com a cabeça
+    `Dropout → Linear(d, n_classes)`."""
+    if arch == XRAY_PRETRAINED:
+        from tcc_diag.vision import cxr_pretrained
+
+        return cxr_pretrained.build(pretrained=pretrained, dropout=dropout, n_classes=n_classes)
     if arch not in ARCHS:
         raise ValueError(f"arquitetura desconhecida: {arch} (opções: {sorted(ARCHS)})")
     fn, weights = ARCHS[arch]

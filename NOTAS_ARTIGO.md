@@ -1943,6 +1943,49 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Riscos da candidata:** pode ter poucas crianças; rótulo por NLP de laudo (mais ruidoso que a leitura de radiologistas do VinDr); faixas de idade impedem recortar "1 a 5 anos" com precisão; a regra para o rótulo incerto (−1) precisa ser fixada antes da leitura.
 - **Próximo passo (5C.1b):** o discente obtém o acesso, e a conferência usa **só a planilha** (contagens por faixa de idade, incidência e rótulo), sem abrir imagens nem rodar modelos. Contar casos não informa sobre o desempenho de nenhum modelo, então não compromete o pré-registro da 5C.1c. Se faltarem crianças, a alternativa (por exemplo, decidir só pela validação do VinDr e assumir a releitura do teste) será pré-registrada e relatada como limitação.
 - **Mensagem para o artigo:** escolher a base de teste exige saber em que dados o modelo pré-treinado foi treinado. Um teste em imagens que o modelo já viu infla o resultado dele, mesmo que o projeto nunca as tenha usado.
+### 2.54 Rede pré-treinada em radiografias e protocolo de escolha entre hospitais (Etapa 5C.2a, D5C.3–D5C.4)
+- **Origem:** no gate da 5C.1a, o discente escolheu começar a 5C.2 enquanto o acesso ao BRAX não sai (opção B). A 5C.2 escolhe a receita do modelo só com os dois hospitais de desenvolvimento. A terceira base só é lida na 5C.3, depois do pré-registro da 5C.1c.
+- **Por que uma rede pré-treinada em radiografias:** os módulos atuais partem do ImageNet (fotos de objetos) e aprenderam a pneumonia num só hospital. Uma rede que já viu centenas de milhares de radiografias de vários hospitais pode depender menos do aparelho de cada um. É o argumento da transferência de representação entre domínios (Goodfellow et al. 2016, §15.2; conferir a página) e a proposta da TorchXRayVision (Cohen et al. 2022).
+- **Peso escolhido (D5C.3):**
+  - `densenet121-res224-all`: DenseNet-121, 224 px, 18 saídas, uma delas "Pneumonia". Foi treinado com NIH ChestX-ray14, PadChest, CheXpert, MIMIC-CXR, a revisão do Google, OpenI e RSNA; nenhuma dessas bases é o Kermany nem o VinDr-PCXR.
+  - O `resnet50-res512-all` ficou de fora: inclui o VinDr-CXR, do mesmo grupo de pesquisa, país e fluxo de anotação do VinDr-PCXR. A contaminação pelo pré-treino vale também para a validação usada na escolha, não só para o teste.
+  - A biblioteca não publica o hash do peso. Fica registrado o SHA-256 do primeiro download (`5652…8899`, 28,4 MB), conferido a cada carga. O arquivo é um modelo serializado inteiro (*pickle*), baixado do repositório oficial e preso a esse hash.
+- **Integração sem um segundo pré-processamento:**
+  - A biblioteca espera 1 canal na escala [−1024, 1024]; o projeto entrega 3 canais normalizados pelo ImageNet.
+  - A conversão (`to_xrv_range`) fica **dentro da rede**, de modo que o cache de 256 px, os *loaders*, a aumentação e o laço de treino são os mesmos das outras redes. Isso evita o código de cola e os caminhos paralelos de dados (Sculley et al. 2015, p. 5).
+  - Teste: a conversão coincide com `xrv.utils.normalize` (diferença ≤ 2·10⁻³ na escala de ±1024).
+- **Avaliação deixando um hospital de fora (D5C.4):**
+
+  | sentido | treino | parada antecipada | medida |
+  |---|---|---|---|
+  | K→V | `coorte_54c` (Kermany, 4.719) | validação do Kermany (825) | validação do VinDr (863; 132 pneumonias) |
+  | V→K | treino do VinDr (5.187) | validação do VinDr (863) | validação do Kermany (825) |
+
+  - **Nenhum teste é lido:** o do VinDr já foi lido na 5.9d e na 5.9e (agora é só descritivo), e a metade B do Kermany fica para a 5C.3.
+  - **Nota de cada candidato:** média das duas AUCs fora do hospital de treino. Gulrajani & Lopez-Paz (2021) mostram que o método de escolha do modelo faz parte do algoritmo de generalização e precisa ser declarado; com só dois hospitais, deixar um de fora é treinar num e medir no outro.
+  - **Regra de 1 erro-padrão a favor do mais simples** (Kuhn & Johnson 2013, p. 75), com o EP por *bootstrap* das duas validações. Mesmos conjuntos para todos os candidatos (p. 78–79).
+  - **Escolha em etapas, uma por gate:**
+    1. rede: Z (TorchXRayVision sem treino) < L (sonda linear nos traços) < R (EfficientNet-B0 do ImageNet com ajuste fino, a receita atual, já treinada) < F (TorchXRayVision com ajuste fino);
+    2. recorte do campo pulmonar, se a segmentação passar no controle de qualidade nos dois hospitais;
+    3. aumentação que imita outros aparelhos: gama, contraste, ruído, nitidez e enquadramento (Shorten & Khoshgoftaar 2019: injeção de ruído, p. 8; transformações de cor, p. 9; filtros de nitidez e borramento, p. 11);
+    4. receita vencedora treinada com Kermany + VinDr.
+  - **Limiar final:** o menor entre os limiares que dão sensibilidade ≥ 0,90 em cada validação. Assim, a meta de sensibilidade vale nos dois hospitais.
+  - **Congelamento:** os critérios são gravados com data no início da 5C.2b, antes de qualquer leitura de validação.
+- **Teste de fumaça** (`scripts/run_5c2.py --fase fumaca`; 200 imagens do **treino** do Kermany, 147 pneumonias; nenhuma validação lida):
+
+  | conferência | resultado |
+  |---|---|
+  | entrada do projeto × caminho oficial da biblioteca | correlação 0,9987; diferença máxima de 0,88 no *logit*, só pela interpolação do redimensionamento (cv2 × torchvision) |
+  | saída "Pneumonia" sem treino | AUC 0,751 (0,743 pelo caminho oficial) |
+  | ajuste fino na RTX 3050 (4 GB) | pico de 2,2 GB e 0,58 s por lote de 32, com precisão mista; cerca de 1,5 min por época no treino do Kermany |
+
+- **Leitura:**
+  - Sem nenhum treino com crianças, a rede de adultos já separa as classes acima do acaso, mas longe das redes treinadas no próprio Kermany (AUC ≈ 0,99 na validação interna).
+  - Não é resultado de escolha: são imagens de treino, e o candidato Z será medido nas validações na 5C.2b.
+  - Indica que o pré-treino em radiografias não basta sozinho para a pneumonia infantil. A pergunta da 5C.2b é se ele **transfere melhor entre hospitais** depois de ajustado.
+- **Verificação:** 590 testes Python (7 novos), 0 falhas e 0 pulados (relatório JUnit); `ruff` limpo.
+- **Ambiente:** `torchxrayvision` 1.5.7 entrou pelo `uv` (`pyproject.toml` e `uv.lock`); só um pacote novo, e o torch 2.11.0+cu128 ficou intacto. O peso fica em `models/pretrained/torchxrayvision/`, fora do git, como todo `*.pt`.
+- **Mensagem para o artigo:** a escolha entre receitas de treino foi feita pelo desempenho **fora do hospital de treino**, e não pela validação interna. A literatura de generalização de domínio mostra que a validação interna superestima o desempenho num hospital novo, e o próprio projeto confirmou isso (5.9d: validação interna 0,99 → hospital novo 0,70).
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -1986,6 +2029,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | T36 | **O módulo pediátrico não generaliza para outro hospital** (VinDr-PCXR: AUC 0,698, sensibilidade 0,088) e o Grad-CAM mostra evidência no abdome, não nas lesões | Relatado como resultado principal de generalização (§2.36); aviso na interface e no *model card* (D5.73); correção só com novo pré-registro (D5.75) |
 | T38 | Detector de domínio: o da penúltima camada não reconhece outro hospital (7.8b); a alternativa por camadas intermediárias foi escolhida olhando o VinDr | Regra conservadora (negativo do pediátrico inconclusivo) até um detector passar em conferência pré-registrada com imagens não usadas na escolha (D7.30, D7.31). **Mitigada:** a segunda rodada (blocos 3–4), pré-registrada com a mesma régua e conferida no teste do VinDr e nos adultos do RSNA, foi aprovada (D7.32); restam o Kermany B visto no exploratório e o teste do VinDr já lido para o módulo (§2.51) |
 | T39 | O detector de domínio não distingue hospital de processamento: o próprio Kermany relido em 16 bits pela janela de percentis sai 56% "fora do domínio" (7.8b, exploratório depois do veredito) | Erro conservador (mais inconclusivos), num caminho de leitura em que o módulo nunca foi validado; a interface diz "radiografia diferente das usadas no treino", e não "outro hospital"; validação local (7.8c) |
+| T40 | A escolha da receita (5C.2) usa só dois hospitais: o que generaliza do Kermany para o VinDr (e vice-versa) pode não generalizar para um terceiro; a escolha em etapas pode perder combinações que só funcionam juntas; vários candidatos na mesma validação favorecem o vencedor por acaso | Poucos candidatos, fixados antes; regra de 1 EP a favor do mais simples; critérios congelados antes da leitura; estimativa final só na terceira base (5C.3), nunca na validação |
 | T37 | Adaptação ao VinDr: teste já lido na 5.9d (para outros modelos); divisão por imagem sem ID de paciente; rótulo de um radiologista; pHash ≤ 4 com falsos positivos | Resultado relatado como 'com adaptação local' e a 5.9d continua sendo o de generalização; escolhas só na validação; análise sem duplicatas como principal (regra pré-registrada) e com todas as imagens também relatada (§2.37) |
 | T28 | Instabilidade de predição: 0,9–1,7% das imagens trocam de classe entre sementes, algumas com p > 0,99 num dos modelos | Calibração e limiar na validação (5.4); ensemble de sementes descritivo; zona de incerteza na interface; declarar que o modelo distribuído é uma de várias realizações possíveis |
 
@@ -2023,7 +2067,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Visão / XAI:** Breiman 2001b (*Statistical Modeling: The Two Cultures*, efeito Rashomon); Selvaraju 2017 (Grad-CAM); Adebayo 2018 (sanity checks); Guo 2017 (temperature scaling).
 - **Estatística e validação:** Hastie, Tibshirani & Friedman 2009 (ESL, §7.2–7.3, viés-variância); Peduzzi et al. 1996 e Riley et al. 2020 (eventos por variável / tamanho amostral); Hawkins et al. 2003 (holdout × CV); DeLong 1988; Sun & Xu 2014 (DeLong rápido); Nadeau & Bengio 2003; Bouckaert & Frank 2004; Corani & Benavoli 2015; Benavoli et al. 2017 (JMLR, testes bayesianos/ROPE); Holm 1979; Demšar 2006; Varma & Simon 2006; Cawley & Talbot 2010; Yeo & Johnson 2000; Akiba et al. 2019 (Optuna); Bergstra et al. 2011 (TPE).
 - **Diretrizes e interação humano-IA:** Collins 2024 (TRIPOD+AI); CLAIM 2024; Amershi 2019 (Human-AI guidelines).
-- **Domínio e generalização (etapas 7.8b e 5C):** Lee et al. 2018 (NeurIPS; Mahalanobis, combinação de camadas); Ledoit & Wolf 2004; Youssef et al. 2023 (validação local); Cohen et al. 2022 (TorchXRayVision; conjuntos do pré-treino); Reis et al. 2022 (BRAX, *Scientific Data* 9:487); Gulrajani & Lopez-Paz 2021 (generalização de domínio). Conferir antes de citar.
+- **Domínio e generalização (etapas 7.8b e 5C):** Lee et al. 2018 (NeurIPS; Mahalanobis, combinação de camadas); Ledoit & Wolf 2004; Youssef et al. 2023 (validação local); Cohen et al. 2022 (TorchXRayVision; conjuntos do pré-treino); Reis et al. 2022 (BRAX, *Scientific Data* 9:487); Gulrajani & Lopez-Paz 2021 (generalização de domínio; o método de escolha do modelo faz parte do algoritmo); Goodfellow et al. 2016, §15.2 (transferência e adaptação de domínio; livro em `explore/1.`, por links). Conferir antes de citar.
 - **Regulação (caminho até o produto):** ANVISA RDC 657/2022 (SaMD) e RDC 751/2022 (dispositivos médicos); ISO 13485; IEC 62304; ISO 14971; IEC 62366. Conferir o texto vigente antes de citar (a RDC 657 está em revisão para IA).
 
 ---
@@ -2132,4 +2176,5 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 7.8b (2ª rodada) | 2026-12-04 | Detector nos blocos 3–4 pré-registrado com a mesma régua e conferido em imagens fora da escolha: **aprovado** nos dois módulos (teste do VinDr 92,9% marcado, AUC 0,978; falsos negativos marcados 95,5%; adultos do RSNA 95,5%; Kermany B 4,2%; crianças no adulto 93,9%; RSNA no adulto 7,9%); instalado e decidindo (D7.32): pneumonias do VinDr mostradas como negativo caem de 91% para 4,1%; o negativo dentro do domínio volta; exploratório: o detector também reage à leitura do arquivo (Kermany em 16 bits 56% marcado, T39) (§2.51) |
 | Caminho até o produto | 2026-12-04 | Pergunta do discente registrada como trabalho futuro: dados de muitos hospitais, validação clínica (leitores, prospectivo), regulação (ANVISA RDC 657/2022, ISO 13485, IEC 62304, ISO 14971, IEC 62366), integração e monitoramento; Fase 5C antecipada para antes da 7.8c (D5C.1) (§2.52) |
 | 5C.1a | 2026-12-04 | Busca da terceira base pediátrica: PadChest e NIH pediátrico descartados por estarem no pré-treino da TorchXRayVision; candidata BRAX (Albert Einstein, São Paulo; rótulo Pneumonia por NLP; acesso credenciado); falta contar as crianças na planilha (D5C.2) (§2.53) |
+| 5C.2a | 2026-12-04 | TorchXRayVision 1.5.7 instalada; peso densenet121-res224-all com SHA-256 registrado (resnet50-res512-all excluído por incluir o VinDr-CXR, D5C.3); adaptador no mesmo cache e laço de treino; protocolo deixando um hospital de fora (K→V e V→K; nota = média das AUCs; 1 EP; etapas rede → recorte → aumentação → Kermany + VinDr; D5C.4); fumaça só no treino: entrada igual à da biblioteca (r = 0,9987), AUC sem treino 0,751, ajuste fino em 2,2 GB; 590 testes (7 novos) (§2.54) |
 | 7.7 | 2026-12-04 | Identidade visual "Segunda Leitura" (nome provisório): tokens em OKLCH numa fonte única com 4 temas e contraste medido; verde fora dos resultados clínicos; paleta clara corrigida após reprovar no daltonismo; fontes embutidas; guia renderizado (D7.20–D7.23) (§2.48) |

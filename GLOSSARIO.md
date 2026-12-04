@@ -134,6 +134,8 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   - **No projeto (5C.1):** candidata a terceira base pediátrica, se houver crianças suficientes.
 - **Contaminação pelo pré-treino** — testar um modelo pré-treinado em imagens que ele já viu no
   pré-treino, mesmo que o projeto nunca as tenha usado. Infla o resultado desse modelo.
+  - **No projeto (D5C.3):** também vale para a validação: o peso `resnet50-res512-all` da
+    TorchXRayVision ficou de fora porque inclui o VinDr-CXR, do mesmo grupo e país do VinDr-PCXR.
 - **Anotações adjudicadas** — rótulos em que vários especialistas leram a mesma imagem e as
   discordâncias foram resolvidas por adjudicação. Mais confiáveis que uma leitura única.
   - **No projeto:** as 3.000 imagens do teste final da competição do RSNA (o **teste novo** da 5.9).
@@ -282,6 +284,17 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Zero-shot** — avaliar em outro domínio **sem** nenhum ajuste a ele.
   - **No projeto (5.6):** a rede do Kermany aplicada a adultos do RSNA: AUC 0,922 no geral, mas
     0,86 dentro de cada incidência.
+  - **No projeto (5C.2, candidato Z):** a saída "Pneumonia" da TorchXRayVision usada como está,
+    sem nenhum treino com as crianças.
+- **Avaliação deixando um hospital de fora (*leave-one-domain-out*)** — treinar com os hospitais
+  disponíveis menos um e medir no que ficou de fora; repete-se para cada hospital. Mede o que
+  interessa para um produto: o desempenho num hospital que o modelo nunca viu.
+  - **No projeto (5C.2):** com dois hospitais, há dois sentidos: treina no Kermany e mede na
+    validação do VinDr (K→V), e o contrário (V→K). A nota de cada candidato é a média das duas AUCs.
+- **Escolha em etapas** — decidir uma coisa de cada vez (primeiro a rede, depois o recorte,
+  depois a aumentação), cada etapa partindo da vencedora da anterior. Gasta muito menos treino que
+  testar todas as combinações, mas pode perder uma combinação que só funciona em conjunto.
+  - **No projeto (5C.2b–e):** uma etapa por gate, com as regras escritas antes.
 - **AUC dentro do estrato (estratificada)** — a AUC calculada separadamente em cada grupo (por
   exemplo, só AP e só PA). Quando um fator de confusão separa as classes, a AUC geral fica inflada;
   dentro do grupo, ele não pode ajudar.
@@ -687,8 +700,17 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Fine-tuning (ajuste fino)** — continuar o treino da rede pré-treinada na tarefa nova, com taxa
   de aprendizado pequena.
 - **Congelar** — impedir que uma parte da rede mude durante o treino.
-- **Linear probe** — treinar **só** a cabeça, com o backbone congelado o tempo todo (como em
-  Kermany 2018).
+- **Linear probe (sonda linear)** — treinar **só** a cabeça, com o backbone congelado o tempo
+  todo (como em Kermany 2018).
+  - **No projeto (5C.2, candidato L):** regressão logística sobre os 1.024 traços da
+    TorchXRayVision. Se funcionar, mostra que os traços aprendidos em adultos de vários hospitais
+    já separam a pneumonia infantil.
+- **TorchXRayVision** — biblioteca com redes pré-treinadas **em radiografias de tórax** de vários
+  hospitais (Cohen et al. 2022), em vez de fotos do ImageNet. O peso usado, `densenet121-res224-all`,
+  é uma DenseNet-121 com 18 saídas (uma delas "Pneumonia"), treinada em sete bases públicas de
+  adultos.
+  - **No projeto (5C.2a):** entra pelo mesmo cache e pelo mesmo laço de treino das outras redes;
+    a conversão de escala fica dentro da rede (`cxr_pretrained.to_xrv_range`).
 - **Treino em dois estágios** — primeiro só a cabeça (3 épocas), depois a rede inteira.
   - **No projeto:** a estratégia vencedora da etapa 5.2.
 
@@ -800,6 +822,9 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   exagerar o ruído (Zuiderveld 1994).
   - **No projeto:** a etapa 5.2 não encontrou ganho, e o modelo final usa a imagem **sem realce**.
 - **Hash (SHA-256)** — "impressão digital" de um arquivo: muda totalmente com qualquer alteração.
+  - **Hash do primeiro download:** quando o autor não publica o hash, registra-se o do primeiro
+    download. Isso não prova que o arquivo é o original; garante que todas as execuções seguintes
+    usem o **mesmo** arquivo. Usado no peso da TorchXRayVision (5C.2a).
   Serve para provar que o arquivo é o mesmo e para achar duplicatas exatas.
 - **pHash (hash perceptual)** — impressão digital da **aparência** da imagem, que serve para achar
   imagens parecidas. Em radiografias de tórax, só a igualdade exata é confiável.

@@ -1,0 +1,23 @@
+{
+  "etapa": "5C.2a",
+  "criado_em": "2026-12-04T16:06:56",
+  "conjunto": "200 imagens do treino do Kermany (estratificadas, semente 0); nenhuma validação nem teste lido",
+  "peso": "densenet121-res224-all",
+  "sha256": "56524913dd16a906422e8d8b66a7a5c46be1d82eb7ac012d8103776f1aa68899",
+  "entrada": {
+    "correlacao_com_a_biblioteca": 0.9987055677823244,
+    "diferenca_maxima_de_margem": 0.8765878453850746,
+    "nota": "a biblioteca redimensiona com cv2 (INTER_AREA) e o projeto com o torchvision (antialias); a diferença vem só daí"
+  },
+  "auc_sem_treino_no_treino": {
+    "projeto": 0.7511230907457322,
+    "biblioteca": 0.7429084841483764,
+    "positivos": 147,
+    "n": 200
+  },
+  "gpu": {
+    "dispositivo": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "pico_mib_ajuste_fino_lote_32": 2187.3193359375,
+    "segundos_por_lote": 0.581481066668251
+  }
+}

@@ -48,6 +48,7 @@ dependencies = [
     "fastapi>=0.165.1",
     "uvicorn>=0.54.0",
     "python-multipart>=0.0.33",
+    "torchxrayvision>=1.5.7",
 ]
 
 [dependency-groups]
