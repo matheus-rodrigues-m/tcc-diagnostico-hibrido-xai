@@ -144,17 +144,32 @@ class GradCamResult(BaseModel):
     legend: str
 
 
+class DomainResult(BaseModel):
+    """Domínio de aplicabilidade (7.8b): a radiografia se parece com as do treino do módulo?"""
+
+    model_config = ConfigDict(frozen=True)
+
+    inside: bool
+    score: float        # Mahalanobis normalizada, média das 3 redes (1 = mediana da validação)
+    threshold: float    # percentil 95 da validação
+    percentile: float   # fração da validação com escore menor ou igual (0–1)
+    decides: bool       # True: fora do domínio torna o resultado inconclusivo (critérios aprovados)
+
+
 class XrayResult(BaseModel):
     model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)
 
     module: Literal["pediatrico", "adulto"]
-    positive: bool
+    status: Literal["positivo", "negativo", "inconclusivo"]  # D7.29
+    positive: bool      # leitura da rede (margem >= limiar), mesmo quando o status é inconclusivo
     output_text: str
+    network_text: str   # leitura da rede em palavras (secundária quando inconclusivo)
     probability: float
     margin: float
     seed_margins: list[float]
     agreement: bool
     gradcam: GradCamResult
+    domain: DomainResult
     warnings: list[str]
     notes: list[str]
     image_info: dict

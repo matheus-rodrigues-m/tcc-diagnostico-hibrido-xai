@@ -311,5 +311,39 @@
     "opencv-python-headless": "5.0.0.93",
     "pylibjpeg": "2.1.0",
     "scikit-learn": "1.9.1"
+  },
+  "dominio": {
+    "metodo": "distância de Mahalanobis (Lee et al. 2018) nas características da penúltima camada (pooling global, 1.280) de cada uma das 3 redes; médias por classe e covariância comum com encolhimento de Ledoit-Wolf, estimadas no treino do módulo; distância de cada rede dividida pela sua mediana na validação; escore = média das 3; float32; mesma entrada da ferramenta (cache 256 px -> 224)",
+    "regra_limiar": "percentil 95 do escore na validação do módulo (fixado antes de qualquer dado externo); fora do domínio = escore > limiar",
+    "limiar": 1.4517832245553568,
+    "veredito": "reprovado",
+    "uso": "descritivo",
+    "resultados": {
+      "validacao": {
+        "n": 825,
+        "fracao_marcada": 0.05090909090909091
+      },
+      "kermany_B": {
+        "n": 312,
+        "fracao_marcada": 0.04807692307692308
+      },
+      "vindr_dev": {
+        "n": 6050,
+        "fracao_marcada": 0.004297520661157025
+      },
+      "vindr_teste": {
+        "n": 1073,
+        "fracao_marcada": 0.007455731593662628
+      }
+    },
+    "criterios": {
+      "arquivo": "reports/metrics/78b_criterios_dominio.json",
+      "criado_em": "2026-12-04T09:40:21"
+    },
+    "arquivo": {
+      "nome": "dominio.npz",
+      "sha256": "b35bee656462507f98790a38caf6718f2115fa744ae51dfe995b7bc94602d97d",
+      "bytes": 19699414
+    }
   }
 }

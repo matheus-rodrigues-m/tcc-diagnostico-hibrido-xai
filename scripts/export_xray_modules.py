@@ -535,6 +535,10 @@ def export(name: str, dev: torch.device, log=print) -> dict:
         "equidade": sp["equidade"], "explicabilidade": sp["explicabilidade"],
         "regulatorio": sp["regulatorio"], "retorno": sp["retorno"],
     }
+    if (out / AR.MANIFEST).is_file():  # o detector de domínio (7.8b) é ajustado à parte
+        old_dom = AR.read_manifest(out).get("dominio")
+        if old_dom:
+            manifest["dominio"] = old_dom
     (out / AR.MANIFEST).write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
                                    encoding="utf-8")
 

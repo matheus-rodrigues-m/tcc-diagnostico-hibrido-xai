@@ -59,3 +59,6 @@ reports/figures/13f_gradcam_vindr.png
 reports/figures/13g_gradcam_vindr_adaptado.png
 # casos de teste manuais: DICOMs do RSNA ficam só na máquina (regras do desafio)
 casos_teste/raio_x/*_rsna.dcm
+
+# detector de domínio (7.8b): matrizes regeneráveis por scripts/run_domain_78b.py
+models/**/dominio.npz

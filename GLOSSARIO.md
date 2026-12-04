@@ -309,6 +309,29 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   depender da confiança do modelo.
 - **Aviso de fora da distribuição** — alerta da interface quando a entrada difere do que o modelo
   viu no treino (por exemplo, uma proporção de imagem incomum).
+- **Domínio de aplicabilidade** — a região dos dados em que o modelo tem a confiabilidade medida
+  no teste (Kuhn & Johnson, §20.5). Fora dela, a previsão é uma extrapolação, e o número de
+  desempenho do teste não vale mais.
+  - **No projeto (7.8b):** a ferramenta mede, para cada radiografia, se ela se parece com as do
+    treino do módulo; se não se parece, o resultado vira "inconclusivo".
+- **Detecção fora da distribuição (*out-of-distribution detection*, OOD)** — conferir, antes de
+  confiar na saída, se a entrada vem do mesmo tipo de dado do treino. Não diz se o modelo acertou;
+  diz se há base para confiar nele.
+- **Distância de Mahalanobis** — distância que leva em conta a escala e a correlação das
+  variáveis: um passo numa direção em que o treino varia pouco conta mais que o mesmo passo numa
+  direção em que ele varia muito. Com uma variável só, é o número de desvios-padrão até a média.
+  - **No projeto (7.8b):** medida nas 1.280 características que cada rede calcula antes da decisão,
+    até a média mais próxima (normal ou positiva) do treino (Lee et al. 2018).
+- **Características da penúltima camada** — o resumo numérico da imagem que a rede calcula logo
+  antes da camada final de decisão. Imagens parecidas para a rede ficam próximas nesse espaço.
+- **Encolhimento de Ledoit-Wolf** — forma de estimar a covariância quando há muitas variáveis para
+  poucas amostras: puxa a estimativa um pouco em direção a uma matriz simples, o que a torna
+  estável e inversível.
+- **Resultado inconclusivo** — a ferramenta não apresenta positivo nem negativo porque a entrada
+  está fora do domínio validado. A leitura da rede fica disponível, fechada e marcada como não
+  validada (D7.29).
+- **Validação local** — medir o modelo numa amostra rotulada do próprio hospital antes de usá-lo
+  lá, e ajustar o limiar se preciso (Youssef et al. 2023). Prevista na etapa 7.8c.
 - **Releitura não independente** — usar de novo um teste já consultado. O número pode descrever
   um efeito, mas não vale como avaliação nova, porque o teste já influenciou as escolhas.
 - **Otimismo da seleção** — ao escolher a melhor de várias opções pelo mesmo dado, o valor da
@@ -1007,6 +1030,15 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   em radiografias auditados (hiperparâmetros, CLAHE, vazamentos).
 - **Shih et al. (2019)** — as anotações do RSNA.
 - **He et al. (2016); Huang et al. (2017); Tan & Le (2019)** — ResNet, DenseNet e EfficientNet.
+- **Lee et al. (2018)** — detecção de entradas fora da distribuição pela distância de Mahalanobis
+  nas características da rede (usada na 7.8b).
+- **Ledoit & Wolf (2004)** — o encolhimento que estabiliza a covariância com muitas variáveis.
+- **Youssef et al. (2023)** — defendem trocar a validação externa única por validações locais
+  recorrentes, em cada hospital (7.8c).
+- **Cohen et al. (2022)** — TorchXRayVision: redes e bases públicas de radiografias de tórax de
+  vários hospitais (candidata da Fase 5C).
+- **Gulrajani & Lopez-Paz (2021)** — mostraram que o treino comum bem ajustado, com boa
+  aumentação, costuma empatar com os métodos específicos de generalização de domínio (Fase 5C).
 - **Zuiderveld (1994)** — o CLAHE.
 - **Shorten & Khoshgoftaar (2019)** — revisão de data augmentation (segurança da transformação,
   p. 7; preenchimento, p. 8; *random erasing*, p. 15–16).

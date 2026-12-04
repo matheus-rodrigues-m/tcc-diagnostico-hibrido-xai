@@ -1,0 +1,77 @@
+{
+  "etapa": "7.8b",
+  "tipo": "exploratório, não pré-registrado",
+  "rede": "pediátrico, semente 42",
+  "linhas": [
+    {
+      "representacao": "histograma de tons (sem rede)",
+      "dim": 32,
+      "auc_B_x_vindr": 0.5883735961008688,
+      "marcadas_B": 0.035256410256410256,
+      "marcadas_vindr": 0.07867768595041322
+    },
+    {
+      "representacao": "bloco features[0]",
+      "dim": 32,
+      "auc_B_x_vindr": 0.9534080313625768,
+      "marcadas_B": 0.038461538461538464,
+      "marcadas_vindr": 0.5626446280991736
+    },
+    {
+      "representacao": "bloco features[1]",
+      "dim": 16,
+      "auc_B_x_vindr": 0.9567408349226532,
+      "marcadas_B": 0.035256410256410256,
+      "marcadas_vindr": 0.643305785123967
+    },
+    {
+      "representacao": "bloco features[2]",
+      "dim": 24,
+      "auc_B_x_vindr": 0.9752961432506887,
+      "marcadas_B": 0.038461538461538464,
+      "marcadas_vindr": 0.7735537190082644
+    },
+    {
+      "representacao": "bloco features[3]",
+      "dim": 40,
+      "auc_B_x_vindr": 0.9793319559228649,
+      "marcadas_B": 0.04807692307692308,
+      "marcadas_vindr": 0.8922314049586777
+    },
+    {
+      "representacao": "bloco features[4]",
+      "dim": 80,
+      "auc_B_x_vindr": 0.9797965670692943,
+      "marcadas_B": 0.03205128205128205,
+      "marcadas_vindr": 0.8656198347107438
+    },
+    {
+      "representacao": "bloco features[5]",
+      "dim": 112,
+      "auc_B_x_vindr": 0.9653464717101081,
+      "marcadas_B": 0.038461538461538464,
+      "marcadas_vindr": 0.7046280991735537
+    },
+    {
+      "representacao": "bloco features[6]",
+      "dim": 192,
+      "auc_B_x_vindr": 0.9360208730663275,
+      "marcadas_B": 0.03205128205128205,
+      "marcadas_vindr": 0.4894214876033058
+    },
+    {
+      "representacao": "bloco features[7]",
+      "dim": 320,
+      "auc_B_x_vindr": 0.5698543123543123,
+      "marcadas_B": 0.03205128205128205,
+      "marcadas_vindr": 0.017024793388429754
+    },
+    {
+      "representacao": "bloco features[8]",
+      "dim": 1280,
+      "auc_B_x_vindr": 0.49845412163593983,
+      "marcadas_B": 0.028846153846153848,
+      "marcadas_vindr": 0.0009917355371900827
+    }
+  ]
+}

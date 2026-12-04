@@ -105,10 +105,26 @@ export interface PreviaArquivo {
   imagem: string;
 }
 
+/** Domínio de aplicabilidade (7.8b): a radiografia se parece com as do treino do módulo? */
+export interface DominioRaioX {
+  inside: boolean;
+  score: number;
+  threshold: number;
+  /** fração da validação com escore menor ou igual (0–1) */
+  percentile: number;
+  /** true: fora do domínio, o resultado é inconclusivo (D7.29) */
+  decides: boolean;
+}
+
 export interface ResultadoRaioX {
   module: ModuloRaioX;
+  status: "positivo" | "negativo" | "inconclusivo";
+  /** leitura da rede (margem ≥ limiar), mesmo quando o status é inconclusivo */
   positive: boolean;
   output_text: string;
+  /** leitura da rede em palavras; secundária quando o resultado é inconclusivo */
+  network_text: string;
+  domain: DominioRaioX;
   probability: number;
   margin: number;
   seed_margins: number[];

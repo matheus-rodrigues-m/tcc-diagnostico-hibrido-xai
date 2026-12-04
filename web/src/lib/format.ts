@@ -21,6 +21,12 @@ export function formatarPorcento(x: number): string {
   return `${Math.round(x * 100)}%`;
 }
 
+/** Trecho "mais distante que …" do domínio de aplicabilidade (7.8b), igual a
+ * `xray_service.fmt_comparison`: 1 → "todas as radiografias"; 0,973 → "97,3% das radiografias". */
+export function formatarComparacao(p: number): string {
+  return p >= 0.9995 ? "todas as radiografias" : `${formatarNumero(p * 100, 1)}% das radiografias`;
+}
+
 /** Margem com sinal explícito: +22,31 / −0,64 (o sinal decide o resultado). */
 export function formatarMargem(m: number): string {
   const s = formatarNumero(Math.abs(m), 2);

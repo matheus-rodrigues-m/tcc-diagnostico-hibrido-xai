@@ -7,7 +7,14 @@ import { ListaAlertas, Mensagem } from "../components/Mensagem";
 import { CabecalhoPagina } from "../components/Pagina";
 import { VisualizadorMapa } from "../components/VisualizadorMapa";
 import { api, ApiError } from "../lib/api";
-import { formatarIdade, formatarMargem, formatarNumero, formatarProbabilidade, maiuscula } from "../lib/format";
+import {
+  formatarComparacao,
+  formatarIdade,
+  formatarMargem,
+  formatarNumero,
+  formatarProbabilidade,
+  maiuscula,
+} from "../lib/format";
 import { useCarga, useFocoAoMontar } from "../lib/hooks";
 import type { ExemploRaioX, PreviaArquivo, ResultadoRaioX } from "../lib/types";
 
@@ -85,8 +92,10 @@ export function RaioX() {
       const r = await api.raioX(f, Number(a), m ? Number(m) : 0);
       setFase({ tipo: "resultado", r, idade: formatarIdade(Number(a), m ? Number(m) : 0) });
       setAnuncio(
-        `Análise concluída: ${maiuscula(r.output_text)}, probabilidade ${formatarProbabilidade(r.probability)}. ` +
-          `${r.alertas.length} alerta(s).`,
+        r.status === "inconclusivo"
+          ? `Análise concluída: ${maiuscula(r.output_text)}. ${r.alertas.length} alerta(s).`
+          : `Análise concluída: ${maiuscula(r.output_text)}, probabilidade ${formatarProbabilidade(r.probability)}. ` +
+              `${r.alertas.length} alerta(s).`,
       );
     } catch (e) {
       const mensagem = e instanceof ApiError || e instanceof Error ? e.message : String(e);
@@ -398,6 +407,26 @@ function ResultadoCartao({
   const tituloRef = useFocoAoMontar<HTMLHeadingElement>();
   const modulo = r.module === "pediatrico" ? "Módulo pediátrico" : "Módulo adulto";
   const dicom = Object.entries(r.image_info.dicom ?? {}).filter(([, v]) => v !== null && v !== "");
+  const inconclusivo = r.status === "inconclusivo";
+  const leitura = (
+    <>
+      <EscalaProbabilidade p={r.probability} limiar={r.limiar_probabilidade} />
+      <Concordancia margens={r.seed_margins} positivo={r.positive} />
+    </>
+  );
+  const mapa = <VisualizadorMapa imagem={r.imagem} mapa={r.mapa} legenda={r.gradcam.legend} />;
+  const notas = r.notes.length > 0 && (
+    <ul className="grid gap-2" aria-label="Notas">
+      {r.notes.map((n) => (
+        <li key={n} className="flex gap-2 text-sm text-texto-secundario">
+          <Info className="mt-0.5 size-4 shrink-0 text-nota-icone" strokeWidth={1.75} aria-hidden="true" />
+          <span>{n}</span>
+        </li>
+      ))}
+    </ul>
+  );
+  // D7.29 (fora do domínio, detector aprovado) × D7.30 (negativo do pediátrico com detector reprovado)
+  const foraDoDominio = r.domain.decides && !r.domain.inside;
   return (
     <article className="cartao grid gap-6 p-5 sm:p-6" aria-labelledby="frase-resultado">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -409,26 +438,42 @@ function ResultadoCartao({
             {maiuscula(r.output_text)}
           </h3>
         </div>
-        <div className="text-right">
-          <p className="text-2xl font-semibold leading-none">{formatarProbabilidade(r.probability)}</p>
-          <p className="mt-1 text-xs text-texto-secundario">probabilidade</p>
-        </div>
+        {!inconclusivo && (
+          <div className="text-right">
+            <p className="text-2xl font-semibold leading-none">{formatarProbabilidade(r.probability)}</p>
+            <p className="mt-1 text-xs text-texto-secundario">probabilidade</p>
+          </div>
+        )}
       </div>
 
-      <EscalaProbabilidade p={r.probability} limiar={r.limiar_probabilidade} />
-      <Concordancia margens={r.seed_margins} positivo={r.positive} />
-      <ListaAlertas alertas={r.alertas} />
-      <VisualizadorMapa imagem={r.imagem} mapa={r.mapa} legenda={r.gradcam.legend} />
-
-      {r.notes.length > 0 && (
-        <ul className="grid gap-2" aria-label="Notas">
-          {r.notes.map((n) => (
-            <li key={n} className="flex gap-2 text-sm text-texto-secundario">
-              <Info className="mt-0.5 size-4 shrink-0 text-nota-icone" strokeWidth={1.75} aria-hidden="true" />
-              <span>{n}</span>
-            </li>
-          ))}
-        </ul>
+      {inconclusivo ? (
+        <>
+          <ListaAlertas alertas={r.alertas} />
+          {/* D7.29: a leitura da rede continua acessível, fechada e marcada como não validada */}
+          <details className="rounded-controle border border-borda p-4">
+            <summary className="cursor-pointer text-sm font-medium">Ver a leitura da rede (não validada)</summary>
+            <div className="mt-4 grid gap-6">
+              <p className="text-sm">
+                A rede indicou <strong>{r.network_text}</strong>, com probabilidade calculada de{" "}
+                {formatarProbabilidade(r.probability)}.{" "}
+                {foraDoDominio
+                  ? "Essa leitura não tem desempenho conhecido em radiografias como esta e não deve ser usada para decidir."
+                  : "Esse negativo não serve para descartar pneumonia: num hospital externo, o módulo deixou passar 91% das " +
+                    "pneumonias, e a ferramenta não consegue reconhecer quando a radiografia vem de outro hospital."}
+              </p>
+              {leitura}
+              {mapa}
+              {notas}
+            </div>
+          </details>
+        </>
+      ) : (
+        <>
+          {leitura}
+          <ListaAlertas alertas={r.alertas} />
+          {mapa}
+          {notas}
+        </>
       )}
 
       <details className="border-t border-borda pt-4">
@@ -440,6 +485,19 @@ function ResultadoCartao({
           <dd className="font-mono">{formatarMargem(r.margin)} (positivo acima de 0, que equivale a 50%)</dd>
           <dt className="text-texto-secundario">Margem de cada rede</dt>
           <dd className="font-mono">{r.seed_margins.map(formatarMargem).join("  ")}</dd>
+          <dt className="text-texto-secundario">Semelhança com o treino</dt>
+          <dd>
+            {r.domain.inside ? "dentro do domínio" : "fora do domínio"}: escore{" "}
+            <span className="font-mono">{formatarNumero(r.domain.score, 2)}</span> (limiar{" "}
+            <span className="font-mono">{formatarNumero(r.domain.threshold, 2)}</span>; mais distante do treino que{" "}
+            {formatarComparacao(r.domain.percentile)} de validação)
+            {!r.domain.decides && (
+              <span className="block text-texto-secundario">
+                Só informativo: este detector foi reprovado no teste pré-registrado (não reconheceu as radiografias de
+                outro hospital) e não muda o resultado.
+              </span>
+            )}
+          </dd>
           <dt className="text-texto-secundario">Arquivo</dt>
           <dd>
             {r.image_info.formato === "dicom" ? "DICOM" : "imagem"}, {r.image_info.largura} × {r.image_info.altura} px

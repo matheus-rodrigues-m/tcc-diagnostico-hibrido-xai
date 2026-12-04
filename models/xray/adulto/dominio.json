@@ -1,0 +1,40 @@
+{
+  "modulo": "adulto",
+  "etapa": "7.8b",
+  "criado_em": "2026-12-04T09:52:04",
+  "metodo": "distância de Mahalanobis (Lee et al. 2018) nas características da penúltima camada (pooling global, 1.280) de cada uma das 3 redes; médias por classe e covariância comum com encolhimento de Ledoit-Wolf, estimadas no treino do módulo; distância de cada rede dividida pela sua mediana na validação; escore = média das 3; float32; mesma entrada da ferramenta (cache 256 px -> 224)",
+  "regra_limiar": "percentil 95 do escore na validação do módulo (fixado antes de qualquer dado externo); fora do domínio = escore > limiar",
+  "limiar": 1.4141971465924055,
+  "quantil_validacao": 0.95,
+  "n_treino": 3420,
+  "n_validacao": 560,
+  "arquivo": {
+    "nome": "dominio.npz",
+    "sha256": "c2aad3c7f03d20e336c88655cd22729927bb1499fcdfa13a0c18404c31d9369f",
+    "bytes": 19697294
+  },
+  "criterios": {
+    "arquivo": "reports/metrics/78b_criterios_dominio.json",
+    "criado_em": "2026-12-04T09:40:21"
+  },
+  "veredito": "reprovado",
+  "uso": "descritivo",
+  "resultados": {
+    "validacao": {
+      "n": 560,
+      "fracao_marcada": 0.05
+    },
+    "rsna_teste_novo": {
+      "n": 3000,
+      "fracao_marcada": 0.06133333333333333
+    },
+    "kermany_B": {
+      "n": 312,
+      "fracao_marcada": 0.07051282051282051
+    },
+    "vindr_dev": {
+      "n": 6050,
+      "fracao_marcada": 0.08975206611570248
+    }
+  }
+}

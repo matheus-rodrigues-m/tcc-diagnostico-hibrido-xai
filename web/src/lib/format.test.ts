@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatarIdade, formatarMargem, formatarNumero, formatarProbabilidade, maiuscula } from "./format";
+import { formatarComparacao, formatarIdade, formatarMargem, formatarNumero, formatarProbabilidade, maiuscula } from "./format";
 
 describe("formatarProbabilidade (D7.21: nunca 0% nem 100%)", () => {
   // os mesmos casos de tests/test_web_api.py::test_probability_is_never_shown_as_certain
@@ -22,6 +22,10 @@ describe("números no padrão brasileiro", () => {
   it("usa vírgula decimal", () => {
     expect(formatarNumero(0.98788, 2)).toBe("0,99");
     expect(formatarNumero(2.3, 1)).toBe("2,3");
+  });
+  it("comparação do domínio igual à do serviço (xray_service.fmt_comparison)", () => {
+    expect(formatarComparacao(1)).toBe("todas as radiografias");
+    expect(formatarComparacao(0.973)).toBe("97,3% das radiografias");
   });
   it("margem com sinal explícito", () => {
     expect(formatarMargem(22.306)).toBe("+22,31");

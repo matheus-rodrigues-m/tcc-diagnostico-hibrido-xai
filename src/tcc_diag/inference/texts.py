@@ -27,6 +27,15 @@ XRAY_OUTPUT = {  # D5.68: no adulto, opacidade não é sinônimo de pneumonia
                "sem opacidade detectada"),
 }
 
+# D7.29: fora do domínio de aplicabilidade o resultado é inconclusivo nos dois sentidos; a leitura
+# da rede continua disponível como informação secundária, marcada como não validada.
+XRAY_INCONCLUSIVE = "inconclusivo: radiografia diferente das usadas no treino"
+# D7.30: regra pré-registrada da 7.8b para o detector reprovado. O módulo pediátrico não reconhece
+# radiografias de outro hospital (o VinDr fica igual ao Kermany nas características da rede) e lá
+# deixou passar 91% das pneumonias: o negativo dele não serve para descartar.
+XRAY_INCONCLUSIVE_NEGATIVE = "inconclusivo: um negativo deste módulo não descarta pneumonia"
+
+
 def format_probability(p: float) -> str:
     """Probabilidade como aparece na tela (D7.21): inteiro em %, mas nunca "0%" nem "100%",
     porque o modelo não tem certeza: "< 1%" e "> 99%". Arredonda meio para cima, igual à
@@ -65,6 +74,10 @@ XRAY_WARNINGS = {
     "direcao_a_favor": " Neste exame, o enquadramento empurra para o resultado obtido.",
     "direcao_contra": (" Neste exame, o enquadramento empurraria para o resultado oposto ao "
                        "obtido."),
+    "fora_do_dominio": (  # 7.8b, D7.29 (Kuhn §20.5): só com detector aprovado (hoje, nenhum)
+        "Esta radiografia é diferente das usadas no treino do módulo: fica mais distante delas "
+        "que {comparacao} de validação, que vêm do mesmo hospital do treino. Fora desse "
+        "domínio o desempenho do módulo não é conhecido, por isso o resultado é inconclusivo."),
     "calibracao": (  # D5.26
         "A probabilidade está calibrada para a população de validação do módulo; em outro "
         "hospital pode não estar."),
@@ -104,6 +117,7 @@ WARNING_META = {
     "saida_adulto": ("alerta", "Opacidade não é só pneumonia"),
     "idade_fora_pediatrico": ("alerta", "Idade fora da faixa validada"),
     "escopo_dicom": ("alerta", "Exame fora do escopo da ferramenta"),
+    "fora_do_dominio": ("alerta", "Radiografia diferente das do treino"),
     "idade_dicom": ("atencao", "Idade diferente da do DICOM"),
     "desacordo": ("atencao", "As 3 redes discordam"),
     "proporcao": ("atencao", "Enquadramento incomum"),

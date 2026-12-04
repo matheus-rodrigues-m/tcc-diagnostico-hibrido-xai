@@ -122,14 +122,29 @@ describe("raio-X", () => {
     expect(screen.getByRole("button", { name: "Mostrar o mapa" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("desacordo entre as redes aparece no ícone, no texto e como atenção", async () => {
+  it("negativo do pediátrico é inconclusivo; a leitura da rede fica fechada e marcada (D7.30)", async () => {
+    const u = userEvent.setup();
     m.raioX.mockResolvedValue(raioxR06);
     renderizarApp("/raio-x?exemplo=R06");
-    expect(await screen.findByText("1 das 3 redes discorda")).toBeInTheDocument();
+    const titulo = await screen.findByRole("heading", {
+      name: "Inconclusivo: um negativo deste módulo não descarta pneumonia",
+    });
+    expect(titulo).toHaveFocus();
+    expect(screen.queryByText("probabilidade")).not.toBeInTheDocument();
     const alertas = screen.getByRole("list", { name: "Alertas do resultado" });
+    expect(within(alertas).getByText("Resultado negativo não exclui pneumonia")).toBeInTheDocument();
     expect(within(alertas).getByText("As 3 redes discordam")).toBeInTheDocument();
     expect(within(alertas).getByText("Atenção:")).toBeInTheDocument();
-    expect(screen.getByText("35%")).toBeInTheDocument();
+    const leitura = screen.getByText("Ver a leitura da rede (não validada)");
+    expect(leitura.closest("details")).not.toHaveAttribute("open");
+    await u.click(leitura);
+    expect(leitura.closest("details")).toHaveAttribute("open");
+    expect(screen.getByText("sem padrão de pneumonia detectado")).toBeInTheDocument();
+    expect(screen.getByText("1 das 3 redes discorda")).toBeInTheDocument();
+    expect(screen.getByText(/Só informativo: este detector foi reprovado/)).toBeInTheDocument();
+    expect(screen.getByText(/a ferramenta não consegue reconhecer quando a radiografia vem de outro hospital/)).toBeInTheDocument();
+    // as notas (calibração da probabilidade) ficam com a leitura, dentro do painel
+    expect(within(leitura.closest("details")!).getByRole("list", { name: "Notas" })).toBeInTheDocument();
   });
 
   it("idade do DICOM é sugerida, mas só entra com confirmação", async () => {

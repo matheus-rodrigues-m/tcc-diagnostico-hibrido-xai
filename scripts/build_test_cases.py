@@ -210,7 +210,9 @@ def xray_expected(svc: XRayService, path: Path, years: int, months: int) -> dict
         r = svc.predict(path.read_bytes(), years + months / 12)
     except InferenceError as e:
         return {"erro": str(e)}
-    return {"modulo": r.module, "resultado": r.output_text,
+    return {"modulo": r.module, "status": r.status, "resultado": r.output_text,
+            "leitura_da_rede": r.network_text,
+            "dominio": "dentro" if r.domain.inside else "fora",
             "probabilidade": round(r.probability, 4),
             "na_tela": TX.format_probability(r.probability),
             "redes_concordam": r.agreement, "mapa": "nenhuma evidência localizada"
@@ -263,8 +265,11 @@ def render_md(heart: list[dict], xray: list[dict]) -> str:
         if "erro" in e:
             L += [f"- **Esperado: mensagem de erro** — \"{e['erro']}\"", ""]
             continue
+        prob = (f"**Probabilidade:** {e['na_tela']}" if e["status"] != "inconclusivo" else
+                f"**Leitura da rede (não validada, dentro do detalhe):** {e['leitura_da_rede']}, "
+                f"{e['na_tela']}")
         L += [f"- **Módulo:** {MODULE[e['modulo']]} · **Resultado:** {e['resultado']} · "
-              f"**Probabilidade:** {e['na_tela']} · **Redes:** "
+              f"**Domínio do treino:** {e['dominio']} · {prob} · **Redes:** "
               f"{'concordam' if e['redes_concordam'] else 'discordam'} · **Mapa:** {e['mapa']}",
               "- **Alertas (em destaque):**"]
         L += [f"  - {a}" for a in e["alertas"]] or ["  - nenhum"]

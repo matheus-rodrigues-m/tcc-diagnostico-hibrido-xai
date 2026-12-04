@@ -1,0 +1,32 @@
+{
+  "criado_em": "2026-12-04T09:40:21",
+  "etapa": "7.8b",
+  "pergunta": "um detector de imagem fora do domínio do treino reconhece as radiografias de outro hospital, em que o módulo pediátrico falhou (5.9d), sem marcar muitas do próprio domínio?",
+  "metodo": "distância de Mahalanobis (Lee et al. 2018) nas características da penúltima camada (pooling global, 1.280) de cada uma das 3 redes; médias por classe e covariância comum com encolhimento de Ledoit-Wolf, estimadas no treino do módulo; distância de cada rede dividida pela sua mediana na validação; escore = média das 3; float32; mesma entrada da ferramenta (cache 256 px -> 224)",
+  "limiar": "percentil 95 do escore na validação do módulo (fixado antes de qualquer dado externo); fora do domínio = escore > limiar",
+  "dados": {
+    "pediatrico": "ajuste: treino do coorte_54c (Kermany, 4.719); limiar: validação (825); dentro do domínio: Kermany metade B (312); fora do domínio: treino + validação do VinDr-PCXR na população da tarefa (6.050 imagens que o módulo nunca viu; 920 pneumonias)",
+    "adulto": "ajuste: treino do módulo adulto (RSNA v2, 3.420); limiar: validação (560); dentro do domínio: teste_novo do RSNA (3.000 imagens, todos os rótulos); fora do domínio: Kermany metade B (crianças, 312)"
+  },
+  "criterios": {
+    "P1": "pediátrico: fração marcada no Kermany B <= 0,10 (custo no próprio domínio)",
+    "P2": "pediátrico: fração marcada no VinDr >= 0,80 e AUC do escore (Kermany B x VinDr) >= 0,90",
+    "P3": "pediátrico: entre as pneumonias do VinDr que o módulo chama de negativas, fração marcada >= 0,80 (o falso negativo vira 'inconclusivo')",
+    "A1": "adulto: fração marcada no teste_novo do RSNA <= 0,10",
+    "A2": "adulto: fração marcada nas crianças do Kermany B >= 0,80 (conferência mínima: não há radiografia adulta de outro hospital no projeto)"
+  },
+  "consequencias": {
+    "aprovado": "o detector entra no módulo: imagem fora do domínio -> resultado 'inconclusivo' (nos dois sentidos), com a leitura da rede mostrada como informação secundária e não validada, e um alerta",
+    "pediatrico_reprovado": "o detector fica só descritivo e todo resultado negativo do pediátrico passa a ser apresentado como inconclusivo para descartar pneumonia",
+    "adulto_reprovado": "o detector fica só descritivo no adulto"
+  },
+  "descritivo": "frações marcadas por rótulo; VinDr teste (1.073, já lido na 5.9d e na 5.9e: só descritivo); VinDr no módulo adulto; falsos negativos que restam dentro do domínio; percentis; casos de casos_teste/. Escores por imagem do VinDr fora do git (termo de uso)",
+  "limites": {
+    "P1_dentro_max": 0.1,
+    "P2_fora_min": 0.8,
+    "P2_auc_min": 0.9,
+    "P3_fn_min": 0.8,
+    "A1_dentro_max": 0.1,
+    "A2_criancas_min": 0.8
+  }
+}

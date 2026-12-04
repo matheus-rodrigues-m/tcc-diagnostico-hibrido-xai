@@ -1786,6 +1786,63 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Verificação:** 44 testes da interface (Vitest + Testing Library, usando a tela como o usuário, com respostas reais da API salvas), 28 testes Python novos (classificação dos alertas, formato "> 99%" igual nos dois lados, figuras com lista de permitidas, interface servida, página sem build) e todas as telas renderizadas no Edge com o servidor real.
 - **Registro visual:** 12 prints em `docs/interface_web/prints_7_8/` (escuro, claro e celular, com os casos R02, R06, C01 e C05), gerados como os da beta. Para o artigo, servem de figura de comparação beta (7.4) → 7.8 → 1.0 (7.11); as telas 03, 09 e 12 mostram o mesmo caso nos três modos.
 
+### 2.50 Falha visível fora do domínio (Etapa 7.8b)
+- **Origem:** depois de entender o resultado da 5.9d (no hospital do Vietnã, o módulo pediátrico deixou passar 91% das pneumonias), o discente pediu, na opção (b), que a ferramenta deixasse de falhar em silêncio antes da 7.9, e que o modelo fosse melhorado depois, numa Fase 5C. Princípio adotado: o objetivo realista com dados públicos é **falhar de forma visível**, porque nenhum modelo treinado num só hospital funciona em qualquer hospital sem conferência local.
+- **Correção registrada:** na conversa, o assistente tinha dito que o positivo do pediátrico "quase sempre acerta" no hospital externo. Na 5.9d, entre as radiografias marcadas como pneumonia, só cerca de 60% eram pneumonia (15 verdadeiros e 10 falsos positivos; prevalência de 16%). A especificidade de 0,989 não garante isso. Por isso a regra pré-registrada trata a imagem fora do domínio como inconclusiva **nos dois sentidos**.
+- **Literatura:**
+  - Kuhn & Johnson (2013, §20.5, pp. 535–538): *domínio de aplicabilidade*. Fora da região dos dados de treino, a previsão é uma extrapolação e "pode não ser confiável"; em alta dimensão, mede-se a semelhança da amostra nova com o treino.
+  - Lee et al. (2018, NeurIPS): distância de Mahalanobis nas características da rede, com médias por classe e covariância comum. Os autores combinam várias camadas.
+  - Ledoit & Wolf (2004): encolhimento da covariância (1.280 dimensões para poucos milhares de imagens).
+  - Abgrall et al. (2024, Tabela 1, p. 5): origem dos dados compatível com os pacientes do clínico, situações em que o desempenho cai, gestão de erros.
+- **Método (D7.28):**
+  - escore = média, nas 3 redes, da distância de Mahalanobis até a classe mais próxima, nas características da **penúltima camada**, cada uma dividida pela sua mediana na validação;
+  - ajuste no treino do módulo; limiar = percentil 95 da validação (5% do próprio domínio marcado por construção);
+  - nenhum dado externo no ajuste.
+- **Pré-registro:** critérios gravados às 09:40:21, antes de qualquer leitura externa (`78b_criterios_dominio.json`):
+  - **P1:** no máximo 10% do Kermany B marcado;
+  - **P2:** pelo menos 80% do VinDr (treino + validação: 6.050 imagens nunca vistas pelo módulo) marcado, e AUC de pelo menos 0,90;
+  - **P3:** pelo menos 80% das pneumonias que o módulo chama de negativas marcadas;
+  - **A1 e A2:** no adulto, no máximo 10% do teste novo do RSNA e pelo menos 80% das crianças do Kermany B marcados.
+- **Resultado — os dois detectores foram REPROVADOS** (leitura única, 09:40–09:52):
+
+| critério | valor | limite | |
+|---|---|---|---|
+| P1 Kermany B marcado | 4,8% | ≤ 10% | ok |
+| P2 VinDr marcado | **0,4%** (AUC 0,576) | ≥ 80% e AUC ≥ 0,90 | falhou |
+| P3 falsos negativos marcados | **0,9%** (8 de 854) | ≥ 80% | falhou |
+| A1 RSNA teste novo marcado | 6,1% | ≤ 10% | ok |
+| A2 crianças marcadas pelo adulto | **7,1%** | ≥ 80% | falhou |
+
+  - no VinDr, o escore mediano (1,01) é **igual** ao da validação do Kermany: para a camada final da rede, uma radiografia vietnamita é indistinguível de uma chinesa;
+  - no próprio domínio, o detector marca quase só positivas (7–14% delas, contra 0–0,3% das normais). A leitura provável, não testada: ele mede "radiografia muito alterada", não "outro hospital";
+  - uma textura sintética, em vez de radiografia, é marcada pelos dois detectores (teste da suíte). O detector reconhece o que não é radiografia, mas não reconhece o hospital diferente.
+- **Consequência pré-registrada aplicada (D7.30):**
+  - os detectores ficam só descritivos: o escore aparece nos detalhes técnicos com a nota "só informativo; reprovado", **sem alerta**. Um alerta de um detector reprovado seria ruído (Abgrall et al. 2024, p. 4);
+  - todo negativo do módulo pediátrico passa a ser apresentado como **"inconclusivo: um negativo deste módulo não descarta pneumonia"**, com a leitura da rede (texto, probabilidade, concordância e mapa) num painel fechado, marcado "não validada";
+  - nos casos de teste, 5 das 10 radiografias pediátricas do Kermany (R01, R05, R06, R09 e R10) passam a inconclusivas; os positivos e o módulo adulto não mudam.
+- **Diagnóstico exploratório (não pré-registrado; `78b_dominio_exploratorio.json`):** a mesma medida em cada bloco da rede (semente 42) e nos tons da imagem, Kermany B × VinDr:
+
+| representação | AUC | VinDr marcado | Kermany B marcado |
+|---|---|---|---|
+| histograma de tons (sem rede) | 0,59 | 8% | 4% |
+| blocos 0–2 | 0,95–0,98 | 56–77% | 4% |
+| **blocos 3–4** | **0,98** | **87–89%** | 3–5% |
+| blocos 5–6 | 0,94–0,97 | 49–70% | 3–4% |
+| blocos 7–8 (penúltima camada) | 0,50–0,57 | 0,1–2% | 3% |
+
+  - o sinal de "outro hospital" existe, mas só nas camadas intermediárias: as camadas finais o descartam ao se especializar em pneumonia × normal (invariância aprendida). Isso explica, ao mesmo tempo, a falha do detector e a do módulo: a rede projeta a radiografia estranha na região das normais do Kermany;
+  - o tom da imagem sozinho não separa os hospitais (0,59): a diferença está na textura e na estrutura, não no brilho;
+  - como as camadas foram comparadas no VinDr, um detector por camadas intermediárias exige **novo pré-registro** e conferência em imagens não usadas nesta escolha: o teste do VinDr (1.073; nunca usado para o detector) e outra fonte, por exemplo os adultos do RSNA (D7.31, decisão do discente).
+- **Engenharia:**
+  - `src/tcc_diag/vision/domain.py` (detector, arquivo com SHA-256, resumo no manifesto e no *model card*);
+  - `scripts/run_domain_78b.py` (`--fase criterios` / `executar`) e `scripts/explore_domain_78b.py`;
+  - `dominio.npz` (20 MB por módulo) fora do git, como os pesos; `dominio.json` versionado;
+  - escores por imagem do VinDr em `data/interim/` (termo de uso);
+  - serviço com `status` (positivo / negativo / inconclusivo), `network_text` e `domain`;
+  - a interface esconde a probabilidade no inconclusivo e mostra a leitura da rede num painel fechado.
+- **Verificação:** 579 testes Python (15 novos): 6 do detector (Mahalanobis igual ao SciPy, limiar = quantil, desvio marcado, arquivo com hash) e 9 do serviço (inconclusivo nos dois sentidos, detector descritivo sem alerta, regra do pediátrico, veredito instalado, textura sintética marcada); testes da interface atualizados (45); casos de teste regenerados; 4 prints em `docs/interface_web/prints_7_8b/`.
+- **Mensagem para o artigo:** a resposta ingênua ao problema da generalização ("avisar quando a imagem for diferente") **falhou no teste pré-registrado**, e falhou pelo mesmo motivo que o modelo. A detecção de imagem fora do domínio precisa olhar camadas intermediárias, e precisa ser validada em outro hospital, como o próprio modelo. Enquanto não houver um detector aprovado, a regra conservadora (o negativo não descarta) é a única defensável.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -1827,6 +1884,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | T34 | O módulo pediátrico da ferramenta (5.9b) foi treinado com metade do teste oficial do Kermany | O resultado principal do artigo continua o da 5.4 (sem adaptação); B relatado como 'com adaptação local'; *model card* declara a composição do treino |
 | T35 | Módulo adulto treinado para opacidade × normal; 61% dos 'não normais' ficam acima do limiar | Saída descrita como 'opacidade compatível com pneumonia ou outra anormalidade' (D5.68); alvo oficial (AUC 0,870) relatado |
 | T36 | **O módulo pediátrico não generaliza para outro hospital** (VinDr-PCXR: AUC 0,698, sensibilidade 0,088) e o Grad-CAM mostra evidência no abdome, não nas lesões | Relatado como resultado principal de generalização (§2.36); aviso na interface e no *model card* (D5.73); correção só com novo pré-registro (D5.75) |
+| T38 | Detector de domínio: o da penúltima camada não reconhece outro hospital (7.8b); a alternativa por camadas intermediárias foi escolhida olhando o VinDr | Regra conservadora (negativo do pediátrico inconclusivo) até um detector passar em conferência pré-registrada com imagens não usadas na escolha (D7.30, D7.31) |
 | T37 | Adaptação ao VinDr: teste já lido na 5.9d (para outros modelos); divisão por imagem sem ID de paciente; rótulo de um radiologista; pHash ≤ 4 com falsos positivos | Resultado relatado como 'com adaptação local' e a 5.9d continua sendo o de generalização; escolhas só na validação; análise sem duplicatas como principal (regra pré-registrada) e com todas as imagens também relatada (§2.37) |
 | T28 | Instabilidade de predição: 0,9–1,7% das imagens trocam de classe entre sementes, algumas com p > 0,99 num dos modelos | Calibração e limiar na validação (5.4); ensemble de sementes descritivo; zona de incerteza na interface; declarar que o modelo distribuído é uma de várias realizações possíveis |
 
@@ -1967,4 +2025,5 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 7.5 | 2026-12-03 | Descoberta de UX: personas e jornadas como hipóteses, avaliação heurística da beta (14 problemas), 5 princípios, inventário de 46 funcionalidades rastreáveis, métricas sem telemetria (D7.17–D7.18) (§2.46) |
 | 7.6 | 2026-12-03 | Tecnologia decidida (React + FastAPI, D7.15); API local com erros em português e camada do mapa; API passou a responder em 1,8 s em vez de 8,4 s (D7.19) (§2.47) |
 | 7.8 | 2026-12-04 | Aplicação web com as 4 telas sobre a API local; alertas com nível (D7.24); erro 500 da pré-visualização corrigido (D7.25); defeitos de layout no celular e no painel estreito achados ao renderizar; 44 testes da interface (§2.49) |
+| 7.8b | 2026-12-04 | Detector de radiografia fora do domínio (Mahalanobis na penúltima camada) pré-registrado e **reprovado** (VinDr 0,4% marcado, AUC 0,576; crianças no adulto 7,1%); regra pré-registrada aplicada: negativo do pediátrico vira inconclusivo (D7.30); exploratório: blocos 3–4 separam os hospitais (AUC 0,98), a última camada não (0,50) (§2.50) |
 | 7.7 | 2026-12-04 | Identidade visual "Segunda Leitura" (nome provisório): tokens em OKLCH numa fonte única com 4 temas e contraste medido; verde fora dos resultados clínicos; paleta clara corrigida após reprovar no daltonismo; fontes embutidas; guia renderizado (D7.20–D7.23) (§2.48) |

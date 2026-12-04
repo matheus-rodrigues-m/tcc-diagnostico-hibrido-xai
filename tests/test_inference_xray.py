@@ -13,6 +13,7 @@ from PIL import Image
 from tcc_diag.inference import texts as TX
 from tcc_diag.inference import xray_service as XS
 from tcc_diag.inference.errors import InvalidImageError, InvalidInputError, ModelUnavailableError
+from tcc_diag.inference.schemas import DomainResult
 from tcc_diag.paths import KERMANY_RAW_DIR
 from tcc_diag.vision import artifact as AR
 
@@ -126,7 +127,8 @@ def test_pediatric_file_matches_artifact_golden(svc):
         assert r.margin == pytest.approx(row["margem"], abs=1e-4)
         assert r.probability == pytest.approx(row["proba"], abs=1e-4)
         assert r.positive == bool(row["alerta"])
-        assert r.output_text == TX.XRAY_OUTPUT["pediatrico"][0 if r.positive else 1]
+        assert r.network_text == TX.XRAY_OUTPUT["pediatrico"][0 if r.positive else 1]
+        assert r.output_text == (r.network_text if r.positive else TX.XRAY_INCONCLUSIVE_NEGATIVE)
         assert r.warnings[0] == TX.XRAY_WARNINGS["populacao_pediatrico"]
         assert r.gradcam.legend == TX.GRADCAM_LEGEND
         if r.gradcam.mass is not None:
@@ -136,8 +138,16 @@ def test_pediatric_file_matches_artifact_golden(svc):
         assert "image_256" not in r.model_dump()
 
 
+def set_domain(svc, monkeypatch, inside: bool, decides: bool = True, percentile=0.5):
+    """Fixa o resultado do detector de domínio (7.8b) para testar as outras regras."""
+    monkeypatch.setattr(svc, "domain", lambda name, x: DomainResult(
+        inside=inside, score=1.0 if inside else 5.0, threshold=2.0, percentile=percentile,
+        decides=decides))
+
+
 @needs_weights
-def test_routing_and_age_warnings(svc):
+def test_routing_and_age_warnings(svc, monkeypatch):
+    set_domain(svc, monkeypatch, inside=True)
     img = png(chest_like())
     adult = svc.predict(img, 45)
     assert adult.module == "adulto" and adult.warnings[0] == TX.XRAY_WARNINGS["saida_adulto"]
@@ -153,6 +163,7 @@ def test_routing_and_age_warnings(svc):
 def force(svc, monkeypatch, module: str, margin: float):
     """Fixa as margens das 3 redes (sem mapa) para testar a regra dos avisos."""
     mod = svc.modules[module]
+    set_domain(svc, monkeypatch, inside=True)
     monkeypatch.setattr(XS.G, "gradcam", lambda m, arch, x: (np.zeros((1, 7, 7)),
                                                             np.array([margin])))
     monkeypatch.setattr(mod, "seed_margins", lambda x: np.array([[margin] * 3]))
@@ -204,7 +215,8 @@ def test_top_band_note_and_adult_alert(svc, monkeypatch, margin):
 
 
 @needs_weights
-def test_dicom_age_mismatch_warning(svc):
+def test_dicom_age_mismatch_warning(svc, monkeypatch):
+    set_domain(svc, monkeypatch, inside=True)
     from test_vision_prepare import _dicom_bytes
 
     data = _dicom_bytes(chest_like(300, 300).astype(np.uint8), bits=8, age="005Y")
@@ -216,6 +228,7 @@ def test_dicom_age_mismatch_warning(svc):
 
 @needs_weights
 def test_disagreement_warning(svc, monkeypatch):
+    set_domain(svc, monkeypatch, inside=True)
     mod = svc.modules["pediatrico"]
     fake = iter([np.array([2.0]), np.array([-1.0]), np.array([0.5])])
 
@@ -236,3 +249,85 @@ def test_gradcam_and_artifact_margins_must_agree(svc, monkeypatch):
     monkeypatch.setattr(mod, "seed_margins", lambda x: np.array([[9.0, 9.0, 9.0]]))
     with pytest.raises(RuntimeError, match="discordam"):
         svc.predict(png(chest_like()), 3)
+
+
+# ------------------------------------------------- domínio de aplicabilidade (7.8b)
+
+
+def test_fmt_comparison():
+    assert XS.fmt_comparison(1.0) == "todas as radiografias"
+    assert XS.fmt_comparison(0.973) == "97,3% das radiografias"
+
+
+@needs_weights
+@pytest.mark.parametrize("margin", [3.0, -3.0])
+def test_out_of_domain_makes_the_result_inconclusive_both_ways(svc, monkeypatch, margin):
+    """D7.29: fora do domínio, nem o positivo nem o negativo valem; a leitura da rede continua
+    no resultado (secundária) e o alerta de domínio vem em primeiro lugar."""
+    force(svc, monkeypatch, "pediatrico", margin)
+    set_domain(svc, monkeypatch, inside=False, percentile=1.0)
+    r = svc.predict(png(chest_like()), 3)
+    assert r.status == "inconclusivo" and r.output_text == TX.XRAY_INCONCLUSIVE
+    assert r.positive == (margin > 0)
+    assert r.network_text == TX.XRAY_OUTPUT["pediatrico"][0 if margin > 0 else 1]
+    assert r.warnings[0] == TX.XRAY_WARNINGS["fora_do_dominio"].format(
+        comparacao="todas as radiografias")
+    assert TX.XRAY_WARNINGS["populacao_pediatrico"] in r.warnings
+
+
+@needs_weights
+def test_inside_the_domain_keeps_the_network_result(svc, monkeypatch):
+    force(svc, monkeypatch, "adulto", -3.0)
+    r = svc.predict(png(chest_like()), 45)
+    assert r.status == "negativo" and r.output_text == r.network_text
+    assert not _has(r.warnings, "diferente das usadas no treino")
+
+
+@needs_weights
+@pytest.mark.parametrize("inside", [True, False])
+def test_descriptive_detector_never_alerts_nor_changes_the_adult(svc, monkeypatch, inside):
+    """Detector reprovado (uso "descritivo", D7.30): fica só nos detalhes; sem alerta."""
+    for margin, status in ((3.0, "positivo"), (-3.0, "negativo")):
+        force(svc, monkeypatch, "adulto", margin)
+        set_domain(svc, monkeypatch, inside=inside, decides=False, percentile=0.991)
+        r = svc.predict(png(chest_like()), 45)
+        assert r.status == status and r.output_text == r.network_text
+        assert not _has(r.warnings, "diferente das usadas no treino")
+        assert r.domain.inside == inside and not r.domain.decides
+
+
+@needs_weights
+def test_pediatric_negative_is_inconclusive_when_the_detector_failed(svc, monkeypatch):
+    """D7.30 (consequência pré-registrada da reprovação de P2/P3): o negativo do pediátrico não
+    descarta pneumonia, dentro ou fora do domínio; o positivo continua positivo."""
+    for inside in (True, False):
+        force(svc, monkeypatch, "pediatrico", -3.0)
+        set_domain(svc, monkeypatch, inside=inside, decides=False)
+        r = svc.predict(png(chest_like()), 3)
+        assert r.status == "inconclusivo" and r.output_text == TX.XRAY_INCONCLUSIVE_NEGATIVE
+        assert r.network_text == TX.XRAY_OUTPUT["pediatrico"][1] and not r.positive
+        assert not _has(r.warnings, "diferente das usadas no treino")
+    force(svc, monkeypatch, "pediatrico", 3.0)
+    set_domain(svc, monkeypatch, inside=True, decides=False)
+    r = svc.predict(png(chest_like()), 3)
+    assert r.status == "positivo" and r.output_text == TX.XRAY_OUTPUT["pediatrico"][0]
+
+
+@needs_weights
+def test_installed_detectors_follow_the_preregistered_verdict(svc):
+    """Os dois detectores foram reprovados na 7.8b: ficam descritivos (D7.30)."""
+    from tcc_diag.vision import domain as DM
+
+    for name in AR.MODULES:
+        meta = DM.read_meta(AR.module_dir(name))
+        assert meta["veredito"] == "reprovado" and meta["uso"] == "descritivo"
+        assert AR.read_manifest(AR.module_dir(name))["dominio"]["uso"] == "descritivo"
+
+
+@needs_weights
+def test_real_detector_flags_a_synthetic_image_in_both_modules(svc):
+    """Uma textura sintética não é uma radiografia de tórax: o detector real a marca."""
+    for age in (3, 45):
+        r = svc.predict(png(chest_like()), age)
+        assert not r.domain.inside and r.domain.score > r.domain.threshold
+        assert 0.0 <= r.domain.percentile <= 1.0

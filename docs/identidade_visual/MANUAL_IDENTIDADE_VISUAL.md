@@ -134,6 +134,7 @@ As cores ficam em três camadas, e nenhum componente usa a primeira diretamente:
   - O verde-azulado (matiz 195) fica a mais de 25° de matiz do azul dos dados, do verde de sistema e do vermelho de alerta (`test_brand_does_not_collide_with_meaning`).
   - O botão principal nunca é vermelho; na beta, era (descoberta §9).
 - **Alerta × nota (D7.8):** o alerta tem fundo, borda e título; a nota é uma linha discreta. Os alertas nunca somem do resultado.
+- **Inconclusivo (D7.29, D7.30):** quando o resultado não tem validade conhecida, o título diz "Inconclusivo: …" com o motivo, e o número grande da probabilidade **não aparece**. A leitura da rede (frase, escala, concordância e mapa) fica num `<details>` fechado, com o rótulo "não validada". Um número em destaque seria lido como resultado, mesmo com o aviso ao lado.
 
 ### 4.4 Temas e contraste
 

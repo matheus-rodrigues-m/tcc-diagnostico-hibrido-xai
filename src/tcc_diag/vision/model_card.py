@@ -77,6 +77,27 @@ def _equity_table(rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+DOMAIN_SETS = {"kermany_B": "Kermany, metade B", "vindr_dev": "VinDr-PCXR, treino e validação",
+               "vindr_teste": "VinDr-PCXR, teste", "rsna_teste_novo": "RSNA, teste novo",
+               "validacao": "validação do módulo"}
+
+
+def _dominio(d: dict | None) -> str:
+    """Domínio de aplicabilidade (7.8b): regra, limiar, veredito e frações marcadas."""
+    if not d:
+        return ""
+    use = ("fora do domínio, o resultado é **inconclusivo** nos dois sentidos (a leitura da rede "
+           "fica como informação secundária, não validada)" if d["uso"] == "decide" else
+           "reprovado nos critérios pré-registrados: só informa, sem mudar o resultado")
+    res = "; ".join(f"{DOMAIN_SETS.get(k, k)} {_pct1(v['fracao_marcada'])} de {v['n']}"
+                    for k, v in d["resultados"].items())
+    return (f"- **Domínio de aplicabilidade (7.8b):** {d['metodo']}. Limiar "
+            f"{fmt(d['limiar'], 3)} ({d['regra_limiar']}). Veredito: {d['veredito']}; {use}. "
+            f"Marcadas como fora do domínio: {res}. Arquivo `{d['arquivo']['nome']}` "
+            f"(`{d['arquivo']['sha256'][:16]}…`, fora do git; `DomainDetector.load` confere o "
+            "SHA-256).")
+
+
 def render(m: dict) -> str:
     op, arq, ent, uso, dados = (m["ponto_operacao"], m["arquitetura"], m["entrada"], m["uso"],
                                 m["dados"])
@@ -119,6 +140,7 @@ def render(m: dict) -> str:
         f"- **Entrada:** {ent['descricao']}",
         _sub(ent["leitura"]),
         _faixas(ent.get("faixas_normais_treino")),
+        *([_dominio(m["dominio"])] if m.get("dominio") else []),
         f"- **Inferência:** {m['precisao']['descricao']}",
         f"- **Explicabilidade:** {xai['metodo']}; {xai['resultados']}. Legenda fixa na interface: "
         f"\"{xai['legenda']}\".",

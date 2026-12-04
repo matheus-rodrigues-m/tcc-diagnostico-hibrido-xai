@@ -22,11 +22,13 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from tcc_diag.inference import schemas as SC
 from tcc_diag.inference import texts as TX
 from tcc_diag.inference.errors import InvalidImageError, ModelUnavailableError
-from tcc_diag.inference.schemas import GradCamResult, XrayInput, XrayResult, validate
+from tcc_diag.inference.schemas import DomainResult, GradCamResult, XrayInput, XrayResult
 from tcc_diag.paths import XRAY_MODELS_DIR
 from tcc_diag.vision import artifact as AR
+from tcc_diag.vision import domain as DM
 from tcc_diag.vision import gradcam as G
 from tcc_diag.vision import prepare as PR
 
@@ -66,25 +68,43 @@ def combine_cams(cams: np.ndarray) -> tuple[np.ndarray | None, int]:
     return G.to_mass(cams[~null]).mean(axis=0), int(null.sum())
 
 
+def fmt_comparison(percentile: float) -> str:
+    """Trecho do aviso de domínio: "todas as radiografias" ou "97,3% das radiografias"."""
+    if percentile >= 0.9995:
+        return "todas as radiografias"
+    return f"{percentile * 100:.1f}".replace(".", ",") + "% das radiografias"
+
+
 class XRayService:
-    def __init__(self, modules: dict[str, AR.XrayModule]):
+    def __init__(self, modules: dict[str, AR.XrayModule],
+                 domains: dict[str, tuple[DM.DomainDetector, dict]]):
         self.modules = modules
+        self.domains = domains
 
     @classmethod
     def load(cls, device: str | torch.device = "auto",
              root: Path = XRAY_MODELS_DIR) -> XRayService:
         if device == "auto":
             device = "cuda" if torch.cuda.is_available() else "cpu"
-        out = {}
+        out, dom = {}, {}
         for name in AR.MODULES:
             try:
                 out[name] = AR.XrayModule.load(name, device, root=root)
-            except AR.ArtifactError as e:
+                d = AR.module_dir(name, root)
+                dom[name] = (DM.DomainDetector.load(d), DM.read_meta(d))
+            except (AR.ArtifactError, DM.DomainError) as e:
                 raise ModelUnavailableError(f"módulo de raio-X {name} indisponível: {e}") from e
-        return cls(out)
+        return cls(out, dom)
+
+    def domain(self, name: str, x: torch.Tensor) -> DomainResult:
+        det, meta = self.domains[name]
+        mod = self.modules[name]
+        s = float(det.score(DM.features(mod.models, x.unsqueeze(0), mod.device))[0])
+        return DomainResult(inside=not bool(det.outside(s)), score=s, threshold=det.threshold,
+                            percentile=det.percentile(s), decides=meta["uso"] == "decide")
 
     def predict(self, source: bytes | Path | str, age: float | dict | XrayInput) -> XrayResult:
-        inp = validate(XrayInput, {"age": age} if isinstance(age, (int, float)) else age)
+        inp = SC.validate(XrayInput, {"age": age} if isinstance(age, (int, float)) else age)
         name = route(inp.age)
         mod = self.modules[name]
         try:
@@ -103,8 +123,18 @@ class XRayService:
         pred = mod.decide(np.asarray(margins)[None, :])[0]
         mass, n_null = combine_cams(np.stack(cams))
 
+        dom = self.domain(name, x)
+        # D7.29: com detector aprovado, fora do domínio → inconclusivo nos dois sentidos.
+        # D7.30 (regra pré-registrada da 7.8b, detector reprovado): o detector só aparece nos
+        # detalhes, sem alerta; no pediátrico, todo negativo vira inconclusivo, porque o módulo
+        # não consegue reconhecer o hospital estranho e lá deixou passar 91% das pneumonias.
+        out_of_domain = dom.decides and not dom.inside
+        negative_blocked = name == "pediatrico" and not dom.decides and not pred.positive
         warnings = [TX.XRAY_WARNINGS["populacao_pediatrico" if name == "pediatrico"
                                      else "saida_adulto"]]
+        if out_of_domain:
+            warnings.insert(0, TX.XRAY_WARNINGS["fora_do_dominio"].format(
+                comparacao=fmt_comparison(dom.percentile)))
         lo, hi = PEDIATRIC_VALIDATED
         if name == "pediatrico" and not lo <= inp.age < hi:
             warnings.append(TX.XRAY_WARNINGS["idade_fora_pediatrico"].format(
@@ -146,13 +176,18 @@ class XRayService:
         notes.append(TX.XRAY_WARNINGS["calibracao"])
 
         pos_text, neg_text = TX.XRAY_OUTPUT[name]
+        reading = pos_text if pred.positive else neg_text
+        output = (TX.XRAY_INCONCLUSIVE if out_of_domain else
+                  TX.XRAY_INCONCLUSIVE_NEGATIVE if negative_blocked else reading)
+        status = ("inconclusivo" if out_of_domain or negative_blocked else
+                  "positivo" if pred.positive else "negativo")
         return XrayResult(
-            module=name, positive=pred.positive, output_text=pos_text if pred.positive
-            else neg_text, probability=pred.proba, margin=pred.margin,
+            module=name, status=status, positive=pred.positive, output_text=output,
+            network_text=reading, probability=pred.proba, margin=pred.margin,
             seed_margins=list(pred.margins), agreement=agree,
             gradcam=GradCamResult(mass=None if mass is None else mass.tolist(),
                                   null_seeds=n_null, legend=TX.GRADCAM_LEGEND),
-            warnings=warnings, notes=notes,
+            domain=dom, warnings=warnings, notes=notes,
             image_info={"formato": info.fmt, "leitor": info.reader, "altura": info.height,
                         "largura": info.width, "proporcao": info.aspect,
                         "dicom": {k: v for k, v in (info.dicom or {}).items()

@@ -1,0 +1,389 @@
+{
+  "criterios_criado_em": "2026-12-04T09:40:21",
+  "inicio": "2026-12-04T09:40:32",
+  "fim": "2026-12-04T09:52:04",
+  "dispositivo": "cuda",
+  "criterios": {
+    "P1": {
+      "valor": 0.04807692307692308,
+      "limite": "<= 0.1",
+      "ok": true
+    },
+    "P2": {
+      "valor": 0.004297520661157025,
+      "auc": 0.5764309175672813,
+      "limite": ">= 0.8 e AUC >= 0.9",
+      "ok": false
+    },
+    "P3": {
+      "valor": 0.00936768149882904,
+      "limite": ">= 0.8",
+      "ok": false
+    },
+    "A1": {
+      "valor": 0.06133333333333333,
+      "limite": "<= 0.1",
+      "ok": true
+    },
+    "A2": {
+      "valor": 0.07051282051282051,
+      "limite": ">= 0.8",
+      "ok": false
+    }
+  },
+  "pediatrico": {
+    "limiar": 1.4517832245553568,
+    "quantil": 0.95,
+    "n_treino": 4719,
+    "n_validacao": 825,
+    "escalas": [
+      40.16040065041365,
+      39.64413334702972,
+      40.32891269888199
+    ],
+    "conjuntos": {
+      "validacao": {
+        "todas": {
+          "n": 825,
+          "marcadas": 42,
+          "fracao": 0.05090909090909091,
+          "ic95": [
+            0.03788188949019419,
+            0.06809912519707563
+          ]
+        },
+        "normal": {
+          "n": 222,
+          "marcadas": 0,
+          "fracao": 0.0,
+          "ic95": [
+            0.0,
+            0.017009537756059383
+          ]
+        },
+        "pneumonia": {
+          "n": 603,
+          "marcadas": 42,
+          "fracao": 0.06965174129353234,
+          "ic95": [
+            0.051940103285461454,
+            0.09281180438973413
+          ]
+        },
+        "escore_mediana": 1.0111704385488904,
+        "falsos_negativos_do_modulo": 12,
+        "falsos_negativos_marcados": {
+          "n": 12,
+          "marcadas": 0,
+          "fracao": 0.0,
+          "ic95": [
+            0.0,
+            0.24249400665524096
+          ]
+        },
+        "falsos_negativos_restantes_sobre_positivas": 0.01990049751243781
+      },
+      "kermany_B": {
+        "todas": {
+          "n": 312,
+          "marcadas": 15,
+          "fracao": 0.04807692307692308,
+          "ic95": [
+            0.029348690942326817,
+            0.07779829016348871
+          ]
+        },
+        "normal": {
+          "n": 117,
+          "marcadas": 0,
+          "fracao": 0.0,
+          "ic95": [
+            0.0,
+            0.0317892456627334
+          ]
+        },
+        "pneumonia": {
+          "n": 195,
+          "marcadas": 15,
+          "fracao": 0.07692307692307693,
+          "ic95": [
+            0.047167915347985256,
+            0.12302525775285567
+          ]
+        },
+        "escore_mediana": 0.9382022624332478,
+        "falsos_negativos_do_modulo": 3,
+        "falsos_negativos_marcados": {
+          "n": 3,
+          "marcadas": 0,
+          "fracao": 0.0,
+          "ic95": [
+            0.0,
+            0.5614970317550455
+          ]
+        },
+        "falsos_negativos_restantes_sobre_positivas": 0.015384615384615385
+      },
+      "vindr_dev": {
+        "todas": {
+          "n": 6050,
+          "marcadas": 26,
+          "fracao": 0.004297520661157025,
+          "ic95": [
+            0.0029345079861567767,
+            0.006289628324735681
+          ]
+        },
+        "normal": {
+          "n": 5130,
+          "marcadas": 7,
+          "fracao": 0.0013645224171539962,
+          "ic95": [
+            0.0006611389370748306,
+            0.0028141259233232015
+          ]
+        },
+        "pneumonia": {
+          "n": 920,
+          "marcadas": 19,
+          "fracao": 0.020652173913043477,
+          "ic95": [
+            0.013260598990370421,
+            0.03203013614735089
+          ]
+        },
+        "escore_mediana": 1.010348246014068,
+        "falsos_negativos_do_modulo": 854,
+        "falsos_negativos_marcados": {
+          "n": 854,
+          "marcadas": 8,
+          "fracao": 0.00936768149882904,
+          "ic95": [
+            0.004754241026768336,
+            0.018375276224555585
+          ]
+        },
+        "falsos_negativos_restantes_sobre_positivas": 0.9195652173913044
+      },
+      "vindr_teste": {
+        "todas": {
+          "n": 1073,
+          "marcadas": 8,
+          "fracao": 0.007455731593662628,
+          "ic95": [
+            0.0037826911333159767,
+            0.01464291707313584
+          ]
+        },
+        "normal": {
+          "n": 903,
+          "marcadas": 2,
+          "fracao": 0.0022148394241417496,
+          "ic95": [
+            0.0006075991345415479,
+            0.008039401666338888
+          ]
+        },
+        "pneumonia": {
+          "n": 170,
+          "marcadas": 6,
+          "fracao": 0.03529411764705882,
+          "ic95": [
+            0.01627414845222118,
+            0.07485174825941154
+          ]
+        },
+        "escore_mediana": 1.011333207611963,
+        "falsos_negativos_do_modulo": 155,
+        "falsos_negativos_marcados": {
+          "n": 155,
+          "marcadas": 3,
+          "fracao": 0.01935483870967742,
+          "ic95": [
+            0.0066038767216294765,
+            0.055353869661218316
+          ]
+        },
+        "falsos_negativos_restantes_sobre_positivas": 0.8941176470588236
+      }
+    }
+  },
+  "adulto": {
+    "limiar": 1.4141971465924055,
+    "quantil": 0.95,
+    "n_treino": 3420,
+    "n_validacao": 560,
+    "escalas": [
+      41.691670768074786,
+      41.60091836963291,
+      41.39127943208847
+    ],
+    "conjuntos": {
+      "validacao": {
+        "todas": {
+          "n": 560,
+          "marcadas": 28,
+          "fracao": 0.05,
+          "ic95": [
+            0.034817086918963264,
+            0.07131462419333395
+          ]
+        },
+        "normal": {
+          "n": 280,
+          "marcadas": 0,
+          "fracao": 0.0,
+          "ic95": [
+            0.0,
+            0.013533818620629415
+          ]
+        },
+        "opacidade": {
+          "n": 280,
+          "marcadas": 28,
+          "fracao": 0.1,
+          "ic95": [
+            0.07009568556501064,
+            0.14073136933149294
+          ]
+        },
+        "escore_mediana": 0.9987142191149321,
+        "falsos_negativos_do_modulo": 17,
+        "falsos_negativos_marcados": {
+          "n": 17,
+          "marcadas": 1,
+          "fracao": 0.058823529411764705,
+          "ic95": [
+            0.010460400984997592,
+            0.26982030637575405
+          ]
+        },
+        "falsos_negativos_restantes_sobre_positivas": 0.05714285714285714
+      },
+      "rsna_teste_novo": {
+        "todas": {
+          "n": 3000,
+          "marcadas": 184,
+          "fracao": 0.06133333333333333,
+          "ic95": [
+            0.05329548344499248,
+            0.07049315983669349
+          ]
+        },
+        "normal": {
+          "n": 939,
+          "marcadas": 3,
+          "fracao": 0.003194888178913738,
+          "ic95": [
+            0.001087132326959452,
+            0.009350952176668361
+          ]
+        },
+        "opacidade": {
+          "n": 1094,
+          "marcadas": 157,
+          "fracao": 0.14351005484460694,
+          "ic95": [
+            0.12398131440881885,
+            0.16553358436547297
+          ]
+        },
+        "escore_mediana": 1.0123900638477794,
+        "falsos_negativos_do_modulo": 104,
+        "falsos_negativos_marcados": {
+          "n": 104,
+          "marcadas": 3,
+          "fracao": 0.028846153846153848,
+          "ic95": [
+            0.009858182902777006,
+            0.0814004010251104
+          ]
+        },
+        "falsos_negativos_restantes_sobre_positivas": 0.0923217550274223
+      },
+      "kermany_B": {
+        "todas": {
+          "n": 312,
+          "marcadas": 22,
+          "fracao": 0.07051282051282051,
+          "ic95": [
+            0.04702354759023761,
+            0.10444946991458001
+          ]
+        },
+        "normal": {
+          "n": 117,
+          "marcadas": 3,
+          "fracao": 0.02564102564102564,
+          "ic95": [
+            0.008758055703820156,
+            0.0726830235146705
+          ]
+        },
+        "opacidade": {
+          "n": 195,
+          "marcadas": 19,
+          "fracao": 0.09743589743589744,
+          "ic95": [
+            0.06326722934183898,
+            0.14715900203290055
+          ]
+        },
+        "escore_mediana": 1.2384686997298555,
+        "falsos_negativos_do_modulo": 32,
+        "falsos_negativos_marcados": {
+          "n": 32,
+          "marcadas": 2,
+          "fracao": 0.0625,
+          "ic95": [
+            0.017310567031640967,
+            0.20147123144154586
+          ]
+        },
+        "falsos_negativos_restantes_sobre_positivas": 0.15384615384615385
+      },
+      "vindr_dev": {
+        "todas": {
+          "n": 6050,
+          "marcadas": 543,
+          "fracao": 0.08975206611570248,
+          "ic95": [
+            0.08280764831661626,
+            0.09721712871693998
+          ]
+        },
+        "normal": {
+          "n": 5130,
+          "marcadas": 326,
+          "fracao": 0.0635477582846004,
+          "ic95": [
+            0.05719337254241463,
+            0.07055530533969295
+          ]
+        },
+        "opacidade": {
+          "n": 920,
+          "marcadas": 217,
+          "fracao": 0.2358695652173913,
+          "ic95": [
+            0.20956989158877234,
+            0.2643658196095639
+          ]
+        },
+        "escore_mediana": 1.2243179660330137,
+        "falsos_negativos_do_modulo": 109,
+        "falsos_negativos_marcados": {
+          "n": 109,
+          "marcadas": 49,
+          "fracao": 0.44954128440366975,
+          "ic95": [
+            0.3594602585566984,
+            0.5430578397117841
+          ]
+        },
+        "falsos_negativos_restantes_sobre_positivas": 0.06521739130434782
+      }
+    }
+  },
+  "escores_por_imagem": "data/interim/78b_escores_dominio.csv (fora do git)"
+}
