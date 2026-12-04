@@ -17,8 +17,8 @@ import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from tcc_diag.inference.errors import InvalidInputError
-from tcc_diag.tabular.explain import FEATURE_LABELS
-from tcc_diag.tabular.preprocessing import FEATURES
+from tcc_diag.tabular.data import COLUMNS, TARGET
+from tcc_diag.tabular.labels import FEATURE_LABELS
 
 # limites rígidos: fora deles, o valor é erro de digitação ou de unidade
 HARD_RANGES: dict[str, tuple[float, float]] = {
@@ -30,6 +30,10 @@ TRAIN_RANGES: dict[str, tuple[float, float]] = {
     "age": (29, 77), "trestbps": (94, 200), "chol": (126, 564), "thalach": (71, 202),
     "oldpeak": (0.0, 6.2),
 }
+
+# ordem das variáveis do modelo; igual a `preprocessing.FEATURES` (conferido nos testes), mas sem
+# importar o scikit-learn: a API local precisa subir rápido para mostrar "carregando" (7.6)
+FEATURES: list[str] = [c for c in COLUMNS if c != TARGET]
 
 _FROZEN = ConfigDict(extra="forbid", frozen=True)
 

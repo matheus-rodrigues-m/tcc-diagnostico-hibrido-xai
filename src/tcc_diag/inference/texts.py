@@ -64,7 +64,7 @@ BORDER_NAMES = {"top": "em cima", "bottom": "embaixo", "left": "à esquerda",
 
 # ------------------------------------------------------------------ cardíaco
 
-HEART_ZONES = {  # D2.20–D2.22 (três faixas da zona equívoca)
+HEART_ZONES = {  # etapa 2.4, D2.19–D2.23 (três faixas da zona equívoca; Kuhn p. 254)
     "baixo risco": "Baixo risco",
     "indeterminado": "Indeterminado: a decisão volta ao julgamento clínico",
     "alto risco": "Alto risco",
@@ -94,3 +94,43 @@ HEART_NOTES = {  # vista detalhada (não aparecem por padrão)
         "Dor torácica: 'assintomática' aumenta o risco nesta população porque os pacientes sem "
         "dor foram encaminhados por outros achados (viés de encaminhamento)."),
 }
+
+# ------------------------------------------------------------------ formulário cardíaco (7.6)
+# Rótulo, unidade e ajuda de cada campo; definições do `heart-disease.names` (UCI) e, para a dor
+# torácica, a classificação clássica de Diamond & Forrester (1979), citada por Detrano et al.
+# (1989, p. 304). Fonte única para a interface web (API `/api/cardiaco/campos`).
+HEART_FIELDS = {
+    "age": ("Idade", "anos", "Idade em anos completos."),
+    "sex": ("Sexo", "", "Sexo biológico registrado."),
+    "cp": ("Tipo de dor torácica", "",
+           "Angina típica: desconforto retroesternal, desencadeado por esforço ou emoção e "
+           "aliviado por repouso ou nitrato (3 critérios). Atípica: 2 critérios. Dor não "
+           "anginosa: 1 ou nenhum. Assintomática: sem dor torácica."),
+    "trestbps": ("Pressão arterial sistólica em repouso", "mmHg",
+                 "Pressão sistólica em repouso, medida na admissão."),
+    "chol": ("Colesterol total", "mg/dL", "Colesterol sérico total."),
+    "fbs": ("Glicemia de jejum acima de 120 mg/dL", "", "Glicemia de jejum > 120 mg/dL."),
+    "restecg": ("ECG em repouso", "",
+                "Normal; alteração de ST-T (inversão de onda T ou desnível do ST > 0,05 mV); ou "
+                "hipertrofia ventricular esquerda provável ou definida (critérios de Estes)."),
+    "thalach": ("Frequência cardíaca máxima", "bpm",
+                "Maior frequência cardíaca atingida no teste ergométrico."),
+    "exang": ("Angina no esforço", "", "Angina provocada pelo exercício no teste ergométrico."),
+    "oldpeak": ("Depressão do segmento ST", "mm",
+                "Depressão do ST induzida pelo exercício, em relação ao repouso (teste "
+                "ergométrico)."),
+    "slope": ("Inclinação do ST no pico do esforço", "",
+              "Inclinação do segmento ST no pico do exercício: ascendente, plana ou descendente."),
+    "ca": ("Vasos principais na fluoroscopia", "vasos",
+           "Número de vasos principais (0 a 3) contrastados na fluoroscopia. Opcional: sem ele, "
+           "usa-se o modelo reduzido."),
+    "thal": ("Cintilografia com tálio", "",
+             "Resultado da cintilografia de perfusão: normal, defeito fixo ou defeito "
+             "reversível. Opcional: sem ela, usa-se o modelo reduzido."),
+}
+HEART_GROUPS = [  # ordem e agrupamento do formulário (7.5, §10)
+    ("Paciente", ["age", "sex", "cp"]),
+    ("Em repouso", ["trestbps", "chol", "fbs", "restecg"]),
+    ("Teste ergométrico", ["thalach", "exang", "oldpeak", "slope"]),
+    ("Exames de imagem (opcionais)", ["ca", "thal"]),
+]

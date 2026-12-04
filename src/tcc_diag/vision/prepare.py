@@ -36,8 +36,7 @@ DICOM_MAGIC_OFFSET = 128
 MIN_SIDE = 64  # imagens menores que isto não são radiografias utilizáveis
 
 
-class InvalidImageError(ValueError):
-    """Arquivo que não pode ser lido como radiografia (formato, conteúdo ou tamanho)."""
+from tcc_diag.vision.input_errors import InvalidImageError  # noqa: E402 (reexporta)
 
 
 @dataclass

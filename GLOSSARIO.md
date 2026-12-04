@@ -828,6 +828,24 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   janela para virar 8 bits.
 - **Latência (p95)** — tempo de resposta; o p95 é o tempo abaixo do qual ficam 95% das
   respostas (mais exigente que a média).
+- **API** — a "porta" por onde a interface pede as análises ao Python; aqui, local (só no
+  próprio computador).
+- **Frontend / backend** — a parte que o usuário vê (no navegador) e a parte que calcula (no
+  Python).
+- **React / TypeScript / Vite** — biblioteca para montar interfaces, JavaScript com tipos e
+  ferramenta que empacota a interface.
+- **FastAPI** — biblioteca Python para criar a API; gera a documentação dos *endpoints* sozinha.
+- **Persona** — retrato de um tipo de usuário pelo comportamento e pelo contexto (não pela
+  idade ou pelo gênero); aqui, hipóteses a validar.
+- **Jobs to be done (tarefas)** — o progresso que o usuário quer fazer numa situação: "quando…,
+  quero…, para…".
+- **Jornada do usuário** — os passos, pensamentos e sentimentos antes, durante e depois do uso.
+- **Avaliação heurística** — especialista confere a interface contra regras conhecidas (as 10
+  heurísticas de Nielsen), com gravidade de 0 a 4.
+- **Arquitetura da informação** — como o conteúdo é organizado e nomeado (menus, páginas, ordem).
+- **SUS (System Usability Scale)** — questionário de 10 itens que dá uma nota de 0 a 100 à
+  usabilidade; 68 é a média, acima de 80 é considerado excelente.
+- **Divulgação progressiva** — mostrar primeiro o essencial e deixar os detalhes a um clique.
 - **Teste manual** — pessoa usa o app com casos preparados e compara a tela com o resultado
   esperado (pasta `casos_teste/`). Complementa os testes automáticos: avalia a leitura humana
   da tela.

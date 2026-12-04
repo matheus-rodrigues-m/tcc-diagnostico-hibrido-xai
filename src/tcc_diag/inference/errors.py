@@ -9,7 +9,7 @@ Todas herdam de `InferenceError`, e as duas primeiras também de `ValueError`.
 
 from __future__ import annotations
 
-from tcc_diag.vision.prepare import InvalidImageError as _PrepareImageError
+from tcc_diag.vision.input_errors import InvalidImageError as _PrepareImageError
 
 
 class InferenceError(Exception):

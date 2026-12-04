@@ -26,6 +26,24 @@ def _rgb(hex_color: str) -> np.ndarray:
     return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], dtype=np.float64)
 
 
+def gradcam_layer(mass: list | np.ndarray | None, size: int = 256,
+                  alpha_max: float = 0.65, gamma: float = 1.5) -> np.ndarray:
+    """Camada RGBA (size × size, uint8) do mapa 7 × 7: cor na rampa de um tom e transparência
+    crescente com a evidência (m^γ). Mapa ausente → camada toda transparente. A interface web
+    sobrepõe esta camada à radiografia com opacidade ajustável (7.6)."""
+    out = np.zeros((size, size, 4), np.uint8)
+    if mass is None:
+        return out
+    m = G.upsample(np.asarray(mass, np.float32)[None], size=size)[0].astype(np.float64)
+    m = np.clip(m / m.max(), 0, 1) if m.max() > 0 else np.zeros_like(m)
+    color = _rgb(SEQ_LIGHT) + (_rgb(SEQ_DARK) - _rgb(SEQ_LIGHT)) * m[..., None]
+    # transparência cresce mais devagar que a evidência (m^γ): regiões fracas não cobrem a
+    # radiografia; os tons claros da rampa sobre o pulmão claro viravam névoa (7.2)
+    out[..., :3] = np.clip(np.round(color), 0, 255).astype(np.uint8)
+    out[..., 3] = np.clip(np.round(255 * alpha_max * m**gamma), 0, 255).astype(np.uint8)
+    return out
+
+
 def gradcam_overlay(image: np.ndarray, mass: list | np.ndarray | None,
                     alpha_max: float = 0.65, gamma: float = 1.5) -> np.ndarray:
     """Radiografia (uint8 2D) com o mapa 7 × 7 sobreposto (RGB uint8). Mapa ausente → a própria
@@ -34,15 +52,11 @@ def gradcam_overlay(image: np.ndarray, mass: list | np.ndarray | None,
     rgb = np.repeat(gray[..., None], 3, axis=2)
     if mass is None:
         return rgb.astype(np.uint8)
-    m = G.upsample(np.asarray(mass, np.float32)[None], size=gray.shape[0])[0].astype(np.float64)
     if gray.shape[1] != gray.shape[0]:
         raise ValueError("a sobreposição espera a imagem quadrada de 256 px")
-    m = np.clip(m / m.max(), 0, 1) if m.max() > 0 else np.zeros_like(m)
-    color = _rgb(SEQ_LIGHT) + (_rgb(SEQ_DARK) - _rgb(SEQ_LIGHT)) * m[..., None]
-    # transparência cresce mais devagar que a evidência (m^γ): regiões fracas não cobrem a
-    # radiografia; os tons claros da rampa sobre o pulmão claro viravam névoa (7.2)
-    a = (alpha_max * m**gamma)[..., None]
-    return np.clip((1 - a) * rgb + a * color, 0, 255).astype(np.uint8)
+    layer = gradcam_layer(mass, gray.shape[0], alpha_max, gamma).astype(np.float64)
+    a = layer[..., 3:] / 255
+    return np.clip((1 - a) * rgb + a * layer[..., :3], 0, 255).astype(np.uint8)
 
 
 def contributions_frame(contribs: list[Contribution]) -> pd.DataFrame:

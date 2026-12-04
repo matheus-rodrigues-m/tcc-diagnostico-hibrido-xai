@@ -1,0 +1,183 @@
+"""Etapa 7.6: API local da interface web (FastAPI) sobre a camada de serviço."""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from tcc_diag.inference import texts as TX
+from tcc_diag.paths import PROJECT_ROOT
+from tcc_diag.web.api import create_app
+
+CASES = PROJECT_ROOT / "casos_teste"
+C01 = dict(age=63, sex=1, cp=1, trestbps=145, chol=233, fbs=1, restecg=2, thalach=150,
+           exang=0, oldpeak=2.3, slope=3, ca=0, thal=6)
+
+
+@pytest.fixture(scope="module")
+def client():
+    app = create_app(device="cpu", preload=False, serve_web=False)
+    app.state.models.load()  # síncrono nos testes
+    with TestClient(app) as c:
+        yield c
+
+
+def _decode(data_url: str) -> np.ndarray:
+    assert data_url.startswith("data:image/png;base64,")
+    return np.asarray(Image.open(io.BytesIO(base64.b64decode(data_url.split(",", 1)[1]))))
+
+
+def test_status_reports_ready_models_and_integrity(client):
+    s = client.get("/api/status").json()
+    assert s["modelos"] == {"raio_x": "pronto", "cardiaco": "pronto"}
+    assert s["dispositivo"] == "CPU" and s["integridade_ok"] is True
+
+
+def test_status_while_loading_and_503():
+    app = create_app(preload=False, serve_web=False)
+    with TestClient(app) as c:
+        assert c.get("/api/status").json()["modelos"]["raio_x"] == "carregando"
+        r = c.post("/api/cardiaco", json=C01)
+        assert r.status_code == 503 and "carregando" in r.json()["mensagem"]
+
+
+def test_content_is_the_single_source_of_texts(client):
+    c = client.get("/api/conteudo").json()
+    assert c["aviso"] == TX.DISCLAIMER and c["gradcam_legenda"] == TX.GRADCAM_LEGEND
+    assert c["saidas_raio_x"]["adulto"]["positivo"] == TX.XRAY_OUTPUT["adulto"][0]
+
+
+def test_heart_fields_metadata(client):
+    d = client.get("/api/cardiaco/campos").json()
+    assert len(d["campos"]) == 13 and d["grupos"][0] == "Paciente"
+    f = {x["campo"]: x for x in d["campos"]}
+    assert f["trestbps"]["tipo"] == "numero" and (f["trestbps"]["min"], f["trestbps"]["max"]) \
+        == (60, 260) and f["trestbps"]["unidade"] == "mmHg"
+    assert [o["rotulo"] for o in f["cp"]["opcoes"]][0] == "angina típica"
+    assert f["ca"]["opcional"] and f["ca"]["opcoes"][1]["rotulo"] == "1 vaso"
+    assert all(x["ajuda"] for x in d["campos"])
+
+
+def test_heart_prediction_and_errors(client):
+    r = client.post("/api/cardiaco", json=C01).json()
+    assert r["model"] == "completo" and round(r["probability"], 2) == 0.38
+    assert r["zone"] == "indeterminado" and len(r["top3"]) == 3
+    bad = client.post("/api/cardiaco", json={**C01, "trestbps": 20})
+    assert bad.status_code == 422 and bad.json()["campos"] == ["trestbps"]
+    assert "intervalo aceito" in bad.json()["mensagem"]
+
+
+def test_xray_file_preview_reads_dicom_age(client):
+    from test_inference_inputs import dicom_mod
+
+    data = dicom_mod(lambda ds: setattr(ds, "PatientAge", "41"))
+    r = client.post("/api/raio-x/arquivo", files={"arquivo": ("x.dcm", data)}).json()
+    assert r["formato"] == "dicom" and r["idade_dicom"] == 41
+    assert _decode(r["imagem"]).shape == (256, 256)
+
+
+def test_xray_analysis_returns_images_and_result(client):
+    p = CASES / "raio_x" / "R02_pneumonia_bacteriana.jpeg"
+    if not p.is_file():
+        pytest.skip("casos de teste ausentes")
+    r = client.post("/api/raio-x", files={"arquivo": (p.name, p.read_bytes())},
+                    data={"idade_anos": 4, "idade_meses": 0})
+    assert r.status_code == 200
+    d = r.json()
+    exp = next(c for c in json.loads((CASES / "resultados_esperados.json").read_text(
+        encoding="utf-8"))["raio_x"] if c["id"] == "R02")["esperado"]
+    assert d["output_text"] == exp["resultado"]
+    assert d["probability"] == pytest.approx(exp["probabilidade"], abs=1e-3)
+    assert _decode(d["imagem"]).shape == (256, 256)
+    layer = _decode(d["mapa"])
+    assert layer.shape == (256, 256, 4) and layer[..., 3].max() > 0
+    assert "image_256" not in d
+
+
+@pytest.mark.parametrize("files,data,expect", [
+    ({"arquivo": ("x.png", b"nao e imagem")}, {"idade_anos": 3}, "Arquivo não reconhecido"),
+    ({"arquivo": ("x.png", b"")}, {"idade_anos": 3}, "O arquivo está vazio"),
+    (None, {"idade_anos": 3}, "Arquivo: valor ausente"),
+    ({"arquivo": ("x.png", b"x")}, {"idade_anos": "abc"}, "Idade (anos): valor ausente"),
+])
+def test_xray_errors_in_portuguese(client, files, data, expect):
+    r = client.post("/api/raio-x", files=files, data=data)
+    assert r.status_code == 422 and r.json()["mensagem"].startswith(expect)
+
+
+def test_xray_negative_age_rejected(client):
+    p = CASES / "raio_x" / "R01_crianca_normal.jpeg"
+    r = client.post("/api/raio-x", files={"arquivo": (p.name, p.read_bytes())},
+                    data={"idade_anos": -2})
+    assert r.status_code == 422 and r.json()["campos"] == ["age"]
+
+
+def test_upload_size_limit(client, monkeypatch):
+    import tcc_diag.web.api as A
+
+    monkeypatch.setattr(A, "MAX_UPLOAD_MB", 0)
+    r = client.post("/api/raio-x/arquivo", files={"arquivo": ("x.png", b"12345")})
+    assert r.status_code == 413
+
+
+def test_models_overview_and_cards(client):
+    d = client.get("/api/modelos").json()
+    assert [m["id"] for m in d["modulos"]] == ["raiox_pediatrico", "raiox_adulto",
+                                              "cardiaco_completo", "cardiaco_reduzido"]
+    assert all(0.5 < m["desempenho"]["auc"] <= 1 for m in d["modulos"])
+    assert 0.9 < d["lime"]["spearman_global"] < 1
+    card = client.get("/api/modelos/raiox_pediatrico/ficha").json()["markdown"]
+    assert card.startswith("# Model card")
+    assert client.get("/api/modelos/xyz/ficha").status_code == 404
+
+
+def test_examples_only_public_files(client):
+    d = client.get("/api/exemplos").json()
+    assert d["raio_x"] and all("rsna" not in e["arquivo"] for e in d["raio_x"])
+    assert {e["id"] for e in d["cardiaco"]} == {"C01", "C02", "C03", "C05"}
+    ok = client.get(f"/api/exemplos/raio-x/{d['raio_x'][0]['arquivo']}")
+    assert ok.status_code == 200 and ok.content[:2] == b"\xff\xd8"  # JPEG
+    assert client.get("/api/exemplos/raio-x/..%2F..%2Fpyproject.toml").status_code == 404
+    assert client.get("/api/exemplos/raio-x/R12_adulto_opacidade_AP_rsna.dcm").status_code == 404
+
+
+def test_no_telemetry_exporter_configured():
+    """O FastAPI traz o `opentelemetry-api`, que sozinho não exporta nada (D7.18)."""
+    from opentelemetry import trace
+
+    assert type(trace.get_tracer_provider()).__name__ in ("ProxyTracerProvider",
+                                                          "NoOpTracerProvider")
+    import importlib.util
+
+    assert importlib.util.find_spec("opentelemetry.sdk") is None
+
+
+def test_light_imports_keep_the_same_definitions():
+    """Os módulos leves da 7.6 (rótulos, erro de imagem, ordem das variáveis) são os mesmos
+    objetos usados no treino e na avaliação."""
+    from tcc_diag.inference import schemas
+    from tcc_diag.tabular import explain, labels, preprocessing
+    from tcc_diag.vision import input_errors, prepare
+
+    assert schemas.FEATURES == preprocessing.FEATURES
+    assert explain.FEATURE_LABELS is labels.FEATURE_LABELS and explain.CODES is labels.CODES
+    assert prepare.InvalidImageError is input_errors.InvalidImageError
+
+
+def test_api_module_imports_fast():
+    """A API precisa responder logo ao iniciar para mostrar "carregando" (heurística 1 da beta):
+    importar `tcc_diag.web.api` não pode carregar torch, CatBoost nem SHAP."""
+    import subprocess
+    import sys
+
+    code = ("import sys, tcc_diag.web.api; "
+            "print(sorted(m for m in ('torch', 'catboost', 'shap', 'sklearn') "
+            "if m in sys.modules))")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "[]"
