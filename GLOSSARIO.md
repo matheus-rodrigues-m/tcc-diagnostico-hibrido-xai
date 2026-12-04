@@ -846,6 +846,36 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **SUS (System Usability Scale)** — questionário de 10 itens que dá uma nota de 0 a 100 à
   usabilidade; 68 é a média, acima de 80 é considerado excelente.
 - **Divulgação progressiva** — mostrar primeiro o essencial e deixar os detalhes a um clique.
+- **Identidade visual** — o conjunto que faz a ferramenta ser reconhecível e coerente: nome,
+  símbolo, cores, fontes, ícones e tom de voz, descritos num manual.
+- **Design system** — as regras e peças reutilizáveis da interface (tokens e componentes), para
+  que todas as telas sigam o mesmo padrão sem repetir decisões.
+- **Token de design** — um valor de estilo com nome de papel (`--cor-texto`, `--raio-cartao`).
+  Os componentes usam o nome, nunca o valor; trocar o tema muda só os valores.
+- **Tema** — conjunto de valores dos tokens (escuro, claro, alto contraste). Aqui, o escuro é o
+  padrão.
+- **OKLCH** — forma de descrever uma cor por luminosidade (L), intensidade (C) e matiz (H) em
+  que passos iguais parecem iguais ao olho; facilita montar escalas de cor coerentes.
+- **Contraste (WCAG)** — razão entre a luminância do texto e a do fundo, de 1:1 a 21:1. Mínimo
+  de 4,5:1 para texto comum (nível AA) e 7:1 no nível AAA; 3:1 para bordas e gráficos.
+- **WCAG 2.2** — diretrizes internacionais de acessibilidade para a web (W3C); os níveis são A,
+  AA e AAA.
+- **Daltonismo (protanopia, deuteranopia)** — dificuldade de distinguir vermelho e verde (cerca
+  de 8% dos homens). A paleta é testada por simulação para que pares importantes continuem
+  distintos.
+- **ΔE (delta E)** — distância entre duas cores; aqui em OKLab × 100. Abaixo de ~15, duas cores
+  são difíceis de separar mesmo para quem vê todas as cores.
+- **Paleta divergente** — duas cores opostas a partir de um ponto neutro (azul = diminui,
+  vermelho = aumenta, no gráfico de contribuições).
+- **Alto contraste** — modo de acessibilidade com texto ≥ 7:1 e bordas reforçadas.
+- **Fonte variável / embutida** — um só arquivo com todos os pesos / fonte que acompanha a
+  aplicação, em vez de vir da internet.
+- **OFL (SIL Open Font License)** — licença livre de fontes: permite usar e redistribuir junto
+  com a aplicação, mantendo o arquivo da licença.
+- **SVG** — formato de imagem vetorial (desenhada por formas), nítida em qualquer tamanho; usado
+  no símbolo e nos ícones.
+- **Tom de voz** — o jeito de escrever da ferramenta (clínico, honesto, direto); a voz é
+  constante, o tom muda com a situação (resultado, erro, alerta).
 - **Teste manual** — pessoa usa o app com casos preparados e compara a tela com o resultado
   esperado (pasta `casos_teste/`). Complementa os testes automáticos: avalia a leitura humana
   da tela.

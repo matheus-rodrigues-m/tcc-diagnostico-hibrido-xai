@@ -1768,6 +1768,15 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Ajuda dos campos cardíacos:** definições do `heart-disease.names` (UCI) e, para a dor torácica, a classificação clássica de Diamond & Forrester (1979), citada por Detrano et al. (1989, p. 304).
 - **Verificação:** 18 testes da API; servidor real conferido (GPU; paciente C01 = 38%, como esperado).
 
+### 2.48 Identidade visual e design system (Etapa 7.7)
+- **Direção:** "calmo, preciso, instrumento clínico"; contexto de saúde acima da estética (acessibilidade obrigatória, sem estilos da moda). Manual: `docs/identidade_visual/MANUAL_IDENTIDADE_VISUAL.md`; guia renderizado: `guia_visual.html` e `prints/`.
+- **Nome e símbolo (D7.20):** "Segunda Leitura" (provisório), porque a ferramenta é a segunda opinião, nunca a primeira; símbolo de duas leituras (profissional e modelo) que se sobrepõem, com a decisão na interseção.
+- **Cor com significado (D7.21):** verde só para o estado do sistema, nunca para um resultado clínico, porque "baixo risco" não exclui doença de 1 vaso (D3.10) e um raio-X negativo não exclui pneumonia. O mesmo código de cor na ferramenta inteira: azul = menor ou diminui, vermelho = maior ou aumenta, âmbar = indeterminado. Extremos mostrados como "< 1%" e "> 99%".
+- **Fonte única e verificação (D7.22):** cores em OKLCH (uniforme para a percepção) num JSON que gera o CSS e a tabela de contrastes; 42 pares medidos em 4 temas (escuro padrão, claro e dois de alto contraste, texto ≥ 7:1). Pares de dados conferidos para daltonismo pela simulação de Machado et al. (2009) e por um segundo validador independente: os números coincidem (±0,1).
+- **Achado:** a primeira paleta clara reprovou: âmbar e vermelho das faixas ficavam com ΔE 2,6 para daltônicos, por terem a mesma luminosidade. Separar pela luminosidade (vermelho mais escuro na faixa alta) resolveu: ΔE 16,6 no claro e 13,1 no escuro. Para o Método: *a cor da interface clínica foi validada como os modelos, com números e teste de regressão*.
+- **Tipografia (D7.23):** IBM Plex Sans/Mono e Atkinson Hyperlegible Next (criada para baixa visão), embutidas sob a OFL, sem internet.
+- **Verificação:** 21 testes (contraste, daltonismo, verde fora dos resultados, colisão marca × significado, paleta da D7.9 preservada, guia só com tokens existentes, fontes e licenças, SVG da marca); guia aberto no Edge nos 4 temas sem erros, com as 3 fontes carregadas.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -1948,3 +1957,4 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 7.4 | 2026-12-03 | Fase 7B criada a pedido do discente (interface profissional antes da Fase 8); versão beta (Streamlit) registrada em 18 prints (§2.45) |
 | 7.5 | 2026-12-03 | Descoberta de UX: personas e jornadas como hipóteses, avaliação heurística da beta (14 problemas), 5 princípios, inventário de 46 funcionalidades rastreáveis, métricas sem telemetria (D7.17–D7.18) (§2.46) |
 | 7.6 | 2026-12-03 | Tecnologia decidida (React + FastAPI, D7.15); API local com erros em português e camada do mapa; API passou a responder em 1,8 s em vez de 8,4 s (D7.19) (§2.47) |
+| 7.7 | 2026-12-04 | Identidade visual "Segunda Leitura" (nome provisório): tokens em OKLCH numa fonte única com 4 temas e contraste medido; verde fora dos resultados clínicos; paleta clara corrigida após reprovar no daltonismo; fontes embutidas; guia renderizado (D7.20–D7.23) (§2.48) |

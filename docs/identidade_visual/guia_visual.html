@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segunda Leitura · guia visual</title>
+<link rel="icon" href="marca/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fontes/fontes.css">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  /* Guia visual da etapa 7.7: só consome os tokens (nenhuma cor literal abaixo). Dados de
+     exemplo reais: C01 (Cleveland) e R02 (Kermany), de casos_teste/. */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-family: var(--fonte-texto); font-size: 100%; }
+  body {
+    margin: 0; background: var(--cor-fundo); color: var(--cor-texto);
+    font-size: var(--tamanho-base); line-height: var(--linha-texto);
+    -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+  }
+  html[data-fonte="leitura"] { font-family: var(--fonte-leitura); }
+  h1, h2, h3 { line-height: var(--linha-titulo); font-weight: var(--peso-forte); margin: 0; }
+  h1 { font-size: var(--tamanho-2xl); letter-spacing: -0.01em; }
+  h2 { font-size: var(--tamanho-xl); letter-spacing: -0.005em; }
+  h3 { font-size: var(--tamanho-lg); }
+  p { margin: 0; }
+  .icone { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor;
+           stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .icone-sm { width: 1rem; height: 1rem; }
+  :focus-visible { outline: var(--foco-largura) solid var(--cor-foco);
+                   outline-offset: var(--foco-afastamento); }
+  .mono { font-family: var(--fonte-mono); font-size: var(--tamanho-sm); }
+  .secundario { color: var(--cor-texto-secundario); }
+  .terciario { color: var(--cor-texto-terciario); }
+  .pequeno { font-size: var(--tamanho-sm); line-height: var(--linha-compacta); }
+  .mini { font-size: var(--tamanho-xs); line-height: var(--linha-compacta); }
+
+  /* ---------- barra superior (componente real da interface) */
+  .barra { position: sticky; top: 0; z-index: 5; height: var(--layout-altura-barra);
+           background: var(--cor-superficie); border-bottom: 1px solid var(--cor-borda); }
+  .barra-in { max-width: var(--layout-largura-conteudo); margin: 0 auto; height: 100%;
+              display: flex; align-items: center; gap: 2rem; padding: 0 1.5rem; }
+  .marca { display: flex; align-items: center; gap: 0.625rem; text-decoration: none;
+           color: var(--cor-texto); font-weight: var(--peso-forte); letter-spacing: -0.01em; }
+  .marca svg { width: 1.75rem; height: 1.75rem; }
+  .nav { display: flex; gap: 0.25rem; height: 100%; }
+  .nav a { display: flex; align-items: center; gap: 0.5rem; padding: 0 0.75rem;
+           color: var(--cor-texto-secundario); text-decoration: none; font-weight: var(--peso-medio);
+           font-size: var(--tamanho-sm); border-bottom: 2px solid transparent; }
+  .nav a:hover { color: var(--cor-texto); }
+  .nav a[aria-current="page"] { color: var(--cor-texto); border-bottom-color: var(--cor-marca); }
+  .barra-dir { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
+
+  /* ---------- botões */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+         min-height: var(--layout-alvo-minimo); padding: 0 1rem; border-radius: var(--raio-controle);
+         font: inherit; font-size: var(--tamanho-sm); font-weight: var(--peso-forte); cursor: pointer;
+         border: 1px solid transparent; transition: background-color var(--duracao-rapida) var(--curva-padrao); }
+  .btn-primario { background: var(--cor-marca-fundo); color: var(--cor-marca-texto); }
+  .btn-primario:hover { background: var(--cor-marca-fundo-hover); }
+  .btn-secundario { background: transparent; color: var(--cor-texto); border-color: var(--cor-borda-forte); }
+  .btn-secundario:hover, .btn-fantasma:hover { background: var(--cor-superficie-realce); }
+  .btn-fantasma { background: transparent; color: var(--cor-texto-secundario); }
+  .btn[disabled] { background: var(--cor-superficie-realce); color: var(--cor-texto-terciario);
+                   border-color: var(--cor-borda); cursor: not-allowed; }
+  .btn-icone { width: var(--layout-alvo-minimo); padding: 0; color: var(--cor-texto-secundario);
+               background: transparent; }
+  .btn-icone:hover { background: var(--cor-superficie-realce); color: var(--cor-texto); }
+  .foco-demo { outline: var(--foco-largura) solid var(--cor-foco); outline-offset: var(--foco-afastamento); }
+
+  /* ---------- pílulas de estado */
+  .pilula { display: inline-flex; align-items: center; gap: 0.375rem; height: 1.75rem;
+            padding: 0 0.625rem; border-radius: var(--raio-pilula); font-size: var(--tamanho-xs);
+            font-weight: var(--peso-medio); border: 1px solid; }
+  .pilula-sucesso { background: var(--cor-sucesso-fundo); color: var(--cor-sucesso-texto);
+                    border-color: var(--cor-sucesso-borda); }
+  .pilula-atencao { background: var(--cor-atencao-fundo); color: var(--cor-atencao-texto);
+                    border-color: var(--cor-atencao-borda); }
+  .pilula-neutra { background: var(--cor-superficie-realce); color: var(--cor-texto-secundario);
+                   border-color: var(--cor-borda); }
+  .ponto { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+
+  /* ---------- página */
+  main { max-width: var(--layout-largura-conteudo); margin: 0 auto; padding: 2.5rem 1.5rem 3rem; }
+  .cabeca { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between;
+            gap: 1.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--cor-borda); }
+  .cabeca p { max-width: var(--layout-largura-leitura); margin-top: 0.5rem; }
+  section { padding: 2.5rem 0; border-bottom: 1px solid var(--cor-borda); }
+  section > h2 { margin-bottom: 0.375rem; }
+  section > .sub { margin-bottom: 1.5rem; max-width: var(--layout-largura-leitura); }
+  .grade { display: grid; gap: 1rem; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .cartao { background: var(--cor-superficie); border: 1px solid var(--cor-borda);
+            border-radius: var(--raio-cartao); padding: 1.5rem; }
+  .rotulo-sobre { font-size: var(--tamanho-xs); font-weight: var(--peso-forte); letter-spacing: 0.06em;
+                  text-transform: uppercase; color: var(--cor-texto-terciario); margin-bottom: 0.75rem; }
+
+  /* seletor de tema do guia */
+  .segmentado { display: inline-flex; padding: 0.25rem; gap: 0.25rem; border-radius: calc(var(--raio-controle) + 4px);
+                background: var(--cor-superficie); border: 1px solid var(--cor-borda); }
+  .segmentado button { min-height: 2rem; padding: 0 0.875rem; border: 0; border-radius: var(--raio-controle);
+                       background: transparent; color: var(--cor-texto-secundario); font: inherit;
+                       font-size: var(--tamanho-sm); font-weight: var(--peso-medio); cursor: pointer;
+                       display: inline-flex; align-items: center; gap: 0.375rem; }
+  .segmentado button[aria-pressed="true"] { background: var(--cor-marca-suave); color: var(--cor-texto); }
+
+  /* ---------- marca */
+  .marca-palco { display: flex; align-items: center; justify-content: center; gap: 1rem;
+                 min-height: 11rem; border-radius: var(--raio-cartao); border: 1px solid var(--cor-borda);
+                 background: var(--cor-fundo); }
+  .marca-grande { display: flex; align-items: center; gap: 1rem; font-size: var(--tamanho-2xl);
+                  font-weight: var(--peso-forte); letter-spacing: -0.015em; }
+  .marca-grande svg { width: 3.5rem; height: 3.5rem; }
+  .marca-grande small { display: block; font-size: var(--tamanho-sm); font-weight: var(--peso-normal);
+                        letter-spacing: 0; color: var(--cor-texto-secundario); margin-top: 0.25rem; }
+  .tamanhos { display: flex; align-items: end; gap: 1.5rem; }
+  .tamanhos figure { margin: 0; text-align: center; }
+  .tamanhos figcaption { margin-top: 0.5rem; }
+
+  /* ---------- cores */
+  .amostras { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.75rem; }
+  .amostra { border: 1px solid var(--cor-borda); border-radius: var(--raio-cartao); overflow: hidden;
+             background: var(--cor-superficie); }
+  .amostra .cor { height: 3.5rem; border-bottom: 1px solid var(--cor-borda); }
+  .amostra .info { padding: 0.5rem 0.75rem 0.625rem; }
+  .amostra code { font-family: var(--fonte-mono); font-size: var(--tamanho-xs); }
+
+  /* ---------- tipografia */
+  .escala > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; align-items: baseline;
+                  padding: 0.75rem 0; border-bottom: 1px dashed var(--cor-borda); }
+
+  /* ---------- formulário */
+  .campo { display: grid; gap: 0.375rem; }
+  .campo label, .campo .legenda { font-size: var(--tamanho-sm); font-weight: var(--peso-medio); }
+  .entrada { display: flex; align-items: center; min-height: var(--layout-alvo-minimo);
+             border: 1px solid var(--cor-borda-forte); border-radius: var(--raio-controle);
+             background: var(--cor-superficie-elevada); overflow: hidden; }
+  .entrada input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent;
+                   color: var(--cor-texto); font: inherit; padding: 0 0.75rem; outline: none; }
+  .entrada:focus-within { outline: var(--foco-largura) solid var(--cor-foco); outline-offset: 1px; }
+  .entrada .unidade { padding: 0 0.75rem; color: var(--cor-texto-secundario); font-size: var(--tamanho-sm);
+                      border-left: 1px solid var(--cor-borda); align-self: stretch; display: flex; align-items: center; }
+  .entrada.invalida { border-color: var(--cor-alerta-borda); box-shadow: inset 3px 0 0 var(--cor-alerta-borda); }
+  .erro-campo { display: flex; gap: 0.375rem; align-items: start; color: var(--cor-alerta-texto);
+                font-size: var(--tamanho-sm); }
+  .rotulo-linha { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .ajuda { color: var(--cor-texto-terciario); display: inline-flex; }
+  .opcoes { display: inline-flex; border: 1px solid var(--cor-borda-forte); border-radius: var(--raio-controle); overflow: hidden; }
+  .opcoes button { min-height: var(--layout-alvo-minimo); padding: 0 1rem; border: 0; background: var(--cor-superficie-elevada);
+                   color: var(--cor-texto-secundario); font: inherit; font-size: var(--tamanho-sm); cursor: pointer; }
+  .opcoes button + button { border-left: 1px solid var(--cor-borda-forte); }
+  .opcoes button[aria-checked="true"] { background: var(--cor-marca-suave); color: var(--cor-texto);
+                                         font-weight: var(--peso-forte); box-shadow: inset 0 -2px 0 var(--cor-marca); }
+  .soltar { display: grid; place-items: center; gap: 0.5rem; text-align: center; padding: 2rem 1rem;
+            border: 1.5px dashed var(--cor-borda-forte); border-radius: var(--raio-cartao);
+            background: var(--cor-superficie-elevada); color: var(--cor-texto-secundario); }
+  .soltar strong { color: var(--cor-texto); }
+
+  /* ---------- mensagens: alerta (em destaque) e nota (discreta), D7.8 */
+  .msg { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; padding: 0.875rem 1rem;
+         border-radius: var(--raio-cartao); border: 1px solid; border-left-width: 4px; }
+  .msg strong { display: block; margin-bottom: 0.125rem; font-weight: var(--peso-forte); }
+  .msg p { font-size: var(--tamanho-sm); line-height: var(--linha-texto); }
+  .msg-alerta { background: var(--cor-alerta-fundo); border-color: var(--cor-alerta-borda); }
+  .msg-alerta .icone { color: var(--cor-alerta-icone); }
+  .msg-alerta strong { color: var(--cor-alerta-texto); }
+  .msg-atencao { background: var(--cor-atencao-fundo); border-color: var(--cor-atencao-borda); }
+  .msg-atencao .icone { color: var(--cor-atencao-icone); }
+  .msg-atencao strong { color: var(--cor-atencao-texto); }
+  .msg-nota { background: transparent; border-color: var(--cor-borda); border-left-color: var(--cor-nota-borda); }
+  .msg-nota .icone { color: var(--cor-nota-icone); }
+  .msg-nota p { color: var(--cor-texto-secundario); }
+  .msg-sucesso { background: var(--cor-sucesso-fundo); border-color: var(--cor-sucesso-borda); }
+  .msg-sucesso .icone { color: var(--cor-sucesso-icone); }
+  .msg-sucesso strong { color: var(--cor-sucesso-texto); }
+
+  /* ---------- resultado */
+  .resultado { display: grid; gap: 1.25rem; }
+  .res-topo { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+  .res-frase { font-size: var(--tamanho-xl); font-weight: var(--peso-forte); line-height: var(--linha-titulo); }
+  .res-numero { font-size: var(--tamanho-destaque); font-weight: var(--peso-forte); line-height: 1;
+                letter-spacing: -0.02em; }
+  .res-modulo { display: inline-flex; gap: 0.375rem; align-items: center; }
+  .escala-prob { position: relative; padding-top: 1.75rem; }
+  .escala-trilho { position: relative; height: 0.625rem; border-radius: var(--raio-pilula);
+                   background: var(--cor-superficie-realce); border: 1px solid var(--cor-borda); }
+  .escala-preench { position: absolute; inset: 0 auto 0 0; border-radius: var(--raio-pilula);
+                    background: var(--cor-texto-secundario); }
+  .escala-limiar { position: absolute; top: 1.25rem; bottom: -0.375rem; width: 2px;
+                   background: var(--cor-texto); }
+  .escala-limiar span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+                        white-space: nowrap; font-size: var(--tamanho-xs); color: var(--cor-texto-secundario);
+                        margin-bottom: 0.125rem; }
+  .escala-eixo { display: flex; justify-content: space-between; margin-top: 0.375rem; }
+  .zonas { display: flex; height: 0.75rem; gap: 2px; border-radius: var(--raio-pilula); overflow: hidden; }
+  .zonas div { height: 100%; }
+  .z-baixo { background: var(--cor-zona-baixo); }
+  .z-ind { background: var(--cor-zona-indeterminado); }
+  .z-alto { background: var(--cor-zona-alto); }
+  .zonas-wrap { position: relative; padding-top: 1.5rem; }
+  .marcador { position: absolute; top: 0; transform: translateX(-50%); display: grid; justify-items: center; }
+  .marcador b { font-size: var(--tamanho-xs); font-weight: var(--peso-forte); }
+  .marcador i { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent;
+                border-top: 8px solid var(--cor-texto); margin-top: 0.125rem; }
+  .zonas-rotulos { display: grid; margin-top: 0.5rem; gap: 2px; }
+  .zonas-rotulos span { font-size: var(--tamanho-xs); color: var(--cor-texto-secundario); }
+  .zonas-rotulos .ativa { color: var(--cor-texto); font-weight: var(--peso-forte); }
+  .faixa-texto { display: flex; gap: 0.5rem; align-items: center; padding: 0.625rem 0.875rem;
+                 border-radius: var(--raio-controle); background: var(--cor-superficie-realce); }
+  .faixa-texto .quadrado { width: 0.75rem; height: 0.75rem; border-radius: 3px; flex: none; }
+  .concord { display: flex; align-items: center; gap: 0.75rem; }
+  .concord .redes { display: inline-flex; gap: 0.25rem; color: var(--cor-texto); }
+  .imagem { position: relative; aspect-ratio: 1; width: 15rem; border-radius: var(--raio-controle);
+            overflow: hidden; background: #000; border: 1px solid var(--cor-borda); }
+  .imagem img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: auto; }
+  /* rampa do Grad-CAM (D7.9: #519ced → #0e3d7e, alfa = 0,65·m^1,5) mostrada sobre cinza, como
+     aparece sobre a radiografia; é a única cor fixa, igual em todos os temas */
+  .rampa { height: 0.75rem; border-radius: var(--raio-pilula); border: 1px solid var(--cor-borda);
+           background: linear-gradient(90deg, rgb(81 156 237 / 0) 0%, rgb(68 135 215 / 0.13) 33%,
+             rgb(42 103 180 / 0.36) 66%, rgb(14 61 126 / 0.65) 100%), #8a8f96; }
+  .controle-linha { display: flex; align-items: center; gap: 0.75rem; }
+  input[type="range"] { accent-color: var(--cor-marca-fundo); flex: 1; }
+
+  /* contribuições (barras divergentes, D7.9) */
+  .contrib { display: grid; gap: 0.5rem; }
+  .contrib-linha { display: grid; grid-template-columns: minmax(10rem, 14rem) 1fr 4.5rem; gap: 0.75rem;
+                   align-items: center; font-size: var(--tamanho-sm); }
+  .contrib-linha .nome b { font-weight: var(--peso-medio); }
+  .contrib-barra { position: relative; height: 1rem; }
+  .contrib-barra::before { content: ""; position: absolute; left: 50%; top: -0.25rem; bottom: -0.25rem;
+                           width: 1px; background: var(--cor-viz-eixo); }
+  .contrib-barra span { position: absolute; top: 0.125rem; bottom: 0.125rem; }
+  .contrib-barra .dim { right: 50%; background: var(--cor-viz-diminui); border-radius: 4px 0 0 4px; }
+  .contrib-barra .aum { left: 50%; background: var(--cor-viz-aumenta); border-radius: 0 4px 4px 0; }
+  .contrib-linha .sentido { font-size: var(--tamanho-xs); color: var(--cor-texto-secundario); text-align: right; }
+
+  /* ícones */
+  .icones { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0.5rem; }
+  .icones div { display: flex; align-items: center; gap: 0.625rem; padding: 0.625rem 0.75rem;
+                border-radius: var(--raio-controle); background: var(--cor-superficie); border: 1px solid var(--cor-borda);
+                font-size: var(--tamanho-sm); }
+
+  .rodape { position: static; background: var(--cor-superficie);
+            border-top: 1px solid var(--cor-borda); }
+  .rodape div { max-width: var(--layout-largura-conteudo); margin: 0 auto; padding: 0.5rem 1.5rem;
+                display: flex; justify-content: space-between; gap: 1rem; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+<symbol id="i-scan-line" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></symbol>
+<symbol id="i-heart-pulse" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /></symbol>
+<symbol id="i-book-open-check" viewBox="0 0 24 24"><path d="M12 5v16" /><path d="m16 12 2 2 4-4" /><path d="M22 6V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2h4.001A2 2 0 0 0 22 17v-1.344" /></symbol>
+<symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
+<symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>
+<symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></symbol>
+<symbol id="i-accessibility" viewBox="0 0 24 24"><path d="M13.76 17.5a5 5 0 0 0-6.88-6" /><path d="M18 19v-5.78a1 1 0 0 0-1.196-.98L13 13" /><path d="M4.24 14.5a5 5 0 0 0 6.88 6" /><path d="m5 8 2.527-2.527a1 1 0 0 1 1.091-.215l4.802 2a.5.5 0 0 1 .215.753L11.14 11.5" /><circle cx="16" cy="4" r="1" fill="currentColor" /></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>
+<symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /><path d="M12 17h.01" /></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+<symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></symbol>
+<symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /><rect x="6" y="14" width="12" height="8" rx="1" /></symbol>
+<symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></symbol>
+<symbol id="simbolo" viewBox="0 0 32 32"><path d="M16 7.94A9 9 0 0 1 16 24.06A9 9 0 0 1 16 7.94Z" fill="var(--cor-marca-fundo)" stroke="none"/><circle cx="12" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+
+<header class="barra">
+  <div class="barra-in">
+    <a class="marca" href="#"><svg aria-hidden="true"><use href="#simbolo"/></svg>Segunda Leitura</a>
+    <nav class="nav" aria-label="Principal">
+      <a href="#" aria-current="page"><svg class="icone icone-sm" aria-hidden="true"><use href="#i-house"/></svg>Início</a>
+      <a href="#"><svg class="icone icone-sm" aria-hidden="true"><use href="#i-scan-line"/></svg>Raio-X</a>
+      <a href="#"><svg class="icone icone-sm" aria-hidden="true"><use href="#i-heart-pulse"/></svg>Risco cardíaco</a>
+      <a href="#"><svg class="icone icone-sm" aria-hidden="true"><use href="#i-book-open-check"/></svg>Modelos e evidências</a>
+    </nav>
+    <div class="barra-dir">
+      <span class="pilula pilula-sucesso"><span class="ponto" aria-hidden="true"></span>Modelos prontos · GPU</span>
+      <button class="btn btn-icone" type="button" aria-label="Usar tema claro" title="Usar tema claro"><svg class="icone" aria-hidden="true"><use href="#i-sun"/></svg></button>
+      <button class="btn btn-icone" type="button" aria-label="Acessibilidade" title="Acessibilidade"><svg class="icone" aria-hidden="true"><use href="#i-accessibility"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="cabeca">
+    <div>
+      <p class="rotulo-sobre">Etapa 7.7 · guia visual</p>
+      <h1>Identidade visual da Segunda Leitura</h1>
+      <p class="secundario">Tudo nesta página vem dos tokens gerados (<span class="mono">tokens.css</span>), com as fontes embutidas e dados reais dos casos C01 e R02. Troque o tema para conferir cada combinação.</p>
+    </div>
+    <div class="segmentado" role="group" aria-label="Tema do guia">
+      <button type="button" data-t="escuro" data-c="" aria-pressed="true"><svg class="icone icone-sm" aria-hidden="true"><use href="#i-moon"/></svg>Escuro</button>
+      <button type="button" data-t="claro" data-c="" aria-pressed="false"><svg class="icone icone-sm" aria-hidden="true"><use href="#i-sun"/></svg>Claro</button>
+      <button type="button" data-t="escuro" data-c="alto" aria-pressed="false">Escuro, alto contraste</button>
+      <button type="button" data-t="claro" data-c="alto" aria-pressed="false">Claro, alto contraste</button>
+    </div>
+  </div>
+
+  <section aria-labelledby="s-marca">
+    <h2 id="s-marca">Marca</h2>
+    <p class="sub secundario">Duas leituras que se sobrepõem: a do profissional e a do modelo. A decisão fica na interseção, e a primeira leitura é sempre a do médico.</p>
+    <div class="grade g2">
+      <div class="marca-palco">
+        <div class="marca-grande"><svg aria-hidden="true"><use href="#simbolo"/></svg><div>Segunda Leitura<small>Apoio à decisão em raio-X de tórax e risco cardíaco</small></div></div>
+      </div>
+      <div class="cartao">
+        <p class="rotulo-sobre">Tamanhos mínimos</p>
+        <div class="tamanhos">
+          <figure><svg width="64" height="64" aria-hidden="true"><use href="#simbolo"/></svg><figcaption class="mini secundario">64 px</figcaption></figure>
+          <figure><svg width="32" height="32" aria-hidden="true"><use href="#simbolo"/></svg><figcaption class="mini secundario">32 px</figcaption></figure>
+          <figure><svg width="20" height="20" aria-hidden="true"><use href="#simbolo"/></svg><figcaption class="mini secundario">20 px (mínimo)</figcaption></figure>
+          <figure><img src="marca/favicon.svg" width="32" height="32" alt=""><figcaption class="mini secundario">ícone da aba</figcaption></figure>
+        </div>
+        <p class="pequeno secundario" style="margin-top:1rem">Área livre ao redor = metade da altura do símbolo. Nada de sombras, contornos extras, rotação ou outras cores na interseção.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-cor">
+    <h2 id="s-cor">Cor</h2>
+    <p class="sub secundario">Neutros azulados e um único acento verde-azulado. Vermelho, âmbar e azul só têm significado; verde só aparece para o estado do sistema, nunca num resultado clínico.</p>
+    <div class="amostras" id="amostras"></div>
+  </section>
+
+  <section aria-labelledby="s-tipo">
+    <h2 id="s-tipo">Tipografia</h2>
+    <p class="sub secundario">IBM Plex Sans na interface, IBM Plex Mono em códigos e Atkinson Hyperlegible Next como fonte facilitada (menu de acessibilidade). Números tabulares.</p>
+    <div class="escala">
+      <div><span class="mono terciario">destaque · 48</span><span class="res-numero">38%</span></div>
+      <div><span class="mono terciario">2xl · 32</span><span style="font-size:var(--tamanho-2xl);font-weight:600">Risco cardíaco</span></div>
+      <div><span class="mono terciario">xl · 24</span><span style="font-size:var(--tamanho-xl);font-weight:600">Padrão compatível com pneumonia</span></div>
+      <div><span class="mono terciario">lg · 20</span><span style="font-size:var(--tamanho-lg);font-weight:600">Exames de imagem (opcionais)</span></div>
+      <div><span class="mono terciario">base · 16</span><span style="max-width:65ch">As contribuições descrevem como o modelo chegou ao valor nesta população encaminhada para investigação; não são causas.</span></div>
+      <div><span class="mono terciario">sm · 14</span><span class="pequeno secundario">Faixa vista no treino: 94–200 mmHg. Fora dela, a estimativa sai com aviso.</span></div>
+      <div><span class="mono terciario">xs · 12</span><span class="mini secundario">Apoio à decisão, não diagnóstico · versão 1.0.0</span></div>
+      <div><span class="mono terciario">mono · 14</span><span class="mono secundario">SHA-256 3f2a9c…e81b · margem +22,31</span></div>
+      <div><span class="mono terciario">leitura · 16</span><span style="font-family:var(--fonte-leitura)">Fonte facilitada: Il1 O0 rn m — letras que não se confundem.</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-comp">
+    <h2 id="s-comp">Componentes</h2>
+    <p class="sub secundario">Um botão primário por tela. Foco sempre visível. Rótulo, unidade e faixa à vista; o erro aparece no campo, ao sair dele.</p>
+    <div class="grade g2">
+      <div class="cartao" style="display:grid;gap:1.25rem">
+        <p class="rotulo-sobre" style="margin:0">Botões</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem">
+          <button class="btn btn-primario" type="button"><svg class="icone icone-sm" aria-hidden="true"><use href="#i-scan-line"/></svg>Analisar radiografia</button>
+          <button class="btn btn-secundario" type="button">Usar um exemplo</button>
+          <button class="btn btn-fantasma" type="button"><svg class="icone icone-sm" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>Nova análise</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center">
+          <button class="btn btn-primario foco-demo" type="button">Calcular risco</button>
+          <span class="mini secundario">← com foco do teclado</span>
+          <button class="btn btn-primario" type="button" disabled>Analisar radiografia</button>
+          <span class="mini secundario">← indisponível (falta a idade)</span>
+        </div>
+        <p class="rotulo-sobre" style="margin:0.5rem 0 0">Estado</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem">
+          <span class="pilula pilula-sucesso"><span class="ponto" aria-hidden="true"></span>Modelos prontos · GPU</span>
+          <span class="pilula pilula-neutra"><span class="ponto" aria-hidden="true"></span>Carregando modelos…</span>
+          <span class="pilula pilula-atencao"><svg class="icone icone-sm" aria-hidden="true"><use href="#i-circle-alert"/></svg>Raio-X indisponível</span>
+        </div>
+      </div>
+      <div class="cartao" style="display:grid;gap:1.25rem">
+        <p class="rotulo-sobre" style="margin:0">Campos</p>
+        <div class="campo">
+          <div class="rotulo-linha"><label for="pa">Pressão arterial em repouso</label><span class="ajuda" title="Na admissão, em repouso"><svg class="icone icone-sm" aria-hidden="true"><use href="#i-circle-help"/></svg></span></div>
+          <div class="entrada"><input id="pa" inputmode="decimal" value="145" aria-describedby="pa-ajuda"><span class="unidade">mmHg</span></div>
+          <span id="pa-ajuda" class="mini terciario">Faixa vista no treino: 94–200 mmHg</span>
+        </div>
+        <div class="campo">
+          <label for="idade">Idade</label>
+          <div class="entrada invalida"><input id="idade" inputmode="numeric" value="12" aria-invalid="true" aria-describedby="idade-erro"><span class="unidade">anos</span></div>
+          <span id="idade-erro" class="erro-campo"><svg class="icone icone-sm" aria-hidden="true"><use href="#i-circle-alert"/></svg>Informe uma idade entre 18 e 100 anos. O modelo cardíaco foi feito para adultos.</span>
+        </div>
+        <div class="campo">
+          <span class="legenda" id="sexo">Sexo</span>
+          <div class="opcoes" role="radiogroup" aria-labelledby="sexo">
+            <button type="button" role="radio" aria-checked="false">Feminino</button>
+            <button type="button" role="radio" aria-checked="true">Masculino</button>
+          </div>
+        </div>
+      </div>
+      <div class="soltar">
+        <svg class="icone" style="width:2rem;height:2rem" aria-hidden="true"><use href="#i-upload"/></svg>
+        <p><strong>Arraste a radiografia aqui</strong> ou <u>escolha um arquivo</u></p>
+        <p class="mini terciario">JPEG, PNG ou DICOM · até 50 MB · a imagem não sai deste computador</p>
+      </div>
+      <div style="display:grid;gap:0.75rem">
+        <div class="msg msg-alerta" role="note"><svg class="icone" aria-hidden="true"><use href="#i-triangle-alert"/></svg><div><strong>Resultado negativo não exclui pneumonia</strong><p>Num teste externo (VinDr-PCXR, Vietnã), o módulo pediátrico deixou passar 91% das pneumonias.</p></div></div>
+        <div class="msg msg-atencao" role="note"><svg class="icone" aria-hidden="true"><use href="#i-circle-alert"/></svg><div><strong>Modelo reduzido</strong><p>Sem fluoroscopia e cintilografia, a estimativa usa 11 variáveis e é menos precisa.</p></div></div>
+        <div class="msg msg-nota" role="note"><svg class="icone" aria-hidden="true"><use href="#i-info"/></svg><div><p>A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.</p></div></div>
+        <div class="msg msg-sucesso" role="status"><svg class="icone" aria-hidden="true"><use href="#i-shield-check"/></svg><div><strong>Integridade conferida</strong><p>Os 4 modelos batem com o SHA-256 do índice.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-res">
+    <h2 id="s-res">Resultados</h2>
+    <p class="sub secundario">O limite vem junto com o resultado: escala com o limiar, concordância das redes e o alerta principal no mesmo cartão. Nunca 0% nem 100%.</p>
+    <div class="grade g2">
+      <article class="cartao resultado" aria-labelledby="r02">
+        <div class="res-topo">
+          <div>
+            <p class="res-modulo mini secundario"><svg class="icone icone-sm" aria-hidden="true"><use href="#i-scan-line"/></svg>Módulo pediátrico · escolhido pela idade (4 anos)</p>
+            <h3 id="r02" class="res-frase" style="margin-top:0.375rem">Padrão compatível com pneumonia</h3>
+          </div>
+          <div style="text-align:right"><div class="res-numero" style="font-size:var(--tamanho-2xl)">&gt; 99%</div><span class="mini secundario">probabilidade</span></div>
+        </div>
+        <div class="escala-prob" aria-hidden="true">
+          <div class="escala-trilho"><div class="escala-preench" style="width:99.5%"></div></div>
+          <div class="escala-limiar" style="left:50%"><span>limiar 50%</span></div>
+          <div class="escala-eixo mini terciario"><span>0%</span><span>100%</span></div>
+        </div>
+        <div class="concord">
+          <span class="redes" aria-hidden="true"><svg class="icone icone-sm"><use href="#i-circle-check"/></svg><svg class="icone icone-sm"><use href="#i-circle-check"/></svg><svg class="icone icone-sm"><use href="#i-circle-check"/></svg></span>
+          <span class="pequeno"><b>As 3 redes concordam</b> <span class="secundario">· treinadas com sementes diferentes</span></span>
+        </div>
+        <div style="display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start">
+          <div class="imagem"><img src="exemplos/R02_imagem.png" alt="Radiografia de tórax do caso R02"><img id="mapa" src="exemplos/R02_mapa.png" alt="" style="opacity:1"></div>
+          <div style="display:grid;gap:0.75rem;min-width:10rem">
+            <p class="pequeno"><b>Mapa de evidência</b></p>
+            <div class="rampa" aria-hidden="true"></div>
+            <div class="escala-eixo mini terciario" style="margin:0"><span>pouca</span><span>muita</span></div>
+            <div class="controle-linha"><label class="mini secundario" for="op">Opacidade</label><input id="op" type="range" min="0" max="100" value="100"></div>
+            <p class="mini secundario">Onde a rede encontrou evidência; não confirma o diagnóstico nem o motivo, e pode parecer plausível mesmo quando a rede erra.</p>
+          </div>
+        </div>
+        <div class="msg msg-alerta" role="note"><svg class="icone" aria-hidden="true"><use href="#i-triangle-alert"/></svg><div><strong>Validado só em crianças de Guangzhou (China)</strong><p>Num teste externo foi reprovado e deixou passar 91% das pneumonias: um resultado negativo não exclui pneumonia.</p></div></div>
+      </article>
+
+      <article class="cartao resultado" aria-labelledby="c01">
+        <div class="res-topo">
+          <div>
+            <p class="res-modulo mini secundario"><svg class="icone icone-sm" aria-hidden="true"><use href="#i-heart-pulse"/></svg>Modelo completo · 13 variáveis</p>
+            <h3 id="c01" class="res-frase" style="margin-top:0.375rem">Risco indeterminado</h3>
+          </div>
+          <div style="text-align:right"><div class="res-numero">38%</div><span class="mini secundario">probabilidade de doença</span></div>
+        </div>
+        <div class="zonas-wrap">
+          <div class="marcador" style="left:38.2%" aria-hidden="true"><b>38%</b><i></i></div>
+          <div class="zonas" aria-hidden="true"><div class="z-baixo" style="width:18%"></div><div class="z-ind" style="width:36%"></div><div class="z-alto" style="width:46%"></div></div>
+          <div class="zonas-rotulos" style="grid-template-columns:18fr 36fr 46fr"><span>Baixo<br>&lt; 18%</span><span class="ativa">Indeterminado<br>18–54%</span><span style="text-align:right">Alto<br>≥ 54%</span></div>
+        </div>
+        <div class="faixa-texto"><span class="quadrado z-ind" aria-hidden="true"></span><span class="pequeno">Indeterminado: a decisão volta ao julgamento clínico.</span></div>
+        <div>
+          <p class="pequeno" style="margin-bottom:0.75rem"><b>O que mais pesou nesta estimativa</b></p>
+          <div class="contrib">
+            <div class="contrib-linha"><span class="nome"><b>Vasos na fluoroscopia</b> <span class="secundario">· 0 vaso</span></span><span class="contrib-barra"><span class="dim" style="width:50%"></span></span><span class="sentido">▼ diminui</span></div>
+            <div class="contrib-linha"><span class="nome"><b>Tipo de dor torácica</b> <span class="secundario">· angina típica</span></span><span class="contrib-barra"><span class="dim" style="width:38.7%"></span></span><span class="sentido">▼ diminui</span></div>
+            <div class="contrib-linha"><span class="nome"><b>Sexo</b> <span class="secundario">· masculino</span></span><span class="contrib-barra"><span class="aum" style="width:28.5%"></span></span><span class="sentido">▲ aumenta</span></div>
+          </div>
+          <p class="mini terciario" style="margin-top:0.75rem">Descrevem como o modelo chegou ao valor nesta população; não são causas.</p>
+        </div>
+        <button class="btn btn-fantasma" type="button" style="justify-self:start"><svg class="icone icone-sm" aria-hidden="true"><use href="#i-chevron-down"/></svg>Ver as 13 contribuições</button>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="s-icon">
+    <h2 id="s-icon">Ícones</h2>
+    <p class="sub secundario">Lucide (licença ISC), traço 1,75, 20 px; 16 px dentro de texto. Ícone nunca sozinho numa ação: sempre com texto ou rótulo acessível.</p>
+    <div class="icones">
+      <div><svg class="icone" aria-hidden="true"><use href="#i-house"/></svg>Início</div>
+      <div><svg class="icone" aria-hidden="true"><use href="#i-scan-line"/></svg>Raio-X</div>
+      <div><svg class="icone" aria-hidden="true"><use href="#i-heart-pulse"/></svg>Risco cardíaco</div>
+      <div><svg class="icone" aria-hidden="true"><use href="#i-book-open-check"/></svg>Modelos</div>
+      <div><svg class="icone" aria-hidden="true"><use href="#i-triangle-alert"/></svg>Alerta</div>
+      <div><svg class="icone" aria-hidden="true"><use href="#i-circle-alert"/></svg>Atenção / erro</div>
+      <div><svg class="icone" aria-hidden="true"><use href="#i-info"/></svg>Nota</div>
+      <div><svg class="icone" aria-hidden="true"><use href="#i-circle-check"/></svg>Rede concorda</div>
+      <div><svg class="icone" aria-hidden="true"><use href="#i-shield-check"/></svg>Integridade</div>
+      <div><svg class="icone" aria-hidden="true"><use href="#i-upload"/></svg>Enviar arquivo</div>
+      <div><svg class="icone" aria-hidden="true"><use href="#i-circle-help"/></svg>Ajuda do campo</div>
+      <div><svg class="icone" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>Nova análise</div>
+      <div><svg class="icone" aria-hidden="true"><use href="#i-printer"/></svg>Imprimir</div>
+      <div><svg class="icone" aria-hidden="true"><use href="#i-accessibility"/></svg>Acessibilidade</div>
+      <div><svg class="icone" aria-hidden="true"><use href="#i-moon"/></svg>Tema escuro</div>
+      <div><svg class="icone" aria-hidden="true"><use href="#i-sun"/></svg>Tema claro</div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape"><div><span class="mini secundario">Apoio à decisão, não diagnóstico. Ferramenta acadêmica (TCC, UFSJ), sem registro na ANVISA.</span><span class="mini terciario">v1.0.0-dev</span></div></footer>
+
+<script>
+  const TOKENS = ["fundo", "superficie", "superficie-elevada", "borda-forte", "texto", "texto-secundario",
+    "texto-terciario", "marca", "marca-fundo", "foco", "alerta-icone", "atencao-icone", "nota-icone",
+    "sucesso-icone", "zona-baixo", "zona-indeterminado", "zona-alto", "viz-diminui", "viz-aumenta"];
+  const box = document.getElementById("amostras");
+  function amostras() {
+    const css = getComputedStyle(document.documentElement);
+    box.innerHTML = TOKENS.map(t => `<div class="amostra"><div class="cor" style="background:var(--cor-${t})"></div>
+      <div class="info"><code>--cor-${t}</code><br><code class="terciario">${css.getPropertyValue("--cor-" + t).trim()}</code></div></div>`).join("");
+  }
+  function tema(t, c) {
+    const h = document.documentElement;
+    h.dataset.tema = t;
+    if (c) h.dataset.contraste = c; else delete h.dataset.contraste;
+    document.querySelectorAll(".segmentado button").forEach(b =>
+      b.setAttribute("aria-pressed", String(b.dataset.t === t && b.dataset.c === (c || ""))));
+    amostras();
+  }
+  document.querySelectorAll(".segmentado button").forEach(b =>
+    b.addEventListener("click", () => tema(b.dataset.t, b.dataset.c)));
+  document.getElementById("op").addEventListener("input", e =>
+    document.getElementById("mapa").style.opacity = e.target.value / 100);
+  const q = new URLSearchParams(location.search);
+  tema(q.get("tema") || "escuro", q.get("contraste") || "");
+</script>
+</body>
+</html>
