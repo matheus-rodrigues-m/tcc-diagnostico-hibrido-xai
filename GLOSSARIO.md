@@ -785,6 +785,26 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Data augmentation (aumento de dados)** — pequenas variações aleatórias nas imagens de treino,
   para a rede aprender o que não muda.
   - **No projeto:** rotação de ±10°, deslocamento, zoom e brilho/contraste, sem espelhar.
+- **Aumentação que imita outros aparelhos** — variações que simulam como a mesma radiografia
+  sairia de outro equipamento: outra curva de resposta (gama), outro contraste, outro foco
+  (borramento ou nitidez), outro ruído e outro enquadramento.
+  - **No projeto (5C.2d):** como a rede da sonda linear é congelada, a aumentação entrou pelos
+    traços de 4 cópias alteradas de cada imagem de treino. Ajudou no sentido Kermany → VinDr e
+    prejudicou mais no VinDr → Kermany; pela regra pré-registrada, não entrou (D5C.9).
+- **Correção de gama** — trocar cada tom de cinza x por x^γ. Com γ < 1 a imagem clareia nos tons
+  escuros; com γ > 1 escurece. Aparelhos diferentes têm curvas de resposta diferentes.
+- **Máscara de nitidez (*unsharp masking*)** — realçar bordas somando à imagem a diferença entre
+  ela e uma versão borrada dela: x + a·(x − borrada(x)).
+- **Cópias no mesmo fold (validação cruzada agrupada por imagem)** — quando o treino tem cópias
+  aumentadas, a imagem e as suas cópias precisam cair no mesmo fold. Senão, o fold de validação
+  vê "a mesma radiografia" que o treino e a AUC interna fica otimista.
+  - **No projeto (5C.2d):** com rótulos sorteados e cópias espalhadas, a AUC interna passou de
+    0,9; agrupando, voltou para perto de 0,5.
+- **Caminho bifurcado (*garden of forking paths*)** — mudar a regra de análise depois de ver os
+  dados, escolhendo, entre várias formas razoáveis, a que dá o resultado mais bonito.
+  - **No projeto (5C.2d):** a aumentação ganhou justamente no sentido do teste principal;
+    escolher por esse sentido agora seria um caminho bifurcado. Vale a regra pré-registrada
+    (média dos dois sentidos).
 - **Estiramento anisotrópico (augmentation de proporção)** — esticar a imagem num eixo e encolher
   no outro, mudando a forma sem mudar a área. O que sai da moldura é recortado; o que falta é
   preenchido.
@@ -1146,7 +1166,12 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   aumentação, costuma empatar com os métodos específicos de generalização de domínio (Fase 5C).
 - **Zuiderveld (1994)** — o CLAHE.
 - **Shorten & Khoshgoftaar (2019)** — revisão de data augmentation (segurança da transformação,
-  p. 7; preenchimento, p. 8; *random erasing*, p. 15–16).
+  p. 7; preenchimento, p. 8; *random erasing*, p. 15–16; ruído, p. 8; cor, p. 9; nitidez e
+  borramento, p. 11 — usados na 5C.2d).
+- **Zhang et al. (2020)** — aumentação empilhada (qualidade, aparência e geometria) para
+  generalizar a hospitais não vistos (IEEE TMI 39(7)). Base da 5C.2d.
+- **Gelman & Loken (2013)** — *The garden of forking paths*: análises decididas depois de ver os
+  dados inflam os resultados, mesmo sem má-fé.
 - **Zhong et al. (2020); DeVries & Taylor (2017)** — *random erasing* e *Cutout*.
 
 ### Treino de redes

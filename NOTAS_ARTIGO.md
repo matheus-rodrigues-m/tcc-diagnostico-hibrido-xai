@@ -2108,6 +2108,63 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Mensagem para o artigo:** o recorte do campo pulmonar teve efeito pequeno e dependente da forma do recorte. A regra pré-registrada (quadrado) não ajudou. A caixa justa, acrescentada antes de qualquer AUC, ganhou 0,025 na média dos dois sentidos, com intervalo encostando no zero. A troca do pré-treino (ImageNet → radiografias de vários hospitais) continua sendo o fator principal.
 ---
 
+### 2.58 Aumentação que imita outros aparelhos na sonda linear (Etapa 5C.2d, D5C.9)
+- **Decisão no gate da 5C.2c (2026-12-05):** o discente aprovou Lj e pediu a opção que trouxesse mais qualidade e confiabilidade. A 5C.2d foi feita em vez de pulada: testar sob a mesma régua custa cerca de 15 min de GPU, e a regra de 1 EP só troca Lj se a aumentação ganhar com folga. Se não ganhar, a pergunta do plano (opção (c) da 5C.2) fica respondida em vez de aberta.
+- **Adaptação ao vencedor:** Lj não é treinável de ponta a ponta (a TorchXRayVision fica congelada; só a regressão logística aprende). A aumentação entra pelos traços:
+  - cada imagem de treino gera 4 cópias alteradas;
+  - a rede congelada extrai os traços de cada cópia;
+  - a regressão é ajustada com a original mais as 4 cópias;
+  - parada e medida ficam sem alteração.
+- **Transformações** (Shorten & Khoshgoftaar 2019: ruído, p. 8; cor, p. 9; nitidez e borramento, p. 11; empilhadas como em Zhang et al. 2020). Ordem de aplicação:
+  1. **Enquadramento:** cada lado da caixa justa deslocado, com margem efetiva entre 5% e 20%. Sempre aplicado.
+  2. Redução para 224 px.
+  3. **Gama:** γ log-uniforme entre 0,7 e 1,4.
+  4. **Contraste:** fator entre 0,7 e 1,3.
+  5. **Borramento ou nitidez:** borramento gaussiano σ entre 0,5 e 1,5 px, ou nitidez x + a·(x − borrada), com a entre 0,5 e 1,5.
+  6. **Ruído gaussiano:** σ entre 0,005 e 0,03.
+
+  Cada transformação fotométrica (3 a 6) entra com probabilidade 1/2. Cada cópia tem o próprio gerador, semeado por (semente, cópia, imagem), e sai igual em qualquer ordem de leitura. Sementes 42, 43 e 44: três leituras de La, como nos candidatos treinados da 5C.2b.
+- **Cuidado metodológico: validação cruzada agrupada.** O C da regressão é escolhido por CV de 5 folds no treino. Com cópias, uma imagem e suas cópias precisam cair no mesmo fold; senão o fold de validação vê "a mesma radiografia" e a AUC interna fica otimista. Os folds de La usam `StratifiedGroupKFold`. Um teste com rótulos sorteados mostra o tamanho do problema: com cópias espalhadas pelos folds, a AUC interna passa de 0,9; agrupando, volta para perto de 0,5.
+- **Ordem do pré-registro:**
+  1. A grade de cópias do treino do Kermany (`5c2d_aumentacao_kermany.png`) foi conferida às 10:42, antes de congelar. As cópias variam sem apagar a anatomia.
+  2. Os critérios foram congelados às 10:43:22 (`5c2d_criterios.json`, com as faixas numéricas).
+  3. A avaliação começou às 10:43:33.
+  4. Lj reproduziu exatamente a nota da 5C.2c.
+- **Resultado** (AUC no hospital de fora; regra de 1 EP; `5c2d_aumentacao_resumo.json`):
+
+| candidato | K→V | V→K | nota | diferença para o melhor (IC 95%) | escolha |
+|---|---|---|---|---|---|
+| **Lj: caixa justa (vencedor da 5C.2c)** | 0,759 | **0,924** | **0,842** | melhor | **escolhido** |
+| La: Lj + cópias aumentadas no treino | **0,781** | 0,860 | 0,820 | 0,021 (0,006–0,036) | abaixo do limiar (0,828) |
+
+  - **Lj continua vencedor (D5C.9).** Desta vez o intervalo da diferença não encosta no zero: La é pior na média.
+  - **O efeito é assimétrico e estável entre as sementes:**
+    - K→V: La ganha nas três sementes (0,776, 0,778, 0,787; Lj 0,759);
+    - V→K: La perde nas três (0,864, 0,864, 0,853; Lj 0,924).
+  - **Só nas imagens plausíveis** (descritivo): o mesmo padrão. K→V: Lj 0,748, La 0,768. V→K: Lj 0,923, La 0,859.
+  - **No hospital de origem** (descritivo), quase nada muda: Kermany 0,989 nos dois; VinDr 0,826 (Lj) e 0,823 (La).
+  - **C escolhido:**
+    - K→V: 0,01 a 0,03 em La, contra 0,01 em Lj;
+    - V→K: 0,001 nos dois, o mais regularizado da grade com bom desempenho. O treino do VinDr é difícil (AUC interna 0,82).
+- **Leitura (hipótese, não testada):** a aumentação empurra as imagens na direção de "pior qualidade" (ruído, borramento, menos contraste).
+  - Isso ajuda quando o hospital novo é mais heterogêneo que o de treino (Kermany → VinDr, vários aparelhos).
+  - Atrapalha quando o hospital novo é mais limpo e uniforme (VinDr → Kermany). As cópias são 4 de cada 5 linhas do treino, então a regressão passa a se ajustar mais à distribuição das cópias do que à das imagens reais.
+  - A aumentação "que imita outros aparelhos" só ajuda se imitar os aparelhos certos, e isso não se sabe antes de ver o hospital novo.
+- **Tentação registrada e não seguida:** o teste principal da D5C.5 é justamente o sentido K→V (treino só no Kermany, teste do VinDr), e nesse sentido La ganha. Trocar a regra agora para "escolher pelo sentido do teste" seria uma decisão tomada depois de ver o resultado (caminho bifurcado). A regra pré-registrada é a média dos dois sentidos, e por ela Lj vence. O ganho de La no K→V fica registrado como descritivo.
+- **Custo:**
+  - GPU: cerca de 119 mil cópias em 9 min, pico de 61 °C;
+  - regressões na CPU: 4 min;
+  - avaliação inteira: 16 min.
+- **Verificação:** 605 testes Python (5 novos em `tests/test_vision_device_aug.py`), 0 falhas; `ruff` limpo. Os testes novos cobrem:
+  - reprodutibilidade das cópias (mesma semente, mesma cópia);
+  - cópias diferentes entre si e entre sementes;
+  - caixa sempre dentro da imagem;
+  - identidade com as transformações desligadas;
+  - CV agrupada contra cópias vazando entre folds;
+  - critérios cobrindo as cinco transformações pré-registradas.
+- **Mensagem para o artigo:** a aumentação que imita outros aparelhos não é um ganho gratuito. Avaliada nos dois sentidos, ajudou num e prejudicou mais no outro. Medir só no sentido K→V levaria à conclusão oposta. Isso reforça o uso de mais de um hospital de fora na escolha (Gulrajani & Lopez-Paz 2021) e mostra o valor de fixar a regra antes.
+---
+
 ## 3. Ameaças à validade (lista corrente)
 
 | # | Ameaça | Mitigação / como relatar |
@@ -2151,6 +2208,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | T39 | O detector de domínio não distingue hospital de processamento: o próprio Kermany relido em 16 bits pela janela de percentis sai 56% "fora do domínio" (7.8b, exploratório depois do veredito) | Erro conservador (mais inconclusivos), num caminho de leitura em que o módulo nunca foi validado; a interface diz "radiografia diferente das usadas no treino", e não "outro hospital"; validação local (7.8c) |
 | T40 | A escolha da receita (5C.2) usa só dois hospitais: o que generaliza do Kermany para o VinDr (e vice-versa) pode não generalizar para um terceiro; a escolha em etapas pode perder combinações que só funcionam juntas; vários candidatos na mesma validação favorecem o vencedor por acaso | Poucos candidatos, fixados antes; regra de 1 EP a favor do mais simples; critérios congelados antes da leitura; estimativa final só na terceira base (5C.3), nunca na validação |
 | T41 | Recorte do pulmão: a caixa justa (Lj) entrou por um adendo, depois de ver as caixas do treino (não as AUCs); o ganho sobre L é pequeno (0,025) e o IC encosta no zero; a segmentação falha mais nas pneumonias do VinDr (88% contra 97,5% plausíveis), e imagens que entram inteiras podem virar atalho; a caixa justa estica a imagem (a proporção já foi atalho, T29) | Adendo congelado antes de qualquer AUC com recorte e ordem de preferência que põe Lj por último; análise só nas plausíveis mostra o mesmo ganho; estimativa final só na leitura única do teste (5C.3) |
+| T42 | Aumentação na sonda linear: o efeito muda de sinal com o sentido (ajuda Kermany → VinDr, prejudica VinDr → Kermany); o sentido do teste principal da D5C.5 é justamente o que favorece La, e a regra da média dos dois sentidos rejeita La | Regra pré-registrada mantida (Lj); o ganho de La no K→V fica só descritivo; a leitura única do teste (5C.3) mede Lj, sem nova escolha |
 | T37 | Adaptação ao VinDr: teste já lido na 5.9d (para outros modelos); divisão por imagem sem ID de paciente; rótulo de um radiologista; pHash ≤ 4 com falsos positivos | Resultado relatado como 'com adaptação local' e a 5.9d continua sendo o de generalização; escolhas só na validação; análise sem duplicatas como principal (regra pré-registrada) e com todas as imagens também relatada (§2.37) |
 | T28 | Instabilidade de predição: 0,9–1,7% das imagens trocam de classe entre sementes, algumas com p > 0,99 num dos modelos | Calibração e limiar na validação (5.4); ensemble de sementes descritivo; zona de incerteza na interface; declarar que o modelo distribuído é uma de várias realizações possíveis |
 
@@ -2189,6 +2247,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Estatística e validação:** Hastie, Tibshirani & Friedman 2009 (ESL, §7.2–7.3, viés-variância); Peduzzi et al. 1996 e Riley et al. 2020 (eventos por variável / tamanho amostral); Hawkins et al. 2003 (holdout × CV); DeLong 1988; Sun & Xu 2014 (DeLong rápido); Nadeau & Bengio 2003; Bouckaert & Frank 2004; Corani & Benavoli 2015; Benavoli et al. 2017 (JMLR, testes bayesianos/ROPE); Holm 1979; Demšar 2006; Varma & Simon 2006; Cawley & Talbot 2010; Yeo & Johnson 2000; Akiba et al. 2019 (Optuna); Bergstra et al. 2011 (TPE).
 - **Diretrizes e interação humano-IA:** Collins 2024 (TRIPOD+AI); CLAIM 2024; Amershi 2019 (Human-AI guidelines).
 - **Recorte do pulmão (etapa 5C.2c):** DeGrave, Janizek & Lee 2021 (*AI for radiographic COVID-19 detection selects shortcuts over signal*, Nature Machine Intelligence); Zhao et al. 2017 (PSPNet, CVPR); Lian et al. 2021 (ChestX-Det / SAR-Net, IEEE TMI). Conferir antes de citar.
+- **Aumentação que imita outros aparelhos (etapa 5C.2d):** Shorten & Khoshgoftaar 2019 (p. 8, 9 e 11); Zhang et al. 2020 (*Generalizing deep learning for medical image segmentation to unseen domains via deep stacked transformation*, IEEE TMI 39(7); aumentação empilhada); Gulrajani & Lopez-Paz 2021; Gelman & Loken 2013 (*The garden of forking paths*; escolha depois de ver os dados, T42). Conferir antes de citar.
 - **Domínio e generalização (etapas 7.8b e 5C):** Lee et al. 2018 (NeurIPS; Mahalanobis, combinação de camadas); Ledoit & Wolf 2004; Youssef et al. 2023 (validação local); Cohen et al. 2022 (TorchXRayVision; conjuntos do pré-treino); Reis et al. 2022 (BRAX, *Scientific Data* 9:487); Gulrajani & Lopez-Paz 2021 (generalização de domínio; o método de escolha do modelo faz parte do algoritmo); Goodfellow et al. 2016, §15.2 (transferência e adaptação de domínio; livro em `explore/1.`, por links). Conferir antes de citar.
 - **Regulação (caminho até o produto):** ANVISA RDC 657/2022 (SaMD) e RDC 751/2022 (dispositivos médicos); ISO 13485; IEC 62304; ISO 14971; IEC 62366. Conferir o texto vigente antes de citar (a RDC 657 está em revisão para IA).
 
@@ -2302,4 +2361,5 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 5C.1a (alternativas) | 2026-12-04 | O discente não tem semanas para o BRAX; mapeamento de alternativas: nenhuma base aberta é pediátrica, de outro hospital, fora do pré-treino da TorchXRayVision e imediata; crianças do RSNA (1.276, já no disco) servem se o vencedor não for da TorchXRayVision; PERCH e OMS só por pedido; proposta D5C.5 aguardando o discente (§2.55) |
 | 5C.2b | 2026-12-04 | Critérios congelados às 17:06:49; 6 ajustes finos da TorchXRayVision (F) com pausas; nota = média das AUCs no hospital de fora: Z 0,627, **L 0,816 (escolhido)**, R 0,722 (receita atual), F 0,812 (equivalente; L mais simples); no hospital de origem os treinados empatam (0,99 e 0,83), fora dele R perde 0,09; a saída 'Pneumonia' sem treino fica no acaso no VinDr (0,54) (§2.56; D5C.6) |
 | 5C.2c | 2026-12-05 | D5C.5 decidida (combinação recomendada). Recorte do campo pulmonar: PSPNet da TorchXRayVision (SHA-256 registrado); regras congeladas antes de segmentar; controle aprovado (99,0% Kermany, 96,1% VinDr); o quadrado pré-registrado quase não recortava, e um adendo antes de qualquer AUC acrescentou a caixa justa (D5C.7); nota: L 0,816, Lc 0,803, **Lj 0,842 (escolhido, D5C.8)**, IC da diferença para L encostando no zero; 600 testes (8 novos) (§2.57) |
+| 5C.2d | 2026-12-05 | Pedido do discente: seguir a opção de mais qualidade. Aumentação que imita outros aparelhos adaptada à sonda linear (4 cópias por imagem de treino, 3 sementes, CV agrupada por imagem); critérios congelados às 10:43:22 depois de conferir as cópias do treino do Kermany; nota: **Lj 0,842 (continua escolhido, D5C.9)**, La 0,820 (IC da diferença 0,006–0,036); La ganha no K→V (0,781 contra 0,759) e perde no V→K (0,860 contra 0,924); 605 testes (5 novos) (§2.58) |
 | 7.7 | 2026-12-04 | Identidade visual "Segunda Leitura" (nome provisório): tokens em OKLCH numa fonte única com 4 temas e contraste medido; verde fora dos resultados clínicos; paleta clara corrigida após reprovar no daltonismo; fontes embutidas; guia renderizado (D7.20–D7.23) (§2.48) |

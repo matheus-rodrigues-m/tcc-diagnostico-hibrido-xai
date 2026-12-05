@@ -1,0 +1,104 @@
+{
+  "etapa": "5C.2d",
+  "criado_em": "2026-12-05T10:59:32",
+  "criterios_criados_em": "2026-12-05T10:43:22",
+  "avaliacao_inicio": "2026-12-05T10:43:33",
+  "ordem_ok": true,
+  "sonda_linear": {
+    "Lj K→V": {
+      "C": 0.01,
+      "auc_cv": 0.9894050837837309
+    },
+    "La K→V s42": {
+      "C": 0.03162277660168379,
+      "auc_cv": 0.9870217385671719
+    },
+    "La K→V s43": {
+      "C": 0.01,
+      "auc_cv": 0.9870973371322375
+    },
+    "La K→V s44": {
+      "C": 0.03162277660168379,
+      "auc_cv": 0.9868145525243234
+    },
+    "Lj V→K": {
+      "C": 0.001,
+      "auc_cv": 0.8188406159004549
+    },
+    "La V→K s42": {
+      "C": 0.001,
+      "auc_cv": 0.8102225219658216
+    },
+    "La V→K s43": {
+      "C": 0.001,
+      "auc_cv": 0.8114444029059857
+    },
+    "La V→K s44": {
+      "C": 0.001,
+      "auc_cv": 0.8113983202617459
+    }
+  },
+  "auc_por_semente": {
+    "La K→V s42": 0.7759607014052978,
+    "La K→V s43": 0.7784479542345479,
+    "La K→V s44": 0.7872880653318409,
+    "La V→K s42": 0.8637966324533489,
+    "La V→K s43": 0.8642523120135062,
+    "La V→K s44": 0.8529947858306066
+  },
+  "auc_no_hospital_de_origem_descritivo": {
+    "Lj K→V": 0.9893400863550117,
+    "La K→V": 0.9893550266684595,
+    "Lj V→K": 0.8263586618579779,
+    "La V→K": 0.8234395943014273
+  },
+  "auc_so_nas_plausiveis_descritivo": {
+    "K→V": {
+      "Lj": 0.7475190370916236,
+      "La": 0.7677392941947105,
+      "n": 823
+    },
+    "V→K": {
+      "Lj": 0.9234690771852934,
+      "La": 0.8593255417579743,
+      "n": 814
+    }
+  },
+  "Lj_reproduz_5c2c": true,
+  "escolha": [
+    {
+      "candidato": "Lj",
+      "nota": 0.841501645,
+      "auc_K→V": 0.7586535671,
+      "auc_V→K": 0.9243497229,
+      "ep_bootstrap": 0.0131781224,
+      "diferenca_para_o_melhor": 0.0,
+      "ic95_diferenca": [
+        0.0,
+        0.0
+      ],
+      "melhor": true,
+      "limiar_1ep": 0.8283235226,
+      "equivalente": true,
+      "escolhido": true
+    },
+    {
+      "candidato": "La",
+      "nota": 0.8204567419,
+      "auc_K→V": 0.7805655737,
+      "auc_V→K": 0.8603479101,
+      "ep_bootstrap": 0.0128495283,
+      "diferenca_para_o_melhor": 0.0210449031,
+      "ic95_diferenca": [
+        0.0059512594,
+        0.0356972523
+      ],
+      "melhor": false,
+      "limiar_1ep": 0.8283235226,
+      "equivalente": false,
+      "escolhido": false
+    }
+  ],
+  "escolhido": "Lj",
+  "margens_por_imagem": "5c2d_margens_validacao.csv (data/interim, fora do git)"
+}

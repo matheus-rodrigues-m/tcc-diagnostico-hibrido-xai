@@ -9,6 +9,9 @@ Fases:
     python scripts/run_5c2.py --fase recorte_controle   # 5C.2c: segmenta e mede a plausibilidade
     python scripts/run_5c2.py --fase recorte_adendo     # 5C.2c: congela a caixa justa (Lj)
     python scripts/run_5c2.py --fase recorte_avaliar    # 5C.2c: L, Lc e Lj; escolha
+    python scripts/run_5c2.py --fase aumento_figura     # 5C.2d: figura das cópias aumentadas
+    python scripts/run_5c2.py --fase aumento_criterios  # 5C.2d: congela a aumentação
+    python scripts/run_5c2.py --fase aumento_avaliar    # 5C.2d: Lj e La; escolha
 
 A fase `fumaca` não lê nenhuma validação nem teste: usa 200 imagens do treino do Kermany
 (estratificadas) para conferir (1) que a entrada do projeto equivale à da biblioteca, (2) que a
@@ -35,6 +38,7 @@ from tcc_diag.paths import FIGURES_DIR, METRICS_DIR
 from tcc_diag.vision import adaptation as A
 from tcc_diag.vision import cxr_pretrained as CP
 from tcc_diag.vision import data as D
+from tcc_diag.vision import device_aug as DA
 from tcc_diag.vision import evaluation as V
 from tcc_diag.vision import hospital_shift as HS
 from tcc_diag.vision import lung_crop as LC
@@ -395,11 +399,136 @@ def crop_evaluate(log) -> dict:
     return out
 
 
+# ------------------------------------------------------------------ 5C.2d: aumentação
+
+
+def aug_grid(path, n: int = 6) -> None:
+    """Cópias aumentadas (semente 42) de imagens do treino do Kermany, ao lado do recorte Lj."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    tr = HS.loho_sets()["k_treino"]
+    stats = pd.read_csv(LC.STATS_FILE)
+    idx = stratified_subset(tr["y"].to_numpy(), n, seed=1)
+    paths, y = tr["cache_path"].to_numpy()[idx], tr["y"].to_numpy()[idx]
+    st = stats[stats["conjunto"] == "k_treino"].set_index("cache_path").loc[paths].reset_index()
+    boxes = LC.boxes_for(st, mode="justo")
+    base = LC.CropDataset(paths, y, boxes)
+    ds = DA.AugCropDataset(paths, y, boxes, seed=DA.SEEDS[0])
+    fig, axs = plt.subplots(n, 1 + DA.N_COPIES, figsize=(2.0 * (1 + DA.N_COPIES), 2.0 * n))
+    for r in range(n):
+        axs[r, 0].imshow(D.denormalize(base[r][0])[0], cmap="gray", vmin=0, vmax=1)
+        axs[r, 0].set_title(f"Lj ({'pneumonia' if y[r] else 'normal'})", fontsize=8)
+        for k in range(DA.N_COPIES):
+            axs[r, k + 1].imshow(ds.raw(k * n + r)[0], cmap="gray", vmin=0, vmax=1)
+            axs[r, k + 1].set_title(f"cópia {k + 1}", fontsize=8)
+    for ax in axs.ravel():
+        ax.axis("off")
+    fig.suptitle("5C.2d: cópias que imitam outros aparelhos (treino do Kermany)", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def frozen_d() -> dict:
+    frozen_c()
+    frozen_add()
+    if not DA.CRITERIA_FILE.exists():
+        raise SystemExit("rode antes --fase aumento_criterios")
+    return V.freeze_document(DA.CRITERIA_FILE, DA.criteria_dict())
+
+
+def aug_evaluate(log) -> dict:
+    crit = frozen_d()
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    S = HS.loho_sets()
+    stats = pd.read_csv(LC.STATS_FILE)
+    start = datetime.now().isoformat(timespec="seconds")
+    boxes, base, aug = {}, {}, {}
+    for k, df in S.items():
+        st = stats[stats["conjunto"] == k].set_index("cache_path").loc[df["cache_path"]]
+        boxes[k] = LC.boxes_for(st.reset_index(), mode="justo")
+        paths, y = df["cache_path"].to_numpy(), df["y"].to_numpy()
+        base[k] = HS.xrv_outputs(paths, dev, dataset=LC.CropDataset(paths, y, boxes[k]))[1]
+        log(f"{k}: traços de Lj (GPU {gpu_temp()})")
+    for k in ("k_treino", "v_treino"):
+        paths, y = S[k]["cache_path"].to_numpy(), S[k]["y"].to_numpy()
+        for s in DA.SEEDS:
+            ds = DA.AugCropDataset(paths, y, boxes[k], seed=s)
+            aug[(k, s)] = HS.xrv_outputs(paths, dev, dataset=ds)[1]
+            log(f"{k}, semente {s}: {len(ds)} cópias aumentadas (GPU {gpu_temp()})")
+    name = {id(v): k for k, v in S.items()}
+    M, ys, inside, notes, per_seed = {c: {} for c in DA.CANDIDATES_AUG}, {}, {}, {}, {}
+    for d in HS.DIRECTIONS:
+        P = HS.direction_sets(S, d)
+        ktr, kst, kme = (name[id(P[r])] for r in ("treino", "parada", "medida"))
+        ytr, ypa = P["treino"]["y"].to_numpy(), P["parada"]["y"].to_numpy()
+        ys[d] = P["medida"]["y"].to_numpy()
+        clf, notes[f"Lj {d}"] = HS.fit_probe(base[ktr], ytr)
+        M["Lj"][d] = clf.decision_function(base[kme])
+        inside[f"Lj {d}"] = float(roc_auc_score(ypa, clf.decision_function(base[kst])))
+        n, cols, own = len(ytr), [], []
+        for s in DA.SEEDS:
+            X = np.vstack([base[ktr], aug[(ktr, s)]])
+            Y = np.r_[ytr, np.tile(ytr, DA.N_COPIES)]
+            G = np.r_[np.arange(n), np.tile(np.arange(n), DA.N_COPIES)]
+            clf, notes[f"La {d} s{s}"] = HS.fit_probe(X, Y, groups=G)
+            cols.append(clf.decision_function(base[kme]))
+            own.append(float(roc_auc_score(ypa, clf.decision_function(base[kst]))))
+            per_seed[f"La {d} s{s}"] = float(roc_auc_score(ys[d], cols[-1]))
+            log(f"La {d} semente {s}: C {notes[f'La {d} s{s}']['C']:.4g}, "
+                f"AUC fora {per_seed[f'La {d} s{s}']:.4f}")
+        M["La"][d] = np.stack(cols, 1)
+        inside[f"La {d}"] = float(np.mean(own))
+    res = HS.select(M, ys, order=DA.CANDIDATES_AUG)
+    chosen = res.loc[res["escolhido"], "candidato"].item()
+    only_ok = {}
+    for d in HS.DIRECTIONS:
+        meas = HS.direction_sets(S, d)["medida"]
+        ok = (stats[stats["conjunto"] == name[id(meas)]].set_index("cache_path")
+              .loc[meas["cache_path"], "plausivel"].to_numpy())
+        Mla = M["La"][d]
+        only_ok[d] = {"Lj": float(roc_auc_score(ys[d][ok], M["Lj"][d][ok])),
+                      "La": float(np.mean([roc_auc_score(ys[d][ok], Mla[ok, j])
+                                           for j in range(Mla.shape[1])])),
+                      "n": int(ok.sum())}
+    rows = []
+    for d in HS.DIRECTIONS:
+        ids = HS.direction_sets(S, d)["medida"]["image_id"].to_numpy()
+        rows.append(pd.DataFrame({"candidato": "Lj", "sentido": d, "semente": 0,
+                                  "image_id": ids, "y": ys[d], "margem": M["Lj"][d]}))
+        for j, s in enumerate(DA.SEEDS):
+            rows.append(pd.DataFrame({"candidato": "La", "sentido": d, "semente": s,
+                                      "image_id": ids, "y": ys[d], "margem": M["La"][d][:, j]}))
+    pd.concat(rows).to_csv(DA.MARGINS_D, index=False, float_format="%.6g")
+    base_c = json.loads(LC.SUMMARY_C.read_text(encoding="utf-8"))
+    lj_c = next(r for r in base_c["escolha"] if r["candidato"] == "Lj")["nota"]
+    out = {
+        "etapa": "5C.2d", "criado_em": datetime.now().isoformat(timespec="seconds"),
+        "criterios_criados_em": crit["criado_em"], "avaliacao_inicio": start,
+        "ordem_ok": crit["criado_em"] < start,
+        "sonda_linear": notes, "auc_por_semente": per_seed,
+        "auc_no_hospital_de_origem_descritivo": inside,
+        "auc_so_nas_plausiveis_descritivo": only_ok,
+        "Lj_reproduz_5c2c": abs(res.loc[res["candidato"] == "Lj", "nota"].item() - lj_c) < 1e-9,
+        "escolha": json.loads(res.to_json(orient="records", force_ascii=False)),
+        "escolhido": chosen,
+        "margens_por_imagem": f"{DA.MARGINS_D.name} (data/interim, fora do git)",
+    }
+    DA.SUMMARY_D.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    log(res.to_string(index=False))
+    log(f"escolhido: {chosen}")
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--fase", required=True,
                     choices=["fumaca", "criterios", "treinar", "avaliar", "recorte_criterios",
-                             "recorte_controle", "recorte_adendo", "recorte_avaliar"])
+                             "recorte_controle", "recorte_adendo", "recorte_avaliar",
+                             "aumento_figura", "aumento_criterios", "aumento_avaliar"])
     ap.add_argument("--pausa", type=int, default=600, help="segundos entre treinos (GPU)")
     a = ap.parse_args()
 
@@ -429,8 +558,18 @@ def main() -> None:
         for k, name in (("k_treino", "kermany"), ("v_treino", "vindr")):
             crop_grid(S, stats[stats["conjunto"] == k].drop(columns="conjunto"), k,
                       FIGURES_DIR / f"5c2c_recorte_{name}.png", justo=True)
-    else:
+    elif a.fase == "recorte_avaliar":
         crop_evaluate(log)
+    elif a.fase == "aumento_figura":
+        aug_grid(FIGURES_DIR / "5c2d_aumentacao_kermany.png")
+        log("figura 5c2d_aumentacao_kermany.png")
+    elif a.fase == "aumento_criterios":
+        frozen_c()
+        frozen_add()
+        crit = V.freeze_document(DA.CRITERIA_FILE, DA.criteria_dict())
+        log(f"aumentação congelada em {crit['criado_em']} ({DA.CRITERIA_FILE.name})")
+    else:
+        aug_evaluate(log)
 
 
 if __name__ == "__main__":

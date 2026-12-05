@@ -42,7 +42,7 @@ import pandas as pd
 import torch
 from sklearn.linear_model import LogisticRegressionCV
 from sklearn.metrics import roc_auc_score
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from torch.utils.data import Subset
@@ -221,15 +221,25 @@ def xrv_outputs(paths, dev: torch.device, batch: int = 64, *,
     return np.concatenate(m), np.concatenate(f)
 
 
-def linear_probe(x_tr: np.ndarray, y_tr: np.ndarray, x_ev: np.ndarray) -> tuple[np.ndarray, dict]:
-    """L: regressão logística L2 padronizada; C por CV estratificada de 5 folds (AUC)."""
+def fit_probe(x_tr: np.ndarray, y_tr: np.ndarray, groups: np.ndarray | None = None):
+    """Regressão logística L2 padronizada; C por CV estratificada de 5 folds (AUC). Com
+    `groups` (5C.2d: imagem e as suas cópias), os folds mantêm cada grupo inteiro."""
+    if groups is None:
+        cv = StratifiedKFold(5, shuffle=True, random_state=42)
+    else:
+        cv = list(StratifiedGroupKFold(5, shuffle=True, random_state=42)
+                  .split(x_tr, y_tr, groups))
     clf = make_pipeline(StandardScaler(), LogisticRegressionCV(
-        Cs=np.logspace(-4, 2, 13), cv=StratifiedKFold(5, shuffle=True, random_state=42),
-        scoring="roc_auc", max_iter=5000))
+        Cs=np.logspace(-4, 2, 13), cv=cv, scoring="roc_auc", max_iter=5000))
     clf.fit(x_tr, y_tr)
     lr = clf[-1]
-    return clf.decision_function(x_ev), {"C": float(lr.C_[0]),
-                                         "auc_cv": float(lr.scores_[1].mean(axis=0).max())}
+    return clf, {"C": float(lr.C_[0]), "auc_cv": float(lr.scores_[1].mean(axis=0).max())}
+
+
+def linear_probe(x_tr: np.ndarray, y_tr: np.ndarray, x_ev: np.ndarray) -> tuple[np.ndarray, dict]:
+    """L: regressão logística L2 padronizada; C por CV estratificada de 5 folds (AUC)."""
+    clf, notes = fit_probe(x_tr, y_tr)
+    return clf.decision_function(x_ev), notes
 
 
 def select(margins: dict[str, dict[str, np.ndarray]], ys: dict[str, np.ndarray], *,

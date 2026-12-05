@@ -1,0 +1,55 @@
+{
+  "criado_em": "2026-12-05T10:43:22",
+  "etapa": "5C.2d",
+  "base": "critérios da 5C.2 congelados em 2026-12-04T17:06:49 (5c2_criterios.json: 'aumentação que imita outros aparelhos (gama, contraste, ruído, nitidez ou borramento, enquadramento) aplicada ao vencedor, se ele for treinável; sem < com'); este documento torna a regra operacional antes de extrair qualquer traço aumentado",
+  "vencedor_de_partida": "Lj (sonda linear com a caixa justa dos pulmões; D5C.8)",
+  "adaptacao": "Lj só treina a regressão logística (rede congelada); decidido no gate da 5C.2c: a aumentação entra pelos traços de cópias alteradas das imagens de treino. Parada e medida sem alteração",
+  "transformacoes": {
+    "enquadramento": "cada lado da caixa justa (Lj, margem de 10%) deslocado por uma fração sorteada em [-0.05, 0.1] da largura ou altura dos pulmões (margem efetiva entre 5% e 20%), limitado à imagem; imagem reprovada no controle: a mesma regra sobre a imagem inteira (na prática, só encolhe até 5% de cada lado); sempre aplicado",
+    "gama": "x^γ, γ log-uniforme em [0.7, 1.4], probabilidade 0.5",
+    "contraste": "média + c·(x − média), c em [0.7, 1.3], probabilidade 0.5",
+    "borramento_ou_nitidez": "probabilidade 0.5; metade das vezes borramento gaussiano σ em [0.5, 1.5] px, metade nitidez x + a·(x − borrada(x)), a em [0.5, 1.5], σ = 1 px",
+    "ruido": "gaussiano, σ em [0.005, 0.03] (escala [0, 1]), probabilidade 0.5",
+    "ordem": "enquadramento → 224 px → gama → contraste → borramento ou nitidez → ruído → limite em [0, 1]"
+  },
+  "copias": "4 cópias por imagem de treino, mais a original; sementes 42, 43, 44 (cópias diferentes em cada semente); gerador próprio de cada cópia, semeado por (semente, cópia, imagem)",
+  "regressao": "a mesma de L e Lj (padronização + regressão logística L2, 13 valores de C entre 1e-4 e 1e2, AUC), com os 5 folds agrupando a imagem e as suas cópias (StratifiedGroupKFold, semente 42), para a AUC interna não ver a mesma radiografia nos dois lados do fold",
+  "candidatos": "Lj = a sonda da 5C.2c, refeita (uma leitura); La = a mesma sonda com as cópias aumentadas no treino (três leituras, uma por semente)",
+  "ordem": "Lj < La",
+  "escolha": "mesma regra da 5C.2b e da 5C.2c: média das duas AUCs fora do hospital de treino (em La, a média das 3 sementes em cada sentido); 1 EP do melhor por bootstrap estratificado, 2.000 reamostragens, semente 0",
+  "descritivo": "AUC no hospital de origem, AUC de cada semente e AUC só nas imagens com máscara plausível",
+  "figura": "grade de cópias aumentadas do treino do Kermany (versionada), conferida antes de congelar; nenhuma do VinDr",
+  "faixas": {
+    "box_delta": [
+      -0.05,
+      0.1
+    ],
+    "p": 0.5,
+    "gamma": [
+      0.7,
+      1.4
+    ],
+    "contrast": [
+      0.7,
+      1.3
+    ],
+    "blur_sigma": [
+      0.5,
+      1.5
+    ],
+    "sharpen": [
+      0.5,
+      1.5
+    ],
+    "noise_sigma": [
+      0.005,
+      0.03
+    ]
+  },
+  "n_copias": 4,
+  "sementes": [
+    42,
+    43,
+    44
+  ]
+}
