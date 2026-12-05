@@ -140,8 +140,8 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   principal), feito para que leitores de países diferentes concordem.
 - **Crianças do RSNA** — as 1.276 radiografias de menores de 18 anos do RSNA (NIH Clinical Center,
   EUA), com rótulos de radiologistas; a maioria tem de 10 a 17 anos.
-  - **No projeto (D5C.5, proposta):** teste de hospital novo para o modelo final, se a receita
-    vencedora não usar a TorchXRayVision (que viu o RSNA no pré-treino).
+  - **No projeto (D5C.5, decidida em 2026-12-05):** só descritivas, porque a receita vencedora
+    usa a TorchXRayVision, que viu o RSNA no pré-treino.
 - **Contaminação pelo pré-treino** — testar um modelo pré-treinado em imagens que ele já viu no
   pré-treino, mesmo que o projeto nunca as tenha usado. Infla o resultado desse modelo.
   - **No projeto (D5C.3):** também vale para a validação: o peso `resnet50-res512-all` da
@@ -721,6 +721,28 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   adultos.
   - **No projeto (5C.2a):** entra pelo mesmo cache e pelo mesmo laço de treino das outras redes;
     a conversão de escala fica dentro da rede (`cxr_pretrained.to_xrv_range`).
+- **Segmentação** — classificar cada pixel da imagem (pulmão, coração, coluna...), em vez da
+  imagem inteira. O resultado é uma **máscara**: uma imagem do mesmo tamanho que marca onde está
+  cada estrutura.
+- **PSPNet** — rede de segmentação que olha a imagem em várias escalas ao mesmo tempo (Zhao et
+  al. 2017).
+  - **No projeto (5C.2c):** a PSPNet da TorchXRayVision, treinada com anotações anatômicas do
+    ChestX-Det (Lian et al. 2021; imagens do NIH), marca os dois pulmões para o recorte.
+- **Recorte do campo pulmonar** — cortar a radiografia em volta dos pulmões antes de entregá-la
+  à rede, para que ela não use o que está fora deles (letras, aparelhos, abdome, bordas).
+  - **No projeto (5C.2c):** o quadrado pré-registrado (Lc) quase não recortava; venceu a **caixa
+    justa** (Lj): o menor retângulo que contém os dois pulmões, com 10% de margem, reduzido para
+    224 × 224. Imagem com máscara implausível entra inteira.
+- **Adendo ao pré-registro** — mudança no protocolo gravada com data e hora **antes** de ver o
+  resultado que ela afeta, com o motivo por escrito. É legítimo, mas precisa ser declarado: o
+  leitor deve saber o que foi decidido antes e o que veio depois.
+  - **No projeto (D5C.7):** a caixa justa entrou depois de ver as caixas do treino e antes de
+    qualquer AUC com recorte.
+- **Componente conexo** — um "pedaço" contínuo de uma máscara. Ficar só com o maior descarta
+  manchas soltas que a segmentação marcou por engano.
+- **Controle de qualidade da máscara** — regras fixadas antes de segmentar que dizem se uma
+  máscara é plausível (no projeto: dois pulmões, cada um com ≥ 2% da imagem, do lado certo, e área
+  somada entre 10% e 70%).
 - **Treino em dois estágios** — primeiro só a cabeça (3 épocas), depois a rede inteira.
   - **No projeto:** a estratégia vencedora da etapa 5.2.
 
@@ -1134,6 +1156,10 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Micikevicius et al. (2018)** — treino em precisão mista.
 - **Geirhos et al. (2020)** — aprendizado por atalho.
 - **Zech et al. (2018)** — redes de radiografia de tórax que generalizam mal entre hospitais.
+- **DeGrave, Janizek & Lee (2021)** — redes de COVID-19 em radiografias que acertavam por
+  atalhos fora dos pulmões (marcas de texto, bordas, posição), e não pela doença.
+- **Zhao et al. (2017); Lian et al. (2021)** — a PSPNet e a base ChestX-Det, usadas no recorte
+  do campo pulmonar (5C.2c).
 - **Milani Fard et al. (2016)** — definem e tentam reduzir a instabilidade de predição (*churn*)
   entre versões de um modelo.
 - **Summers & Dinneen (2021)** — mostram que a aleatoriedade do treino (semente, ordem dos lotes)

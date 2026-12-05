@@ -1986,7 +1986,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Verificação:** 590 testes Python (7 novos), 0 falhas e 0 pulados (relatório JUnit); `ruff` limpo.
 - **Ambiente:** `torchxrayvision` 1.5.7 entrou pelo `uv` (`pyproject.toml` e `uv.lock`); só um pacote novo, e o torch 2.11.0+cu128 ficou intacto. O peso fica em `models/pretrained/torchxrayvision/`, fora do git, como todo `*.pt`.
 - **Mensagem para o artigo:** a escolha entre receitas de treino foi feita pelo desempenho **fora do hospital de treino**, e não pela validação interna. A literatura de generalização de domínio mostra que a validação interna superestima o desempenho num hospital novo, e o próprio projeto confirmou isso (5.9d: validação interna 0,99 → hospital novo 0,70).
-### 2.55 Bases alternativas ao BRAX (Etapa 5C.1a, complemento; D5C.5 pendente)
+### 2.55 Bases alternativas ao BRAX (Etapa 5C.1a, complemento; D5C.5 decidida em 2026-12-05, ver §2.57)
 - **Origem:** o discente não dispõe das semanas que o credenciamento do BRAX pode levar e pediu o mapeamento de bases completas, validadas e de acesso mais fácil (2026-12-04).
 - **Critérios usados:**
   - radiografias de crianças com rótulo de pneumonia (ou opacidade) dado por médicos;
@@ -2045,6 +2045,67 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Verificação:** 592 testes Python (2 novos: a receita de F difere de R só na rede; regra de escolha com duas validações), 0 falhas; `ruff` limpo.
 - **Consequência para o teste final (D5C.5):** o vencedor usa a TorchXRayVision, que viu o RSNA no pré-treino (inclusive o rótulo de pneumonia). Pela regra proposta, as crianças do RSNA ficam só descritivas. Surge uma opção que não depende de dados novos: o modelo L treinado **só no Kermany** nunca viu o VinDr. Para ele, o teste do VinDr (nunca usado para escolher nada na 5C) mede um hospital novo, numa leitura única pré-registrada. O modelo final (Kermany + VinDr, 5C.2e) seria medido no mesmo teste como adaptação local. A ressalva é que o teste já foi lido na 5.9d e na 5.9e, por outros modelos.
 - **Mensagem para o artigo:** num problema em que o mesmo modelo cai de 0,99 para 0,70 ao trocar de hospital, escolher a receita pelo desempenho **no hospital que ficou de fora** muda a decisão. A rede pré-treinada em radiografias de adultos de vários hospitais, usada só como extratora de traços com uma regressão logística por cima, generaliza melhor que o ajuste fino a partir do ImageNet. Isso está de acordo com Gulrajani & Lopez-Paz (2021), segundo quem o método de escolha faz parte do algoritmo.
+
+### 2.57 Recorte do campo pulmonar na sonda linear (Etapa 5C.2c, D5C.7–D5C.8)
+- **Decisão do teste final (D5C.5, gate da 5C.2b, 2026-12-05):** o discente aprovou a combinação recomendada:
+  - teste principal de hospital novo: a receita vencedora treinada só no Kermany, lida uma vez no teste do VinDr, com a ressalva de que esse teste já foi lido na 5.9d e na 5.9e;
+  - modelo final (Kermany + VinDr), medido no mesmo teste como adaptação local;
+  - crianças do RSNA só descritivas;
+  - BRAX como confirmação, se o acesso sair a tempo.
+
+  Os critérios ficam para a 5C.1c, antes de qualquer leitura.
+- **Por que recortar:** no VinDr o Grad-CAM do módulo pediátrico apontou o abdome (5.9d), e os atalhos do Kermany estavam nas bordas e na proporção (T29, T30). Redes de radiografia aprendem o hospital por detalhes fora dos pulmões (Zech et al. 2018; DeGrave, Janizek & Lee 2021).
+- **Segmentação:** PSPNet da TorchXRayVision (Zhao et al. 2017), treinada com as anotações anatômicas do ChestX-Det (Lian et al. 2021; imagens do NIH, que já está no pré-treino de L).
+  - Peso `pspnet_chestxray_best_model_4.pth`: 272.988.989 bytes, SHA-256 `019b167e…c044fc`, registrado no primeiro download.
+  - Entrada: cache de 256 px ampliado para 512 px. Máscara: `logit > 0` nos canais dos dois pulmões. Cada pulmão é o maior componente conexo da sua máscara.
+  - Código: `src/tcc_diag/vision/lung_crop.py`; fases `recorte_*` de `scripts/run_5c2.py`.
+- **Ordem do pré-registro:**
+  1. Às 02:30:00 foram congeladas as regras operacionais (`5c2c_criterios.json`). Uma máscara é plausível se tem dois pulmões, cada um com ≥ 2% da imagem e do lado certo, e área somada entre 10% e 70%. O recorte só entra se ≥ 95% dos treinos de cada hospital forem plausíveis. Lc é um quadrado em volta dos pulmões, com 10% de margem.
+  2. Às 02:30:12 começou a segmentação.
+  3. Às 02:57:41 foi congelado o adendo.
+  4. Às 02:57:58 começou a primeira AUC com recorte.
+- **Controle de qualidade (aprovado; `5c2c_controle.json`):**
+
+  | conjunto | n | plausíveis | normais | pneumonias | área mediana dos pulmões | lado mediano do quadrado |
+  |---|---|---|---|---|---|---|
+  | treino do Kermany | 4.719 | 99,0% | 99,9% | 98,7% | 35% | 251 px |
+  | validação do Kermany | 825 | 98,7% | 100% | 98,2% | 35% | 250,5 px |
+  | treino do VinDr | 5.187 | **96,1%** | 97,5% | 88,1% | 23% | 238 px |
+  | validação do VinDr | 863 | 95,4% | 96,9% | 87,1% | 22% | 239 px |
+
+  - No Kermany, quase todas as falhas são pneumonias com um pulmão apagado pela consolidação (42 com um pulmão faltando).
+  - No VinDr, a maioria das falhas é de área fora da faixa (197). São bebês radiografados de corpo inteiro, com pulmões em menos de 10% da imagem.
+  - Nenhuma máscara teve os lados trocados nos treinos.
+- **Adendo (D5C.7), antes de qualquer AUC com recorte:** as grades de exemplos do treino mostraram que o quadrado quase não recorta. O lado mediano ficou em 251 de 256 px no Kermany, e no VinDr o quadrado manteve boa parte do abdome. O motivo é que o cache já é quadrado e os dois pulmões são mais largos que altos, então o lado do quadrado sai da largura.
+  - Foi acrescentado o candidato **Lj**: a caixa justa dos dois pulmões com 10% de margem, reduzida para 224 × 224 (`5c2c_criterios_adendo.json`). Ordem: L < Lc < Lj. L e Lc continuaram como pré-registrados.
+  - Ressalva registrada no adendo: a caixa justa estica cada radiografia de um jeito, e a proporção já foi atalho no Kermany (T29). Por isso Lj ficou por último na ordem.
+- **Resultado** (AUC no hospital de fora; mesma regra de 1 EP da 5C.2b; `5c2c_recorte_resumo.json`):
+
+| candidato | K→V | V→K | nota | diferença para o melhor (IC 95%) | equivalente |
+|---|---|---|---|---|---|
+| L: sem recorte (reproduz a 5C.2b) | 0,737 | 0,895 | 0,816 | 0,025 (−0,000 a 0,050) | não |
+| Lc: quadrado (pré-registrado) | 0,714 | 0,892 | 0,803 | 0,039 (0,014–0,063) | não |
+| **Lj: caixa justa (adendo)** | **0,759** | **0,924** | **0,842** | melhor | **escolhido** |
+
+  - Limiar da regra: 0,842 − 0,013 = 0,828. L fica abaixo dele, então **Lj é o vencedor pela regra (D5C.8)**.
+  - O ganho é pequeno, e o intervalo da diferença para L encosta no zero (−0,00002). É o resultado mais frágil da Fase 5C até aqui.
+  - **No hospital de origem (descritivo), Lj perde um pouco:** Kermany 0,989 contra 0,994 de L; VinDr 0,826 contra 0,833. Fora dele, ganha nos dois sentidos (+0,021 e +0,029). É o padrão esperado quando se tira da entrada algo que só servia para o hospital de origem: um pouco menos de acerto em casa e mais fora.
+  - **Só nas imagens plausíveis da medida (descritivo):** L 0,720 e Lj 0,748 (K→V, 823 imagens); L 0,894 e Lj 0,923 (V→K, 814 imagens). Logo, o ganho não vem das imagens que entraram inteiras. Isso importa porque, no VinDr, as pneumonias falham mais no controle (88% contra 97,5% de plausíveis), e "entrar inteira" poderia virar um novo atalho.
+  - O quadrado pré-registrado (Lc) piorou um pouco, sem ganho em nenhum sentido. O que ajuda é tirar o abdome e as bordas, não só "recortar".
+- **Leitura:**
+  1. **Tirar o que está fora dos pulmões ajuda a generalizar, mas pouco.** Do K→V para o V→K, o ganho é de 0,02 a 0,03 de AUC. A troca de rede (5C.2b) deu 0,09.
+  2. **O resultado depende de como se recorta:** com a regra pré-registrada (Lc) não houve ganho. A caixa justa veio de um adendo feito depois de ver as caixas do treino (não as AUCs). É honesto declarar isso; a estimativa final só sai do teste da 5C.3.
+  3. **Custo para a ferramenta:** a segmentação passa a fazer parte da inferência. São mais 68 milhões de parâmetros e 273 MB; num lote de 16 na GPU, foram cerca de 0,26 s por imagem. Também é preciso decidir o que fazer quando a máscara é implausível. Hoje essas imagens entram inteiras. Na ferramenta, uma máscara implausível é um sinal natural de radiografia fora do padrão (por exemplo, corpo inteiro de bebê). Decisão na 7.8c.
+- **Figuras:** `reports/figures/5c2c_recorte_kermany.png` (versionada; quadrado tracejado, caixa justa contínua, pulmões em verde e amarelo). A do VinDr fica fora do git (termo de uso).
+- **Verificação:** 600 testes Python (8 novos em `tests/test_vision_lung_crop.py`), 0 falhas; `ruff` limpo. Os testes novos cobrem:
+  - maior componente;
+  - regras de plausibilidade;
+  - geometria do quadrado e da caixa justa;
+  - imagem reprovada entra inteira;
+  - recorte da imagem inteira igual ao carregador do projeto;
+  - canais da PSPNet e coerência dos critérios;
+  - SHA-256 do peso.
+- **Mensagem para o artigo:** o recorte do campo pulmonar teve efeito pequeno e dependente da forma do recorte. A regra pré-registrada (quadrado) não ajudou. A caixa justa, acrescentada antes de qualquer AUC, ganhou 0,025 na média dos dois sentidos, com intervalo encostando no zero. A troca do pré-treino (ImageNet → radiografias de vários hospitais) continua sendo o fator principal.
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -2089,6 +2150,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | T38 | Detector de domínio: o da penúltima camada não reconhece outro hospital (7.8b); a alternativa por camadas intermediárias foi escolhida olhando o VinDr | Regra conservadora (negativo do pediátrico inconclusivo) até um detector passar em conferência pré-registrada com imagens não usadas na escolha (D7.30, D7.31). **Mitigada:** a segunda rodada (blocos 3–4), pré-registrada com a mesma régua e conferida no teste do VinDr e nos adultos do RSNA, foi aprovada (D7.32); restam o Kermany B visto no exploratório e o teste do VinDr já lido para o módulo (§2.51) |
 | T39 | O detector de domínio não distingue hospital de processamento: o próprio Kermany relido em 16 bits pela janela de percentis sai 56% "fora do domínio" (7.8b, exploratório depois do veredito) | Erro conservador (mais inconclusivos), num caminho de leitura em que o módulo nunca foi validado; a interface diz "radiografia diferente das usadas no treino", e não "outro hospital"; validação local (7.8c) |
 | T40 | A escolha da receita (5C.2) usa só dois hospitais: o que generaliza do Kermany para o VinDr (e vice-versa) pode não generalizar para um terceiro; a escolha em etapas pode perder combinações que só funcionam juntas; vários candidatos na mesma validação favorecem o vencedor por acaso | Poucos candidatos, fixados antes; regra de 1 EP a favor do mais simples; critérios congelados antes da leitura; estimativa final só na terceira base (5C.3), nunca na validação |
+| T41 | Recorte do pulmão: a caixa justa (Lj) entrou por um adendo, depois de ver as caixas do treino (não as AUCs); o ganho sobre L é pequeno (0,025) e o IC encosta no zero; a segmentação falha mais nas pneumonias do VinDr (88% contra 97,5% plausíveis), e imagens que entram inteiras podem virar atalho; a caixa justa estica a imagem (a proporção já foi atalho, T29) | Adendo congelado antes de qualquer AUC com recorte e ordem de preferência que põe Lj por último; análise só nas plausíveis mostra o mesmo ganho; estimativa final só na leitura única do teste (5C.3) |
 | T37 | Adaptação ao VinDr: teste já lido na 5.9d (para outros modelos); divisão por imagem sem ID de paciente; rótulo de um radiologista; pHash ≤ 4 com falsos positivos | Resultado relatado como 'com adaptação local' e a 5.9d continua sendo o de generalização; escolhas só na validação; análise sem duplicatas como principal (regra pré-registrada) e com todas as imagens também relatada (§2.37) |
 | T28 | Instabilidade de predição: 0,9–1,7% das imagens trocam de classe entre sementes, algumas com p > 0,99 num dos modelos | Calibração e limiar na validação (5.4); ensemble de sementes descritivo; zona de incerteza na interface; declarar que o modelo distribuído é uma de várias realizações possíveis |
 
@@ -2126,6 +2188,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Visão / XAI:** Breiman 2001b (*Statistical Modeling: The Two Cultures*, efeito Rashomon); Selvaraju 2017 (Grad-CAM); Adebayo 2018 (sanity checks); Guo 2017 (temperature scaling).
 - **Estatística e validação:** Hastie, Tibshirani & Friedman 2009 (ESL, §7.2–7.3, viés-variância); Peduzzi et al. 1996 e Riley et al. 2020 (eventos por variável / tamanho amostral); Hawkins et al. 2003 (holdout × CV); DeLong 1988; Sun & Xu 2014 (DeLong rápido); Nadeau & Bengio 2003; Bouckaert & Frank 2004; Corani & Benavoli 2015; Benavoli et al. 2017 (JMLR, testes bayesianos/ROPE); Holm 1979; Demšar 2006; Varma & Simon 2006; Cawley & Talbot 2010; Yeo & Johnson 2000; Akiba et al. 2019 (Optuna); Bergstra et al. 2011 (TPE).
 - **Diretrizes e interação humano-IA:** Collins 2024 (TRIPOD+AI); CLAIM 2024; Amershi 2019 (Human-AI guidelines).
+- **Recorte do pulmão (etapa 5C.2c):** DeGrave, Janizek & Lee 2021 (*AI for radiographic COVID-19 detection selects shortcuts over signal*, Nature Machine Intelligence); Zhao et al. 2017 (PSPNet, CVPR); Lian et al. 2021 (ChestX-Det / SAR-Net, IEEE TMI). Conferir antes de citar.
 - **Domínio e generalização (etapas 7.8b e 5C):** Lee et al. 2018 (NeurIPS; Mahalanobis, combinação de camadas); Ledoit & Wolf 2004; Youssef et al. 2023 (validação local); Cohen et al. 2022 (TorchXRayVision; conjuntos do pré-treino); Reis et al. 2022 (BRAX, *Scientific Data* 9:487); Gulrajani & Lopez-Paz 2021 (generalização de domínio; o método de escolha do modelo faz parte do algoritmo); Goodfellow et al. 2016, §15.2 (transferência e adaptação de domínio; livro em `explore/1.`, por links). Conferir antes de citar.
 - **Regulação (caminho até o produto):** ANVISA RDC 657/2022 (SaMD) e RDC 751/2022 (dispositivos médicos); ISO 13485; IEC 62304; ISO 14971; IEC 62366. Conferir o texto vigente antes de citar (a RDC 657 está em revisão para IA).
 
@@ -2238,4 +2301,5 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 5C.2a | 2026-12-04 | TorchXRayVision 1.5.7 instalada; peso densenet121-res224-all com SHA-256 registrado (resnet50-res512-all excluído por incluir o VinDr-CXR, D5C.3); adaptador no mesmo cache e laço de treino; protocolo deixando um hospital de fora (K→V e V→K; nota = média das AUCs; 1 EP; etapas rede → recorte → aumentação → Kermany + VinDr; D5C.4); fumaça só no treino: entrada igual à da biblioteca (r = 0,9987), AUC sem treino 0,751, ajuste fino em 2,2 GB; 590 testes (7 novos) (§2.54) |
 | 5C.1a (alternativas) | 2026-12-04 | O discente não tem semanas para o BRAX; mapeamento de alternativas: nenhuma base aberta é pediátrica, de outro hospital, fora do pré-treino da TorchXRayVision e imediata; crianças do RSNA (1.276, já no disco) servem se o vencedor não for da TorchXRayVision; PERCH e OMS só por pedido; proposta D5C.5 aguardando o discente (§2.55) |
 | 5C.2b | 2026-12-04 | Critérios congelados às 17:06:49; 6 ajustes finos da TorchXRayVision (F) com pausas; nota = média das AUCs no hospital de fora: Z 0,627, **L 0,816 (escolhido)**, R 0,722 (receita atual), F 0,812 (equivalente; L mais simples); no hospital de origem os treinados empatam (0,99 e 0,83), fora dele R perde 0,09; a saída 'Pneumonia' sem treino fica no acaso no VinDr (0,54) (§2.56; D5C.6) |
+| 5C.2c | 2026-12-05 | D5C.5 decidida (combinação recomendada). Recorte do campo pulmonar: PSPNet da TorchXRayVision (SHA-256 registrado); regras congeladas antes de segmentar; controle aprovado (99,0% Kermany, 96,1% VinDr); o quadrado pré-registrado quase não recortava, e um adendo antes de qualquer AUC acrescentou a caixa justa (D5C.7); nota: L 0,816, Lc 0,803, **Lj 0,842 (escolhido, D5C.8)**, IC da diferença para L encostando no zero; 600 testes (8 novos) (§2.57) |
 | 7.7 | 2026-12-04 | Identidade visual "Segunda Leitura" (nome provisório): tokens em OKLCH numa fonte única com 4 temas e contraste medido; verde fora dos resultados clínicos; paleta clara corrigida após reprovar no daltonismo; fontes embutidas; guia renderizado (D7.20–D7.23) (§2.48) |

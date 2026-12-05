@@ -1,0 +1,163 @@
+{
+  "etapa": "5C.2c",
+  "criado_em": "2026-12-05T03:08:28",
+  "criterios_criados_em": "2026-12-05T02:30:00",
+  "adendo_criado_em": "2026-12-05T02:57:41",
+  "avaliacao_inicio": "2026-12-05T02:57:58",
+  "ordem_ok": true,
+  "controle": {
+    "k_treino": {
+      "n": 4719,
+      "plausiveis": 0.9902521720703539,
+      "plausiveis_normais": 0.9991961414790996,
+      "plausiveis_pneumonias": 0.9870503597122302,
+      "falhas": {
+        "falta_um_pulmao": 42,
+        "lados_trocados": 0,
+        "area_fora_da_faixa": 12
+      },
+      "area_dos_pulmoes_mediana": 0.3497657775878906,
+      "lado_do_recorte_mediano_px": 251.0
+    },
+    "k_validacao": {
+      "n": 825,
+      "plausiveis": 0.9866666666666667,
+      "plausiveis_normais": 1.0,
+      "plausiveis_pneumonias": 0.9817578772802653,
+      "falhas": {
+        "falta_um_pulmao": 11,
+        "lados_trocados": 0,
+        "area_fora_da_faixa": 1
+      },
+      "area_dos_pulmoes_mediana": 0.3470268249511719,
+      "lado_do_recorte_mediano_px": 250.5
+    },
+    "v_treino": {
+      "n": 5187,
+      "plausiveis": 0.9608636977058029,
+      "plausiveis_normais": 0.9752216412821095,
+      "plausiveis_pneumonias": 0.8807106598984772,
+      "falhas": {
+        "falta_um_pulmao": 53,
+        "lados_trocados": 0,
+        "area_fora_da_faixa": 197
+      },
+      "area_dos_pulmoes_mediana": 0.227264404296875,
+      "lado_do_recorte_mediano_px": 238.0
+    },
+    "v_validacao": {
+      "n": 863,
+      "plausiveis": 0.9536500579374276,
+      "plausiveis_normais": 0.9685362517099864,
+      "plausiveis_pneumonias": 0.8712121212121212,
+      "falhas": {
+        "falta_um_pulmao": 13,
+        "lados_trocados": 2,
+        "area_fora_da_faixa": 38
+      },
+      "area_dos_pulmoes_mediana": 0.22283935546875,
+      "lado_do_recorte_mediano_px": 239.0
+    }
+  },
+  "sonda_linear": {
+    "L K→V": {
+      "C": 0.03162277660168379,
+      "auc_cv": 0.9954755620299718
+    },
+    "Lc K→V": {
+      "C": 0.03162277660168379,
+      "auc_cv": 0.9942480760824687
+    },
+    "Lj K→V": {
+      "C": 0.01,
+      "auc_cv": 0.9894050837837309
+    },
+    "L V→K": {
+      "C": 0.001,
+      "auc_cv": 0.8209849124833906
+    },
+    "Lc V→K": {
+      "C": 0.0031622776601683794,
+      "auc_cv": 0.8278818152599825
+    },
+    "Lj V→K": {
+      "C": 0.001,
+      "auc_cv": 0.8188406159004549
+    }
+  },
+  "auc_no_hospital_de_origem_descritivo": {
+    "L K→V": 0.9941882180688151,
+    "Lc K→V": 0.9937698892922773,
+    "Lj K→V": 0.9893400863550117,
+    "L V→K": 0.8331364258176844,
+    "Lc V→K": 0.8222754217966257,
+    "Lj V→K": 0.8263586618579779
+  },
+  "auc_so_nas_plausiveis_descritivo": {
+    "K→V": {
+      "L": 0.7198845492507984,
+      "Lc": 0.6986981085728323,
+      "Lj": 0.7475190370916236,
+      "n": 823
+    },
+    "V→K": {
+      "L": 0.8938626126126126,
+      "Lc": 0.8905907596785976,
+      "Lj": 0.9234690771852934,
+      "n": 814
+    }
+  },
+  "L_reproduz_5c2b": true,
+  "escolha": [
+    {
+      "candidato": "L",
+      "nota": 0.8162354438,
+      "auc_K→V": 0.7373668283,
+      "auc_V→K": 0.8951040593,
+      "ep_bootstrap": 0.0139730577,
+      "diferenca_para_o_melhor": 0.0252662012,
+      "ic95_diferenca": [
+        -1.73282e-05,
+        0.0495112272
+      ],
+      "melhor": false,
+      "limiar_1ep": 0.8283235226,
+      "equivalente": false,
+      "escolhido": false
+    },
+    {
+      "candidato": "Lc",
+      "nota": 0.8029992697,
+      "auc_K→V": 0.713934834,
+      "auc_V→K": 0.8920637055,
+      "ep_bootstrap": 0.0149268081,
+      "diferenca_para_o_melhor": 0.0385023753,
+      "ic95_diferenca": [
+        0.0135865382,
+        0.0629415146
+      ],
+      "melhor": false,
+      "limiar_1ep": 0.8283235226,
+      "equivalente": false,
+      "escolhido": false
+    },
+    {
+      "candidato": "Lj",
+      "nota": 0.841501645,
+      "auc_K→V": 0.7586535671,
+      "auc_V→K": 0.9243497229,
+      "ep_bootstrap": 0.0131781224,
+      "diferenca_para_o_melhor": 0.0,
+      "ic95_diferenca": [
+        0.0,
+        0.0
+      ],
+      "melhor": true,
+      "limiar_1ep": 0.8283235226,
+      "equivalente": true,
+      "escolhido": true
+    }
+  ],
+  "escolhido": "Lj",
+  "margens_por_imagem": "5c2c_margens_validacao.csv (data/interim, fora do git)"
+}

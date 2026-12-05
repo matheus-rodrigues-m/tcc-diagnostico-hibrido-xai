@@ -1,0 +1,9 @@
+{
+  "criado_em": "2026-12-05T02:57:41",
+  "etapa": "5C.2c (adendo)",
+  "motivo": "no controle de qualidade (treinos), o lado mediano do quadrado foi 251 de 256 px no Kermany e 238 px no VinDr: como o cache já é quadrado e os dois pulmões são mais largos que altos, o quadrado quase não recorta e, no VinDr, mantém boa parte do abdome. O recorte pré-registrado testa pouco a hipótese. Nenhuma AUC com recorte foi calculada antes deste adendo",
+  "novo_candidato": "Lj = sonda linear com a caixa justa dos dois pulmões + 10% de margem de cada lado (limitada à imagem), sem forçar o quadrado, reduzida para 224 × 224 px (antialias); imagem reprovada entra inteira",
+  "ordem": "L < Lc < Lj (do que menos muda a entrada para o que mais muda)",
+  "escolha": "a mesma regra de 1 EP, agora com três candidatos; L e Lc continuam como pré-registrados",
+  "ressalva": "a caixa justa estica a imagem de forma diferente em cada radiografia; a proporção da imagem já foi um atalho no Kermany (T29), por isso Lj é o último na ordem de preferência"
+}

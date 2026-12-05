@@ -5,6 +5,10 @@ Fases:
     python scripts/run_5c2.py --fase criterios  # 5C.2b: congela os critérios (D5C.4)
     python scripts/run_5c2.py --fase treinar    # 5C.2b: 6 ajustes finos de F, pausa entre eles
     python scripts/run_5c2.py --fase avaliar    # 5C.2b: Z, L, R e F nas validações; escolha
+    python scripts/run_5c2.py --fase recorte_criterios  # 5C.2c: congela as regras do recorte
+    python scripts/run_5c2.py --fase recorte_controle   # 5C.2c: segmenta e mede a plausibilidade
+    python scripts/run_5c2.py --fase recorte_adendo     # 5C.2c: congela a caixa justa (Lj)
+    python scripts/run_5c2.py --fase recorte_avaliar    # 5C.2c: L, Lc e Lj; escolha
 
 A fase `fumaca` não lê nenhuma validação nem teste: usa 200 imagens do treino do Kermany
 (estratificadas) para conferir (1) que a entrada do projeto equivale à da biblioteca, (2) que a
@@ -27,12 +31,13 @@ import torch.nn.functional as F
 import torchxrayvision as xrv
 from sklearn.metrics import roc_auc_score
 
-from tcc_diag.paths import METRICS_DIR
+from tcc_diag.paths import FIGURES_DIR, METRICS_DIR
 from tcc_diag.vision import adaptation as A
 from tcc_diag.vision import cxr_pretrained as CP
 from tcc_diag.vision import data as D
 from tcc_diag.vision import evaluation as V
 from tcc_diag.vision import hospital_shift as HS
+from tcc_diag.vision import lung_crop as LC
 from tcc_diag.vision.ablation import is_done
 from tcc_diag.vision.models import XRAY_PRETRAINED, build_model
 from tcc_diag.vision.preprocess import read_png
@@ -212,10 +217,189 @@ def evaluate(log) -> dict:
     return out
 
 
+# ------------------------------------------------------------------ 5C.2c: recorte do pulmão
+
+
+def frozen_c() -> dict:
+    frozen()
+    if not LC.CRITERIA_FILE.exists():
+        raise SystemExit("rode antes --fase recorte_criterios")
+    return V.freeze_document(LC.CRITERIA_FILE, LC.CRITERIA)
+
+
+def frozen_add() -> dict:
+    if not LC.ADDENDUM_FILE.exists():
+        raise SystemExit("rode antes --fase recorte_adendo")
+    return V.freeze_document(LC.ADDENDUM_FILE, LC.ADDENDUM)
+
+
+def crop_grid(S: dict, stats: pd.DataFrame, key: str, path, n: int = 12,
+              justo: bool = False) -> None:
+    """Grade de exemplos (metade de cada classe; inclui reprovadas, se houver) com as caixas
+    dos pulmões e o quadrado de recorte."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    df = S[key].merge(stats, on="cache_path", how="left", validate="one_to_one")
+    rng = np.random.default_rng(0)
+    bad = df.index[~df["plausivel"]].to_numpy()
+    pick = list(rng.choice(bad, min(len(bad), n // 4), replace=False)) if len(bad) else []
+    for c in (0, 1):
+        pool = np.setdiff1d(df.index[df["y"] == c].to_numpy(), pick)
+        pick += list(rng.choice(pool, (n - len(pick)) // (2 - c), replace=False))
+    fig, axs = plt.subplots(2, n // 2, figsize=(2.2 * n // 2, 4.8))
+    for ax, i in zip(axs.ravel(), pick, strict=False):
+        r = df.loc[i]
+        img = read_png(D.CACHE_DIR / r["cache_path"])
+        ax.imshow(img, cmap="gray", vmin=0, vmax=255)
+        h, w = img.shape
+        for side, col in (("dir", "#2a9d8f"), ("esq", "#e9c46a")):
+            if r[f"area_{side}"] > 0:
+                ax.add_patch(Rectangle((r[f"x0_{side}"] * w, r[f"y0_{side}"] * h),
+                                       (r[f"x1_{side}"] - r[f"x0_{side}"]) * w,
+                                       (r[f"y1_{side}"] - r[f"y0_{side}"]) * h,
+                                       fill=False, ec=col, lw=1))
+        if r["plausivel"]:
+            x0, y0, sd = LC.crop_box(r.to_dict(), w)
+            ax.add_patch(Rectangle((x0, y0), sd, sd, fill=False, ec="#e76f51", lw=1.5, ls="--"))
+            if justo:
+                a, b, bw, bh = LC.tight_box(r.to_dict(), w)
+                ax.add_patch(Rectangle((a, b), bw, bh, fill=False, ec="#e63946", lw=1.5))
+        ax.set_title(f"{'pneumonia' if r['y'] else 'normal'}"
+                     f"{'' if r['plausivel'] else ' · reprovada'}", fontsize=8)
+        ax.axis("off")
+    fig.suptitle(f"5C.2c: pulmões segmentados e recorte ({key})", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def crop_qc(log) -> dict:
+    crit = frozen_c()
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    S = HS.loho_sets()
+    log(f"regras do recorte de {crit['criado_em']}; segmentando {sum(map(len, S.values()))} "
+        f"imagens (GPU {gpu_temp()})")
+    start = datetime.now().isoformat(timespec="seconds")
+    seg = LC.load_segmenter()
+    parts = []
+    for k, df in S.items():
+        st = LC.segment(df["cache_path"].to_numpy(), dev, model=seg)
+        st.insert(1, "conjunto", k)
+        parts.append(st)
+        log(f"{k}: {st['plausivel'].mean():.1%} plausíveis (GPU {gpu_temp()})")
+    del seg
+    torch.cuda.empty_cache()
+    stats = pd.concat(parts, ignore_index=True)
+    stats.to_csv(LC.STATS_FILE, index=False, float_format="%.6g")
+    rows = {}
+    for k, st in stats.groupby("conjunto", sort=False):
+        y = S[k].set_index("cache_path").loc[st["cache_path"], "y"].to_numpy()
+        tot = st["area_dir"] + st["area_esq"]
+        rows[k] = {
+            "n": len(st), "plausiveis": float(st["plausivel"].mean()),
+            "plausiveis_normais": float(st["plausivel"][y == 0].mean()),
+            "plausiveis_pneumonias": float(st["plausivel"][y == 1].mean()),
+            "falhas": {
+                "falta_um_pulmao": int(((st["area_dir"] < LC.MIN_LUNG)
+                                        | (st["area_esq"] < LC.MIN_LUNG)).sum()),
+                "lados_trocados": int((st["cx_dir"] >= st["cx_esq"]).sum()),
+                "area_fora_da_faixa": int(((tot < LC.AREA_RANGE[0])
+                                           | (tot > LC.AREA_RANGE[1])).sum())},
+            "area_dos_pulmoes_mediana": float(tot.median()),
+            "lado_do_recorte_mediano_px": float(np.median(
+                LC.boxes_for(st.reset_index(drop=True))[st["plausivel"].to_numpy(), 2]))
+            if st["plausivel"].any() else None,
+        }
+    passed = all(rows[k]["plausiveis"] >= LC.MIN_PASS for k in ("k_treino", "v_treino"))
+    crop_grid(S, stats, "k_treino", FIGURES_DIR / "5c2c_recorte_kermany.png")
+    crop_grid(S, stats, "v_treino", FIGURES_DIR / "5c2c_recorte_vindr.png")
+    out = {"etapa": "5C.2c (controle)", "criado_em": datetime.now().isoformat(timespec="seconds"),
+           "criterios_criados_em": crit["criado_em"], "segmentacao_inicio": start,
+           "ordem_ok": crit["criado_em"] < start, "conjuntos": rows,
+           "aprovado_nos_dois_treinos": passed,
+           "estatisticas_por_imagem": f"{LC.STATS_FILE.name} (data/interim, fora do git)"}
+    LC.QC_FILE.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    log(f"controle de qualidade: {'aprovado' if passed else 'REPROVADO'} nos dois treinos")
+    return out
+
+
+def crop_evaluate(log) -> dict:
+    crit, add = frozen_c(), frozen_add()
+    qc = json.loads(LC.QC_FILE.read_text(encoding="utf-8"))
+    if not add["criado_em"] < datetime.now().isoformat(timespec="seconds"):
+        raise SystemExit("adendo com data inválida")
+    if not qc["aprovado_nos_dois_treinos"]:
+        raise SystemExit("controle de qualidade reprovado: Lc não é avaliado (L continua)")
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    S = HS.loho_sets()
+    stats = pd.read_csv(LC.STATS_FILE)
+    start = datetime.now().isoformat(timespec="seconds")
+    feats = {c: {} for c in LC.CANDIDATES_CROP}
+    for k, df in S.items():
+        st = stats[stats["conjunto"] == k].set_index("cache_path").loc[df["cache_path"]]
+        paths, y = df["cache_path"].to_numpy(), df["y"].to_numpy()
+        feats["L"][k] = HS.xrv_outputs(paths, dev)[1]
+        for c, mode in (("Lc", "quadrado"), ("Lj", "justo")):
+            boxes = LC.boxes_for(st.reset_index(), mode=mode)
+            feats[c][k] = HS.xrv_outputs(paths, dev, dataset=LC.CropDataset(paths, y, boxes))[1]
+        log(f"{k}: traços sem recorte, com o quadrado e com a caixa justa (GPU {gpu_temp()})")
+    name = {id(v): k for k, v in S.items()}
+    M, ys, inside, notes = {c: {} for c in LC.CANDIDATES_CROP}, {}, {}, {}
+    for d in HS.DIRECTIONS:
+        P = HS.direction_sets(S, d)
+        ktr, kst, kme = (name[id(P[r])] for r in ("treino", "parada", "medida"))
+        ys[d] = P["medida"]["y"].to_numpy()
+        for c in LC.CANDIDATES_CROP:
+            F_ = feats[c]
+            M[c][d], notes[f"{c} {d}"] = HS.linear_probe(F_[ktr], P["treino"]["y"].to_numpy(),
+                                                         F_[kme])
+            own, _ = HS.linear_probe(F_[ktr], P["treino"]["y"].to_numpy(), F_[kst])
+            inside[f"{c} {d}"] = float(roc_auc_score(P["parada"]["y"], own))
+    res = HS.select(M, ys, order=LC.CANDIDATES_CROP)
+    chosen = res.loc[res["escolhido"], "candidato"].item()
+    # descritivo: AUC do Lc só nas imagens da medida que passaram no controle
+    only_ok = {}
+    for d in HS.DIRECTIONS:
+        meas = HS.direction_sets(S, d)["medida"]
+        k = name[id(meas)]
+        ok = (stats[stats["conjunto"] == k].set_index("cache_path")
+              .loc[meas["cache_path"], "plausivel"].to_numpy())
+        only_ok[d] = {c: float(roc_auc_score(ys[d][ok], M[c][d][ok]))
+                      for c in LC.CANDIDATES_CROP} | {"n": int(ok.sum())}
+    rows = [pd.DataFrame({"candidato": c, "sentido": d,
+                          "image_id": HS.direction_sets(S, d)["medida"]["image_id"].to_numpy(),
+                          "y": ys[d], "margem": M[c][d]})
+            for c in LC.CANDIDATES_CROP for d in HS.DIRECTIONS]
+    pd.concat(rows).to_csv(LC.MARGINS_C, index=False, float_format="%.6g")
+    base_b = json.loads(HS.SUMMARY_B.read_text(encoding="utf-8"))
+    l_b = next(r for r in base_b["escolha"] if r["candidato"] == "L")["nota"]
+    out = {
+        "etapa": "5C.2c", "criado_em": datetime.now().isoformat(timespec="seconds"),
+        "criterios_criados_em": crit["criado_em"], "adendo_criado_em": add["criado_em"],
+        "avaliacao_inicio": start, "ordem_ok": crit["criado_em"] < add["criado_em"] < start,
+        "controle": qc["conjuntos"],
+        "sonda_linear": notes, "auc_no_hospital_de_origem_descritivo": inside,
+        "auc_so_nas_plausiveis_descritivo": only_ok,
+        "L_reproduz_5c2b": abs(res.loc[res["candidato"] == "L", "nota"].item() - l_b) < 1e-9,
+        "escolha": json.loads(res.to_json(orient="records", force_ascii=False)),
+        "escolhido": chosen,
+        "margens_por_imagem": f"{LC.MARGINS_C.name} (data/interim, fora do git)",
+    }
+    LC.SUMMARY_C.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    log(res.to_string(index=False))
+    log(f"escolhido: {chosen}")
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fase", choices=["fumaca", "criterios", "treinar", "avaliar"],
-                    required=True)
+    ap.add_argument("--fase", required=True,
+                    choices=["fumaca", "criterios", "treinar", "avaliar", "recorte_criterios",
+                             "recorte_controle", "recorte_adendo", "recorte_avaliar"])
     ap.add_argument("--pausa", type=int, default=600, help="segundos entre treinos (GPU)")
     a = ap.parse_args()
 
@@ -229,8 +413,24 @@ def main() -> None:
         log(f"critérios congelados em {crit['criado_em']} ({HS.CRITERIA_FILE.name})")
     elif a.fase == "treinar":
         train(a.pausa, log)
-    else:
+    elif a.fase == "avaliar":
         evaluate(log)
+    elif a.fase == "recorte_criterios":
+        frozen()
+        crit = V.freeze_document(LC.CRITERIA_FILE, LC.CRITERIA)
+        log(f"regras do recorte congeladas em {crit['criado_em']} ({LC.CRITERIA_FILE.name})")
+    elif a.fase == "recorte_controle":
+        crop_qc(log)
+    elif a.fase == "recorte_adendo":
+        frozen_c()
+        add = V.freeze_document(LC.ADDENDUM_FILE, LC.ADDENDUM)
+        log(f"adendo congelado em {add['criado_em']} ({LC.ADDENDUM_FILE.name})")
+        S, stats = HS.loho_sets(), pd.read_csv(LC.STATS_FILE)
+        for k, name in (("k_treino", "kermany"), ("v_treino", "vindr")):
+            crop_grid(S, stats[stats["conjunto"] == k].drop(columns="conjunto"), k,
+                      FIGURES_DIR / f"5c2c_recorte_{name}.png", justo=True)
+    else:
+        crop_evaluate(log)
 
 
 if __name__ == "__main__":

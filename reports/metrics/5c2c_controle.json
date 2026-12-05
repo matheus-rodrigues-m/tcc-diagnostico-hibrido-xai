@@ -1,0 +1,63 @@
+{
+  "etapa": "5C.2c (controle)",
+  "criado_em": "2026-12-05T02:56:02",
+  "criterios_criados_em": "2026-12-05T02:30:00",
+  "segmentacao_inicio": "2026-12-05T02:30:12",
+  "ordem_ok": true,
+  "conjuntos": {
+    "k_treino": {
+      "n": 4719,
+      "plausiveis": 0.9902521720703539,
+      "plausiveis_normais": 0.9991961414790996,
+      "plausiveis_pneumonias": 0.9870503597122302,
+      "falhas": {
+        "falta_um_pulmao": 42,
+        "lados_trocados": 0,
+        "area_fora_da_faixa": 12
+      },
+      "area_dos_pulmoes_mediana": 0.3497657775878906,
+      "lado_do_recorte_mediano_px": 251.0
+    },
+    "k_validacao": {
+      "n": 825,
+      "plausiveis": 0.9866666666666667,
+      "plausiveis_normais": 1.0,
+      "plausiveis_pneumonias": 0.9817578772802653,
+      "falhas": {
+        "falta_um_pulmao": 11,
+        "lados_trocados": 0,
+        "area_fora_da_faixa": 1
+      },
+      "area_dos_pulmoes_mediana": 0.3470268249511719,
+      "lado_do_recorte_mediano_px": 250.5
+    },
+    "v_treino": {
+      "n": 5187,
+      "plausiveis": 0.9608636977058029,
+      "plausiveis_normais": 0.9752216412821095,
+      "plausiveis_pneumonias": 0.8807106598984772,
+      "falhas": {
+        "falta_um_pulmao": 53,
+        "lados_trocados": 0,
+        "area_fora_da_faixa": 197
+      },
+      "area_dos_pulmoes_mediana": 0.227264404296875,
+      "lado_do_recorte_mediano_px": 238.0
+    },
+    "v_validacao": {
+      "n": 863,
+      "plausiveis": 0.9536500579374276,
+      "plausiveis_normais": 0.9685362517099864,
+      "plausiveis_pneumonias": 0.8712121212121212,
+      "falhas": {
+        "falta_um_pulmao": 13,
+        "lados_trocados": 2,
+        "area_fora_da_faixa": 38
+      },
+      "area_dos_pulmoes_mediana": 0.22283935546875,
+      "lado_do_recorte_mediano_px": 239.0
+    }
+  },
+  "aprovado_nos_dois_treinos": true,
+  "estatisticas_por_imagem": "5c2c_pulmoes.csv (data/interim, fora do git)"
+}

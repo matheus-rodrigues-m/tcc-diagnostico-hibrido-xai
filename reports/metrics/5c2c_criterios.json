@@ -1,0 +1,18 @@
+{
+  "criado_em": "2026-12-05T02:30:00",
+  "etapa": "5C.2c",
+  "base": "critérios da 5C.2 congelados em 2026-12-04T17:06:49 (5c2_criterios.json); este documento só torna operacionais as regras do recorte, antes de segmentar qualquer imagem",
+  "vencedor_de_partida": "L (sonda linear nos traços da TorchXRayVision; D5C.6)",
+  "segmentacao": "PSPNet ChestX-Det da TorchXRayVision (pspnet_chestxray_best_model_4.pth, SHA-256 019b167eac6b729fc1bb92bbbc185fc1730aaa65819f4e3fe718186cadc044fc); entrada = cache de 256 px na escala [−1024, 1024], ampliada para 512 px (bilinear); máscara = logit > 0 nos canais 'Left Lung' e 'Right Lung'",
+  "plausivel": {
+    "pulmao": "maior componente conexo da máscara de cada pulmão",
+    "dois_pulmoes": "cada pulmão com área ≥ 2% da imagem e o centro do pulmão direito à esquerda do centro do esquerdo na imagem",
+    "area": "soma das áreas dos dois pulmões entre 10% e 70% da imagem"
+  },
+  "condicao_de_entrada": "≥ 95% das imagens plausíveis no treino do Kermany (4.719) e no treino do VinDr (5.187); nas validações o resultado é só descritivo; se um hospital reprovar, Lc não é avaliado e L continua vencedor",
+  "recorte": "caixa dos dois pulmões + 10% de margem de cada lado, ampliada para um quadrado centrado (lado = maior dimensão, limitado à imagem) e deslocada para caber; recortada do cache de 256 px e reduzida para 224 px (antialias); imagem reprovada entra inteira",
+  "candidatos": "L = sonda linear da 5C.2b (refeita, sem recorte); Lc = mesma sonda com os traços das imagens recortadas no treino, na parada e na medida",
+  "ordem": "L < Lc",
+  "escolha": "mesma regra da 5C.2b (média das duas AUCs fora do hospital de treino; 1 EP do melhor por bootstrap estratificado, 2.000 reamostragens, semente 0)",
+  "figuras": "grade de exemplos do treino do Kermany versionada; a do VinDr fica fora do git"
+}

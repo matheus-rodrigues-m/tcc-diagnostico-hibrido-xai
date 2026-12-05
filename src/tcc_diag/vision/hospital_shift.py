@@ -202,12 +202,14 @@ def f_dirs() -> dict[str, list[Path]]:
 
 
 @torch.inference_mode()
-def xrv_outputs(paths, dev: torch.device, batch: int = 64) -> tuple[np.ndarray, np.ndarray]:
-    """(margem sem treino, traços de 1.024) da TorchXRayVision, sem aumentação."""
+def xrv_outputs(paths, dev: torch.device, batch: int = 64, *,
+                dataset: torch.utils.data.Dataset | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """(margem sem treino, traços de 1.024) da TorchXRayVision, sem aumentação. `dataset`
+    troca a leitura padrão do cache (ex.: imagens recortadas na 5C.2c)."""
     base = CP.load_base().to(dev).eval()
     zs = CP.XrvZeroShot(base).to(dev).eval()
-    loader = D.make_loader(D.XrayDataset(paths, np.zeros(len(paths), int)), batch_size=batch,
-                           num_workers=4)
+    ds = dataset if dataset is not None else D.XrayDataset(paths, np.zeros(len(paths), int))
+    loader = D.make_loader(ds, batch_size=batch, num_workers=4)
     m, f = [], []
     for x, _ in loader:
         x = x.to(dev)
