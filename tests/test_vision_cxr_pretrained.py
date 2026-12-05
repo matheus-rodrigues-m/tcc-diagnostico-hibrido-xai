@@ -93,3 +93,37 @@ def test_loho_sets_are_the_expected_disjoint_validation_sets():
         assert P["medida"]["origem"].iloc[0] != P["treino"]["origem"].iloc[0]
     # nenhum conjunto de teste: nem a metade B do Kermany nem o teste do VinDr
     assert not any("test" in str(p) for p in paths["v_validacao"] | paths["v_treino"])
+
+
+def test_f_recipe_differs_from_r_only_in_the_network():
+    from tcc_diag.vision import vindr_adapt as VA
+
+    for d in HS.DIRECTIONS:
+        f = HS.f_config(d, 42).to_dict()
+        r = VA.make_config("vindr", 42).to_dict()
+        diff = {k for k in f if f[k] != r[k]}
+        assert diff == {"arch", "dataset", "init"}, diff
+        assert f["arch"] == XRAY_PRETRAINED and HS.f_run_dir(d, 42).name.startswith("F_")
+
+
+def test_selection_rule_two_validations_prefers_the_simplest_equivalent():
+    rng = np.random.default_rng(0)
+    ys = {d: np.r_[np.zeros(300, int), np.ones(100, int)] for d in HS.DIRECTIONS}
+
+    def marg(sep, k=1):
+        return {d: np.stack([ys[d] * sep + rng.normal(size=400) for _ in range(k)], 1)
+                for d in HS.DIRECTIONS}
+
+    M = {"Z": {d: v[:, 0] for d, v in marg(0.2).items()}, "L": marg(1.50), "R": marg(1.52, 3),
+         "F": marg(1.55, 3)}
+    res = HS.select(M, ys, n_boot=300)
+    assert list(res["candidato"]) == ["Z", "L", "R", "F"]
+    assert res["escolhido"].sum() == 1
+    assert not res.loc[res["candidato"] == "Z", "equivalente"].item()
+    best = res.loc[res["melhor"]].iloc[0]
+    chosen = res.loc[res["escolhido"]].iloc[0]
+    assert chosen["nota"] >= best["nota"] - (best["nota"] - best["limiar_1ep"]) - 1e-12
+    assert res["candidato"].tolist().index(chosen["candidato"]) <= \
+        res["candidato"].tolist().index(best["candidato"])
+    for _, r in res.iterrows():
+        assert abs(r["nota"] - (r["auc_K→V"] + r["auc_V→K"]) / 2) < 1e-12

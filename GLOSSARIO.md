@@ -132,6 +132,16 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   Paulo; Reis et al. 2022): 40.967 imagens, 14 rótulos (entre eles "Pneumonia") extraídos dos
   laudos em português, idade em faixas de 5 anos, acesso credenciado no PhysioNet.
   - **No projeto (5C.1):** candidata a terceira base pediátrica, se houver crianças suficientes.
+- **PERCH (*Pneumonia Etiology Research for Child Health*)** — estudo de pneumonia infantil em 7 países
+  (África e Ásia) com radiografias lidas pelo **padrão da OMS**. Os dados não são públicos: o acesso é
+  por pedido à Johns Hopkins (NOTAS §2.55).
+- **Leitura padronizada da OMS** — protocolo da Organização Mundial da Saúde para classificar
+  radiografias de crianças em estudos de pneumonia (por exemplo, "consolidação" como desfecho
+  principal), feito para que leitores de países diferentes concordem.
+- **Crianças do RSNA** — as 1.276 radiografias de menores de 18 anos do RSNA (NIH Clinical Center,
+  EUA), com rótulos de radiologistas; a maioria tem de 10 a 17 anos.
+  - **No projeto (D5C.5, proposta):** teste de hospital novo para o modelo final, se a receita
+    vencedora não usar a TorchXRayVision (que viu o RSNA no pré-treino).
 - **Contaminação pelo pré-treino** — testar um modelo pré-treinado em imagens que ele já viu no
   pré-treino, mesmo que o projeto nunca as tenha usado. Infla o resultado desse modelo.
   - **No projeto (D5C.3):** também vale para a validação: o peso `resnet50-res512-all` da

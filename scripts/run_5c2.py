@@ -1,7 +1,10 @@
 """Fase 5C.2: escolha, deixando um hospital de fora, do modelo pediátrico (ver `hospital_shift`).
 
 Fases:
-    python scripts/run_5c2.py --fase fumaca   # 5C.2a: confere a TorchXRayVision só no treino
+    python scripts/run_5c2.py --fase fumaca     # 5C.2a: confere a TorchXRayVision só no treino
+    python scripts/run_5c2.py --fase criterios  # 5C.2b: congela os critérios (D5C.4)
+    python scripts/run_5c2.py --fase treinar    # 5C.2b: 6 ajustes finos de F, pausa entre eles
+    python scripts/run_5c2.py --fase avaliar    # 5C.2b: Z, L, R e F nas validações; escolha
 
 A fase `fumaca` não lê nenhuma validação nem teste: usa 200 imagens do treino do Kermany
 (estratificadas) para conferir (1) que a entrada do projeto equivale à da biblioteca, (2) que a
@@ -13,19 +16,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import time
 from datetime import datetime
 
 import numpy as np
+import pandas as pd
 import torch
 import torch.nn.functional as F
 import torchxrayvision as xrv
 from sklearn.metrics import roc_auc_score
 
 from tcc_diag.paths import METRICS_DIR
+from tcc_diag.vision import adaptation as A
 from tcc_diag.vision import cxr_pretrained as CP
 from tcc_diag.vision import data as D
+from tcc_diag.vision import evaluation as V
 from tcc_diag.vision import hospital_shift as HS
+from tcc_diag.vision.ablation import is_done
 from tcc_diag.vision.models import XRAY_PRETRAINED, build_model
 from tcc_diag.vision.preprocess import read_png
 from tcc_diag.vision.train import stratified_subset
@@ -102,12 +110,127 @@ def smoke(log=print) -> dict:
     return out
 
 
+def gpu_temp() -> str:
+    try:
+        cmd = ["nvidia-smi", "--query-gpu=temperature.gpu", "--format=csv,noheader"]
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+        return out.stdout.strip() + " °C"
+    except Exception:  # noqa: BLE001
+        return "?"
+
+
+def frozen() -> dict:
+    if not HS.CRITERIA_FILE.exists():
+        raise SystemExit("rode antes --fase criterios")
+    return V.freeze_document(HS.CRITERIA_FILE, HS.CRITERIA)  # recusa se o código mudou
+
+
+def train(pause_s: int, log) -> None:
+    crit = frozen()
+    log(f"critérios de {crit['criado_em']}")
+    sets = HS.loho_sets()
+    grid = HS.f_grid()
+    first = True
+    for i, g in enumerate(grid, 1):
+        d, cfg = HS.f_run_dir(**g), HS.f_config(**g)
+        tag = f"[{i}/{len(grid)}] {d.name}"
+        if is_done(d, cfg):
+            log(f"{tag}: já executada")
+            continue
+        if not first and pause_s:
+            log(f"pausa de {pause_s // 60} min (GPU {gpu_temp()})")
+            time.sleep(pause_s)
+        first = False
+        log(f"{tag}: treinando (GPU {gpu_temp()})")
+        r = HS.train_f(**g, sets=sets, log=None)
+        log(f"{tag}: melhor época {r['best']['epoch']}, AUC na parada "
+            f"{r['best']['val_auc']:.4f}, {r['total_s'] / 60:.1f} min (GPU {gpu_temp()})")
+
+
+def evaluate(log) -> dict:
+    crit = frozen()
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    for g in HS.f_grid():
+        if not is_done(HS.f_run_dir(**g), HS.f_config(**g)):
+            raise SystemExit(f"treino incompleto: {HS.f_run_dir(**g).name}")
+    starts = [json.loads((HS.f_run_dir(**g) / "post.json").read_text(encoding="utf-8"))["inicio"]
+              for g in HS.f_grid()]
+    S = HS.loho_sets()
+    P = {d: HS.direction_sets(S, d) for d in HS.DIRECTIONS}
+    ys = {d: P[d]["medida"]["y"].to_numpy() for d in HS.DIRECTIONS}
+    log("TorchXRayVision: margens sem treino e traços")
+    xo = {k: HS.xrv_outputs(S[k]["cache_path"].to_numpy(), dev) for k in S}
+    M, inside, notes = {c: {} for c in HS.CANDIDATES_NET}, {}, {}
+    for d in HS.DIRECTIONS:
+        tr, stop, meas = P[d]["treino"], P[d]["parada"], P[d]["medida"]
+        key = {id(S[k]): k for k in S}
+        ktr, kst, kme = key[id(tr)], key[id(stop)], key[id(meas)]
+        M["Z"][d] = xo[kme][0]
+        M["L"][d], notes[f"L {d}"] = HS.linear_probe(xo[ktr][1], tr["y"].to_numpy(), xo[kme][1])
+        l_in, _ = HS.linear_probe(xo[ktr][1], tr["y"].to_numpy(), xo[kst][1])
+        log(f"{d}: R e F na validação do hospital de fora e na de origem")
+        dirs = {"R": HS.r_dirs()[d], "F": HS.f_dirs()[d]}
+        for c in ("R", "F"):
+            M[c][d] = A.margins_on(meas["cache_path"].to_numpy(), dirs[c], dev)
+            own = A.margins_on(stop["cache_path"].to_numpy(), dirs[c], dev)
+            inside[f"{c} {d}"] = float(np.mean([roc_auc_score(stop["y"], own[:, j])
+                                                for j in range(own.shape[1])]))
+        inside[f"L {d}"] = float(roc_auc_score(stop["y"], l_in))
+    res = HS.select(M, ys)
+    chosen = res.loc[res["escolhido"], "candidato"].item()
+    trains = []
+    for g in HS.f_grid():
+        r = json.loads((HS.f_run_dir(**g) / "run.json").read_text(encoding="utf-8"))
+        trains.append({"sentido": g["direction"], "semente": g["seed"],
+                       "epocas": r["epochs_run"], "melhor_epoca": r["best"]["epoch"],
+                       "auc_parada": r["best"]["val_auc"], "min": r["total_s"] / 60})
+    rows = []
+    for c in HS.CANDIDATES_NET:
+        for d in HS.DIRECTIONS:
+            m = np.atleast_2d(M[c][d].T).T
+            meas = P[d]["medida"]
+            for j in range(m.shape[1]):
+                rows.append(pd.DataFrame({"candidato": c, "sentido": d, "coluna": j,
+                                          "image_id": meas["image_id"].to_numpy(),
+                                          "y": meas["y"].to_numpy(), "margem": m[:, j]}))
+    pd.concat(rows).to_csv(HS.MARGINS_B, index=False, float_format="%.6g")
+    out = {
+        "etapa": "5C.2b", "criado_em": datetime.now().isoformat(timespec="seconds"),
+        "criterios_criados_em": crit["criado_em"],
+        "ordem_ok": crit["criado_em"] < min(starts),
+        "primeiro_treino_de_F": min(starts),
+        "treinos_F": trains,
+        "sonda_linear": notes,
+        "auc_no_hospital_de_origem_descritivo": inside,
+        "escolha": json.loads(res.to_json(orient="records", force_ascii=False)),
+        "escolhido": chosen,
+        "margens_por_imagem": str(HS.MARGINS_B.name) + " (data/interim, fora do git)",
+    }
+    HS.SUMMARY_B.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    log(res.to_string(index=False))
+    log(f"escolhido: {chosen}")
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fase", choices=["fumaca"], required=True)
+    ap.add_argument("--fase", choices=["fumaca", "criterios", "treinar", "avaliar"],
+                    required=True)
+    ap.add_argument("--pausa", type=int, default=600, help="segundos entre treinos (GPU)")
     a = ap.parse_args()
+
+    def log(msg: str) -> None:
+        print(f"{datetime.now():%H:%M:%S} {msg}", flush=True)
+
     if a.fase == "fumaca":
         smoke()
+    elif a.fase == "criterios":
+        crit = V.freeze_document(HS.CRITERIA_FILE, HS.CRITERIA)
+        log(f"critérios congelados em {crit['criado_em']} ({HS.CRITERIA_FILE.name})")
+    elif a.fase == "treinar":
+        train(a.pausa, log)
+    else:
+        evaluate(log)
 
 
 if __name__ == "__main__":

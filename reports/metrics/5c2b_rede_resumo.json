@@ -1,0 +1,143 @@
+{
+  "etapa": "5C.2b",
+  "criado_em": "2026-12-04T19:40:12",
+  "criterios_criados_em": "2026-12-04T17:06:49",
+  "ordem_ok": true,
+  "primeiro_treino_de_F": "2026-12-04T17:07:02",
+  "treinos_F": [
+    {
+      "sentido": "K→V",
+      "semente": 42,
+      "epocas": 30,
+      "melhor_epoca": 25,
+      "auc_parada": 0.9952564504803311,
+      "min": 16.659443896666684
+    },
+    {
+      "sentido": "K→V",
+      "semente": 43,
+      "epocas": 30,
+      "melhor_epoca": 23,
+      "auc_parada": 0.9954805551820477,
+      "min": 16.041562886666604
+    },
+    {
+      "sentido": "K→V",
+      "semente": 44,
+      "epocas": 28,
+      "melhor_epoca": 21,
+      "auc_parada": 0.9951518682861966,
+      "min": 15.031091511666697
+    },
+    {
+      "sentido": "V→K",
+      "semente": 42,
+      "epocas": 21,
+      "melhor_epoca": 14,
+      "auc_parada": 0.8344318699995856,
+      "min": 12.519444316666583
+    },
+    {
+      "sentido": "V→K",
+      "semente": 43,
+      "epocas": 15,
+      "melhor_epoca": 8,
+      "auc_parada": 0.8349448658956183,
+      "min": 8.672897203333317
+    },
+    {
+      "sentido": "V→K",
+      "semente": 44,
+      "epocas": 28,
+      "melhor_epoca": 21,
+      "auc_parada": 0.8383233843220163,
+      "min": 16.39429823333315
+    }
+  ],
+  "sonda_linear": {
+    "L K→V": {
+      "C": 0.03162277660168379,
+      "auc_cv": 0.9954755620299718
+    },
+    "L V→K": {
+      "C": 0.001,
+      "auc_cv": 0.8209849124833906
+    }
+  },
+  "auc_no_hospital_de_origem_descritivo": {
+    "R K→V": 0.9961503792349564,
+    "F K→V": 0.9952962913161918,
+    "L K→V": 0.9941882180688151,
+    "R V→K": 0.8232772319639624,
+    "F V→K": 0.8359000400724068,
+    "L V→K": 0.8331364258176844
+  },
+  "escolha": [
+    {
+      "candidato": "Z",
+      "nota": 0.6270786977,
+      "auc_K→V": 0.5377544252,
+      "auc_V→K": 0.7164029701,
+      "ep_bootstrap": 0.0167454398,
+      "diferenca_para_o_melhor": 0.1891567461,
+      "ic95_diferenca": [
+        0.1535465006,
+        0.2225392768
+      ],
+      "melhor": false,
+      "limiar_1ep": 0.8022623862,
+      "equivalente": false,
+      "escolhido": false
+    },
+    {
+      "candidato": "L",
+      "nota": 0.8162354438,
+      "auc_K→V": 0.7373668283,
+      "auc_V→K": 0.8951040593,
+      "ep_bootstrap": 0.0139730577,
+      "diferenca_para_o_melhor": 0.0,
+      "ic95_diferenca": [
+        0.0,
+        0.0
+      ],
+      "melhor": true,
+      "limiar_1ep": 0.8022623862,
+      "equivalente": true,
+      "escolhido": true
+    },
+    {
+      "candidato": "R",
+      "nota": 0.7220434248,
+      "auc_K→V": 0.6942561732,
+      "auc_V→K": 0.7498306764,
+      "ep_bootstrap": 0.0139170856,
+      "diferenca_para_o_melhor": 0.094192019,
+      "ic95_diferenca": [
+        0.0628690084,
+        0.1262700503
+      ],
+      "melhor": false,
+      "limiar_1ep": 0.8022623862,
+      "equivalente": false,
+      "escolhido": false
+    },
+    {
+      "candidato": "F",
+      "nota": 0.8124340559,
+      "auc_K→V": 0.7557016817,
+      "auc_V→K": 0.8691664301,
+      "ep_bootstrap": 0.0142064522,
+      "diferenca_para_o_melhor": 0.0038013879,
+      "ic95_diferenca": [
+        -0.0177265178,
+        0.0251306723
+      ],
+      "melhor": false,
+      "limiar_1ep": 0.8022623862,
+      "equivalente": true,
+      "escolhido": false
+    }
+  ],
+  "escolhido": "L",
+  "margens_por_imagem": "5c2b_margens_validacao.csv (data/interim, fora do git)"
+}

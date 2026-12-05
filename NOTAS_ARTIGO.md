@@ -1986,6 +1986,65 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Verificação:** 590 testes Python (7 novos), 0 falhas e 0 pulados (relatório JUnit); `ruff` limpo.
 - **Ambiente:** `torchxrayvision` 1.5.7 entrou pelo `uv` (`pyproject.toml` e `uv.lock`); só um pacote novo, e o torch 2.11.0+cu128 ficou intacto. O peso fica em `models/pretrained/torchxrayvision/`, fora do git, como todo `*.pt`.
 - **Mensagem para o artigo:** a escolha entre receitas de treino foi feita pelo desempenho **fora do hospital de treino**, e não pela validação interna. A literatura de generalização de domínio mostra que a validação interna superestima o desempenho num hospital novo, e o próprio projeto confirmou isso (5.9d: validação interna 0,99 → hospital novo 0,70).
+### 2.55 Bases alternativas ao BRAX (Etapa 5C.1a, complemento; D5C.5 pendente)
+- **Origem:** o discente não dispõe das semanas que o credenciamento do BRAX pode levar e pediu o mapeamento de bases completas, validadas e de acesso mais fácil (2026-12-04).
+- **Critérios usados:**
+  - radiografias de crianças com rótulo de pneumonia (ou opacidade) dado por médicos;
+  - acesso sem credenciamento;
+  - fora do pré-treino da TorchXRayVision (NIH, PadChest, CheXpert, MIMIC, OpenI, RSNA, Google);
+  - e, o critério mais exigente, de um hospital que **não** entra no treino final (Kermany + VinDr, 5C.2e).
+- **Achado geral:** bases pediátricas públicas são raras. Um trabalho recente sobre generalização pediátrica usa as mesmas duas bases públicas do projeto (Kermany e VinDr-PCXR, renomeada PediCXR) e uma privada (arXiv 2409.00231). Várias bases do Kaggle e do Hugging Face são cópias do Kermany (por exemplo, PneumoniaMNIST e "pneumonia-radiography-dataset").
+
+| opção | o que é | acesso | problema |
+|---|---|---|---|
+| **Crianças do RSNA** (já no disco) | 1.276 radiografias de 1.276 pacientes com menos de 18 anos, do NIH Clinical Center (EUA), com rótulos de radiologistas (opacidade 385, normal 462, "não normal" 429); AP 714, PA 562; 65 com menos de 5 anos, a maioria de 10 a 17 | imediato | o RSNA está no pré-treino da TorchXRayVision, inclusive o rótulo de pneumonia: só serve se a receita vencedora não for da TorchXRayVision. Faixa etária diferente do Kermany (1 a 5 anos). "Opacidade" é mais amplo que pneumonia. 229 delas foram lidas na 5.6 e 167 no teste novo da 5.9c, por modelos antigos e só descritivamente |
+| **Teste do VinDr-PCXR** (já no disco) | 1.073 imagens da tarefa | imediato | o hospital entra no treino final (Kermany + VinDr): mede adaptação local, não hospital novo. Já foi lido na 5.9d e na 5.9e |
+| Subconjunto pediátrico do NIH ChestX-ray14 | crianças da base inteira do NIH (o RSNA é parte dela) | download aberto | rótulos por NLP, ruidosos; mesmo hospital e mesma contaminação do RSNA; as crianças do RSNA já têm rótulos melhores |
+| PadChest, crianças | Hospital San Juan (Alicante, Espanha) | formulário do BIMCV | no pré-treino da TorchXRayVision (D5C.2); download grande |
+| PERCH | 7 países, leitura padronizada da OMS | pedido por e-mail à Johns Hopkins | prazo incerto (meses) |
+| Conjunto de referência da OMS | poucas centenas de imagens com leitura padronizada | pedido por e-mail à OMS | pequeno; prazo incerto |
+| "Child Pneumonia Dataset" (Bangladesh, Mendeley) | 282 fotos de radiografias tiradas com celular | aberto | não são radiografias digitais; pequeno |
+| Hospital 12 de Octubre (Madrid) | 950 crianças, painel de especialistas | não é público | indisponível |
+
+- **Leitura:** nenhuma base aberta é ao mesmo tempo pediátrica, de outro hospital, fora do pré-treino da TorchXRayVision e de acesso imediato. A única que está à mão e mede um **hospital novo** para o modelo final são as crianças do RSNA, e ela só é limpa se a receita vencedora da 5C.2 não for da TorchXRayVision.
+- **Proposta (D5C.5, decisão do discente):** fixar na 5C.1c, antes de qualquer leitura:
+  - **se o vencedor da 5C.2 não usar a TorchXRayVision:** o teste final são as crianças do RSNA (hospital novo; leitura única), com o teste do VinDr como resultado de adaptação local;
+  - **se usar:** o RSNA fica só descritivo, com o aviso de contaminação. O teste final passa a ser o BRAX, caso o acesso saia a tempo; senão, o teste do VinDr, como limitação declarada;
+  - em todos os casos, pedir o PERCH e o conjunto da OMS por e-mail, sem depender deles.
+- **Mensagem para o artigo:** a falta de bases pediátricas públicas e independentes é, ela mesma, um resultado. Ela limita o que qualquer trabalho com dados abertos consegue afirmar sobre o uso em hospitais novos.
+### 2.56 Escolha da rede deixando um hospital de fora (Etapa 5C.2b, D5C.6)
+- **Pré-registro:** critérios gravados em `reports/metrics/5c2_criterios.json` às 17:06:49. O primeiro treino de F começou às 17:07:02, e nenhuma validação foi lida antes. Teste nenhum foi lido.
+- **Treinos de F** (TorchXRayVision com ajuste fino, receita de R; pausa de 10 min entre eles, GPU entre 33 °C e 62 °C):
+  - **K→V:** 30, 30 e 28 épocas (melhor época 25, 23 e 21), cerca de 16 min cada; AUC de parada 0,995. Duas sementes chegaram ao limite de 30 épocas, então pode haver um pouco de ganho com mais épocas. A receita foi mantida porque é a pré-registrada.
+  - **V→K:** melhor época 14, 8 e 21; AUC de parada 0,834–0,838.
+- **Resultado** (AUC no hospital que ficou de fora; média das 3 sementes quando há treino):
+
+| candidato | K→V (validação do VinDr) | V→K (validação do Kermany) | nota | diferença para o melhor (IC 95%) | equivalente pela regra de 1 EP |
+|---|---|---|---|---|---|
+| Z: TorchXRayVision sem treino | 0,538 | 0,716 | 0,627 | 0,189 (0,154–0,223) | não |
+| **L: sonda linear nos traços da TorchXRayVision** | **0,737** | **0,895** | **0,816** | melhor | **sim, escolhido** |
+| R: EfficientNet-B0 do ImageNet com ajuste fino (receita atual) | 0,694 | 0,750 | 0,722 | 0,094 (0,063–0,126) | não |
+| F: TorchXRayVision com ajuste fino | 0,756 | 0,869 | 0,812 | 0,004 (−0,018 a 0,025) | sim |
+
+  - Limiar da regra: 0,816 − 0,014 (EP do melhor) = 0,802.
+  - L e F empatam; L é o mais simples, por isso foi escolhido (D5C.6).
+  - Sonda linear: C = 0,032 (K→V) e 0,001 (V→K), escolhidos por validação cruzada no treino de origem (AUC da validação cruzada: 0,995 e 0,821).
+- **No hospital de origem (descritivo), os candidatos treinados não se distinguem:**
+
+  | sentido | R | F | L |
+  |---|---|---|---|
+  | Kermany | 0,996 | 0,995 | 0,994 |
+  | VinDr | 0,823 | 0,836 | 0,833 |
+
+  Fora dele, R perde 0,09 de AUC para L. É o achado central da etapa: a validação interna não teria escolhido a receita que generaliza.
+- **Leitura:**
+  1. **O pré-treino em radiografias generaliza melhor entre hospitais do que o do ImageNet.** A diferença de L e F sobre R é grande e tem intervalo longe de zero. Isso vale nos dois sentidos.
+  2. **Sem nenhum treino com crianças, a saída "Pneumonia" da TorchXRayVision (Z) não serve:** fica no acaso no VinDr (0,54). Os **traços** da rede servem, mas a **cabeça** treinada em adultos não. O que transfere é a representação, não a decisão.
+  3. **Ajustar a rede inteira (F) não ganha da sonda linear (L).** Com um só hospital de treino, o ajuste fino pode reaprender detalhes do aparelho de origem, que é justamente o que se quer evitar.
+  4. **O sentido K→V continua difícil** (0,74 no melhor caso): o Kermany sozinho não ensina o suficiente para o VinDr. Por isso a 5C.2e treina com os dois hospitais.
+- **Verificação:** 592 testes Python (2 novos: a receita de F difere de R só na rede; regra de escolha com duas validações), 0 falhas; `ruff` limpo.
+- **Consequência para o teste final (D5C.5):** o vencedor usa a TorchXRayVision, que viu o RSNA no pré-treino (inclusive o rótulo de pneumonia). Pela regra proposta, as crianças do RSNA ficam só descritivas. Surge uma opção que não depende de dados novos: o modelo L treinado **só no Kermany** nunca viu o VinDr. Para ele, o teste do VinDr (nunca usado para escolher nada na 5C) mede um hospital novo, numa leitura única pré-registrada. O modelo final (Kermany + VinDr, 5C.2e) seria medido no mesmo teste como adaptação local. A ressalva é que o teste já foi lido na 5.9d e na 5.9e, por outros modelos.
+- **Mensagem para o artigo:** num problema em que o mesmo modelo cai de 0,99 para 0,70 ao trocar de hospital, escolher a receita pelo desempenho **no hospital que ficou de fora** muda a decisão. A rede pré-treinada em radiografias de adultos de vários hospitais, usada só como extratora de traços com uma regressão logística por cima, generaliza melhor que o ajuste fino a partir do ImageNet. Isso está de acordo com Gulrajani & Lopez-Paz (2021), segundo quem o método de escolha faz parte do algoritmo.
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -2177,4 +2236,6 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | Caminho até o produto | 2026-12-04 | Pergunta do discente registrada como trabalho futuro: dados de muitos hospitais, validação clínica (leitores, prospectivo), regulação (ANVISA RDC 657/2022, ISO 13485, IEC 62304, ISO 14971, IEC 62366), integração e monitoramento; Fase 5C antecipada para antes da 7.8c (D5C.1) (§2.52) |
 | 5C.1a | 2026-12-04 | Busca da terceira base pediátrica: PadChest e NIH pediátrico descartados por estarem no pré-treino da TorchXRayVision; candidata BRAX (Albert Einstein, São Paulo; rótulo Pneumonia por NLP; acesso credenciado); falta contar as crianças na planilha (D5C.2) (§2.53) |
 | 5C.2a | 2026-12-04 | TorchXRayVision 1.5.7 instalada; peso densenet121-res224-all com SHA-256 registrado (resnet50-res512-all excluído por incluir o VinDr-CXR, D5C.3); adaptador no mesmo cache e laço de treino; protocolo deixando um hospital de fora (K→V e V→K; nota = média das AUCs; 1 EP; etapas rede → recorte → aumentação → Kermany + VinDr; D5C.4); fumaça só no treino: entrada igual à da biblioteca (r = 0,9987), AUC sem treino 0,751, ajuste fino em 2,2 GB; 590 testes (7 novos) (§2.54) |
+| 5C.1a (alternativas) | 2026-12-04 | O discente não tem semanas para o BRAX; mapeamento de alternativas: nenhuma base aberta é pediátrica, de outro hospital, fora do pré-treino da TorchXRayVision e imediata; crianças do RSNA (1.276, já no disco) servem se o vencedor não for da TorchXRayVision; PERCH e OMS só por pedido; proposta D5C.5 aguardando o discente (§2.55) |
+| 5C.2b | 2026-12-04 | Critérios congelados às 17:06:49; 6 ajustes finos da TorchXRayVision (F) com pausas; nota = média das AUCs no hospital de fora: Z 0,627, **L 0,816 (escolhido)**, R 0,722 (receita atual), F 0,812 (equivalente; L mais simples); no hospital de origem os treinados empatam (0,99 e 0,83), fora dele R perde 0,09; a saída 'Pneumonia' sem treino fica no acaso no VinDr (0,54) (§2.56; D5C.6) |
 | 7.7 | 2026-12-04 | Identidade visual "Segunda Leitura" (nome provisório): tokens em OKLCH numa fonte única com 4 temas e contraste medido; verde fora dos resultados clínicos; paleta clara corrigida após reprovar no daltonismo; fontes embutidas; guia renderizado (D7.20–D7.23) (§2.48) |
