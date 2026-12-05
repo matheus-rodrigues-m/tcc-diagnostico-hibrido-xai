@@ -99,6 +99,22 @@ def test_points_and_calibration():
     assert cal["brier"] == pytest.approx(np.mean((p - y) ** 2)) and 0 <= cal["ece"] <= 1
 
 
+def test_best_specificity_is_the_oracle_ceiling():
+    y = np.array([1, 1, 1, 1, 0, 0, 0, 0])
+    m = np.array([8, 7, 6, 1, 5, 2, 0, -1], float)
+    # sens ≥ 0,75 → limiar 6: nenhum normal acima → esp 1,0; sens 1,0 → limiar 1: esp 0,5
+    assert FR.best_specificity(y, m, 0.75) == 1.0
+    assert FR.best_specificity(y, m, 1.0) == 0.5
+    rng = np.random.default_rng(4)
+    yy = rng.integers(0, 2, 300)
+    mm = yy + rng.normal(size=300)
+    for s in (0.85, 0.90):
+        best = FR.best_specificity(yy, mm, s)
+        for thr in np.unique(mm):  # nenhum limiar com a sensibilidade pedida faz melhor
+            if np.mean(mm[yy == 1] >= thr) >= s:
+                assert np.mean(mm[yy == 0] < thr) <= best + 1e-12
+
+
 def test_constants_follow_the_preregistration():
     assert FR.MODELS == ("lj_kermany", "lj_kermany_vindr")
     assert FR.EXPECTED["k_metade_b"] == 312 and FR.EXPECTED["rsna_criancas"] == 1276

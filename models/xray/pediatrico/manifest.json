@@ -2,7 +2,7 @@
   "modulo": "pediatrico",
   "titulo": "Pneumonia em radiografia de tórax pediátrica (EfficientNet-B0, conjunto de 3)",
   "versao": "1.0",
-  "criado": "2026-12-01",
+  "criado": "2026-12-05",
   "etapa_origem": "5.9b (braço coorte_54c)",
   "decisoes": [
     "D5.62",
@@ -10,6 +10,7 @@
     "D5.69",
     "D5.73",
     "D5.83",
+    "D5C.12",
     "D6.1",
     "D6.4"
   ],
@@ -189,7 +190,7 @@
     ]
   },
   "limitacoes": [
-    "**Um só hospital.** Validado só na população do Kermany; reprovado no VinDr-PCXR (D5.73). A adaptação ao VinDr (5.9e) foi só parcial e não entrou na ferramenta (D5.83).",
+    "**Um só hospital.** Validado só na população do Kermany; reprovado no VinDr-PCXR (D5.73). Nenhuma alternativa testada atingiu os critérios para substituí-lo: a adaptação ao VinDr (5.9e, D5.83) e a receita da Fase 5C (rede pré-treinada em radiografias, com recorte dos pulmões: AUC 0,768 no VinDr sem adaptação e 0,823 com adaptação; D5C.12).",
     "**Especificidade sem folga** em B: 0,855 (IC 0,788–0,916).",
     "**Proporção da imagem:** fora da faixa das normais do treino (largura/altura 0,93–1,53), a imagem recebe aviso na interface (D5.38).",
     "**Atalhos de aquisição:** no Kermany, normais e pneumonias diferem na proporção e nas bordas da imagem (5.4b); o augmentation da 5.4c, usado neste módulo, removeu o atalho das bordas (C6). Rótulos sem adjudicação independente.",
@@ -275,43 +276,8 @@
   ],
   "retorno": [
     "Sem canal de retorno clínico (protótipo acadêmico). Problemas e resultados inesperados: issues do repositório do projeto.",
-    "Antes de qualquer uso local: medir sensibilidade e especificidade numa amostra rotulada do próprio hospital e, se necessário, recalibrar o limiar (5.9b mostrou que só o limiar local já recupera a especificidade no Kermany)."
+    "Antes de qualquer uso local: medir sensibilidade e especificidade numa amostra rotulada do próprio hospital e, se necessário, recalibrar o limiar (5.9b mostrou que só o limiar local já recupera a especificidade no Kermany; na 5C.3, o limiar fixado num hospital deixou passar 91% das pneumonias no outro)."
   ],
-  "golden": {
-    "arquivo": "golden_predictions.csv",
-    "sha256": "885eac0ab58e71412355d4af665f62547963ca8408c71a88b6d014aa5c3d1e99",
-    "n": 48,
-    "amostra": "24 por classe do teste do módulo, random_state 0",
-    "precisao": "float32 na CPU",
-    "tolerancia_teste": 0.0001
-  },
-  "paridade_experimento": {
-    "conjunto": "Kermany, metade B",
-    "n": 312,
-    "n_avaliacao": 312,
-    "amp_max_abs_diff": 5.000000005139782e-07,
-    "fp32_max_abs_diff": 0.42618560791015625,
-    "fp32_mediana_abs_diff": 0.0463020917358401,
-    "fp32_delta_auc": -2.1915406530848003e-05,
-    "fp32_decisoes_trocadas": 0,
-    "fp32_max_abs_diff_proba": 0.010366389631651596,
-    "amplitude_margens": 45.692708,
-    "fp32_decisoes_trocadas_limiar_secundario": 0,
-    "amp_dentro_de_2_ulp_fp16": true,
-    "amp_fracao_identica_1e-5": 1.0,
-    "golden_arquivo_bruto_max_abs_diff": 1.2715657550899095e-05
-  },
-  "versoes": {
-    "python": "3.12.16",
-    "torch": "2.11.0+cu128",
-    "torchvision": "0.26.0+cu128",
-    "numpy": "2.5.4",
-    "pillow": "13.0.0",
-    "pydicom": "3.0.2",
-    "opencv-python-headless": "5.0.0.93",
-    "pylibjpeg": "2.1.0",
-    "scikit-learn": "1.9.1"
-  },
   "dominio": {
     "metodo": "distância de Mahalanobis (Lee et al. 2018) na média por canal (pooling global) da saída dos blocos features[3] (40 canais) e features[4] (80 canais) de cada uma das 3 redes do módulo; uma média única e uma covariância com encolhimento de Ledoit-Wolf por bloco e por rede, estimadas no treino do módulo; cada uma das 6 distâncias dividida pela sua mediana na validação; escore = média das 6; float32; mesma entrada da ferramenta (cache 256 px -> 224)",
     "regra_limiar": "percentil 95 do escore na validação do módulo (fixado antes de qualquer dado externo); fora do domínio = escore > limiar",
@@ -354,5 +320,40 @@
       3,
       4
     ]
+  },
+  "golden": {
+    "arquivo": "golden_predictions.csv",
+    "sha256": "885eac0ab58e71412355d4af665f62547963ca8408c71a88b6d014aa5c3d1e99",
+    "n": 48,
+    "amostra": "24 por classe do teste do módulo, random_state 0",
+    "precisao": "float32 na CPU",
+    "tolerancia_teste": 0.0001
+  },
+  "paridade_experimento": {
+    "conjunto": "Kermany, metade B",
+    "n": 312,
+    "n_avaliacao": 312,
+    "amp_max_abs_diff": 5.000000005139782e-07,
+    "fp32_max_abs_diff": 0.42618560791015625,
+    "fp32_mediana_abs_diff": 0.0463020917358401,
+    "fp32_delta_auc": -2.1915406530848003e-05,
+    "fp32_decisoes_trocadas": 0,
+    "fp32_max_abs_diff_proba": 0.010366389631651596,
+    "amplitude_margens": 45.692708,
+    "fp32_decisoes_trocadas_limiar_secundario": 0,
+    "amp_dentro_de_2_ulp_fp16": true,
+    "amp_fracao_identica_1e-5": 1.0,
+    "golden_arquivo_bruto_max_abs_diff": 1.2715657550899095e-05
+  },
+  "versoes": {
+    "python": "3.12.16",
+    "torch": "2.11.0+cu128",
+    "torchvision": "0.26.0+cu128",
+    "numpy": "2.5.4",
+    "pillow": "13.0.0",
+    "pydicom": "3.0.2",
+    "opencv-python-headless": "5.0.0.93",
+    "pylibjpeg": "2.1.0",
+    "scikit-learn": "1.9.1"
   }
 }

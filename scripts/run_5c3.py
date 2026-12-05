@@ -5,6 +5,7 @@ Fases:
     python scripts/run_5c3.py --fase margens    # 5C.3: segmentação, margens e Grad-CAM, sem rótulos
     python scripts/run_5c3.py --fase ler        # 5C.3: rótulos entram; as cinco leituras
     python scripts/run_5c3.py --fase figura     # 5C.3: redesenha a figura (nada é recalculado)
+    python scripts/run_5c3.py --fase teto       # 5C.4: teto do limiar, descritivo (post hoc)
 
 A fase `criterios` só lê a validação do Kermany (para o limiar de 90% de sensibilidade do
 `lj_kermany`) e o SHA-256 dos arquivos de predição dos comparadores. Nenhum teste é lido.
@@ -433,6 +434,32 @@ def vindr_arrays() -> dict:
             "kermany_vindr (5.9e)": _mean_seeds(pd.read_csv(VA.TEST_PREDS), "kermany_vindr")}
 
 
+CEILING_FILE = METRICS_DIR / "5c4_teto_descritivo.json"
+CEILING_SENS = (0.85, 0.90)
+
+
+def ceiling_phase(log) -> dict:
+    """5C.4 (gate da 5C.3): S3 falhou pela AUC ou pelo limiar? Usa só margens já gravadas."""
+    a = vindr_arrays()
+    sets = {"sem_duplicatas (972)": a["pop_nodup"], "todas (1.073)": a["pop"]}
+    out = {"etapa": "5C.4", "criado_em": now(),
+           "natureza": "descritivo post hoc, pedido no gate da 5C.3; não decide nada e não "
+                       "muda a decisão D5C.12",
+           "pergunta": "no teste do VinDr, algum limiar daria sensibilidade ≥ 0,85 com "
+                       "especificidade ≥ 0,70 (a parte de limiar da régua de 'aprovado')?",
+           "conjuntos": {}}
+    for label, mask in sets.items():
+        y = a["y"][mask].astype(int)
+        out["conjuntos"][label] = {
+            n: {"auc": float(roc_auc_score(y, a[n][mask])),
+                **{f"melhor_especificidade_com_sens_{s:.2f}": FR.best_specificity(y, a[n][mask], s)
+                   for s in CEILING_SENS}}
+            for n in ("lj_kermany", "lj_kermany_vindr", "kermany_vindr (5.9e)", "coorte_54c")}
+    CEILING_FILE.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    log(f"teto do limiar: {CEILING_FILE.name}")
+    return out
+
+
 def figure(out: dict, a: dict) -> None:
     """ROC das leituras 1 e 2, AUC por população e Grad-CAM (sem radiografias: vai ao git).
     Cores: azul = lj_kermany, laranja = lj_kermany_vindr, cinzas = EfficientNet."""
@@ -501,7 +528,7 @@ def figure(out: dict, a: dict) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--fase", required=True,
-                    choices=["criterios", "margens", "ler", "figura"])
+                    choices=["criterios", "margens", "ler", "figura", "teto"])
     a = ap.parse_args()
 
     def log(msg: str) -> None:
@@ -512,6 +539,9 @@ def main() -> None:
         return
     if a.fase == "ler":
         read_phase(log)
+        return
+    if a.fase == "teto":
+        ceiling_phase(log)
         return
     if a.fase == "figura":  # só redesenha, a partir do resumo e das margens gravadas
         figure(json.loads(FR.SUMMARY.read_text(encoding="utf-8")), vindr_arrays())

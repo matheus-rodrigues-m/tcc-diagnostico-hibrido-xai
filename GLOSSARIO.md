@@ -844,6 +844,15 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   cada leitura vaza um pouco de informação para as decisões seguintes (Dwork et al. 2015).
   - **No projeto (5C.3):** o teste do VinDr, lido na 5.9d, na 5.9e e na 5C.3, não serve mais para
     escolher nada.
+- **Teto do limiar (oráculo)** — a melhor combinação de sensibilidade e especificidade que o
+  modelo daria se o limiar fosse escolhido olhando o próprio teste. Não é resultado: mostra se a
+  falha é do limiar (ajustável) ou da ordem dos casos (só um modelo melhor resolve).
+  - **No projeto (5C.4):** no VinDr, com sensibilidade 0,85, nenhum modelo passa de
+    especificidade 0,67; a falha é de discriminação.
+- **Limiar por hospital** — ponto de corte ajustado numa amostra rotulada de cada hospital, em vez
+  de um único para todos, porque a escala da nota muda com o aparelho e a população.
+  - **No projeto (5C.4 → 7.8c):** com o limiar do próprio Kermany, o modelo final teria
+    sensibilidade 0,90 e especificidade 0,92 lá; com o limiar único, só 0,30 de especificidade.
 - **Estiramento anisotrópico (augmentation de proporção)** — esticar a imagem num eixo e encolher
   no outro, mudando a forma sem mudar a área. O que sai da moldura é recortado; o que falta é
   preenchido.

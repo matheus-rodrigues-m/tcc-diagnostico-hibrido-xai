@@ -52,7 +52,7 @@
 - **Validação prospectiva/clínica:** não realizada; resultados retrospectivos.
 
 ## 5. Limitações
-- **Um só hospital.** Validado só na população do Kermany; reprovado no VinDr-PCXR (D5.73). A adaptação ao VinDr (5.9e) foi só parcial e não entrou na ferramenta (D5.83).
+- **Um só hospital.** Validado só na população do Kermany; reprovado no VinDr-PCXR (D5.73). Nenhuma alternativa testada atingiu os critérios para substituí-lo: a adaptação ao VinDr (5.9e, D5.83) e a receita da Fase 5C (rede pré-treinada em radiografias, com recorte dos pulmões: AUC 0,768 no VinDr sem adaptação e 0,823 com adaptação; D5C.12).
 - **Especificidade sem folga** em B: 0,855 (IC 0,788–0,916).
 - **Proporção da imagem:** fora da faixa das normais do treino (largura/altura 0,93–1,53), a imagem recebe aviso na interface (D5.38).
 - **Atalhos de aquisição:** no Kermany, normais e pneumonias diferem na proporção e nas bordas da imagem (5.4b); o augmentation da 5.4c, usado neste módulo, removeu o atalho das bordas (C6). Rótulos sem adjudicação independente.
@@ -94,8 +94,8 @@
 - **Paridade com o experimento** (Kermany, metade B, 312 imagens): com a mesma precisão do experimento (float16), diferença máxima de margem 5,0e-07, dentro de 2 ULP do float16 (100% idênticas); em float32, diferença máxima 0,426, ΔAUC -2,2e-05, 0 decisões trocadas de 312 (D6.4).
 - Versões: python 3.12.16, torch 2.11.0+cu128, torchvision 0.26.0+cu128, numpy 2.5.4, pillow 13.0.0, pydicom 3.0.2, opencv-python-headless 5.0.0.93, pylibjpeg 2.1.0, scikit-learn 1.9.1.
 - Qualquer retreino deve repetir o protocolo pré-registrado, a temperatura e o limiar na validação (Sculley et al. 2015, p. 7: limiares fixos ficam inválidos quando o modelo muda).
-- Criado em 2026-12-01; decisões D5.62, D5.67, D5.69, D5.73, D5.83, D6.1, D6.4.
+- Criado em 2026-12-05; decisões D5.62, D5.67, D5.69, D5.73, D5.83, D5C.12, D6.1, D6.4.
 
 ## 10. Retorno e notificação
 - Sem canal de retorno clínico (protótipo acadêmico). Problemas e resultados inesperados: issues do repositório do projeto.
-- Antes de qualquer uso local: medir sensibilidade e especificidade numa amostra rotulada do próprio hospital e, se necessário, recalibrar o limiar (5.9b mostrou que só o limiar local já recupera a especificidade no Kermany).
+- Antes de qualquer uso local: medir sensibilidade e especificidade numa amostra rotulada do próprio hospital e, se necessário, recalibrar o limiar (5.9b mostrou que só o limiar local já recupera a especificidade no Kermany; na 5C.3, o limiar fixado num hospital deixou passar 91% das pneumonias no outro).

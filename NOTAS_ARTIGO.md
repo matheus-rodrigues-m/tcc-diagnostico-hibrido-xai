@@ -2325,6 +2325,38 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
   - que os conjuntos da fase sem rótulos não têm rótulo.
 - **Mensagem para o artigo:** num teste pré-registrado, uma rede pré-treinada em radiografias de vários hospitais, com recorte dos pulmões e só uma regressão logística treinada no Kermany, generaliza melhor para um hospital novo do que a EfficientNet ajustada: +0,07 de AUC, p = 0,001. Mesmo assim, fica longe do uso clínico (0,77). O limiar do hospital de origem falha por completo no hospital novo. A adaptação local leva a AUC a 0,82, igual à da EfficientNet adaptada; nenhuma das duas atinge a régua. O resultado reforça que um modelo de raio-X pediátrico precisa de calibração e limiar locais (7.8c) antes de ser usado num hospital novo.
 
+### 2.62 Consolidação da Fase 5C (Etapa 5C.4, D5C.13)
+- **Pergunta do discente no gate da 5C.3:** "S3 e S4 não chegaram a resultado viável; não há como melhorar?" A resposta separa as duas condições, porque as causas são diferentes.
+- **S4 é um problema de limiar.** O modelo final ordena bem o Kermany (AUC 0,98), mas o limiar único −3,109 fica no ponto do VinDr. Com o limiar do próprio Kermany (+1,866, fixado antes do teste), a metade B dá sensibilidade 0,90 e especificidade 0,92. O conserto é um limiar por hospital, ajustado numa amostra local rotulada. Passa a ser requisito da 7.8c, com regra pré-registrada e um perfil por hospital.
+- **S3 é um problema de discriminação, não de limiar.** Com as margens já gravadas, calculei como descrição *post hoc* (`scripts/run_5c3.py --fase teto`, `reports/metrics/5c4_teto_descritivo.json`) a melhor especificidade possível no teste do VinDr, escolhendo o limiar no próprio teste (oráculo).
+
+| modelo (VinDr sem duplicatas, 972) | AUC | melhor esp. com sens. ≥ 0,85 | melhor esp. com sens. ≥ 0,90 |
+|---|---|---|---|
+| `coorte_54c` (ferramenta) | 0,692 | 0,357 | 0,285 |
+| `lj_kermany` (só Kermany) | 0,764 | 0,507 | 0,351 |
+| `lj_kermany_vindr` (modelo final) | 0,823 | 0,553 | 0,473 |
+| `kermany_vindr` (EfficientNet adaptada, 5.9e) | 0,846 | 0,673 | 0,531 |
+
+  Nenhum modelo chega a especificidade 0,70 com sensibilidade 0,85, nem com o limiar ideal. Para "aprovado" no VinDr, falta ordenar melhor os casos (AUC perto de 0,90). Isso não muda a D5C.12: o cálculo não escolhe nada.
+- **Possível teto para todos os modelos:**
+  - o rótulo do VinDr vem de um só radiologista;
+  - a pneumonia infantil se confunde no raio-X com bronquiolite e bronquite (a concordância entre leitores é moderada; padrão da OMS, Cherian et al. 2005, a conferir);
+  - nos menores de 1 ano, a AUC do modelo final é de 0,76.
+
+  A régua (AUC ≥ 0,90) foi herdada da 5.9d (T44) e não foi mudada depois do resultado.
+- **Caminho para melhorar (5C.5, condicional):** um ciclo novo, pré-registrado, escolhido só nas validações:
+  1. conjunto da sonda Lj com a EfficientNet adaptada (famílias diferentes);
+  2. ajuste fino da TorchXRayVision com o recorte e os dois hospitais.
+
+  O teste seria só no BRAX: o do VinDr está gasto (T45). Só acontece se o acesso ao BRAX sair e houver tempo.
+- **Ferramenta:**
+  - o `coorte_54c` continua;
+  - o *model card* e o manifesto do módulo pediátrico foram regerados pelo script de exportação. A primeira limitação, que aparece na página "Modelos e evidências", agora registra que nenhuma alternativa testada (5.9e e 5C) atingiu os critérios; a nota de retorno cita o limiar que não viaja; D5C.12 entrou nas decisões;
+  - pesos (SHA-256) e predições de referência idênticos; paridade com o experimento igual.
+- **Defeito antigo corrigido:** a exportação calculava o aviso de proporção com `x or y`. Desde a 7.2, `out_of_range` devolve "alta"/"baixa", e o vetor misturava texto com booleano; a numpy atual recusa. A troca por `is not None` deu os mesmos valores do manifesto (3,6% das normais e 22,1% das positivas da validação).
+- **Verificação:** 621 testes Python (1 novo: o teto do limiar é o oráculo), 0 falhas; `ruff` limpo.
+- **Texto para o TCC (rascunho, Resultados da Fase 5C):** "A receita escolhida sem consultar nenhum teste foi: rede pré-treinada em radiografias de vários hospitais, congelada, com recorte dos pulmões e regressão logística. Treinada só no Kermany, generalizou para o hospital novo melhor do que a EfficientNet ajustada da ferramenta (AUC 0,768 contra 0,698; DeLong pareado p = 0,001), em teste pré-registrado. O limiar fixado no hospital de origem, porém, perdeu 91% das pneumonias no hospital novo. Com adaptação local, a AUC chegou a 0,823, sem diferença para a EfficientNet adaptada. Nenhum modelo atingiu a régua pré-registrada no VinDr, e nem o limiar ideal permitiria (especificidade máxima de 0,55 a 0,67 com sensibilidade 0,85). O módulo da ferramenta não foi trocado. Os resultados indicam que um modelo de raio-X pediátrico precisa de validação e de limiar locais antes do uso num hospital novo."
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -2414,6 +2446,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Recorte do pulmão (etapa 5C.2c):** DeGrave, Janizek & Lee 2021 (*AI for radiographic COVID-19 detection selects shortcuts over signal*, Nature Machine Intelligence); Zhao et al. 2017 (PSPNet, CVPR); Lian et al. 2021 (ChestX-Det / SAR-Net, IEEE TMI). Conferir antes de citar.
 - **Aumentação que imita outros aparelhos (etapa 5C.2d):** Shorten & Khoshgoftaar 2019 (p. 8, 9 e 11); Zhang et al. 2020 (*Generalizing deep learning for medical image segmentation to unseen domains via deep stacked transformation*, IEEE TMI 39(7); aumentação empilhada); Gulrajani & Lopez-Paz 2021; Gelman & Loken 2013 (*The garden of forking paths*; escolha depois de ver os dados, T42). Conferir antes de citar.
 - **Modelo final e limiar (etapa 5C.2e):** Zech et al. 2018 (*Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs*, PLOS Medicine 15(11): e1002683): limiar pela sensibilidade-alvo em cada conjunto, p. 6; AUC somada 0,931 contra 0,805 e 0,733 por hospital e modelo trivial da prevalência 0,861, p. 8; explicação pela calibração à prevalência, p. 11 (páginas conferidas no PDF em 2026-12-05).
+- **Consolidação da Fase 5C (etapa 5C.4):** Cherian et al. 2005 (*Standardized interpretation of paediatric chest radiographs for the diagnosis of pneumonia in epidemiological studies*, Bulletin of the WHO 83(5): 353–359; concordância entre leitores); Zech et al. 2018, p. 11 (calibração e limiar dependem do hospital). Conferir antes de citar.
 - **Leitura única do teste final (etapa 5C.3):** Selvaraju et al. 2017 (Grad-CAM na margem da sonda); DeLong et al. 1988 e Sun & Xu 2014 (comparação pareada de AUCs); Holm 1979; Dwork et al. 2015 (*The reusable holdout: preserving validity in adaptive data analysis*, Science 349(6248): 636–638; reúso de um conjunto de teste, T45). Conferir antes de citar.
 - **Domínio e generalização (etapas 7.8b e 5C):** Lee et al. 2018 (NeurIPS; Mahalanobis, combinação de camadas); Ledoit & Wolf 2004; Youssef et al. 2023 (validação local); Cohen et al. 2022 (TorchXRayVision; conjuntos do pré-treino); Reis et al. 2022 (BRAX, *Scientific Data* 9:487); Gulrajani & Lopez-Paz 2021 (generalização de domínio; o método de escolha do modelo faz parte do algoritmo); Goodfellow et al. 2016, §15.2 (transferência e adaptação de domínio; livro em `explore/1.`, por links). Conferir antes de citar.
 - **Regulação (caminho até o produto):** ANVISA RDC 657/2022 (SaMD) e RDC 751/2022 (dispositivos médicos); ISO 13485; IEC 62304; ISO 14971; IEC 62366. Conferir o texto vigente antes de citar (a RDC 657 está em revisão para IA).
@@ -2530,6 +2563,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 5C.2c | 2026-12-05 | D5C.5 decidida (combinação recomendada). Recorte do campo pulmonar: PSPNet da TorchXRayVision (SHA-256 registrado); regras congeladas antes de segmentar; controle aprovado (99,0% Kermany, 96,1% VinDr); o quadrado pré-registrado quase não recortava, e um adendo antes de qualquer AUC acrescentou a caixa justa (D5C.7); nota: L 0,816, Lc 0,803, **Lj 0,842 (escolhido, D5C.8)**, IC da diferença para L encostando no zero; 600 testes (8 novos) (§2.57) |
 | 5C.2d | 2026-12-05 | Pedido do discente: seguir a opção de mais qualidade. Aumentação que imita outros aparelhos adaptada à sonda linear (4 cópias por imagem de treino, 3 sementes, CV agrupada por imagem); critérios congelados às 10:43:22 depois de conferir as cópias do treino do Kermany; nota: **Lj 0,842 (continua escolhido, D5C.9)**, La 0,820 (IC da diferença 0,006–0,036); La ganha no K→V (0,781 contra 0,759) e perde no V→K (0,860 contra 0,924); 605 testes (5 novos) (§2.58) |
 | 5C.2e | 2026-12-05 | Lj aprovado no gate da 5C.2d. Leitura da regra congelada às 12:50:09; Lj com Kermany + VinDr (9.906 imagens, C 0,01); AUC por hospital 0,987 e 0,819, igual aos modelos de um hospital só; limiar de 90% de sensibilidade +1,55 no Kermany e −3,11 no VinDr; a regra escolhe −3,11 (esp. 0,35 no Kermany, 0,42 no VinDr); artefatos `lj_kermany_vindr` e `lj_kermany` com SHA-256; 610 testes (5 novos) (§2.59; D5C.10) |
+| 5C.4 | 2026-12-05 | Gate da 5C.3 aprovado depois da pergunta sobre S3 e S4. S4 é de limiar (limiar do próprio Kermany: 0,90/0,92 na metade B) e vai para a 7.8c como limiar por hospital; S3 é de discriminação: no VinDr, nem o limiar ideal dá esp. 0,70 com sens. 0,85 (0,55 no modelo final, 0,67 na EfficientNet adaptada; *post hoc*); `coorte_54c` mantido, *model card* regerado (pesos e referências idênticos); defeito antigo da exportação corrigido; 5C.5 condicional ao BRAX; 621 testes (§2.62; D5C.13) |
 | 5C.3 | 2026-12-05 | Gate da 5C.1c aprovado. Leitura única: margens sem rótulos congeladas às 16:31:40, rótulos às 16:32:05; 13/13 conferências. Leitura 1 `lj_kermany` AUC **0,768** (0,729–0,806), **H1 confirmada** (+0,070 sobre o `coorte_54c`, p = 0,001), reprovado (sens. 0,088 no limiar do Kermany); leitura 2 `lj_kermany_vindr` **0,823**, parcial, empata com a EfficientNet adaptada; metade B 0,980/0,984; RSNA 0,895/0,923 (descritivo); Grad-CAM 0,296/0,451; S1 ✅ S2 ✅ S3 ❌ S4 ❌ → **não substitui**; 620 testes (7 novos) (§2.61; D5C.12) |
 | 5C.1c | 2026-12-05 | Pré-registro do teste final congelado às 13:40:10: AUC como métrica principal; leitura 1 (`lj_kermany` no teste do VinDr, H1 contra o `coorte_54c`), 2 (modelo final, adaptação local, sem duplicatas), 3 (metade B), 4 (RSNA, descritivo), 5 (BRAX, condicional); régua da 5.9d/5.9e; limiar do Kermany +1,866; substituição S1–S4; desfecho provável pela validação registrado; 613 testes (3 novos) (§2.60; D5C.11) |
 | 7.7 | 2026-12-04 | Identidade visual "Segunda Leitura" (nome provisório): tokens em OKLCH numa fonte única com 4 temas e contraste medido; verde fora dos resultados clínicos; paleta clara corrigida após reprovar no daltonismo; fontes embutidas; guia renderizado (D7.20–D7.23) (§2.48) |

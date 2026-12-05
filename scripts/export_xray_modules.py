@@ -122,7 +122,7 @@ def input_ranges(train_normals: pd.DataFrame, val: pd.DataFrame) -> dict:
               "bordas_max": {s: float(np.quantile(b[s], 0.99)) for s in AR.SIDES}}
     flags = [AR.out_of_range(a, read_png(D.CACHE_DIR / p), ranges)
              for a, p in zip(val["aspect"], val["cache_path"], strict=True)]
-    any_flag = np.array([f["proporcao"] or bool(f["bordas"]) for f in flags])
+    any_flag = np.array([f["proporcao"] is not None or bool(f["bordas"]) for f in flags])
     y = val["y"].to_numpy().astype(int)
     return {**ranges, "regra": "aviso se a proporção sai de [p1, p99] ou se algum lado tem faixa "
                                "lisa maior que o p99 desse lado, nas normais do treino do módulo",
@@ -177,7 +177,7 @@ def spec_pediatrico() -> dict:
         "modulo": "pediatrico",
         "titulo": "Pneumonia em radiografia de tórax pediátrica (EfficientNet-B0, conjunto de 3)",
         "etapa_origem": "5.9b (braço coorte_54c)",
-        "decisoes": ["D5.62", "D5.67", "D5.69", "D5.73", "D5.83", "D6.1", "D6.4"],
+        "decisoes": ["D5.62", "D5.67", "D5.69", "D5.73", "D5.83", "D5C.12", "D6.1", "D6.4"],
         "origens": [A.run_dir("coorte_54c", s) for s in E.SEEDS],
         "op": {"T": op["T"], "fonte": "reports/metrics/13d_pontos_operacao.json",
                "criado_em": op_all["criado_em"],
@@ -249,8 +249,10 @@ def spec_pediatrico() -> dict:
         },
         "limitacoes": [
             "**Um só hospital.** Validado só na população do Kermany; reprovado no VinDr-PCXR "
-            "(D5.73). A adaptação ao VinDr (5.9e) foi só parcial e não entrou na ferramenta "
-            "(D5.83).",
+            "(D5.73). Nenhuma alternativa testada atingiu os critérios para substituí-lo: a "
+            "adaptação ao VinDr (5.9e, D5.83) e a receita da Fase 5C (rede pré-treinada em "
+            "radiografias, com recorte dos pulmões: AUC 0,768 no VinDr sem adaptação e 0,823 "
+            "com adaptação; D5C.12).",
             "**Especificidade sem folga** em B: 0,855 (IC 0,788–0,916).",
             "**Proporção da imagem:** fora da faixa das normais do treino (largura/altura "
             "0,93–1,53), a imagem recebe aviso na interface (D5.38).",
@@ -298,7 +300,8 @@ def spec_pediatrico() -> dict:
             "inesperados: issues do repositório do projeto.",
             "Antes de qualquer uso local: medir sensibilidade e especificidade numa amostra "
             "rotulada do próprio hospital e, se necessário, recalibrar o limiar (5.9b mostrou "
-            "que só o limiar local já recupera a especificidade no Kermany).",
+            "que só o limiar local já recupera a especificidade no Kermany; na 5C.3, o limiar "
+            "fixado num hospital deixou passar 91% das pneumonias no outro).",
         ],
         "paridade": {"conjunto": "Kermany, metade B",
                      "tabela": B, "stored": bp, "cols": [f"coorte_54c_s{s}" for s in E.SEEDS],

@@ -27,7 +27,7 @@ import numpy as np
 import pandas as pd
 import torch
 import torch.nn.functional as F
-from sklearn.metrics import roc_auc_score
+from sklearn.metrics import roc_auc_score, roc_curve
 
 from tcc_diag.paths import INTERIM_DIR, METRICS_DIR, PROCESSED_DIR
 from tcc_diag.stats import delong_test
@@ -173,6 +173,13 @@ def calibration(y, m) -> dict:
     y = np.asarray(y).astype(int)
     p = 1.0 / (1.0 + np.exp(-np.asarray(m, np.float64)))
     return {"brier": float(np.mean((p - y) ** 2)), "ece": float(V.ece(y, p))}
+
+
+def best_specificity(y, m, sens: float) -> float:
+    """Maior especificidade com sensibilidade ≥ `sens`, com o limiar escolhido no próprio
+    conjunto (oráculo: mede o teto do limiar, nunca é um resultado; 5C.4)."""
+    f, t, _ = roc_curve(np.asarray(y).astype(int), np.asarray(m, float))
+    return float(1 - f[np.argmax(t >= sens)])
 
 
 def h1(test: dict) -> bool:

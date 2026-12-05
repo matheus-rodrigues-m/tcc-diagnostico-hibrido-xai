@@ -1,0 +1,52 @@
+{
+  "etapa": "5C.4",
+  "criado_em": "2026-12-05T17:25:36",
+  "natureza": "descritivo post hoc, pedido no gate da 5C.3; não decide nada e não muda a decisão D5C.12",
+  "pergunta": "no teste do VinDr, algum limiar daria sensibilidade ≥ 0,85 com especificidade ≥ 0,70 (a parte de limiar da régua de 'aprovado')?",
+  "conjuntos": {
+    "sem_duplicatas (972)": {
+      "lj_kermany": {
+        "auc": 0.7638444681355129,
+        "melhor_especificidade_com_sens_0.85": 0.5074626865671642,
+        "melhor_especificidade_com_sens_0.90": 0.35074626865671643
+      },
+      "lj_kermany_vindr": {
+        "auc": 0.8232868396114665,
+        "melhor_especificidade_com_sens_0.85": 0.5534825870646767,
+        "melhor_especificidade_com_sens_0.90": 0.47263681592039797
+      },
+      "kermany_vindr (5.9e)": {
+        "auc": 0.8459858445865909,
+        "melhor_especificidade_com_sens_0.85": 0.6728855721393034,
+        "melhor_especificidade_com_sens_0.90": 0.5310945273631841
+      },
+      "coorte_54c": {
+        "auc": 0.6921160566216537,
+        "melhor_especificidade_com_sens_0.85": 0.35696517412935325,
+        "melhor_especificidade_com_sens_0.90": 0.2848258706467661
+      }
+    },
+    "todas (1.073)": {
+      "lj_kermany": {
+        "auc": 0.7681519119275617,
+        "melhor_especificidade_com_sens_0.85": 0.5182724252491695,
+        "melhor_especificidade_com_sens_0.90": 0.3665559246954596
+      },
+      "lj_kermany_vindr": {
+        "auc": 0.8264673311184939,
+        "melhor_especificidade_com_sens_0.85": 0.5647840531561461,
+        "melhor_especificidade_com_sens_0.90": 0.48947951273532664
+      },
+      "kermany_vindr (5.9e)": {
+        "auc": 0.8545925346882939,
+        "melhor_especificidade_com_sens_0.85": 0.672203765227021,
+        "melhor_especificidade_com_sens_0.90": 0.5548172757475083
+      },
+      "coorte_54c": {
+        "auc": 0.698390984300697,
+        "melhor_especificidade_com_sens_0.85": 0.36101882613510516,
+        "melhor_especificidade_com_sens_0.90": 0.28682170542635654
+      }
+    }
+  }
+}

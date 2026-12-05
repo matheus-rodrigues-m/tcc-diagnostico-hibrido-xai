@@ -50,11 +50,11 @@
       "pasta": "models/xray/pediatrico",
       "manifesto": {
         "arquivo": "manifest.json",
-        "sha256": "c428e3f8c217144856bb81356e3feac29cf257eee868a6e458e7c075a1a31200"
+        "sha256": "252bcf81efedd3a02c81419a902fbe8c1d77d65696d26f53946f6e105e4bdda6"
       },
       "model_card": {
         "arquivo": "model_card.md",
-        "sha256": "48a933822e07c66657bfb4e926341f2a8a2f631a0e099c04843436dd3795de31"
+        "sha256": "bf3c920a89f285a5caa308820d9e7a8576d04ab598122308fb3b169f3bc7c291"
       },
       "predicoes_referencia": {
         "arquivo": "golden_predictions.csv",
