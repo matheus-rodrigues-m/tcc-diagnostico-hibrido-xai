@@ -1,0 +1,118 @@
+{
+  "hospital": "demo_vindr_dev",
+  "modulo": "pediatrico",
+  "criterios_criados_em": "2026-12-05T19:31:33",
+  "criado_em": "2026-12-05T19:36:05",
+  "modulo_manifesto_sha256": "252bcf81efedd3a02c81419a902fbe8c1d77d65696d26f53946f6e105e4bdda6",
+  "n": 6050,
+  "pacientes": 6050,
+  "positivos": 920,
+  "negativos": 5130,
+  "ok": true,
+  "prevalencia": 0.15206611570247933,
+  "auc": {
+    "auc": 0.6889927112467158,
+    "ic95": [
+      0.6685909249927166,
+      0.708860239010012
+    ]
+  },
+  "limiar_do_modulo": {
+    "limiar": 0.0,
+    "sensibilidade": 0.07173913043478261,
+    "especificidade": 0.991812865497076,
+    "vpp": 0.6111111111111112,
+    "vpn": 0.856277347694379,
+    "vp": 66,
+    "fn": 854,
+    "fp": 42,
+    "vn": 5088
+  },
+  "limiar_local": {
+    "limiar": -9.390192985534668,
+    "regra": "maior margem com sensibilidade ≥ 0,90",
+    "na_amostra_inteira_otimista": {
+      "sensibilidade": 0.9,
+      "especificidade": 0.2212475633528265,
+      "vpp": 0.17167737922454904,
+      "vpn": 0.9250203748981255,
+      "vp": 828,
+      "fn": 92,
+      "fp": 3995,
+      "vn": 1135
+    },
+    "validacao_cruzada": {
+      "sensibilidade": 0.8989130434782608,
+      "sens_ic95": [
+        0.8792897827407513,
+        0.9190115890447175
+      ],
+      "especificidade": 0.2212475633528265,
+      "esp_ic95": [
+        0.20937125948812768,
+        0.23270818018766437
+      ],
+      "limiares_dos_folds": [
+        -9.281397819519043,
+        -9.390192985534668,
+        -9.416042963663736,
+        -9.426452000935873,
+        -9.428186734517416
+      ]
+    }
+  },
+  "probabilidade": {
+    "recalibracao": {
+      "a": -0.004325182185000536,
+      "b": 0.26096547755018973
+    },
+    "original_do_modulo": {
+      "brier": 0.13185310923346838,
+      "ece": 0.1127376464153761
+    },
+    "local_validacao_cruzada": {
+      "brier": 0.11786653660624978,
+      "ece": 0.00842615983217369
+    }
+  },
+  "dominio": {
+    "fora": 0.9299173553719008,
+    "auc_dentro": 0.5666666666666668,
+    "auc_fora": 0.6877427023231095
+  },
+  "monitoramento": {
+    "taxa_esperada_de_alertas": 0.7971900826446281,
+    "janela": 100,
+    "intervalo_de_positivos": [
+      69,
+      89
+    ]
+  },
+  "veredito": "não serve",
+  "transporte_no_vindr_descritivo": {
+    "nota": "teste do VinDr já gasto (T45): só mostra se o limiar local viaja dentro do mesmo hospital; não decide nada",
+    "n": 1073,
+    "limiar_local_do_vindr_dev": -9.390192985534668,
+    "no_teste": {
+      "sensibilidade": 0.9294117647058824,
+      "especificidade": 0.23145071982281284,
+      "vpp": 0.18544600938967137,
+      "vpn": 0.9457013574660633,
+      "vp": 158,
+      "fn": 12,
+      "fp": 694,
+      "vn": 209
+    },
+    "no_teste_com_o_limiar_do_modulo": {
+      "sensibilidade": 0.08823529411764706,
+      "especificidade": 0.9889258028792912,
+      "vpp": 0.6,
+      "vpn": 0.8520992366412213,
+      "vp": 15,
+      "fn": 155,
+      "fp": 10,
+      "vn": 893
+    }
+  },
+  "perfil": "models/hospitais/demo_vindr_dev_pediatrico.json"
+}

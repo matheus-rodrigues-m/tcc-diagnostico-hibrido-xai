@@ -1,0 +1,93 @@
+{
+  "hospital": "demo_kermany_b",
+  "modulo": "pediatrico",
+  "criterios_criados_em": "2026-12-05T19:31:33",
+  "criado_em": "2026-12-05T19:34:41",
+  "modulo_manifesto_sha256": "252bcf81efedd3a02c81419a902fbe8c1d77d65696d26f53946f6e105e4bdda6",
+  "n": 312,
+  "pacientes": 213,
+  "positivos": 195,
+  "negativos": 117,
+  "ok": true,
+  "prevalencia": 0.625,
+  "auc": {
+    "auc": 0.9878588647819417,
+    "ic95": [
+      0.9745399905134419,
+      0.9969194944501232
+    ]
+  },
+  "limiar_do_modulo": {
+    "limiar": 0.0,
+    "sensibilidade": 0.9846153846153847,
+    "especificidade": 0.8547008547008547,
+    "vpp": 0.9186602870813397,
+    "vpn": 0.970873786407767,
+    "vp": 192,
+    "fn": 3,
+    "fp": 17,
+    "vn": 100
+  },
+  "limiar_local": {
+    "limiar": 7.644957542419434,
+    "regra": "maior margem com sensibilidade ≥ 0,90",
+    "na_amostra_inteira_otimista": {
+      "sensibilidade": 0.9025641025641026,
+      "especificidade": 0.9743589743589743,
+      "vpp": 0.9832402234636871,
+      "vpn": 0.8571428571428571,
+      "vp": 176,
+      "fn": 19,
+      "fp": 3,
+      "vn": 114
+    },
+    "validacao_cruzada": {
+      "sensibilidade": 0.9025641025641026,
+      "sens_ic95": [
+        0.8549959677419354,
+        0.9426759885881104
+      ],
+      "especificidade": 0.9743589743589743,
+      "esp_ic95": [
+        0.9444314641744548,
+        1.0
+      ],
+      "limiares_dos_folds": [
+        6.907016277313232,
+        7.200742721557617,
+        8.272899945576986,
+        7.200742721557617,
+        7.996527512868245
+      ]
+    }
+  },
+  "probabilidade": {
+    "recalibracao": {
+      "a": -1.694550492340868,
+      "b": 0.43946190649849776
+    },
+    "original_do_modulo": {
+      "brier": 0.049156069884257435,
+      "ece": 0.06619639908478024
+    },
+    "local_validacao_cruzada": {
+      "brier": 0.036554846053558174,
+      "ece": 0.029029236193455526
+    }
+  },
+  "dominio": {
+    "fora": 0.04166666666666663,
+    "auc_dentro": 0.9887926887926888,
+    "auc_fora": null
+  },
+  "monitoramento": {
+    "taxa_esperada_de_alertas": 0.5737179487179487,
+    "janela": 100,
+    "intervalo_de_positivos": [
+      45,
+      70
+    ]
+  },
+  "veredito": "serve",
+  "perfil": "models/hospitais/demo_kermany_b_pediatrico.json"
+}

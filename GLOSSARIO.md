@@ -853,6 +853,22 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   de um único para todos, porque a escala da nota muda com o aparelho e a população.
   - **No projeto (5C.4 → 7.8c):** com o limiar do próprio Kermany, o modelo final teria
     sensibilidade 0,90 e especificidade 0,92 lá; com o limiar único, só 0,30 de especificidade.
+- **Validação local** — medir o modelo numa amostra rotulada do próprio hospital antes de usá-lo
+  lá, em vez de confiar só no teste de outro lugar (Youssef et al. 2023).
+  - **No projeto (7.8c.1):** no Kermany o módulo pediátrico "serve"; no VinDr, "não serve"
+    (AUC 0,689), mesmo com o limiar corrigido.
+- **Validação cruzada do limiar** — o limiar é escolhido em parte da amostra e testado na parte
+  que ficou de fora, em rodízio; assim a sensibilidade e a especificidade não ficam otimistas por
+  terem sido medidas nas mesmas imagens que escolheram o limiar.
+- **Recalibração logística** — ajustar só dois números (a, b) para que a probabilidade exibida,
+  σ(a + b·margem), volte a corresponder à frequência real de doença no hospital, sem mexer no
+  modelo (Steyerberg 2019).
+  - **No projeto (7.8c.1):** no VinDr, o erro de calibração (ECE) caiu de 0,113 para 0,008.
+- **Perfil do hospital** — arquivo com o limiar, a recalibração e a taxa esperada de alertas de
+  um hospital, preso ao SHA-256 do modelo validado; se o modelo mudar, o perfil deixa de valer.
+- **Monitoramento da taxa de alertas** — contar quantos exames o modelo sinaliza a cada janela
+  (aqui, 100) e avisar quando o número sai da faixa esperada; uma mudança pode indicar outro
+  aparelho, outra população ou defeito (Sculley et al. 2015).
 - **Estiramento anisotrópico (augmentation de proporção)** — esticar a imagem num eixo e encolher
   no outro, mudando a forma sem mudar a área. O que sai da moldura é recortado; o que falta é
   preenchido.

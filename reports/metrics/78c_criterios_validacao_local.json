@@ -1,0 +1,19 @@
+{
+  "criado_em": "2026-12-05T19:31:33",
+  "etapa": "7.8c.1",
+  "base": "D5C.13 (gate da 5C.3): S4 (limiar) vira limiar por hospital na 7.8c; o módulo da ferramenta não é ajustado, só o limiar e a probabilidade exibida",
+  "amostra": "rotulada, do próprio hospital, com ≥ 100 positivos e ≥ 100 negativos; abaixo disso o veredito é 'amostra insuficiente' e nada é gravado como perfil (Vergouwe et al. 2005; Collins et al. 2016)",
+  "discriminacao": "AUC da margem do módulo na amostra, IC 95% por bootstrap de pacientes (2000, semente 0; sem ID de paciente, cada imagem é um paciente)",
+  "limiar_local": "maior margem com sensibilidade ≥ 0,90 na amostra inteira (gravado no perfil)",
+  "ponto_de_operacao": "medido por validação cruzada: 5 folds estratificados e agrupados por paciente (semente 42); em cada fold, o limiar sai das outras partes pela mesma regra e decide a parte de fora; sensibilidade e especificidade das decisões fora do fold, com IC por bootstrap de pacientes",
+  "probabilidade": "recalibração logística p = σ(a + b·margem) ajustada na amostra inteira (gravada no perfil); Brier e ECE da calibração original do módulo e da local, esta pela mesma validação cruzada",
+  "veredito": "'serve' se AUC ≥ 0,90 e, na validação cruzada, sensibilidade ≥ 0,85 e especificidade ≥ 0,70 (régua da 5.9d/5.9e); senão 'não serve'",
+  "dominio": "fração da amostra fora do domínio (detector da 7.8b) e AUC dentro e fora; relatado, não muda o veredito nem o detector (decisão na 7.8c.2)",
+  "monitoramento": "taxa esperada de alertas = fração da amostra com margem ≥ limiar local; em operação, janelas de 100 exames: alerta se o número de positivos sai do intervalo binomial de 99% (Sculley et al. 2015, §7, p. 7)",
+  "perfil": "JSON por hospital e módulo em models/hospitais/, com o SHA-256 do manifesto do módulo validado e da lista de rótulos e margens; módulo diferente → perfil recusado",
+  "demonstracoes": {
+    "kermany_b": "metade B do teste do Kermany (312 imagens, pacientes agrupados) com o módulo pediátrico: hospital de origem, onde se espera 'serve'; margens já gravadas na 5.9b",
+    "vindr_dev": "treino e validação do VinDr-PCXR na população da tarefa, imagens que o módulo pediátrico (coorte_54c) nunca viu: hospital novo, onde se espera 'não serve' (AUC 0,698 no teste)",
+    "transporte_no_vindr": "descritivo: limiar local do vindr_dev aplicado ao teste do VinDr (já gasto, T45; não decide nada), para ver se um limiar local viaja dentro do mesmo hospital"
+  }
+}
