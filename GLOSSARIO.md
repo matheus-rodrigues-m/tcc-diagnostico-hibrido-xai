@@ -818,6 +818,15 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   só reconhece o hospital já ordena bem os casos somados. Por isso a AUC de vários hospitais
   somados engana; mede-se a AUC dentro de cada hospital (Zech et al. 2018).
   - **No projeto (5C.2e):** só a prevalência do hospital dá AUC 0,794 nas validações somadas.
+- **Comparador fixado por hash** — as predições do modelo antigo, já gravadas, entram na comparação
+  sem ser recalculadas, e o SHA-256 do arquivo fica no pré-registro. Assim ninguém pode trocar o
+  número do comparador depois.
+- **Regra de substituição** — condições, fixadas antes do teste, para trocar o modelo da
+  ferramenta por um novo.
+  - **No projeto (5C.1c):** S1 a receita nova generaliza melhor; S2 AUC ≥ 0,95 no Kermany; S3
+    aprovado no VinDr; S4 o mesmo limiar serve nos dois hospitais.
+- **Desfecho provável registrado** — escrever no pré-registro o que a validação já sugere (por
+  exemplo, "não deve substituir"), para que um resultado ruim não seja reinterpretado depois.
 - **Estiramento anisotrópico (augmentation de proporção)** — esticar a imagem num eixo e encolher
   no outro, mudando a forma sem mudar a área. O que sai da moldura é recortado; o que falta é
   preenchido.

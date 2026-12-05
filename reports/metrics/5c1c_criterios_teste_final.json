@@ -1,0 +1,97 @@
+{
+  "criado_em": "2026-12-05T13:40:10",
+  "etapa": "5C.1c",
+  "base": "D5C.5 (decidida em 2026-12-05) e gate da 5C.2e ('Aprovado, pode seguir com a 5C.1c e a recomendação'): AUC como métrica principal; pontos de operação secundários fixados antes de qualquer leitura (D5C.10)",
+  "modelos": {
+    "lj_kermany": "sonda Lj treinada só no Kermany (sentido K→V), SHA-256 82c5085356477810502e63bec272ce7dbefaf880c0655bb83d16c514cdce7172",
+    "lj_kermany_vindr": "modelo final Lj (Kermany + VinDr), limiar −3,1094 congelado na 5C.2e, SHA-256 d72b7659157260f64b33224dd5118b0aa1e1965831a23ddafc7fb00e9e0e62b9",
+    "recorte": "PSPNet com as regras congeladas da 5C.2c (caixa justa, margem de 10%); imagem reprovada no controle de plausibilidade entra inteira"
+  },
+  "comparadores": {
+    "coorte_54c": "módulo pediátrico atual da ferramenta (EfficientNet-B0, 3 sementes; margem = média das sementes), predições gravadas na 5.9d (VinDr, janela por percentis) e na 5.9b (metade B); nada é recalculado",
+    "kermany_vindr": "EfficientNet adaptada da 5.9e (média das 3 sementes), predições gravadas no teste do VinDr",
+    "sha256_dos_arquivos": {
+      "coorte_54c_vindr (5.9d)": "76c05c9343346f316898378525b002dc05a7f360f89478e97c54a57d30440a4f",
+      "coorte_54c_metade_b (5.9b)": "f9962e466350a5418eedca3457fa422d2525b4324f7cf60e9ce05e781855608b",
+      "kermany_vindr_vindr (5.9e)": "fe285d3fa6e77317263e337a110e6899450fec06ab08329ef36e91513dd70e01",
+      "duplicatas_vindr (5.9e)": "2a142ee48db00c907e684d22f071b9e56d1c052a85ef0af861357ee4b6677bab"
+    },
+    "conferencia": "antes de comparar, as AUCs publicadas precisam sair dos arquivos (coorte_54c 0,698 no VinDr e 0,988 na metade B; kermany_vindr 0,846 sem duplicatas e 0,855 com todas)"
+  },
+  "leitura_1_principal_hospital_novo": {
+    "modelo": "lj_kermany",
+    "dados": "teste do VinDr-PCXR, população da tarefa da 5.9d: 1.073 imagens (170 pneumonias = Pneumonia ∪ Broncopneumonia ∪ Pleuropneumonia; 903 'No finding' com idade < 18 ou ausente); todas as imagens (o modelo não viu o VinDr, então as duplicatas com o treino do VinDr não importam)",
+    "metrica_principal": "AUC com IC 95% por bootstrap estratificado de imagens (2000, semente 0; sem ID de paciente)",
+    "hipotese_H1": "AUC(lj_kermany) > AUC(coorte_54c) nas mesmas 1.073 imagens; confirmada se a diferença for positiva com DeLong pareado p < 0,05 (uma comparação principal, sem correção); IC da diferença por bootstrap pareado relatado junto",
+    "previsao_pela_validacao": "0.758654 (Lj K→V na validação do VinDr); relatar se cai no IC do teste",
+    "limiar_principal": {
+      "valor": 1.86582109982719,
+      "regra": "maior margem com sensibilidade ≥ 0,90 na validação do Kermany (o único hospital que esse modelo conhece)"
+    },
+    "pontos_secundarios": [
+      "margem 0 (p = 0,5)",
+      "oráculo: limiar com sensibilidade 0,90 no próprio teste, só como diagnóstico (nunca como resultado)"
+    ],
+    "classificacao": "aprovado = AUC ≥ 0.90, sensibilidade ≥ 0.85 e especificidade ≥ 0.70 no limiar principal; parcial = AUC ≥ 0.80; reprovado = AUC < 0.80 (régua da 5.9d e da 5.9e)"
+  },
+  "leitura_2_adaptacao_local": {
+    "modelo": "lj_kermany_vindr",
+    "dados": "o mesmo teste do VinDr; principal = sem as 101 imagens com par pHash ≤ 4 no treino oficial do VinDr (972 imagens, 168 pneumonias; regra D5.78); todas as 1.073 como secundária",
+    "metrica_principal": "AUC com IC 95% (bootstrap de imagens, igual à leitura 1)",
+    "comparacoes": "pareadas com kermany_vindr (5.9e) e com coorte_54c, DeLong com correção de Holm (2 comparações); descritivas, não decidem",
+    "limiar_principal": "−3,1094 (5C.2e); secundários: margem 0 e o limiar do Kermany",
+    "classificacao": "aprovado = AUC ≥ 0.90, sensibilidade ≥ 0.85 e especificidade ≥ 0.70 no limiar principal; parcial = AUC ≥ 0.80; reprovado = AUC < 0.80 (régua da 5.9d e da 5.9e)"
+  },
+  "leitura_3_kermany_metade_b": {
+    "modelos": "lj_kermany_vindr (principal) e lj_kermany",
+    "dados": "metade B do teste oficial do Kermany (312 imagens; já lida na 5.9b e na 5.9e por outros modelos)",
+    "metricas": "AUC com IC 95% por bootstrap de pacientes (2000, semente 0); comparação pareada com coorte_54c (DeLong); sensibilidade e especificidade no limiar −3,1094 e no limiar do Kermany"
+  },
+  "leitura_4_criancas_rsna": {
+    "papel": "só descritivo: o RSNA está no pré-treino da TorchXRayVision (pode incluir estas mesmas imagens e o rótulo de pneumonia); nunca entra em decisão",
+    "dados": "pacientes com idade < 18 no inventário do RSNA (1.276): positivo = 'Lung Opacity' (385), negativo = 'Normal' (462); 'No Lung Opacity / Not Normal' (429) relatado à parte",
+    "metricas": "AUC dos dois modelos Lj, com IC; AP e PA separados"
+  },
+  "leitura_5_brax": {
+    "condicao": "só se o acesso sair antes da 5C.4 (5C.1b)",
+    "dados": "radiografias frontais (AP ou PA) de faixas etárias inteiramente abaixo de 18 anos (a faixa que cruza os 18 fica de fora); positivo = Pneumonia 1; negativo = No Finding 1 com Pneumonia ≠ 1; Pneumonia −1 excluída",
+    "protocolo": "leituras 1 e 2 repetidas, mesmos modelos e limiares; IC por bootstrap de pacientes; confirmatória se tiver ≥ 30 pneumonias, senão só descritiva"
+  },
+  "descritivo": [
+    "plausibilidade da segmentação em cada conjunto e por classe (sem rótulo na segmentação); AUC só nas plausíveis",
+    "faixas de idade do VinDr (< 1 ano, 1–5, 6–17, sem idade), como na 5.9d",
+    "outros grupos do VinDr (bronquiolite, bronquite, outras doenças) acima do limiar",
+    "Grad-CAM dos dois modelos Lj nas 162 pneumonias do VinDr com caixa, mapeado de volta para a imagem inteira: pointing game, energia na caixa, pico no terço inferior (abdome), contra 0,000 (5.9d) e 0,420 (5.9e)",
+    "calibração (Brier e ECE)"
+  ],
+  "substituicao_na_ferramenta": {
+    "candidato": "lj_kermany_vindr no limiar −3,1094",
+    "S1": "H1 confirmada (a receita nova generaliza melhor que a atual)",
+    "S2": "AUC ≥ 0.95 na metade B (regra D5.80)",
+    "S3": "aprovado no teste do VinDr (análise principal, régua acima; regra D5.80)",
+    "S4": "no mesmo limiar, sensibilidade ≥ 0.85 e especificidade ≥ 0.7 na metade B (um limiar único precisa servir aos dois hospitais; D5C.10)",
+    "decisao": "S1–S4 → substitui (na 5C.4: artefato, model card, detector de domínio refeito para a nova rede, Grad-CAM e latência dentro das metas da 7.3); S1–S3 sem S4 → não substitui, e o limiar por população vai ao discente (exigiria novo pré-registro); qualquer outro caso → nada muda"
+  },
+  "ordem": "segmentação dos conjuntos de teste (sem rótulos) → traços → margens dos dois modelos gravadas com SHA-256 → só então os rótulos entram; uma leitura, sem repetição; predições por imagem do VinDr e do RSNA fora do git",
+  "ressalvas": [
+    "o teste do VinDr já foi lido na 5.9d e na 5.9e por outros modelos; nenhuma escolha da 5C olhou esse teste",
+    "a metade B do Kermany também já foi lida por outros modelos",
+    "o RSNA está no pré-treino da TorchXRayVision",
+    "rótulo do VinDr de um radiologista por imagem"
+  ],
+  "limiar_do_kermany_info": {
+    "n": 825,
+    "positivos": 603,
+    "ponto": {
+      "sensibilidade": 0.900497512437811,
+      "especificidade": 0.9774774774774775,
+      "vpp": 0.9908759124087592,
+      "vpn": 0.7833935018050542,
+      "vp": 543,
+      "fn": 60,
+      "fp": 5,
+      "vn": 217
+    },
+    "auc": 0.9893400863550117
+  }
+}
