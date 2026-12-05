@@ -1,0 +1,33 @@
+{
+  "nome": "lj_kermany_vindr",
+  "arquivo": "lj_kermany_vindr.npz",
+  "sha256": "d72b7659157260f64b33224dd5118b0aa1e1965831a23ddafc7fb00e9e0e62b9",
+  "torchxrayvision": {
+    "peso": "densenet121-res224-all",
+    "arquivo": "nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt",
+    "sha256": "56524913dd16a906422e8d8b66a7a5c46be1d82eb7ac012d8103776f1aa68899"
+  },
+  "segmentacao": {
+    "arquivo": "pspnet_chestxray_best_model_4.pth",
+    "sha256": "019b167eac6b729fc1bb92bbbc185fc1730aaa65819f4e3fe718186cadc044fc"
+  },
+  "recorte": "caixa justa dos dois pulmões com 10% de margem (lung_crop.tight_box); imagem reprovada no controle de plausibilidade entra inteira",
+  "entrada": "cache de 256 px do projeto → recorte → 224 × 224",
+  "etapa": "5C.2e",
+  "criterios_criados_em": "2026-12-05T12:50:09",
+  "receita": "Lj (D5C.8, mantida na D5C.9): caixa justa dos pulmões (PSPNet, margem de 10%) → 224 px → TorchXRayVision densenet121-res224-all congelada → 1.024 traços → padronização + regressão logística L2, C entre 13 valores de 1e-4 a 1e2 por validação cruzada estratificada de 5 folds (semente 42, AUC)",
+  "versao_sklearn": "1.9.1",
+  "treino": {
+    "kermany": 4719,
+    "vindr": 5187
+  },
+  "C": 0.01,
+  "limiar": -3.1094377572786316,
+  "limiar_por_hospital": {
+    "kermany": 1.5469745034273676,
+    "vindr": -3.1094377572786316
+  },
+  "meta_sensibilidade": 0.9,
+  "probabilidade_no_limiar": 0.04271963103500532,
+  "uso": "modelo final (Kermany + VinDr); adaptação local no teste do VinDr (D5C.5 item 2)"
+}

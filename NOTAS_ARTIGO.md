@@ -2163,6 +2163,52 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
   - CV agrupada contra cópias vazando entre folds;
   - critérios cobrindo as cinco transformações pré-registradas.
 - **Mensagem para o artigo:** a aumentação que imita outros aparelhos não é um ganho gratuito. Avaliada nos dois sentidos, ajudou num e prejudicou mais no outro. Medir só no sentido K→V levaria à conclusão oposta. Isso reforça o uso de mais de um hospital de fora na escolha (Gulrajani & Lopez-Paz 2021) e mostra o valor de fixar a regra antes.
+### 2.59 Modelo final com os dois hospitais e o seu limiar (Etapa 5C.2e, D5C.10)
+- **Regra (congelada em 2026-12-04, antes de qualquer treino da 5C.2):** a receita vencedora treinada com Kermany + VinDr (treinos somados); limiar = o menor entre os dois limiares que dão sensibilidade ≥ 0,90 em cada validação.
+- **Leitura operacional para Lj** (`5c2e_criterios.json`, congelado às 12:50:09; treino iniciado às 12:50:20):
+  - a sonda linear não tem parada antecipada. O C é escolhido por validação cruzada no treino somado (9.906 imagens), como em L e Lj. As duas validações não entram no ajuste;
+  - limiar de cada hospital = a maior margem com sensibilidade ≥ 0,90 na sua validação; limiar final = o menor dos dois;
+  - AUC sempre por hospital, nunca nas validações somadas. Zech et al. (2018, p. 8 e p. 11) mostram que, com prevalências diferentes, a AUC somada premia o modelo que reconhece o hospital: 0,931 somada contra 0,805 e 0,733 dentro de cada hospital. Um modelo trivial, que só usa a prevalência do hospital, chegou a 0,861 (p. 8). Fixar o limiar pela sensibilidade-alvo em cada conjunto, como numa triagem, é o que eles fazem (p. 6, com 95%).
+- **Conferência:** Lj treinado só no Kermany e só no VinDr reproduz exatamente as AUCs da 5C.2d (K→V 0,758654; V→K 0,924350). Os traços são os mesmos.
+- **Modelo final:** C = 0,01 (o mesmo dos modelos de um hospital só no K→V); AUC interna 0,956 (otimista: a validação cruzada mistura hospitais e, no Kermany, pacientes).
+- **AUC dentro de cada hospital** (validações; IC 95% por *bootstrap*):
+
+| validação | modelo final (Kermany + VinDr) | modelo só do próprio hospital |
+|---|---|---|
+| Kermany (825; 603 pneumonias) | 0,987 (0,980–0,992) | 0,989 |
+| VinDr (863; 132 pneumonias) | 0,819 (0,778–0,859) | 0,826 |
+
+  Somar os treinos não custa nada que se possa medir em cada hospital. É a mesma conclusão da 5.9e com a EfficientNet (o modelo somado não esquece o Kermany). Esse número é de adaptação local (os dois hospitais estão no treino), não de generalização.
+- **O limiar mostra o problema que a AUC esconde:**
+  - limiar que dá 90% de sensibilidade: **+1,55 no Kermany** e **−3,11 no VinDr**. São 4,7 unidades de log-odds de distância;
+  - a regra escolhe o menor, −3,11 (probabilidade 0,043). O VinDr define o limiar em 100% das 2.000 reamostragens;
+  - ponto de operação em cada validação:
+
+| validação | no limiar final (−3,11) | na margem 0 (p = 0,5) | no limiar do próprio hospital |
+|---|---|---|---|
+| Kermany | sens. 1,00; esp. 0,35 | sens. 0,97; esp. 0,90 | sens. 0,90; esp. 0,96 |
+| VinDr | sens. 0,90; esp. 0,42; VPP 0,22; VPN 0,96 | sens. 0,36; esp. 0,97 | (é o limiar final) |
+
+  - **onde está a diferença:** os negativos têm margens parecidas nos dois hospitais (medianas −2,50 e −2,76). Quem muda são as pneumonias: no VinDr, a rede dá margens baixas a muitas delas. Na margem 0, só 36% das pneumonias do VinDr passam, contra 97% no Kermany. Duas leituras possíveis, não testadas: as pneumonias do VinDr são mais sutis, ou o rótulo do VinDr chama de pneumonia achados que a rede não associa à doença;
+  - **o limiar é incerto:** com 132 pneumonias, o IC 95% do limiar vai de −3,32 a −2,66. Nesses extremos, a sensibilidade no VinDr seria 0,95 e 0,84. A sensibilidade de 0,90 vale por construção nas imagens em que o limiar foi escolhido, e pode não se repetir no teste.
+- **Escala do atalho do hospital** (Zech et al. 2018): nas nossas validações somadas, o modelo trivial que só usa a prevalência do treino de cada hospital (73,6% e 15,2%) tem AUC 0,794. O modelo final teria 0,960 somado, número que não deve ser usado: ele mistura a capacidade de ordenar dentro do hospital com a diferença de prevalência.
+- **Folds agrupados por paciente** (descritivo): agrupando as imagens do mesmo paciente do Kermany (7.790 grupos no treino somado), o C escolhido cai de 0,01 para 0,003. As AUCs nas validações quase não mudam (0,986 e 0,822). A receita congelada (folds só estratificados) fica: o efeito do agrupamento é desprezível.
+- **Calibração** (descritivo): Brier 0,037 no Kermany e 0,095 no VinDr. A probabilidade exibida na ferramenta é decidida na 5C.4.
+- **Artefatos** (`models/xray/candidato_5c/`; `.npz` só com números, fora do git; `.json` versionado com o SHA-256 do `.npz`, da TorchXRayVision e do PSPNet):
+  - `lj_kermany_vindr`: modelo final, com o limiar −3,1094 (SHA-256 `d72b7659…`);
+  - `lj_kermany`: sentido K→V, o modelo do teste principal de hospital novo (D5C.5, item 1), sem limiar. O limiar dele é fixado na 5C.1c, antes da leitura (SHA-256 `82c50853…`);
+  - relidos do disco, os dois dão as mesmas margens que o modelo ajustado (diferença máxima 6·10⁻⁷, arredondamento dos traços em float32).
+  Nenhum dos dois troca o módulo da ferramenta; a decisão é da 5C.4.
+- **Custo:** traços na GPU em 2 min (pico de 47 °C); regressões e *bootstrap* na CPU em 1 min.
+- **Verificação:** 610 testes Python (5 novos em `tests/test_vision_pooled_probe.py`), 0 falhas; `ruff` limpo. Os testes novos cobrem:
+  - o limiar é o maior que atinge a meta;
+  - o limiar final é o menor e atinge a meta nos dois hospitais;
+  - contagens do ponto de operação;
+  - artefato relido igual ao ajustado e recusado se o `.npz` for alterado;
+  - critérios coerentes com a regra de 2026-12-04.
+- **Consequência para a 5C.1c (a decidir no gate, antes de qualquer leitura de teste):** a escala da margem depende do hospital. O teste principal lê o modelo do Kermany no VinDr, e o limiar de 90% do Kermany (+1,55 neste modelo) daria sensibilidade muito baixa no VinDr. Por isso a métrica principal desse teste deve ser a AUC, que não depende do limiar, e os pontos de operação devem ficar como secundários, todos fixados antes. A 7.8c (validação local com limiar local sugerido) deixa de ser um cuidado extra: passa a ser condição para usar o módulo num hospital novo.
+- **Mensagem para o artigo:** somar hospitais no treino preserva a capacidade de ordenar dentro de cada um, mas não dá uma escala comum. O mesmo número (margem ou probabilidade) significa coisas diferentes em cada hospital, e um limiar único escolhido para proteger a sensibilidade no hospital mais difícil derruba a especificidade no mais fácil de 0,96 (com o limiar do próprio hospital) para 0,35. A AUC por hospital e o ponto de operação por hospital precisam ser relatados juntos; a AUC somada esconde o problema.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -2209,6 +2255,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | T40 | A escolha da receita (5C.2) usa só dois hospitais: o que generaliza do Kermany para o VinDr (e vice-versa) pode não generalizar para um terceiro; a escolha em etapas pode perder combinações que só funcionam juntas; vários candidatos na mesma validação favorecem o vencedor por acaso | Poucos candidatos, fixados antes; regra de 1 EP a favor do mais simples; critérios congelados antes da leitura; estimativa final só na terceira base (5C.3), nunca na validação |
 | T41 | Recorte do pulmão: a caixa justa (Lj) entrou por um adendo, depois de ver as caixas do treino (não as AUCs); o ganho sobre L é pequeno (0,025) e o IC encosta no zero; a segmentação falha mais nas pneumonias do VinDr (88% contra 97,5% plausíveis), e imagens que entram inteiras podem virar atalho; a caixa justa estica a imagem (a proporção já foi atalho, T29) | Adendo congelado antes de qualquer AUC com recorte e ordem de preferência que põe Lj por último; análise só nas plausíveis mostra o mesmo ganho; estimativa final só na leitura única do teste (5C.3) |
 | T42 | Aumentação na sonda linear: o efeito muda de sinal com o sentido (ajuda Kermany → VinDr, prejudica VinDr → Kermany); o sentido do teste principal da D5C.5 é justamente o que favorece La, e a regra da média dos dois sentidos rejeita La | Regra pré-registrada mantida (Lj); o ganho de La no K→V fica só descritivo; a leitura única do teste (5C.3) mede Lj, sem nova escolha |
+| T43 | Limiar do modelo final (5C.2e): a margem tem escala diferente em cada hospital (limiar de 90% de sensibilidade +1,55 no Kermany e −3,11 no VinDr); o limiar pré-registrado (o menor) é definido pelo VinDr, com 132 pneumonias (IC do limiar −3,32 a −2,66, sensibilidade 0,84–0,95 nos extremos) e custa especificidade (0,35 no Kermany, 0,42 no VinDr); a sensibilidade de 0,90 é otimista por ter sido escolhida nas mesmas imagens; a CV do C não agrupa pacientes do Kermany | Regra aplicada como congelada; três pontos de operação relatados (limiar final, margem 0, limiar do próprio hospital); AUC sempre por hospital (a somada, 0,960, fica fora; modelo trivial da prevalência 0,794); CV por paciente conferida (C 0,003, AUCs iguais); leitura honesta só no teste (5C.3), com métrica principal sem limiar a fixar na 5C.1c; validação local (7.8c) como condição de uso |
 | T37 | Adaptação ao VinDr: teste já lido na 5.9d (para outros modelos); divisão por imagem sem ID de paciente; rótulo de um radiologista; pHash ≤ 4 com falsos positivos | Resultado relatado como 'com adaptação local' e a 5.9d continua sendo o de generalização; escolhas só na validação; análise sem duplicatas como principal (regra pré-registrada) e com todas as imagens também relatada (§2.37) |
 | T28 | Instabilidade de predição: 0,9–1,7% das imagens trocam de classe entre sementes, algumas com p > 0,99 num dos modelos | Calibração e limiar na validação (5.4); ensemble de sementes descritivo; zona de incerteza na interface; declarar que o modelo distribuído é uma de várias realizações possíveis |
 
@@ -2248,6 +2295,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Diretrizes e interação humano-IA:** Collins 2024 (TRIPOD+AI); CLAIM 2024; Amershi 2019 (Human-AI guidelines).
 - **Recorte do pulmão (etapa 5C.2c):** DeGrave, Janizek & Lee 2021 (*AI for radiographic COVID-19 detection selects shortcuts over signal*, Nature Machine Intelligence); Zhao et al. 2017 (PSPNet, CVPR); Lian et al. 2021 (ChestX-Det / SAR-Net, IEEE TMI). Conferir antes de citar.
 - **Aumentação que imita outros aparelhos (etapa 5C.2d):** Shorten & Khoshgoftaar 2019 (p. 8, 9 e 11); Zhang et al. 2020 (*Generalizing deep learning for medical image segmentation to unseen domains via deep stacked transformation*, IEEE TMI 39(7); aumentação empilhada); Gulrajani & Lopez-Paz 2021; Gelman & Loken 2013 (*The garden of forking paths*; escolha depois de ver os dados, T42). Conferir antes de citar.
+- **Modelo final e limiar (etapa 5C.2e):** Zech et al. 2018 (*Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs*, PLOS Medicine 15(11): e1002683): limiar pela sensibilidade-alvo em cada conjunto, p. 6; AUC somada 0,931 contra 0,805 e 0,733 por hospital e modelo trivial da prevalência 0,861, p. 8; explicação pela calibração à prevalência, p. 11 (páginas conferidas no PDF em 2026-12-05).
 - **Domínio e generalização (etapas 7.8b e 5C):** Lee et al. 2018 (NeurIPS; Mahalanobis, combinação de camadas); Ledoit & Wolf 2004; Youssef et al. 2023 (validação local); Cohen et al. 2022 (TorchXRayVision; conjuntos do pré-treino); Reis et al. 2022 (BRAX, *Scientific Data* 9:487); Gulrajani & Lopez-Paz 2021 (generalização de domínio; o método de escolha do modelo faz parte do algoritmo); Goodfellow et al. 2016, §15.2 (transferência e adaptação de domínio; livro em `explore/1.`, por links). Conferir antes de citar.
 - **Regulação (caminho até o produto):** ANVISA RDC 657/2022 (SaMD) e RDC 751/2022 (dispositivos médicos); ISO 13485; IEC 62304; ISO 14971; IEC 62366. Conferir o texto vigente antes de citar (a RDC 657 está em revisão para IA).
 
@@ -2362,4 +2410,5 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 5C.2b | 2026-12-04 | Critérios congelados às 17:06:49; 6 ajustes finos da TorchXRayVision (F) com pausas; nota = média das AUCs no hospital de fora: Z 0,627, **L 0,816 (escolhido)**, R 0,722 (receita atual), F 0,812 (equivalente; L mais simples); no hospital de origem os treinados empatam (0,99 e 0,83), fora dele R perde 0,09; a saída 'Pneumonia' sem treino fica no acaso no VinDr (0,54) (§2.56; D5C.6) |
 | 5C.2c | 2026-12-05 | D5C.5 decidida (combinação recomendada). Recorte do campo pulmonar: PSPNet da TorchXRayVision (SHA-256 registrado); regras congeladas antes de segmentar; controle aprovado (99,0% Kermany, 96,1% VinDr); o quadrado pré-registrado quase não recortava, e um adendo antes de qualquer AUC acrescentou a caixa justa (D5C.7); nota: L 0,816, Lc 0,803, **Lj 0,842 (escolhido, D5C.8)**, IC da diferença para L encostando no zero; 600 testes (8 novos) (§2.57) |
 | 5C.2d | 2026-12-05 | Pedido do discente: seguir a opção de mais qualidade. Aumentação que imita outros aparelhos adaptada à sonda linear (4 cópias por imagem de treino, 3 sementes, CV agrupada por imagem); critérios congelados às 10:43:22 depois de conferir as cópias do treino do Kermany; nota: **Lj 0,842 (continua escolhido, D5C.9)**, La 0,820 (IC da diferença 0,006–0,036); La ganha no K→V (0,781 contra 0,759) e perde no V→K (0,860 contra 0,924); 605 testes (5 novos) (§2.58) |
+| 5C.2e | 2026-12-05 | Lj aprovado no gate da 5C.2d. Leitura da regra congelada às 12:50:09; Lj com Kermany + VinDr (9.906 imagens, C 0,01); AUC por hospital 0,987 e 0,819, igual aos modelos de um hospital só; limiar de 90% de sensibilidade +1,55 no Kermany e −3,11 no VinDr; a regra escolhe −3,11 (esp. 0,35 no Kermany, 0,42 no VinDr); artefatos `lj_kermany_vindr` e `lj_kermany` com SHA-256; 610 testes (5 novos) (§2.59; D5C.10) |
 | 7.7 | 2026-12-04 | Identidade visual "Segunda Leitura" (nome provisório): tokens em OKLCH numa fonte única com 4 temas e contraste medido; verde fora dos resultados clínicos; paleta clara corrigida após reprovar no daltonismo; fontes embutidas; guia renderizado (D7.20–D7.23) (§2.48) |

@@ -12,6 +12,8 @@ Fases:
     python scripts/run_5c2.py --fase aumento_figura     # 5C.2d: figura das cópias aumentadas
     python scripts/run_5c2.py --fase aumento_criterios  # 5C.2d: congela a aumentação
     python scripts/run_5c2.py --fase aumento_avaliar    # 5C.2d: Lj e La; escolha
+    python scripts/run_5c2.py --fase final_criterios    # 5C.2e: congela a leitura da regra
+    python scripts/run_5c2.py --fase final_treinar      # 5C.2e: Lj com Kermany + VinDr; limiar
 
 A fase `fumaca` não lê nenhuma validação nem teste: usa 200 imagens do treino do Kermany
 (estratificadas) para conferir (1) que a entrada do projeto equivale à da biblioteca, (2) que a
@@ -29,6 +31,7 @@ from datetime import datetime
 
 import numpy as np
 import pandas as pd
+import sklearn
 import torch
 import torch.nn.functional as F
 import torchxrayvision as xrv
@@ -42,7 +45,8 @@ from tcc_diag.vision import device_aug as DA
 from tcc_diag.vision import evaluation as V
 from tcc_diag.vision import hospital_shift as HS
 from tcc_diag.vision import lung_crop as LC
-from tcc_diag.vision.ablation import is_done
+from tcc_diag.vision import pooled_probe as PP
+from tcc_diag.vision.ablation import _boot_indices, auc_rows, is_done
 from tcc_diag.vision.models import XRAY_PRETRAINED, build_model
 from tcc_diag.vision.preprocess import read_png
 from tcc_diag.vision.train import stratified_subset
@@ -523,12 +527,150 @@ def aug_evaluate(log) -> dict:
     return out
 
 
+# ------------------------------------------------------------------ 5C.2e: modelo final
+
+
+def frozen_e() -> dict:
+    frozen_d()
+    if not PP.CRITERIA_FILE.exists():
+        raise SystemExit("rode antes --fase final_criterios")
+    return V.freeze_document(PP.CRITERIA_FILE, PP.CRITERIA)
+
+
+def _auc_ci(y: np.ndarray, m: np.ndarray, seed: int) -> dict:
+    idx = _boot_indices(y, PP.N_BOOT, seed)
+    b = auc_rows(y[idx], m[idx])
+    lo, hi = np.percentile(b, [2.5, 97.5])
+    return {"auc": float(roc_auc_score(y, m)), "ic95": [float(lo), float(hi)]}
+
+
+def final_train(log) -> dict:
+    crit = frozen_e()
+    d5 = json.loads(DA.SUMMARY_D.read_text(encoding="utf-8"))
+    if d5["escolhido"] != "Lj":
+        raise SystemExit(f"vencedor da 5C.2d não é Lj: {d5['escolhido']}")
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    S = HS.loho_sets()
+    stats = pd.read_csv(LC.STATS_FILE)
+    start = datetime.now().isoformat(timespec="seconds")
+    F_, y = {}, {}
+    for k, df in S.items():
+        st = stats[stats["conjunto"] == k].set_index("cache_path").loc[df["cache_path"]]
+        boxes = LC.boxes_for(st.reset_index(), mode="justo")
+        paths, y[k] = df["cache_path"].to_numpy(), df["y"].to_numpy()
+        F_[k] = HS.xrv_outputs(paths, dev, dataset=LC.CropDataset(paths, y[k], boxes))[1]
+        log(f"{k}: traços de Lj (GPU {gpu_temp()})")
+    H, TR, VA_ = PP.HOSPITALS, PP.TRAIN_SET, PP.VAL_SET
+    # modelos de um hospital só (conferência e comparação)
+    single = {h: HS.fit_probe(F_[TR[h]], y[TR[h]]) for h in H}
+    lj_d = next(r for r in d5["escolha"] if r["candidato"] == "Lj")
+    auc_kv = float(roc_auc_score(y["v_validacao"],
+                                 single["kermany"][0].decision_function(F_["v_validacao"])))
+    auc_vk = float(roc_auc_score(y["k_validacao"],
+                                 single["vindr"][0].decision_function(F_["k_validacao"])))
+    repro = abs(auc_kv - lj_d["auc_K→V"]) < 1e-9 and abs(auc_vk - lj_d["auc_V→K"]) < 1e-9
+    log(f"conferência: K→V {auc_kv:.6f}, V→K {auc_vk:.6f} (5C.2d: {lj_d['auc_K→V']:.6f}, "
+        f"{lj_d['auc_V→K']:.6f}) → {'reproduz' if repro else 'NÃO REPRODUZ'}")
+    # modelo final
+    X = np.vstack([F_[TR[h]] for h in H])
+    Y = np.concatenate([y[TR[h]] for h in H])
+    clf, notes = HS.fit_probe(X, Y)
+    log(f"final: C {notes['C']:.4g}, AUC interna {notes['auc_cv']:.4f}")
+    m = {h: clf.decision_function(F_[VA_[h]]) for h in H}
+    yv = {h: y[VA_[h]] for h in H}
+    parts = {h: (yv[h], m[h]) for h in H}
+    t, per = PP.pooled_threshold(parts)
+    auc = {h: _auc_ci(yv[h], m[h], PP.BOOT_SEED + i) for i, h in enumerate(H)}
+    auc_single = {h: float(roc_auc_score(yv[h], single[h][0].decision_function(F_[VA_[h]])))
+                  for h in H}
+    op = {h: {"limiar_final": PP.operating_point(yv[h], m[h], t),
+              "margem_0": PP.operating_point(yv[h], m[h], 0.0),
+              "limiar_do_proprio_hospital": PP.operating_point(yv[h], m[h], per[h])} for h in H}
+    bt = PP.boot_threshold(parts)
+    who = {h: float(np.mean(bt["quem_define"] == h)) for h in H}
+    sens_at_boot = {h: [float(np.mean(m[h][yv[h] == 1] >= q))
+                        for q in np.percentile(bt["limiar"], [2.5, 97.5])] for h in H}
+    # escala do atalho de Zech et al. 2018: nota = prevalência do treino do hospital
+    prev = {h: float(y[TR[h]].mean()) for h in H}
+    yy = np.concatenate([yv[h] for h in H])
+    trivial = float(roc_auc_score(yy, np.concatenate([np.full(len(yv[h]), prev[h]) for h in H])))
+    pooled_auc = float(roc_auc_score(yy, np.concatenate([m[h] for h in H])))
+    neg_margin = {h: float(np.median(m[h][yv[h] == 0])) for h in H}
+    # sensibilidade: folds agrupados por paciente (Kermany) / por imagem (VinDr)
+    K = A.ab_table()
+    key = dict(zip(K["relpath"], K["patient_key"], strict=True))
+    G = np.concatenate([[key[i] for i in S["k_treino"]["image_id"]],
+                        ["vindr:" + i for i in S["v_treino"]["image_id"]]])
+    G = pd.factorize(G)[0]
+    clf_g, notes_g = HS.fit_probe(X, Y, groups=G)
+    grouped = {"C": notes_g["C"], "auc_interna": notes_g["auc_cv"],
+               "auc_validacao": {h: float(roc_auc_score(yv[h], clf_g.decision_function(
+                   F_[VA_[h]]))) for h in H},
+               "mesmo_C": notes_g["C"] == notes["C"], "pacientes_no_treino": int(G.max() + 1)}
+    log(f"folds por paciente: C {notes_g['C']:.4g} (receita: {notes['C']:.4g})")
+    brier = {h: float(np.mean((1 / (1 + np.exp(-m[h])) - yv[h]) ** 2)) for h in H}
+    # artefatos
+    common = {"etapa": "5C.2e", "criterios_criados_em": crit["criado_em"],
+              "receita": PP.CRITERIA["receita"], "versao_sklearn": sklearn.__version__}
+    doc = PP.save_probe(PP.FINAL, clf, common | {
+        "treino": {h: int(len(y[TR[h]])) for h in H}, "C": notes["C"],
+        "limiar": t, "limiar_por_hospital": per, "meta_sensibilidade": PP.SENS_TARGET,
+        "probabilidade_no_limiar": float(1 / (1 + np.exp(-t))),
+        "uso": "modelo final (Kermany + VinDr); adaptação local no teste do VinDr (D5C.5 item 2)"})
+    doc_k = PP.save_probe(PP.K_ONLY, single["kermany"][0], common | {
+        "treino": {"kermany": int(len(y["k_treino"]))}, "C": single["kermany"][1]["C"],
+        "limiar": None, "uso": "sentido K→V: teste principal de hospital novo (D5C.5 item 1); "
+                               "limiar fixado na 5C.1c, antes da leitura"})
+    same = {}
+    for name, c in ((PP.FINAL, clf), (PP.K_ONLY, single["kermany"][0])):
+        arr, _ = PP.load_probe(name)
+        same[name] = float(max(np.abs(PP.margin(arr, F_[VA_[h]]) - c.decision_function(
+            F_[VA_[h]])).max() for h in H))
+    rows = [pd.DataFrame({"hospital": h, "image_id": S[VA_[h]]["image_id"].to_numpy(),
+                          "y": yv[h], "margem": m[h]}) for h in H]
+    pd.concat(rows).to_csv(PP.MARGINS_E, index=False, float_format="%.6g")
+    q = lambda a: [float(v) for v in np.percentile(a, [2.5, 50, 97.5])]  # noqa: E731
+    out = {
+        "etapa": "5C.2e", "criado_em": datetime.now().isoformat(timespec="seconds"),
+        "criterios_criados_em": crit["criado_em"], "inicio": start,
+        "ordem_ok": crit["criado_em"] < start,
+        "conferencia_reproduz_5c2d": repro, "auc_um_hospital_so_fora": {"K→V": auc_kv,
+                                                                        "V→K": auc_vk},
+        "treino": {h: {"n": int(len(y[TR[h]])), "prevalencia": prev[h]} for h in H},
+        "validacao": {h: {"n": int(len(yv[h])), "positivos": int(yv[h].sum())} for h in H},
+        "sonda_final": notes,
+        "limiar": t, "limiar_por_hospital": per, "probabilidade_no_limiar": float(
+            1 / (1 + np.exp(-t))),
+        "auc_por_hospital": auc,
+        "auc_no_proprio_hospital_modelo_de_um_hospital": auc_single,
+        "ponto_de_operacao": op,
+        "limiar_bootstrap": {"ic95_e_mediana": q(bt["limiar"]),
+                             "fracao_em_que_cada_hospital_define": who,
+                             "por_hospital": {h: q(bt["por_hospital"][h]) for h in H},
+                             "sensibilidade_nos_extremos_do_ic": sens_at_boot},
+        "atalho_do_hospital": {"auc_modelo_trivial_prevalencia_somadas": trivial,
+                               "auc_final_somadas_nao_usar": pooled_auc,
+                               "margem_mediana_dos_negativos": neg_margin},
+        "folds_por_paciente_descritivo": grouped,
+        "brier": brier,
+        "artefatos": {PP.FINAL: doc["sha256"], PP.K_ONLY: doc_k["sha256"],
+                      "diferenca_maxima_releitura": same},
+        "margens_por_imagem": f"{PP.MARGINS_E.name} (data/interim, fora do git)",
+    }
+    PP.SUMMARY_E.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    log(json.dumps({k: out[k] for k in ("limiar", "limiar_por_hospital", "auc_por_hospital",
+                                        "auc_no_proprio_hospital_modelo_de_um_hospital")},
+                   ensure_ascii=False))
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--fase", required=True,
                     choices=["fumaca", "criterios", "treinar", "avaliar", "recorte_criterios",
                              "recorte_controle", "recorte_adendo", "recorte_avaliar",
-                             "aumento_figura", "aumento_criterios", "aumento_avaliar"])
+                             "aumento_figura", "aumento_criterios", "aumento_avaliar",
+                             "final_criterios", "final_treinar"])
     ap.add_argument("--pausa", type=int, default=600, help="segundos entre treinos (GPU)")
     a = ap.parse_args()
 
@@ -568,8 +710,15 @@ def main() -> None:
         frozen_add()
         crit = V.freeze_document(DA.CRITERIA_FILE, DA.criteria_dict())
         log(f"aumentação congelada em {crit['criado_em']} ({DA.CRITERIA_FILE.name})")
-    else:
+    elif a.fase == "aumento_avaliar":
         aug_evaluate(log)
+    elif a.fase == "final_criterios":
+        frozen_d()
+        crit = V.freeze_document(PP.CRITERIA_FILE, PP.CRITERIA)
+        log(f"leitura da regra da 5C.2e congelada em {crit['criado_em']} "
+            f"({PP.CRITERIA_FILE.name})")
+    else:
+        final_train(log)
 
 
 if __name__ == "__main__":

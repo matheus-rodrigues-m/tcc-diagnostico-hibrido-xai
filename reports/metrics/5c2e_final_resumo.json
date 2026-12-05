@@ -1,0 +1,192 @@
+{
+  "etapa": "5C.2e",
+  "criado_em": "2026-12-05T12:53:51",
+  "criterios_criados_em": "2026-12-05T12:50:09",
+  "inicio": "2026-12-05T12:50:20",
+  "ordem_ok": true,
+  "conferencia_reproduz_5c2d": true,
+  "auc_um_hospital_so_fora": {
+    "K→V": 0.7586535671350992,
+    "V→K": 0.9243497228571855
+  },
+  "treino": {
+    "kermany": {
+      "n": 4719,
+      "prevalencia": 0.7363848272939182
+    },
+    "vindr": {
+      "n": 5187,
+      "prevalencia": 0.15191825718141508
+    }
+  },
+  "validacao": {
+    "kermany": {
+      "n": 825,
+      "positivos": 603
+    },
+    "vindr": {
+      "n": 863,
+      "positivos": 132
+    }
+  },
+  "sonda_final": {
+    "C": 0.01,
+    "auc_cv": 0.9558897814878927
+  },
+  "limiar": -3.1094377572786316,
+  "limiar_por_hospital": {
+    "kermany": 1.5469745034273676,
+    "vindr": -3.1094377572786316
+  },
+  "probabilidade_no_limiar": 0.04271963103500532,
+  "auc_por_hospital": {
+    "kermany": {
+      "auc": 0.9868226435390615,
+      "ic95": [
+        0.9799491655834939,
+        0.9923141425007096
+      ]
+    },
+    "vindr": {
+      "auc": 0.8190419931186005,
+      "ic95": [
+        0.7778282137379264,
+        0.8585553724661111
+      ]
+    }
+  },
+  "auc_no_proprio_hospital_modelo_de_um_hospital": {
+    "kermany": 0.9893400863550117,
+    "vindr": 0.8263586618579779
+  },
+  "ponto_de_operacao": {
+    "kermany": {
+      "limiar_final": {
+        "sensibilidade": 1.0,
+        "especificidade": 0.34684684684684686,
+        "vpp": 0.8061497326203209,
+        "vpn": 1.0,
+        "vp": 603,
+        "fn": 0,
+        "fp": 145,
+        "vn": 77
+      },
+      "margem_0": {
+        "sensibilidade": 0.9684908789386402,
+        "especificidade": 0.9009009009009009,
+        "vpp": 0.9636963696369637,
+        "vpn": 0.91324200913242,
+        "vp": 584,
+        "fn": 19,
+        "fp": 22,
+        "vn": 200
+      },
+      "limiar_do_proprio_hospital": {
+        "sensibilidade": 0.900497512437811,
+        "especificidade": 0.963963963963964,
+        "vpp": 0.985480943738657,
+        "vpn": 0.781021897810219,
+        "vp": 543,
+        "fn": 60,
+        "fp": 8,
+        "vn": 214
+      }
+    },
+    "vindr": {
+      "limiar_final": {
+        "sensibilidade": 0.9015151515151515,
+        "especificidade": 0.4172366621067031,
+        "vpp": 0.21834862385321102,
+        "vpn": 0.9591194968553459,
+        "vp": 119,
+        "fn": 13,
+        "fp": 426,
+        "vn": 305
+      },
+      "margem_0": {
+        "sensibilidade": 0.3560606060606061,
+        "especificidade": 0.9685362517099864,
+        "vpp": 0.6714285714285714,
+        "vpn": 0.89281210592686,
+        "vp": 47,
+        "fn": 85,
+        "fp": 23,
+        "vn": 708
+      },
+      "limiar_do_proprio_hospital": {
+        "sensibilidade": 0.9015151515151515,
+        "especificidade": 0.4172366621067031,
+        "vpp": 0.21834862385321102,
+        "vpn": 0.9591194968553459,
+        "vp": 119,
+        "fn": 13,
+        "fp": 426,
+        "vn": 305
+      }
+    }
+  },
+  "limiar_bootstrap": {
+    "ic95_e_mediana": [
+      -3.3205162005026705,
+      -3.1094377572786316,
+      -2.661111085311616
+    ],
+    "fracao_em_que_cada_hospital_define": {
+      "kermany": 0.0,
+      "vindr": 1.0
+    },
+    "por_hospital": {
+      "kermany": [
+        1.220525106930668,
+        1.5469745034273676,
+        1.905650067738498
+      ],
+      "vindr": [
+        -3.3205162005026705,
+        -3.1094377572786316,
+        -2.661111085311616
+      ]
+    },
+    "sensibilidade_nos_extremos_do_ic": {
+      "kermany": [
+        1.0,
+        1.0
+      ],
+      "vindr": [
+        0.946969696969697,
+        0.8409090909090909
+      ]
+    }
+  },
+  "atalho_do_hospital": {
+    "auc_modelo_trivial_prevalencia_somadas": 0.7937297899222648,
+    "auc_final_somadas_nao_usar": 0.9600302660413588,
+    "margem_mediana_dos_negativos": {
+      "kermany": -2.4994826253896028,
+      "vindr": -2.7608829175232765
+    }
+  },
+  "folds_por_paciente_descritivo": {
+    "C": 0.0031622776601683794,
+    "auc_interna": 0.9553370586763809,
+    "auc_validacao": {
+      "kermany": 0.9862997325683893,
+      "vindr": 0.822493056419185
+    },
+    "mesmo_C": false,
+    "pacientes_no_treino": 7790
+  },
+  "brier": {
+    "kermany": 0.03709678835891972,
+    "vindr": 0.09521475857826817
+  },
+  "artefatos": {
+    "lj_kermany_vindr": "d72b7659157260f64b33224dd5118b0aa1e1965831a23ddafc7fb00e9e0e62b9",
+    "lj_kermany": "82c5085356477810502e63bec272ce7dbefaf880c0655bb83d16c514cdce7172",
+    "diferenca_maxima_releitura": {
+      "lj_kermany_vindr": 4.0344259844005137e-07,
+      "lj_kermany": 5.774908826694514e-07
+    }
+  },
+  "margens_por_imagem": "5c2e_margens_validacao.csv (data/interim, fora do git)"
+}

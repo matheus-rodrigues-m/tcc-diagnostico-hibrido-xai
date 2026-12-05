@@ -805,6 +805,19 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   - **No projeto (5C.2d):** a aumentação ganhou justamente no sentido do teste principal;
     escolher por esse sentido agora seria um caminho bifurcado. Vale a regra pré-registrada
     (média dos dois sentidos).
+- **Treinos somados (*pooling*)** — treinar um único modelo com os dados de vários hospitais
+  juntos.
+  - **No projeto (5C.2e):** a sonda linear com Kermany + VinDr manteve a AUC dentro de cada
+    hospital (0,987 e 0,819), igual à dos modelos de um hospital só.
+- **Limiar por sensibilidade-alvo** — o maior limiar que ainda acerta a fração pedida dos
+  positivos (no projeto, 90%), como numa triagem. Com dois hospitais, fica o menor dos dois, para
+  a meta valer nos dois.
+  - **No projeto (5C.2e):** +1,55 no Kermany e −3,11 no VinDr; o −3,11 derruba a especificidade
+    no Kermany para 0,35.
+- **Atalho da prevalência do hospital** — com hospitais de prevalências diferentes, um modelo que
+  só reconhece o hospital já ordena bem os casos somados. Por isso a AUC de vários hospitais
+  somados engana; mede-se a AUC dentro de cada hospital (Zech et al. 2018).
+  - **No projeto (5C.2e):** só a prevalência do hospital dá AUC 0,794 nas validações somadas.
 - **Estiramento anisotrópico (augmentation de proporção)** — esticar a imagem num eixo e encolher
   no outro, mudando a forma sem mudar a área. O que sai da moldura é recortado; o que falta é
   preenchido.
@@ -1180,7 +1193,7 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Loshchilov & Hutter (2019)** — AdamW.
 - **Micikevicius et al. (2018)** — treino em precisão mista.
 - **Geirhos et al. (2020)** — aprendizado por atalho.
-- **Zech et al. (2018)** — redes de radiografia de tórax que generalizam mal entre hospitais.
+- **Zech et al. (2018)** — redes de radiografia de tórax que generalizam mal entre hospitais; AUC somada inflada pela prevalência de cada hospital (p. 8 e 11) e limiar pela sensibilidade-alvo (p. 6).
 - **DeGrave, Janizek & Lee (2021)** — redes de COVID-19 em radiografias que acertavam por
   atalhos fora dos pulmões (marcas de texto, bordas, posição), e não pela doença.
 - **Zhao et al. (2017); Lian et al. (2021)** — a PSPNet e a base ChestX-Det, usadas no recorte

@@ -63,3 +63,6 @@ casos_teste/raio_x/*_rsna.dcm
 
 # detector de domínio (7.8b): matrizes regeneráveis por scripts/run_domain_78b.py
 models/**/dominio.npz
+
+# sonda linear da 5C.2e (treinada com o VinDr): regenerável por scripts/run_5c2.py --fase final_treinar
+models/xray/candidato_5c/*.npz
