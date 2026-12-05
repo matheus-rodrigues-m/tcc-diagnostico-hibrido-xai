@@ -827,6 +827,23 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
     aprovado no VinDr; S4 o mesmo limiar serve nos dois hospitais.
 - **Desfecho provável registrado** — escrever no pré-registro o que a validação já sugere (por
   exemplo, "não deve substituir"), para que um resultado ruim não seja reinterpretado depois.
+- **Leitura em duas fases (margens antes dos rótulos)** — primeiro o modelo dá a nota de cada
+  imagem do teste, sem nenhum rótulo à vista, e essas notas são trancadas por SHA-256; só depois
+  os rótulos entram. Assim não dá para mexer no modelo depois de saber quem acertou.
+  - **No projeto (5C.3):** margens trancadas às 16:31:40, rótulos lidos às 16:32:05.
+- **O limiar não viaja** — um modelo pode ordenar bem os casos num hospital novo (boa AUC) e mesmo
+  assim errar o ponto de corte, porque a escala da nota muda com o aparelho e a população.
+  - **No projeto (5C.3):** a receita nova ordenou melhor o VinDr (AUC 0,768 contra 0,698), mas no
+    limiar do Kermany achou só 9% das pneumonias. Por isso a validação local (7.8c).
+- **Grad-CAM devolvido à imagem inteira** — quando a rede vê só um recorte (aqui, os pulmões), o
+  mapa é colocado de volta no lugar do recorte, com zero fora dele, para comparar com caixas
+  marcadas na imagem inteira.
+  - **No projeto (5C.3):** pico dentro da caixa em 45% das pneumonias do VinDr (modelo final),
+    contra 0% do modelo atual da ferramenta.
+- **Teste gasto** — um conjunto de teste lido muitas vezes deixa de ser uma prova independente:
+  cada leitura vaza um pouco de informação para as decisões seguintes (Dwork et al. 2015).
+  - **No projeto (5C.3):** o teste do VinDr, lido na 5.9d, na 5.9e e na 5C.3, não serve mais para
+    escolher nada.
 - **Estiramento anisotrópico (augmentation de proporção)** — esticar a imagem num eixo e encolher
   no outro, mudando a forma sem mudar a área. O que sai da moldura é recortado; o que falta é
   preenchido.

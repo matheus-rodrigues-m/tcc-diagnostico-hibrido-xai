@@ -1,0 +1,31 @@
+{
+  "criado_em": "2026-12-05T16:31:40",
+  "etapa": "5C.3 (margens, sem rótulos)",
+  "criterios_criados_em": "2026-12-05T13:40:10",
+  "inicio": "2026-12-05T16:18:36",
+  "fim": "2026-12-05T16:31:39",
+  "n": {
+    "v_teste": 1397,
+    "k_metade_b": 312,
+    "rsna_criancas": 1276
+  },
+  "plausiveis": {
+    "v_teste": 0.9520400858983536,
+    "k_metade_b": 0.9967948717948718,
+    "rsna_criancas": 0.908307210031348
+  },
+  "artefatos_sha256": {
+    "lj_kermany": "82c5085356477810502e63bec272ce7dbefaf880c0655bb83d16c514cdce7172",
+    "lj_kermany_vindr": "d72b7659157260f64b33224dd5118b0aa1e1965831a23ddafc7fb00e9e0e62b9"
+  },
+  "gradcam_margem_max_diferenca": {
+    "lj_kermany": 0.006789548263558487,
+    "lj_kermany_vindr": 0.015940584810500535
+  },
+  "arquivos_sha256": {
+    "5c3_pulmoes_teste.csv": "aefa2009a69c20a30e306f14d34383c25cb35b987a60d9d936d4ebbb322ef224",
+    "5c3_margens_teste.csv": "761a051b4d02d777d66793d0128f269ae6b544404e11965c7e79e0cd9561c3be",
+    "5c3_gradcam_lj.npz": "1e10bd3dea823546d8a349abdd590cb79ac855d34ba175392a4292a4cb68bd6c"
+  },
+  "rotulos_lidos": false
+}

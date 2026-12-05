@@ -2240,6 +2240,91 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Verificação:** 613 testes Python (3 novos em `tests/test_vision_final_test.py`: régua igual à da 5.9e, as quatro condições de substituição e o documento completo), 0 falhas; `ruff` limpo. As contagens congeladas (1.073/170, 972/168, 312, 1.276) foram conferidas nos arquivos antes do congelamento.
 - **Mensagem para o artigo:** o teste final foi fixado com a métrica, a hipótese, os comparadores (por SHA-256), a régua e a regra de decisão antes da leitura. Inclui o desfecho que a validação torna mais provável, para que um resultado ruim não possa ser reinterpretado depois.
 
+### 2.61 Leitura única do teste final da Fase 5C (Etapa 5C.3, D5C.12)
+- **Ordem cumprida, com horários:**
+  - pré-registro congelado às 13:40:10;
+  - fase sem rótulos das 16:18:36 às 16:31:39. Os três conjuntos de teste foram montados só com identificador e caminho. A fase gravou a segmentação, as margens dos dois modelos e o Grad-CAM nativo (7 × 7) de todas as 1.397 imagens do teste do VinDr;
+  - manifesto com o SHA-256 desses arquivos congelado às 16:31:40;
+  - rótulos lidos às 16:32:05, numa única leitura.
+- **Conferências: 13 de 13 passaram.** Antes dos rótulos, foram conferidos os SHA-256:
+  - dos modelos, iguais aos do pré-registro;
+  - dos comparadores;
+  - das próprias margens.
+
+  Depois dos rótulos:
+  - as contagens 1.073/170 e 972/168 bateram com o pré-registro;
+  - os comparadores reproduziram as AUCs publicadas (0,698; 0,988; 0,846; 0,855);
+  - o Grad-CAM foi feito nas mesmas 162 pneumonias com caixa da 5.9d e da 5.9e.
+- **Código:**
+  - `src/tcc_diag/vision/final_reading.py`;
+  - `scripts/run_5c3.py`, fases `margens`, `ler` e `figura` (esta só redesenha);
+  - resumo em `reports/metrics/5c3_teste_final_resumo.json`;
+  - figura `reports/figures/5c3_teste_final.png`, sem radiografias;
+  - predições por imagem em `data/`, fora do git.
+
+| leitura | modelo | AUC (IC 95%) | limiar principal: sens. / esp. | classificação |
+|---|---|---|---|---|
+| 1. hospital novo, VinDr (1.073) | `lj_kermany` | **0,768** (0,729–0,806) | +1,866: 0,088 / 0,986 | reprovado |
+| 2. adaptação local, VinDr sem duplicatas (972) | `lj_kermany_vindr` | **0,823** (0,787–0,856) | −3,109: 0,935 / 0,419 | parcial |
+| 2′. VinDr, todas (secundária) | `lj_kermany_vindr` | 0,826 (0,791–0,860) | −3,109: 0,929 / 0,440 | parcial |
+| 3. Kermany, metade B (312) | `lj_kermany_vindr` | 0,980 (0,966–0,991) | −3,109: 1,000 / 0,299 | — |
+| 3. Kermany, metade B | `lj_kermany` | 0,984 (0,971–0,993) | +1,866: 0,949 / 0,915 | — |
+| 4. crianças do RSNA (descritivo) | `lj_kermany` / `lj_kermany_vindr` | 0,895 / 0,923 | — | — |
+
+- **H1 confirmada.** A receita nova, treinada só no Kermany, ordena melhor os casos do hospital novo do que o modelo atual da ferramenta:
+  - AUC 0,768 contra 0,698 nas mesmas 1.073 imagens;
+  - diferença +0,070 (IC por *bootstrap* pareado 0,029–0,113), DeLong p = 0,0013;
+  - a validação previa 0,759, que caiu dentro do IC.
+- **Mas o limiar não viaja.** No limiar do Kermany, o modelo novo acha só 15 das 170 pneumonias do VinDr (sensibilidade 0,088). É exatamente a sensibilidade do `coorte_54c` na 5.9d: a ordem dos casos melhorou, mas a escala da margem continua presa ao hospital de origem. Para achar 90% das pneumonias no próprio teste (oráculo, só diagnóstico), o limiar teria de cair para −6,31, com especificidade 0,37. A calibração piora fora de casa: ECE 0,109, contra 0,039 do modelo adaptado.
+- **Adaptação local (leitura 2):**
+  - "parcial": AUC acima de 0,80, mas especificidade 0,42 no limiar −3,109;
+  - empata com a EfficientNet adaptada da 5.9e: −0,023, IC −0,050 a 0,004, p de Holm 0,097. Com todas as 1.073 imagens a EfficientNet fica um pouco acima (−0,028; p = 0,036), mas essa análise é secundária;
+  - +0,131 sobre o `coorte_54c`.
+- **Kermany (leitura 3):**
+  - os dois modelos Lj empatam com o `coorte_54c`: 0,980 e 0,984 contra 0,988, DeLong p = 0,29 e 0,57;
+  - no limiar −3,109, o modelo final acerta todas as pneumonias, mas só 30% dos normais;
+  - no limiar do Kermany, teria sensibilidade 0,90 e especificidade 0,92.
+- **Decisão pela regra pré-registrada:**
+
+  | condição | resultado | ok? |
+  |---|---|---|
+  | S1: H1 confirmada | confirmada | ✅ |
+  | S2: AUC ≥ 0,95 na metade B | 0,980 | ✅ |
+  | S3: aprovado no VinDr | parcial | ❌ |
+  | S4: limiar −3,109 serve na metade B | especificidade 0,30 | ❌ |
+
+  → **não substitui**. O `coorte_54c` continua na ferramenta, e o aviso da D5.73 continua. É o desfecho que o pré-registro apontava como o mais provável.
+- **Descritivo:**
+  - **Segmentação:** plausível em 87% das pneumonias e em 98% dos "sem achados" do VinDr (a opacidade esconde o pulmão; T41). Só nas plausíveis, a AUC é a mesma (0,766 e 0,818): a falha da segmentação não está dando o resultado.
+  - **Idade:** o ganho aparece nas duas faixas com casos suficientes:
+
+    | faixa | `lj_kermany` | `lj_kermany_vindr` | `coorte_54c` |
+    |---|---|---|---|
+    | < 1 ano | 0,698 | 0,763 | 0,622 |
+    | 1–5 anos | 0,794 | 0,843 | 0,668 |
+
+  - **Especificidade:** no limiar −3,109, o modelo final também sinaliza 85% das bronquiolites, 75% das bronquites, 65% das outras doenças e 56% dos "sem achados" (todas as idades). Ele é um detector de radiografia alterada, não específico de pneumonia, como o adaptado da 5.9e (D5.81).
+  - **Grad-CAM** nas 162 pneumonias com caixa, mapa devolvido à imagem inteira:
+
+    | modelo | *pointing game* | energia na caixa | pico no terço inferior |
+    |---|---|---|---|
+    | `lj_kermany` | 0,296 | 0,133 | 4% |
+    | `lj_kermany_vindr` | 0,451 | 0,228 | 4% |
+    | `coorte_54c` (5.9d) | 0,000 | 0,022 | 72% |
+    | `kermany_vindr` (5.9e) | 0,420 | 0,161 | 12% |
+    | acaso | 0,053 | — | — |
+
+    Ressalva: o recorte tira o abdome da entrada, então parte da queda do pico no abdome vem do próprio recorte (T45).
+  - **Crianças do RSNA:** AUC 0,895 e 0,923, com AP 0,81–0,86 e PA 0,87–0,88. Só descritivo: o RSNA está no pré-treino da TorchXRayVision.
+  - **Grad-CAM e margem:** as margens refeitas pelo caminho do Grad-CAM diferem das gravadas em no máximo 0,016 (precisão de 32 bits na GPU; a decisão usa as margens gravadas).
+- **Verificação:** 620 testes Python (7 novos em `tests/test_vision_final_reading.py`), 0 falhas; `ruff` limpo. Os testes conferem:
+  - que a margem pelo caminho do Grad-CAM é a da sonda;
+  - que o mapa cai dentro do recorte;
+  - as medidas de localização;
+  - o *bootstrap* pareado e a H1;
+  - que os conjuntos da fase sem rótulos não têm rótulo.
+- **Mensagem para o artigo:** num teste pré-registrado, uma rede pré-treinada em radiografias de vários hospitais, com recorte dos pulmões e só uma regressão logística treinada no Kermany, generaliza melhor para um hospital novo do que a EfficientNet ajustada: +0,07 de AUC, p = 0,001. Mesmo assim, fica longe do uso clínico (0,77). O limiar do hospital de origem falha por completo no hospital novo. A adaptação local leva a AUC a 0,82, igual à da EfficientNet adaptada; nenhuma das duas atinge a régua. O resultado reforça que um modelo de raio-X pediátrico precisa de calibração e limiar locais (7.8c) antes de ser usado num hospital novo.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -2287,6 +2372,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | T41 | Recorte do pulmão: a caixa justa (Lj) entrou por um adendo, depois de ver as caixas do treino (não as AUCs); o ganho sobre L é pequeno (0,025) e o IC encosta no zero; a segmentação falha mais nas pneumonias do VinDr (88% contra 97,5% plausíveis), e imagens que entram inteiras podem virar atalho; a caixa justa estica a imagem (a proporção já foi atalho, T29) | Adendo congelado antes de qualquer AUC com recorte e ordem de preferência que põe Lj por último; análise só nas plausíveis mostra o mesmo ganho; estimativa final só na leitura única do teste (5C.3) |
 | T42 | Aumentação na sonda linear: o efeito muda de sinal com o sentido (ajuda Kermany → VinDr, prejudica VinDr → Kermany); o sentido do teste principal da D5C.5 é justamente o que favorece La, e a regra da média dos dois sentidos rejeita La | Regra pré-registrada mantida (Lj); o ganho de La no K→V fica só descritivo; a leitura única do teste (5C.3) mede Lj, sem nova escolha |
 | T43 | Limiar do modelo final (5C.2e): a margem tem escala diferente em cada hospital (limiar de 90% de sensibilidade +1,55 no Kermany e −3,11 no VinDr); o limiar pré-registrado (o menor) é definido pelo VinDr, com 132 pneumonias (IC do limiar −3,32 a −2,66, sensibilidade 0,84–0,95 nos extremos) e custa especificidade (0,35 no Kermany, 0,42 no VinDr); a sensibilidade de 0,90 é otimista por ter sido escolhida nas mesmas imagens; a CV do C não agrupa pacientes do Kermany | Regra aplicada como congelada; três pontos de operação relatados (limiar final, margem 0, limiar do próprio hospital); AUC sempre por hospital (a somada, 0,960, fica fora; modelo trivial da prevalência 0,794); CV por paciente conferida (C 0,003, AUCs iguais); leitura honesta só no teste (5C.3), com métrica principal sem limiar a fixar na 5C.1c; validação local (7.8c) como condição de uso |
+| T45 | Leitura única (5C.3): o teste do VinDr já foi lido três vezes (5.9d, 5.9e, 5C.3), sempre por modelos pré-registrados, mas o reúso acumula; o recorte tira o abdome da entrada, então a comparação do Grad-CAM com modelos de imagem inteira não é igual; a segmentação falha mais nas pneumonias (87% contra 98% plausíveis); rótulo de um radiologista; o BRAX (único teste ainda intocado) não foi lido | Cada leitura com pré-registro e SHA-256; o teste do VinDr passa a ser tratado como gasto (nenhuma nova escolha pode usá-lo; Dwork et al. 2015); AUC só nas plausíveis igual; ressalva do recorte registrada junto do Grad-CAM; BRAX fica como única confirmação possível |
 | T44 | Teste final (5C.1c): a condição S4 de substituição foi criada depois de ver o limiar da 5C.2e na validação; o teste do VinDr e a metade B já foram lidos por outros modelos; a régua (aprovado/parcial/reprovado) foi herdada da 5.9d, sem justificativa clínica própria | S4 só torna a substituição mais difícil (conservadora) e foi congelada antes de qualquer leitura de teste; nenhuma escolha da 5C olhou esses testes; régua mantida para comparar com a EfficientNet; desfecho provável registrado antes da leitura |
 | T37 | Adaptação ao VinDr: teste já lido na 5.9d (para outros modelos); divisão por imagem sem ID de paciente; rótulo de um radiologista; pHash ≤ 4 com falsos positivos | Resultado relatado como 'com adaptação local' e a 5.9d continua sendo o de generalização; escolhas só na validação; análise sem duplicatas como principal (regra pré-registrada) e com todas as imagens também relatada (§2.37) |
 | T28 | Instabilidade de predição: 0,9–1,7% das imagens trocam de classe entre sementes, algumas com p > 0,99 num dos modelos | Calibração e limiar na validação (5.4); ensemble de sementes descritivo; zona de incerteza na interface; declarar que o modelo distribuído é uma de várias realizações possíveis |
@@ -2328,6 +2414,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Recorte do pulmão (etapa 5C.2c):** DeGrave, Janizek & Lee 2021 (*AI for radiographic COVID-19 detection selects shortcuts over signal*, Nature Machine Intelligence); Zhao et al. 2017 (PSPNet, CVPR); Lian et al. 2021 (ChestX-Det / SAR-Net, IEEE TMI). Conferir antes de citar.
 - **Aumentação que imita outros aparelhos (etapa 5C.2d):** Shorten & Khoshgoftaar 2019 (p. 8, 9 e 11); Zhang et al. 2020 (*Generalizing deep learning for medical image segmentation to unseen domains via deep stacked transformation*, IEEE TMI 39(7); aumentação empilhada); Gulrajani & Lopez-Paz 2021; Gelman & Loken 2013 (*The garden of forking paths*; escolha depois de ver os dados, T42). Conferir antes de citar.
 - **Modelo final e limiar (etapa 5C.2e):** Zech et al. 2018 (*Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs*, PLOS Medicine 15(11): e1002683): limiar pela sensibilidade-alvo em cada conjunto, p. 6; AUC somada 0,931 contra 0,805 e 0,733 por hospital e modelo trivial da prevalência 0,861, p. 8; explicação pela calibração à prevalência, p. 11 (páginas conferidas no PDF em 2026-12-05).
+- **Leitura única do teste final (etapa 5C.3):** Selvaraju et al. 2017 (Grad-CAM na margem da sonda); DeLong et al. 1988 e Sun & Xu 2014 (comparação pareada de AUCs); Holm 1979; Dwork et al. 2015 (*The reusable holdout: preserving validity in adaptive data analysis*, Science 349(6248): 636–638; reúso de um conjunto de teste, T45). Conferir antes de citar.
 - **Domínio e generalização (etapas 7.8b e 5C):** Lee et al. 2018 (NeurIPS; Mahalanobis, combinação de camadas); Ledoit & Wolf 2004; Youssef et al. 2023 (validação local); Cohen et al. 2022 (TorchXRayVision; conjuntos do pré-treino); Reis et al. 2022 (BRAX, *Scientific Data* 9:487); Gulrajani & Lopez-Paz 2021 (generalização de domínio; o método de escolha do modelo faz parte do algoritmo); Goodfellow et al. 2016, §15.2 (transferência e adaptação de domínio; livro em `explore/1.`, por links). Conferir antes de citar.
 - **Regulação (caminho até o produto):** ANVISA RDC 657/2022 (SaMD) e RDC 751/2022 (dispositivos médicos); ISO 13485; IEC 62304; ISO 14971; IEC 62366. Conferir o texto vigente antes de citar (a RDC 657 está em revisão para IA).
 
@@ -2443,5 +2530,6 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 5C.2c | 2026-12-05 | D5C.5 decidida (combinação recomendada). Recorte do campo pulmonar: PSPNet da TorchXRayVision (SHA-256 registrado); regras congeladas antes de segmentar; controle aprovado (99,0% Kermany, 96,1% VinDr); o quadrado pré-registrado quase não recortava, e um adendo antes de qualquer AUC acrescentou a caixa justa (D5C.7); nota: L 0,816, Lc 0,803, **Lj 0,842 (escolhido, D5C.8)**, IC da diferença para L encostando no zero; 600 testes (8 novos) (§2.57) |
 | 5C.2d | 2026-12-05 | Pedido do discente: seguir a opção de mais qualidade. Aumentação que imita outros aparelhos adaptada à sonda linear (4 cópias por imagem de treino, 3 sementes, CV agrupada por imagem); critérios congelados às 10:43:22 depois de conferir as cópias do treino do Kermany; nota: **Lj 0,842 (continua escolhido, D5C.9)**, La 0,820 (IC da diferença 0,006–0,036); La ganha no K→V (0,781 contra 0,759) e perde no V→K (0,860 contra 0,924); 605 testes (5 novos) (§2.58) |
 | 5C.2e | 2026-12-05 | Lj aprovado no gate da 5C.2d. Leitura da regra congelada às 12:50:09; Lj com Kermany + VinDr (9.906 imagens, C 0,01); AUC por hospital 0,987 e 0,819, igual aos modelos de um hospital só; limiar de 90% de sensibilidade +1,55 no Kermany e −3,11 no VinDr; a regra escolhe −3,11 (esp. 0,35 no Kermany, 0,42 no VinDr); artefatos `lj_kermany_vindr` e `lj_kermany` com SHA-256; 610 testes (5 novos) (§2.59; D5C.10) |
+| 5C.3 | 2026-12-05 | Gate da 5C.1c aprovado. Leitura única: margens sem rótulos congeladas às 16:31:40, rótulos às 16:32:05; 13/13 conferências. Leitura 1 `lj_kermany` AUC **0,768** (0,729–0,806), **H1 confirmada** (+0,070 sobre o `coorte_54c`, p = 0,001), reprovado (sens. 0,088 no limiar do Kermany); leitura 2 `lj_kermany_vindr` **0,823**, parcial, empata com a EfficientNet adaptada; metade B 0,980/0,984; RSNA 0,895/0,923 (descritivo); Grad-CAM 0,296/0,451; S1 ✅ S2 ✅ S3 ❌ S4 ❌ → **não substitui**; 620 testes (7 novos) (§2.61; D5C.12) |
 | 5C.1c | 2026-12-05 | Pré-registro do teste final congelado às 13:40:10: AUC como métrica principal; leitura 1 (`lj_kermany` no teste do VinDr, H1 contra o `coorte_54c`), 2 (modelo final, adaptação local, sem duplicatas), 3 (metade B), 4 (RSNA, descritivo), 5 (BRAX, condicional); régua da 5.9d/5.9e; limiar do Kermany +1,866; substituição S1–S4; desfecho provável pela validação registrado; 613 testes (3 novos) (§2.60; D5C.11) |
 | 7.7 | 2026-12-04 | Identidade visual "Segunda Leitura" (nome provisório): tokens em OKLCH numa fonte única com 4 temas e contraste medido; verde fora dos resultados clínicos; paleta clara corrigida após reprovar no daltonismo; fontes embutidas; guia renderizado (D7.20–D7.23) (§2.48) |

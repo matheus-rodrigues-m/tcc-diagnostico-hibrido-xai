@@ -1,0 +1,594 @@
+{
+  "etapa": "5C.3",
+  "criterios_criados_em": "2026-12-05T13:40:10",
+  "manifesto_criado_em": "2026-12-05T16:31:40",
+  "leitura_inicio": "2026-12-05T16:32:05",
+  "fim": "2026-12-05T16:33:28",
+  "limiares": {
+    "lj_kermany (Kermany)": 1.86582109982719,
+    "lj_kermany_vindr (5C.2e)": -3.1094377572786316
+  },
+  "aucs_publicadas_recalculadas": {
+    "coorte_54c_vindr": 0.698390984300697,
+    "kermany_vindr_sem_dup": 0.8459858445865909,
+    "kermany_vindr_todas": 0.8545925346882939,
+    "coorte_54c_metade_b": 0.9878807801884726
+  },
+  "leitura_1_principal_hospital_novo": {
+    "n": 1073,
+    "pneumonias": 170,
+    "auc": {
+      "auc": 0.7681519119275617,
+      "ic95": [
+        0.7293767507002801,
+        0.8061528564914338
+      ]
+    },
+    "previsao_pela_validacao": 0.758654,
+    "previsao_dentro_do_ic": true,
+    "H1_contra_coorte_54c": {
+      "auc_1": 0.7681519119275617,
+      "auc_2": 0.698390984300697,
+      "diferenca": 0.0697609276268647,
+      "p_delong": 0.001274841588082963,
+      "ic95_diferenca_bootstrap": [
+        0.02904525763793885,
+        0.1129106410005863
+      ]
+    },
+    "H1_confirmada": true,
+    "pontos": {
+      "principal (limiar do Kermany)": {
+        "limiar": 1.86582109982719,
+        "sensibilidade": 0.08823529411764706,
+        "especificidade": 0.9856035437430787,
+        "vpp": 0.5357142857142857,
+        "vpn": 0.8516746411483254,
+        "vp": 15,
+        "fn": 155,
+        "fp": 13,
+        "vn": 890
+      },
+      "margem 0": {
+        "limiar": 0.0,
+        "sensibilidade": 0.21176470588235294,
+        "especificidade": 0.964562569213732,
+        "vpp": 0.5294117647058824,
+        "vpn": 0.8666666666666667,
+        "vp": 36,
+        "fn": 134,
+        "fp": 32,
+        "vn": 871
+      },
+      "oráculo (diagnóstico)": {
+        "limiar": -6.30863,
+        "sensibilidade": 0.9,
+        "especificidade": 0.36655592469545956,
+        "vpp": 0.2110344827586207,
+        "vpn": 0.9511494252873564,
+        "vp": 153,
+        "fn": 17,
+        "fp": 572,
+        "vn": 331
+      }
+    },
+    "calibracao": {
+      "brier": 0.12993788158393324,
+      "ece": 0.10929411160202526
+    },
+    "classificacao": "reprovado"
+  },
+  "leitura_2_adaptacao_local": {
+    "sem_duplicatas_principal": {
+      "n": 972,
+      "pneumonias": 168,
+      "auc": {
+        "auc": 0.8232868396114665,
+        "ic95": [
+          0.786712271973466,
+          0.856444896055437
+        ]
+      },
+      "comparacoes": {
+        "kermany_vindr (5.9e)": {
+          "auc_1": 0.8232868396114664,
+          "auc_2": 0.8459858445865909,
+          "diferenca": -0.022699004975124448,
+          "p_delong": 0.09729645747431691,
+          "ic95_diferenca_bootstrap": [
+            -0.04958947820421701,
+            0.003999348495617119
+          ],
+          "p_holm": 0.09729645747431691
+        },
+        "coorte_54c": {
+          "auc_1": 0.8232868396114664,
+          "auc_2": 0.6921160566216537,
+          "diferenca": 0.13117078298981277,
+          "p_delong": 7.192456087407985e-09,
+          "ic95_diferenca_bootstrap": [
+            0.08651210095356549,
+            0.17631772314025115
+          ],
+          "p_holm": 1.438491217481597e-08
+        }
+      },
+      "pontos": {
+        "principal (−3,1094)": {
+          "limiar": -3.1094377572786316,
+          "sensibilidade": 0.9345238095238095,
+          "especificidade": 0.4191542288557214,
+          "vpp": 0.2516025641025641,
+          "vpn": 0.9683908045977011,
+          "vp": 157,
+          "fn": 11,
+          "fp": 467,
+          "vn": 337
+        },
+        "margem 0": {
+          "limiar": 0.0,
+          "sensibilidade": 0.30952380952380953,
+          "especificidade": 0.9589552238805971,
+          "vpp": 0.611764705882353,
+          "vpn": 0.8692220969560316,
+          "vp": 52,
+          "fn": 116,
+          "fp": 33,
+          "vn": 771
+        },
+        "limiar do Kermany": {
+          "limiar": 1.86582109982719,
+          "sensibilidade": 0.10714285714285714,
+          "especificidade": 0.9925373134328358,
+          "vpp": 0.75,
+          "vpn": 0.8417721518987342,
+          "vp": 18,
+          "fn": 150,
+          "fp": 6,
+          "vn": 798
+        }
+      },
+      "calibracao": {
+        "brier": 0.10957455668461563,
+        "ece": 0.03875583994120247
+      },
+      "classificacao": "parcial"
+    },
+    "todas_secundaria": {
+      "n": 1073,
+      "pneumonias": 170,
+      "auc": {
+        "auc": 0.8264673311184939,
+        "ic95": [
+          0.7907489740082079,
+          0.8596464399713374
+        ]
+      },
+      "comparacoes": {
+        "kermany_vindr (5.9e)": {
+          "auc_1": 0.8264673311184939,
+          "auc_2": 0.854592534688294,
+          "diferenca": -0.028125203569800084,
+          "p_delong": 0.03553553038867488,
+          "ic95_diferenca_bootstrap": [
+            -0.05411072568562304,
+            -0.0025552895576836333
+          ],
+          "p_holm": 0.03553553038867488
+        },
+        "coorte_54c": {
+          "auc_1": 0.8264673311184939,
+          "auc_2": 0.698390984300697,
+          "diferenca": 0.1280763468177969,
+          "p_delong": 8.226629504787309e-09,
+          "ic95_diferenca_bootstrap": [
+            0.0851982769852126,
+            0.17065997329164226
+          ],
+          "p_holm": 1.6453259009574617e-08
+        }
+      },
+      "pontos": {
+        "principal (−3,1094)": {
+          "limiar": -3.1094377572786316,
+          "sensibilidade": 0.9294117647058824,
+          "especificidade": 0.43964562569213733,
+          "vpp": 0.23795180722891565,
+          "vpn": 0.9706601466992665,
+          "vp": 158,
+          "fn": 12,
+          "fp": 506,
+          "vn": 397
+        },
+        "margem 0": {
+          "limiar": 0.0,
+          "sensibilidade": 0.3058823529411765,
+          "especificidade": 0.9634551495016611,
+          "vpp": 0.611764705882353,
+          "vpn": 0.8805668016194332,
+          "vp": 52,
+          "fn": 118,
+          "fp": 33,
+          "vn": 870
+        },
+        "limiar do Kermany": {
+          "limiar": 1.86582109982719,
+          "sensibilidade": 0.10588235294117647,
+          "especificidade": 0.9933554817275747,
+          "vpp": 0.75,
+          "vpn": 0.8551000953288846,
+          "vp": 18,
+          "fn": 152,
+          "fp": 6,
+          "vn": 897
+        }
+      },
+      "calibracao": {
+        "brier": 0.10162238079912246,
+        "ece": 0.037093813606073646
+      },
+      "classificacao": "parcial"
+    }
+  },
+  "leitura_3_kermany_metade_b": {
+    "n": 312,
+    "pneumonias": 195,
+    "pacientes": 213,
+    "coorte_54c": {
+      "auc": 0.9878807801884726,
+      "ic95": [
+        0.9744718812446476,
+        0.9969194944501232
+      ]
+    },
+    "lj_kermany_vindr": {
+      "auc": {
+        "auc": 0.9804514573745343,
+        "ic95": [
+          0.9663705308980074,
+          0.9909291228774123
+        ]
+      },
+      "contra_coorte_54c": {
+        "auc_1": 0.9804514573745343,
+        "auc_2": 0.9878807801884725,
+        "diferenca": -0.007429322813938155,
+        "p_delong": 0.2875801010653867,
+        "ic95_diferenca_bootstrap": [
+          -0.02182579481020605,
+          0.006667971984153567
+        ]
+      },
+      "pontos": {
+        "−3,1094": {
+          "limiar": -3.1094377572786316,
+          "sensibilidade": 1.0,
+          "especificidade": 0.29914529914529914,
+          "vpp": 0.703971119133574,
+          "vpn": 1.0,
+          "vp": 195,
+          "fn": 0,
+          "fp": 82,
+          "vn": 35
+        },
+        "limiar do Kermany": {
+          "limiar": 1.86582109982719,
+          "sensibilidade": 0.9025641025641026,
+          "especificidade": 0.9145299145299145,
+          "vpp": 0.946236559139785,
+          "vpn": 0.8492063492063492,
+          "vp": 176,
+          "fn": 19,
+          "fp": 10,
+          "vn": 107
+        }
+      },
+      "calibracao": {
+        "brier": 0.05864076275932769,
+        "ece": 0.057622597114221796
+      }
+    },
+    "lj_kermany": {
+      "auc": {
+        "auc": 0.9841770764847688,
+        "ic95": [
+          0.9706799894721011,
+          0.9934102182539684
+        ]
+      },
+      "contra_coorte_54c": {
+        "auc_1": 0.9841770764847687,
+        "auc_2": 0.9878807801884725,
+        "diferenca": -0.0037037037037037646,
+        "p_delong": 0.5693422236371517,
+        "ic95_diferenca_bootstrap": [
+          -0.017261629154567193,
+          0.009327466805041595
+        ]
+      },
+      "pontos": {
+        "−3,1094": {
+          "limiar": -3.1094377572786316,
+          "sensibilidade": 1.0,
+          "especificidade": 0.37606837606837606,
+          "vpp": 0.7276119402985075,
+          "vpn": 1.0,
+          "vp": 195,
+          "fn": 0,
+          "fp": 73,
+          "vn": 44
+        },
+        "limiar do Kermany": {
+          "limiar": 1.86582109982719,
+          "sensibilidade": 0.9487179487179487,
+          "especificidade": 0.9145299145299145,
+          "vpp": 0.9487179487179487,
+          "vpn": 0.9145299145299145,
+          "vp": 185,
+          "fn": 10,
+          "fp": 10,
+          "vn": 107
+        }
+      },
+      "calibracao": {
+        "brier": 0.058407159359233914,
+        "ece": 0.0679926881800222
+      }
+    }
+  },
+  "leitura_4_criancas_rsna": {
+    "n": 847,
+    "opacidade": 385,
+    "normal": 462,
+    "nao_normal_a_parte": 429,
+    "lj_kermany": {
+      "auc": {
+        "auc": 0.8951031652330356,
+        "ic95": [
+          0.8700580480125935,
+          0.9176380221510092
+        ]
+      },
+      "auc_AP": 0.8086583184257603,
+      "auc_PA": 0.8650150150150151,
+      "acima_do_limiar": {
+        "Lung Opacity": {
+          "limiar do Kermany": 0.8701298701298701,
+          "−3,1094": 0.9714285714285714
+        },
+        "Normal": {
+          "limiar do Kermany": 0.24025974025974026,
+          "−3,1094": 0.6277056277056277
+        },
+        "No Lung Opacity / Not Normal": {
+          "limiar do Kermany": 0.7296037296037297,
+          "−3,1094": 0.9254079254079254
+        }
+      }
+    },
+    "lj_kermany_vindr": {
+      "auc": {
+        "auc": 0.9227638162703098,
+        "ic95": [
+          0.9038450834879407,
+          0.9400209422612019
+        ]
+      },
+      "auc_AP": 0.8635181872391176,
+      "auc_PA": 0.8837837837837837,
+      "acima_do_limiar": {
+        "Lung Opacity": {
+          "limiar do Kermany": 0.8805194805194805,
+          "−3,1094": 0.9922077922077922
+        },
+        "Normal": {
+          "limiar do Kermany": 0.21645021645021645,
+          "−3,1094": 0.6796536796536796
+        },
+        "No Lung Opacity / Not Normal": {
+          "limiar do Kermany": 0.717948717948718,
+          "−3,1094": 0.9557109557109557
+        }
+      }
+    }
+  },
+  "leitura_5_brax": "não lida: acesso ainda não saiu (5C.1b)",
+  "descritivo": {
+    "plausibilidade": {
+      "vindr_populacao": {
+        "todas": 0.9608574091332712,
+        "pneumonias": 0.8705882352941177,
+        "sem_achados": 0.9778516057585825,
+        "auc_so_plausiveis": {
+          "lj_kermany": 0.7656790425759848,
+          "lj_kermany_vindr": 0.8180037341985247
+        }
+      },
+      "kermany_b": {
+        "todas": 0.9967948717948718,
+        "pneumonias": 0.9948717948717949,
+        "normais": 1.0,
+        "auc_so_plausiveis": {
+          "lj_kermany": 0.98409551502335,
+          "lj_kermany_vindr": 0.9803506916908978
+        }
+      },
+      "rsna_criancas": {
+        "todas": 0.9090909090909091,
+        "opacidade": 0.8571428571428571,
+        "normal": 0.9523809523809523
+      }
+    },
+    "faixas_de_idade": [
+      {
+        "faixa": "<1",
+        "n": 394,
+        "pneumonias": 75,
+        "auc_lj_kermany": 0.6979728317659353,
+        "sens_lj_kermany": 0.04,
+        "esp_lj_kermany": 0.9811912225705329,
+        "auc_lj_kermany_vindr": 0.7627168234064786,
+        "sens_lj_kermany_vindr": 0.9466666666666667,
+        "esp_lj_kermany_vindr": 0.2946708463949843,
+        "auc_coorte_54c": 0.6222988505747127
+      },
+      {
+        "faixa": "1-5",
+        "n": 535,
+        "pneumonias": 71,
+        "auc_lj_kermany": 0.793801602719767,
+        "sens_lj_kermany": 0.056338028169014086,
+        "esp_lj_kermany": 0.9935344827586207,
+        "auc_lj_kermany_vindr": 0.8432491500728508,
+        "sens_lj_kermany_vindr": 0.9295774647887324,
+        "esp_lj_kermany_vindr": 0.47198275862068967,
+        "auc_coorte_54c": 0.6675874210781932
+      },
+      {
+        "faixa": "6-17",
+        "n": 97,
+        "pneumonias": 3,
+        "auc_lj_kermany": null,
+        "sens_lj_kermany": 0.0,
+        "esp_lj_kermany": 1.0,
+        "auc_lj_kermany_vindr": null,
+        "sens_lj_kermany_vindr": 0.6666666666666666,
+        "esp_lj_kermany_vindr": 0.7978723404255319,
+        "auc_coorte_54c": null
+      },
+      {
+        "faixa": "sem idade",
+        "n": 47,
+        "pneumonias": 21,
+        "auc_lj_kermany": 0.7179487179487178,
+        "sens_lj_kermany": 0.38095238095238093,
+        "esp_lj_kermany": 0.8461538461538461,
+        "auc_lj_kermany_vindr": 0.7967032967032968,
+        "sens_lj_kermany_vindr": 0.9047619047619048,
+        "esp_lj_kermany_vindr": 0.34615384615384615,
+        "auc_coorte_54c": 0.847985347985348
+      }
+    ],
+    "grupos_acima_do_limiar": {
+      "pneumonia": {
+        "n": 170,
+        "lj_kermany": 0.08823529411764706,
+        "lj_kermany_vindr": 0.9294117647058824
+      },
+      "sem_achados": {
+        "n": 907,
+        "lj_kermany": 0.014332965821389196,
+        "lj_kermany_vindr": 0.557883131201764
+      },
+      "bronquiolite": {
+        "n": 81,
+        "lj_kermany": 0.06172839506172839,
+        "lj_kermany_vindr": 0.8518518518518519
+      },
+      "bronquite": {
+        "n": 158,
+        "lj_kermany": 0.0379746835443038,
+        "lj_kermany_vindr": 0.7468354430379747
+      },
+      "outra": {
+        "n": 71,
+        "lj_kermany": 0.028169014084507043,
+        "lj_kermany_vindr": 0.647887323943662
+      }
+    },
+    "gradcam": {
+      "lj_kermany": {
+        "pointing_game": 0.2962962962962963,
+        "energia_na_caixa": 0.13281915075005601,
+        "iou": 0.10019443043534845,
+        "pico_no_terco_inferior": 0.037037037037037035,
+        "n": 162
+      },
+      "lj_kermany_vindr": {
+        "pointing_game": 0.4506172839506173,
+        "energia_na_caixa": 0.22754463970355718,
+        "iou": 0.13437578935173503,
+        "pico_no_terco_inferior": 0.043209876543209874,
+        "n": 162
+      },
+      "coorte_54c (5.9d)": {
+        "pointing_game": 0.0,
+        "energia_na_caixa": 0.02232063357114772,
+        "iou": 0.006539861321573129,
+        "pico_no_terco_inferior": 0.7222222222222222,
+        "n": 162
+      },
+      "kermany_vindr (5.9e)": {
+        "pointing_game": 0.41975308641975306,
+        "energia_na_caixa": 0.1608001466049121,
+        "iou": 0.18238963479996362,
+        "pico_no_terco_inferior": 0.12345679012345678,
+        "n": 162
+      },
+      "acaso (uniforme)": {
+        "pointing_game": 0.05281311019778282
+      }
+    }
+  },
+  "substituicao_na_ferramenta": {
+    "S1_generaliza_melhor": true,
+    "S2_kermany_b_auc": true,
+    "S3_aprovado_no_vindr": false,
+    "S4_limiar_serve_no_kermany": false,
+    "decisao": "não substitui"
+  },
+  "conferencias": [
+    {
+      "nome": "ordem: pré-registro → margens (sem rótulos) → leitura",
+      "ok": true
+    },
+    {
+      "nome": "margens, segmentação e Grad-CAM idênticos aos do manifesto (SHA-256)",
+      "ok": true
+    },
+    {
+      "nome": "artefatos dos dois modelos com o SHA-256 pré-registrado",
+      "ok": true
+    },
+    {
+      "nome": "comparadores com o SHA-256 pré-registrado",
+      "ok": true
+    },
+    {
+      "nome": "limiar do modelo final é o −3,1094 da 5C.2e",
+      "ok": true
+    },
+    {
+      "nome": "margens do VinDr na ordem da tabela",
+      "ok": true
+    },
+    {
+      "nome": "população: 1.073 (170 pneumonias); sem duplicatas: 972 (168)",
+      "ok": true
+    },
+    {
+      "nome": "metade B na mesma ordem nos três arquivos",
+      "ok": true
+    },
+    {
+      "nome": "RSNA na mesma ordem do inventário",
+      "ok": true
+    },
+    {
+      "nome": "Grad-CAM de coorte_54c (5.9d) nas mesmas imagens",
+      "ok": true
+    },
+    {
+      "nome": "Grad-CAM de kermany_vindr (5.9e) nas mesmas imagens",
+      "ok": true
+    },
+    {
+      "nome": "Grad-CAM em 162 pneumonias com caixa",
+      "ok": true
+    },
+    {
+      "nome": "comparadores reproduzem as AUCs publicadas (0,698; 0,988; 0,846; 0,855)",
+      "ok": true
+    }
+  ]
+}
