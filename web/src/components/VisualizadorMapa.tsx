@@ -46,14 +46,13 @@ export function VisualizadorMapa({ imagem, mapa, legenda }: { imagem: string; ma
                 max={100}
                 step={5}
                 disabled={!mostrar}
-                aria-labelledby="rotulo-opacidade"
               >
                 <Slider.Track className="relative h-1.5 grow rounded-pilula bg-superficie-realce">
                   <Slider.Range className="absolute h-full rounded-pilula bg-marca-fundo" />
                 </Slider.Track>
                 <Slider.Thumb
                   className="block size-4 rounded-pilula border-2 border-marca-fundo bg-superficie-elevada"
-                  aria-label="Opacidade do mapa"
+                  aria-labelledby="rotulo-opacidade"
                   aria-valuetext={`${opacidade}%`}
                 />
               </Slider.Root>

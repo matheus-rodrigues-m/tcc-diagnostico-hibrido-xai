@@ -1,0 +1,1199 @@
+{
+ "etapa": "7.9",
+ "criado_em": "2026-12-05T21:40:52",
+ "endereco": "http://localhost:8765",
+ "tags_axe": [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa",
+  "wcag22aa"
+ ],
+ "verificacoes_axe": 81,
+ "com_violacao": 0,
+ "com_rolagem_horizontal_dentro_da_wcag": 0,
+ "com_rolagem_horizontal_alem_da_wcag": 8,
+ "erros_de_console": 0,
+ "teclado_paginas": 12,
+ "teclado_com_problema": 0,
+ "axe": [
+  {
+   "estado": "início",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 21,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x vazio",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x resultado",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 33,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x inconclusivo aberto",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 35,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x hospital reprovado",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco vazio",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco resultado",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "modelos",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 32,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "menu de acessibilidade",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "início",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 21,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x vazio",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x resultado",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 33,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x inconclusivo aberto",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 35,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x hospital reprovado",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco vazio",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco resultado",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "modelos",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 32,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "menu de acessibilidade",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "início",
+   "tema": "escuro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 21,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x vazio",
+   "tema": "escuro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x resultado",
+   "tema": "escuro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 33,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x inconclusivo aberto",
+   "tema": "escuro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 35,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x hospital reprovado",
+   "tema": "escuro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco vazio",
+   "tema": "escuro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco resultado",
+   "tema": "escuro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "modelos",
+   "tema": "escuro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 32,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "menu de acessibilidade",
+   "tema": "escuro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "início",
+   "tema": "claro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 21,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x vazio",
+   "tema": "claro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x resultado",
+   "tema": "claro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 33,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x inconclusivo aberto",
+   "tema": "claro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 35,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x hospital reprovado",
+   "tema": "claro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco vazio",
+   "tema": "claro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco resultado",
+   "tema": "claro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "modelos",
+   "tema": "claro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 32,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "menu de acessibilidade",
+   "tema": "claro",
+   "contraste": true,
+   "tamanho": 100,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "início",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 21,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x vazio",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x resultado",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 33,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x inconclusivo aberto",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 35,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x hospital reprovado",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco vazio",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco resultado",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "modelos",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 33,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "menu de acessibilidade",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "início",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 21,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x vazio",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x resultado",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 33,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x inconclusivo aberto",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 35,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x hospital reprovado",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco vazio",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco resultado",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "modelos",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 33,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "menu de acessibilidade",
+   "tema": "claro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 1360,
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "início",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 320,
+   "nota": "1.4.10 refluxo",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 21,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x vazio",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 320,
+   "nota": "1.4.10 refluxo",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x resultado",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 320,
+   "nota": "1.4.10 refluxo",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 33,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x inconclusivo aberto",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 320,
+   "nota": "1.4.10 refluxo",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 35,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x hospital reprovado",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 320,
+   "nota": "1.4.10 refluxo",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco vazio",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 320,
+   "nota": "1.4.10 refluxo",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco resultado",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 320,
+   "nota": "1.4.10 refluxo",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "modelos",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 320,
+   "nota": "1.4.10 refluxo",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 32,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "menu de acessibilidade",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 320,
+   "nota": "1.4.10 refluxo",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "início",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "espacamento": true,
+   "nota": "1.4.12",
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 21,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x vazio",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "espacamento": true,
+   "nota": "1.4.12",
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x resultado",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "espacamento": true,
+   "nota": "1.4.12",
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 33,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x inconclusivo aberto",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "espacamento": true,
+   "nota": "1.4.12",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 35,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x hospital reprovado",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "espacamento": true,
+   "nota": "1.4.12",
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco vazio",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "espacamento": true,
+   "nota": "1.4.12",
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco resultado",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "espacamento": true,
+   "nota": "1.4.12",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "modelos",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "espacamento": true,
+   "nota": "1.4.12",
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 32,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "menu de acessibilidade",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 100,
+   "largura": 1360,
+   "espacamento": true,
+   "nota": "1.4.12",
+   "violacoes": [],
+   "revisao_manual": [],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "início",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 390,
+   "nota": "além da WCAG: celular com texto a 200% (195 px equivalentes)",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 21,
+   "rolagem_horizontal_px": 99,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x vazio",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 390,
+   "nota": "além da WCAG: celular com texto a 200% (195 px equivalentes)",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 79,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x resultado",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 390,
+   "nota": "além da WCAG: celular com texto a 200% (195 px equivalentes)",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 33,
+   "rolagem_horizontal_px": 169,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x inconclusivo aberto",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 390,
+   "nota": "além da WCAG: celular com texto a 200% (195 px equivalentes)",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 35,
+   "rolagem_horizontal_px": 245,
+   "erros_console": 0
+  },
+  {
+   "estado": "raio-x hospital reprovado",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 390,
+   "nota": "além da WCAG: celular com texto a 200% (195 px equivalentes)",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 169,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco vazio",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 390,
+   "nota": "além da WCAG: celular com texto a 200% (195 px equivalentes)",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 0,
+   "erros_console": 0
+  },
+  {
+   "estado": "risco cardíaco resultado",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 390,
+   "nota": "além da WCAG: celular com texto a 200% (195 px equivalentes)",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 30,
+   "rolagem_horizontal_px": 244,
+   "erros_console": 0
+  },
+  {
+   "estado": "modelos",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 390,
+   "nota": "além da WCAG: celular com texto a 200% (195 px equivalentes)",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 32,
+   "rolagem_horizontal_px": 129,
+   "erros_console": 0
+  },
+  {
+   "estado": "menu de acessibilidade",
+   "tema": "escuro",
+   "contraste": false,
+   "tamanho": 200,
+   "largura": 390,
+   "nota": "além da WCAG: celular com texto a 200% (195 px equivalentes)",
+   "violacoes": [],
+   "revisao_manual": [
+    "color-contrast"
+   ],
+   "regras_aprovadas": 29,
+   "rolagem_horizontal_px": 99,
+   "erros_console": 0
+  }
+ ],
+ "teclado": [
+  {
+   "caminho": "/",
+   "largura": 1360,
+   "foco_reforcado": false,
+   "focaveis": 14,
+   "volta_ao_inicio": true,
+   "problemas": []
+  },
+  {
+   "caminho": "/raio-x?exemplo=R02",
+   "largura": 1360,
+   "foco_reforcado": false,
+   "focaveis": 19,
+   "volta_ao_inicio": true,
+   "problemas": []
+  },
+  {
+   "caminho": "/risco-cardiaco?exemplo=C01",
+   "largura": 1360,
+   "foco_reforcado": false,
+   "focaveis": 40,
+   "volta_ao_inicio": true,
+   "problemas": []
+  },
+  {
+   "caminho": "/modelos",
+   "largura": 1360,
+   "foco_reforcado": false,
+   "focaveis": 26,
+   "volta_ao_inicio": true,
+   "problemas": []
+  },
+  {
+   "caminho": "/",
+   "largura": 390,
+   "foco_reforcado": false,
+   "focaveis": 16,
+   "volta_ao_inicio": true,
+   "problemas": []
+  },
+  {
+   "caminho": "/raio-x?exemplo=R02",
+   "largura": 390,
+   "foco_reforcado": false,
+   "focaveis": 22,
+   "volta_ao_inicio": true,
+   "problemas": []
+  },
+  {
+   "caminho": "/risco-cardiaco?exemplo=C01",
+   "largura": 390,
+   "foco_reforcado": false,
+   "focaveis": 43,
+   "volta_ao_inicio": true,
+   "problemas": []
+  },
+  {
+   "caminho": "/modelos",
+   "largura": 390,
+   "foco_reforcado": false,
+   "focaveis": 26,
+   "volta_ao_inicio": true,
+   "problemas": []
+  },
+  {
+   "caminho": "/",
+   "largura": 1360,
+   "foco_reforcado": true,
+   "focaveis": 14,
+   "volta_ao_inicio": true,
+   "problemas": []
+  },
+  {
+   "caminho": "/raio-x?exemplo=R02",
+   "largura": 1360,
+   "foco_reforcado": true,
+   "focaveis": 19,
+   "volta_ao_inicio": true,
+   "problemas": []
+  },
+  {
+   "caminho": "/risco-cardiaco?exemplo=C01",
+   "largura": 1360,
+   "foco_reforcado": true,
+   "focaveis": 40,
+   "volta_ao_inicio": true,
+   "problemas": []
+  },
+  {
+   "caminho": "/modelos",
+   "largura": 1360,
+   "foco_reforcado": true,
+   "focaveis": 26,
+   "volta_ao_inicio": true,
+   "problemas": []
+  }
+ ]
+}

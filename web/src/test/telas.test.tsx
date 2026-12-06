@@ -345,3 +345,52 @@ describe("modelos e evidências", () => {
     expect(screen.getByText(/Por isso a tela mostra as 3 maiores contribuições/)).toBeInTheDocument();
   });
 });
+
+describe("acessibilidade (7.9)", () => {
+  it("o menu muda o <html>, lembra as escolhas e restaura o padrão", async () => {
+    const u = userEvent.setup();
+    renderizarApp("/");
+    await u.click(screen.getByRole("button", { name: "Acessibilidade" }));
+    const menu = await screen.findByRole("dialog", { name: "Acessibilidade" });
+    const raiz = document.documentElement;
+
+    await u.click(within(menu).getByRole("radio", { name: "150%" }));
+    expect(raiz.dataset.tamanho).toBe("150");
+    for (const [rotulo, atributo, valor] of [
+      ["Alto contraste", "contraste", "alto"],
+      ["Reduzir movimento", "movimento", "reduzido"],
+      ["Espaçamento amplo", "espacamento", "amplo"],
+      ["Fonte de leitura facilitada", "fonte", "facilitada"],
+      ["Foco reforçado", "foco", "reforcado"],
+    ] as const) {
+      const caixa = within(menu).getByRole("checkbox", { name: new RegExp(rotulo) });
+      await u.click(caixa);
+      expect(caixa).toBeChecked();
+      expect(raiz.dataset[atributo]).toBe(valor);
+    }
+    expect(JSON.parse(localStorage.getItem("sl.acessibilidade")!)).toEqual({
+      tamanho: 150, contraste: true, movimento: true, espacamento: true, fonte: true, foco: true,
+    });
+    // a descrição de cada opção é lida junto com ela
+    expect(within(menu).getByRole("checkbox", { name: "Alto contraste" })).toHaveAccessibleDescription(
+      "Texto com contraste de pelo menos 7:1, nos dois temas.",
+    );
+
+    await u.click(within(menu).getByRole("button", { name: "Restaurar o padrão" }));
+    expect(raiz.dataset.tamanho).toBe("100");
+    expect(raiz.dataset.contraste).toBeUndefined();
+    expect(within(menu).getByRole("button", { name: "Restaurar o padrão" })).toBeDisabled();
+  });
+
+  it("Alt+2 vai para o Raio-X, Alt+3 para o Risco cardíaco, Alt+0 abre o menu", async () => {
+    const u = userEvent.setup();
+    const { roteador } = renderizarApp("/");
+    await u.keyboard("{Alt>}2{/Alt}");
+    expect(roteador.state.location.pathname).toBe("/raio-x");
+    await u.keyboard("{Alt>}3{/Alt}");
+    expect(roteador.state.location.pathname).toBe("/risco-cardiaco");
+    await u.keyboard("{Alt>}0{/Alt}");
+    const menu = await screen.findByRole("dialog", { name: "Acessibilidade" });
+    expect(within(menu).getByText("Raio-X")).toBeInTheDocument(); // lista de atalhos
+  });
+});

@@ -874,6 +874,17 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   válido.
   - **No projeto (7.8c.2):** com o perfil de demonstração do VinDr, a tela mostra só "módulo não
     usado neste hospital" e o motivo (AUC 0,689).
+- **WCAG 2.2 AA** — diretrizes de acessibilidade para conteúdo web do W3C (2023); o nível AA é o
+  piso usual em serviços públicos e de saúde.
+  - **No projeto (7.9):** verificado critério a critério em `docs/acessibilidade/`.
+- **Refluxo (1.4.10)** — a página precisa caber numa largura de 320 px sem rolagem horizontal
+  (equivale a ampliar 400% numa tela comum); tabelas podem rolar dentro do próprio quadro.
+- **Foco não encoberto (2.4.11)** — o elemento que recebe o teclado não pode ficar escondido
+  atrás de uma barra fixa ou de outro conteúdo.
+- **axe-core** — biblioteca que testa regras automáticas de acessibilidade na página real; acha
+  só parte dos problemas, por isso entra junto com teclado e inspeção.
+  - **No projeto (7.9):** 81 verificações, 0 violações, depois de corrigir os oito defeitos que
+    ela e as outras verificações acharam.
 - **Estiramento anisotrópico (augmentation de proporção)** — esticar a imagem num eixo e encolher
   no outro, mudando a forma sem mudar a área. O que sai da moldura é recortado; o que falta é
   preenchido.

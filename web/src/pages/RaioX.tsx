@@ -223,7 +223,7 @@ export function RaioX() {
         {anuncio}
       </p>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(19rem,23rem)_1fr]">
+      <div className="grade-pagina grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(19rem,23rem)_1fr]">
         {/* ---------------------------------------------------------- exame */}
         <form className="cartao grid gap-6 p-5" onSubmit={enviar} noValidate aria-labelledby="titulo-exame">
           <h2 id="titulo-exame" className="text-lg">

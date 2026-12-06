@@ -71,11 +71,15 @@ function Retorno({ id, erro, aviso, dica }: { id: string; erro?: string; aviso?:
       </p>
     );
   }
+  // sem erro, aviso nem dica: elemento vazio, para que o aria-describedby do campo nunca aponte
+  // para um id inexistente (7.9; axe aria-valid-attr-value)
   return dica ? (
     <p id={id} className="text-xs text-texto-terciario">
       {dica}
     </p>
-  ) : null;
+  ) : (
+    <span id={id} hidden />
+  );
 }
 
 export function CampoNumerico({

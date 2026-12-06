@@ -7,10 +7,19 @@
     <meta name="description" content="Segunda Leitura: apoio à decisão em radiografia de tórax e risco cardíaco." />
     <title>Segunda Leitura</title>
     <script>
-      // aplica o tema lembrado antes da primeira pintura (sem "piscar" o tema errado)
+      // aplica o tema e as preferências de acessibilidade lembrados antes da primeira pintura
+      // (sem "piscar"); mesma chave e mesmos atributos de src/lib/acessibilidade.ts (7.9)
       try {
+        var h = document.documentElement;
         var t = localStorage.getItem("sl.tema");
-        if (t === "claro" || t === "escuro") document.documentElement.dataset.tema = t;
+        if (t === "claro" || t === "escuro") h.dataset.tema = t;
+        var a = JSON.parse(localStorage.getItem("sl.acessibilidade") || "{}");
+        if ([100, 125, 150, 175, 200].indexOf(a.tamanho) >= 0) h.dataset.tamanho = String(a.tamanho);
+        if (a.contraste === true) h.dataset.contraste = "alto";
+        if (a.movimento === true) h.dataset.movimento = "reduzido";
+        if (a.espacamento === true) h.dataset.espacamento = "amplo";
+        if (a.fonte === true) h.dataset.fonte = "facilitada";
+        if (a.foco === true) h.dataset.foco = "reforcado";
       } catch (e) {}
     </script>
   </head>

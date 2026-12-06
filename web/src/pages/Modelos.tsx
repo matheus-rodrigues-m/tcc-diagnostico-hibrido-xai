@@ -108,7 +108,9 @@ function Ficha({ id }: { id: string }) {
     );
   return (
     <div className="prosa">
-      <Markdown remarkPlugins={[remarkGfm]}>{ficha.dados.markdown}</Markdown>
+      <Markdown remarkPlugins={[remarkGfm]} components={{ table: TabelaRolavel }}>
+        {ficha.dados.markdown}
+      </Markdown>
     </div>
   );
 }
@@ -122,13 +124,17 @@ export function Modelos() {
     setAba(id);
     requestAnimationFrame(() => {
       const el = document.getElementById("fichas");
-      el?.scrollIntoView({ behavior: "smooth", block: "start" });
-      document.getElementById(`aba-${id}`)?.focus();
+      // "reduzir movimento" (sistema ou menu da 7.9) → sem rolagem animada
+      const reduzir =
+        document.documentElement.dataset.movimento === "reduzido" ||
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      el?.scrollIntoView({ behavior: reduzir ? "auto" : "smooth", block: "start" });
+      document.querySelector<HTMLElement>(`[data-aba="${id}"]`)?.focus();
     });
   };
 
   return (
-    <div className="grid gap-12">
+    <div className="grid grid-cols-1 gap-12">
       <div>
         <CabecalhoPagina titulo="Modelos e evidências">
           Para quem cada módulo foi feito, como se saiu nos testes e onde não deve ser usado. Os números vêm dos arquivos
@@ -159,7 +165,7 @@ export function Modelos() {
 
       {modelos.estado === "pronto" && (
         <>
-          <section aria-labelledby="titulo-modulos" className="grid gap-4">
+          <section aria-labelledby="titulo-modulos" className="grid grid-cols-1 gap-4">
             <h2 id="titulo-modulos" className="text-xl">
               Os quatro módulos
             </h2>
@@ -170,7 +176,7 @@ export function Modelos() {
             </div>
           </section>
 
-          <section id="fichas" aria-labelledby="titulo-fichas" className="grid scroll-mt-20 gap-4">
+          <section id="fichas" aria-labelledby="titulo-fichas" className="grid grid-cols-1 scroll-mt-20 gap-4">
             <h2 id="titulo-fichas" className="text-xl">
               Fichas completas
             </h2>
@@ -179,7 +185,7 @@ export function Modelos() {
                 {modelos.dados.modulos.map((m) => (
                   <Tabs.Trigger
                     key={m.id}
-                    id={`aba-${m.id}`}
+                    data-aba={m.id}
                     value={m.id}
                     className="whitespace-nowrap border-b-2 border-transparent px-3 py-3 text-sm font-medium text-texto-secundario hover:text-texto data-[state=active]:border-marca data-[state=active]:text-texto"
                   >
@@ -195,7 +201,7 @@ export function Modelos() {
             </Tabs.Root>
           </section>
 
-          <section aria-labelledby="titulo-explicacoes" className="grid gap-6">
+          <section aria-labelledby="titulo-explicacoes" className="grid grid-cols-1 gap-6">
             <h2 id="titulo-explicacoes" className="text-xl">
               Como ler as explicações
             </h2>
@@ -265,6 +271,16 @@ export function Modelos() {
           </section>
         </>
       )}
+    </div>
+  );
+}
+
+/** Tabela larga das fichas: rola dentro do próprio quadro (WCAG 1.4.10 admite rolagem em
+ * tabelas) e o quadro recebe o foco, para rolar também pelo teclado (2.1.1; 7.9). */
+function TabelaRolavel({ children }: { children?: React.ReactNode }) {
+  return (
+    <div className="tabela-rolavel" tabIndex={0} role="region" aria-label="Tabela (role para os lados para ver todas as colunas)">
+      <table>{children}</table>
     </div>
   );
 }

@@ -1,13 +1,16 @@
 import { BookOpenCheck, HeartPulse, House, Moon, ScanLine, Sun } from "lucide-react";
-import { useEffect, useRef } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useApp } from "../lib/app";
+import { useAtalhos } from "../lib/atalhos";
 import { useTema } from "../lib/tema";
 import { EstadoModelos } from "./EstadoModelos";
+import { MenuAcessibilidade } from "./MenuAcessibilidade";
 import { Simbolo } from "./Simbolo";
 
-// Arquitetura da informação (descoberta §11): barra com marca, 4 destinos, estado dos modelos e
-// tema; rodapé fixo e discreto com o aviso "apoio à decisão, não diagnóstico".
+// Arquitetura da informação (descoberta §11): barra com marca, 4 destinos, estado dos modelos,
+// tema e acessibilidade (7.9); rodapé fixo e discreto com o aviso "apoio à decisão, não
+// diagnóstico". Atalhos Alt+1…4 (páginas) e Alt+0 (menu de acessibilidade).
 const DESTINOS = [
   { para: "/", rotulo: "Início", Icone: House },
   { para: "/raio-x", rotulo: "Raio-X", Icone: ScanLine },
@@ -35,6 +38,11 @@ export function Layout() {
   const local = useLocation();
   const principal = useRef<HTMLElement>(null);
   const primeiraVez = useRef(true);
+  const navegar = useNavigate();
+  const [menuAberto, setMenuAberto] = useState(false);
+  const irPara = useCallback((destino: string) => void navegar(destino), [navegar]);
+  const abrirMenu = useCallback(() => setMenuAberto(true), []);
+  useAtalhos(irPara, abrirMenu);
 
   // ao trocar de página, o foco vai para o conteúdo (leitor de tela anuncia a página nova)
   useEffect(() => {
@@ -55,12 +63,12 @@ export function Layout() {
         Pular para o conteúdo
       </a>
       <header className="sticky top-0 z-40 border-b border-borda bg-superficie">
-        <div className="mx-auto flex max-w-[var(--layout-largura-conteudo)] flex-wrap items-center gap-x-6 px-4 sm:px-6 md:h-14 md:flex-nowrap">
+        <div className="barra-topo mx-auto flex max-w-[var(--layout-largura-conteudo)] flex-wrap items-center gap-x-6 px-4 sm:px-6 md:h-14 md:flex-nowrap">
           <Link to="/" className="flex h-14 shrink-0 items-center gap-2.5 font-semibold tracking-[-0.01em] text-texto">
             <Simbolo />
             <span>Segunda Leitura</span>
           </Link>
-          <nav aria-label="Principal" className="order-last -mx-4 h-11 w-[calc(100%+2rem)] overflow-x-auto border-t border-borda px-1 md:order-none md:mx-0 md:h-full md:w-auto md:min-w-0 md:flex-1 md:border-t-0 md:px-0">
+          <nav aria-label="Principal" className="barra-nav order-last -mx-4 h-11 w-[calc(100%+2rem)] overflow-x-auto border-t border-borda px-1 md:order-none md:mx-0 md:h-full md:w-auto md:min-w-0 md:flex-1 md:border-t-0 md:px-0">
             <ul className="flex h-full items-stretch gap-1">
               {DESTINOS.map(({ para, rotulo, Icone }) => (
                 <li key={para} className="flex">
@@ -82,9 +90,10 @@ export function Layout() {
               ))}
             </ul>
           </nav>
-          <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
+          <div className="barra-acoes ml-auto flex shrink-0 items-center gap-2 md:ml-0">
             <EstadoModelos />
             <BotaoTema />
+            <MenuAcessibilidade aberto={menuAberto} aoMudar={setMenuAberto} />
           </div>
         </div>
       </header>

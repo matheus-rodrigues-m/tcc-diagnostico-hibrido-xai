@@ -169,7 +169,7 @@ export function RiscoCardiaco() {
       )}
 
       {campos.estado === "pronto" && (
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_minmax(21rem,26rem)]">
+        <div className="grade-pagina grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_minmax(21rem,26rem)]">
           <form onSubmit={enviar} noValidate className="grid gap-5" aria-label="Ficha do paciente">
             {grupos.map((g) => (
               <fieldset key={g} className="cartao grid gap-4 p-5">

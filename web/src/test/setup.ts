@@ -17,5 +17,7 @@ window.scrollTo = () => {};
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  // volta o <html> ao estado inicial (tema e preferências de acessibilidade da 7.9)
+  for (const k of Object.keys(document.documentElement.dataset)) delete document.documentElement.dataset[k];
   document.documentElement.dataset.tema = "escuro";
 });
