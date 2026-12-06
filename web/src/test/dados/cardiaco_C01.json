@@ -9,7 +9,7 @@
   {
    "feature": "ca",
    "label": "vasos na fluoroscopia",
-   "value": "0 vaso(s)",
+   "value": "0 vasos",
    "logodds": -0.7022744336310933,
    "direction": "diminui"
   },
@@ -32,7 +32,7 @@
   {
    "feature": "ca",
    "label": "vasos na fluoroscopia",
-   "value": "0 vaso(s)",
+   "value": "0 vasos",
    "logodds": -0.7022744336310933,
    "direction": "diminui"
   },

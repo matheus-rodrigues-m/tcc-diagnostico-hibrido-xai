@@ -1,0 +1,18 @@
+{
+  "criado_em": "2026-12-06T12:12:31",
+  "etapa": "7.12, segunda rodada",
+  "base": "1.ª rodada reprovada em C1 (radiografias aceitas: Kermany B 99,0%, adulto 97,9%, VinDr 75,5%; não radiografias recusadas: 100%); o limiar de 99,5% das radiografias da validação ficou em 0,94, longe da foto de maior escore do teste (0,40). Segunda rodada aprovada pelo discente ('Aprovado, pode seguir com a segunda rodada')",
+  "mudancas": [
+    "radiografias do VinDr-PCXR entram no treino (treino oficial, parte 'treino', 5.196) e na validação (partes 'validacao' e 'fora', 2.532); o teste do VinDr (1.397) fica fora",
+    "limiar = ponto médio, em log-odds, entre o maior escore das não radiografias da validação e o escore que aceita 99,5% das radiografias da validação (as três fontes); se as classes se sobrepuserem na validação, vale o maior escore das não radiografias (prioridade: recusar fotos)"
+  ],
+  "igual_a_1a_rodada": "traços (os mesmos, já extraídos), modelo, divisão das categorias da Caltech (semente 712), paisagens da Intel só no teste, casos_teste/ e os critérios C1–C3",
+  "teste": "Kermany metade B (312), adulto teste novo (3.000), teste oficial do VinDr (1.397), categorias da Caltech nunca vistas e paisagens da Intel",
+  "aprovacao": {
+    "C1": "no teste, aceita ≥ 99.5% das radiografias em cada fonte (Kermany B, adulto, VinDr)",
+    "C2": "recusa ≥ 99.5% das não radiografias do teste (categorias da Caltech nunca vistas e paisagens da Intel), e ≥ 95% em cada categoria",
+    "C3": "aceita todas as radiografias de casos_teste/ e recusa as imagens de não radiografia de casos_teste/"
+  },
+  "ressalva": "o teste do VinDr já foi visto na 1.ª rodada (só pelos escores do portão, sem relação com o diagnóstico); não há outro hospital intocado disponível",
+  "consequencia": "C1–C3 → o portão é instalado; senão, zona intermediária (recusa abaixo de um limiar baixo, alerta entre os dois) volta ao discente"
+}

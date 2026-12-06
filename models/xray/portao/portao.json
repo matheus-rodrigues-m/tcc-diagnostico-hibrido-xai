@@ -1,0 +1,14 @@
+{
+  "arquivo": "portao.npz",
+  "sha256": "ad98f41bfc41e4dc05c6a88ae460fb55dc3719fdb6d7d585278cddcec069dc22",
+  "blocos": [
+    3,
+    4
+  ],
+  "modulo_dos_tracos": "pediatrico",
+  "modulo_manifesto_sha256": "252bcf81efedd3a02c81419a902fbe8c1d77d65696d26f53946f6e105e4bdda6",
+  "limiar": 0.8042799677993077,
+  "C": 1.0,
+  "criterios": "712_criterios_portao_r3.json",
+  "etapa": "7.12 (3.ª rodada)"
+}

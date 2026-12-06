@@ -114,7 +114,7 @@ describe("raio-X", () => {
     expect(screen.getByRole("img", { name: /Probabilidade > 99% numa escala de 0 a 100%; limiar de decisão em 50%, acima dele/ })).toBeInTheDocument();
     expect(screen.getByText("As 3 redes concordam")).toBeInTheDocument();
     const alertas = screen.getByRole("list", { name: "Alertas do resultado" });
-    expect(within(alertas).getByText("Resultado negativo não exclui pneumonia")).toBeInTheDocument();
+    expect(within(alertas).getByText("Validado só em um hospital")).toBeInTheDocument();
     expect(within(alertas).getByText("Alerta:")).toBeInTheDocument();
     expect(screen.getByTestId("camada-mapa")).toHaveStyle({ opacity: "1" });
   });
@@ -126,6 +126,25 @@ describe("raio-X", () => {
     expect(screen.getByText(conteudo.gradcam_nulo)).toBeInTheDocument();
     expect(screen.queryByText(conteudo.gradcam_legenda)).not.toBeInTheDocument();
     expect(screen.queryByTestId("camada-mapa")).not.toBeInTheDocument();
+  });
+
+  it("resumo imprimível: botão, tema claro e detalhes abertos só durante a impressão (7.11)", async () => {
+    const u = userEvent.setup();
+    const imprimir = vi.spyOn(window, "print").mockImplementation(() => {});
+    renderizarApp("/raio-x?exemplo=R02");
+    await screen.findByRole("heading", { name: "Padrão compatível com pneumonia" });
+    await u.click(screen.getByRole("button", { name: "Imprimir resumo" }));
+    expect(imprimir).toHaveBeenCalledTimes(1);
+    const detalhes = screen.getByText("Detalhes técnicos").closest("details")!;
+    expect(detalhes.open).toBe(false);
+    window.dispatchEvent(new Event("beforeprint"));
+    expect(document.documentElement.dataset.tema).toBe("claro");
+    expect(detalhes.open).toBe(true);
+    expect(screen.getByText(/^Segunda Leitura: resumo da radiografia de tórax$/)).toBeInTheDocument();
+    window.dispatchEvent(new Event("afterprint"));
+    expect(document.documentElement.dataset.tema).toBe("escuro");
+    expect(detalhes.open).toBe(false);
+    imprimir.mockRestore();
   });
 
   it("o mapa pode ser escondido para ver só a radiografia", async () => {
@@ -170,7 +189,7 @@ describe("raio-X", () => {
     expect(screen.getByText("probabilidade")).toBeInTheDocument();
     expect(screen.queryByText("Ver a leitura da rede (não validada)")).not.toBeInTheDocument();
     const alertas = screen.getByRole("list", { name: "Alertas do resultado" });
-    expect(within(alertas).getByText("Resultado negativo não exclui pneumonia")).toBeInTheDocument();
+    expect(within(alertas).getByText("Validado só em um hospital")).toBeInTheDocument();
     expect(within(alertas).getByText(/radiografias diferentes das do treino saem como inconclusivas/)).toBeInTheDocument();
     expect(within(alertas).getByText("As 3 redes discordam")).toBeInTheDocument();
     expect(screen.getByText("1 das 3 redes discorda")).toBeInTheDocument();
@@ -191,7 +210,7 @@ describe("raio-X", () => {
     await u.click(screen.getByRole("button", { name: /Analisar radiografia/ }));
     expect(m.raioX).toHaveBeenCalledWith(expect.any(File), 4, 0, "demo_kermany_b");
     await screen.findByRole("heading", { name: "Padrão compatível com pneumonia" });
-    expect(screen.getByText(/Limiar e probabilidade de Demonstração: Kermany, metade B/)).toBeInTheDocument();
+    expect(screen.getByText(/Limiar e probabilidade de Hospital de demonstração Kermany/)).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /limiar de decisão em 84%, acima dele/ })).toBeInTheDocument();
     expect(screen.getByText("As 3 redes concordam")).toBeInTheDocument();
     expect(localStorage.getItem("sl.hospital")).toBe("demo_kermany_b");
@@ -216,7 +235,7 @@ describe("raio-X", () => {
     expect(screen.queryByText(/^As 3 redes concordam$|^\d das 3 redes discord/)).not.toBeInTheDocument();
     const alertas = screen.getByRole("list", { name: "Alertas do resultado" });
     expect(within(alertas).getByText("Módulo reprovado neste hospital")).toBeInTheDocument();
-    expect(screen.getByText(/Validação local em Demonstração: VinDr-PCXR/)).toBeInTheDocument();
+    expect(screen.getByText(/Validação local em Hospital de demonstração VinDr/)).toBeInTheDocument();
   });
 
   it("sem hospitais validados, a escolha de hospital não aparece", async () => {

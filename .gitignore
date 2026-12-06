@@ -66,3 +66,5 @@ models/**/dominio.npz
 
 # sonda linear da 5C.2e (treinada com o VinDr): regenerável por scripts/run_5c2.py --fase final_treinar
 models/xray/candidato_5c/*.npz
+# portão "é radiografia?" (7.12): números do classificador fora do git, como o detector de domínio
+models/xray/portao/*.npz

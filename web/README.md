@@ -26,7 +26,7 @@ cd web && npm run dev                    # interface em http://127.0.0.1:5173 (/
 ## Verificar
 
 ```bash
-npm run verificar   # tsc (estrito) + oxlint + vitest + build
+npm run verificar   # oxlint + vitest + build (tsc estrito, vite e o carimbo dist/origem.json)
 ```
 
 - `src/lib/*.test.ts`: formatação (mesmos casos do Python), cliente da API e regras da ficha.
@@ -39,7 +39,7 @@ Com o Python do projeto em `../.venv` e o Microsoft Edge instalado:
 
 ```bash
 npm run e2e                    # compila, sobe a API na CPU (porta 8766) e roda e2e/ no Edge
-npm run e2e:atualizar-prints   # aceita uma mudança visual intencional (revise as imagens!)
+npm run e2e:atualizar-prints   # regrava todas as referências visuais (revise as imagens!)
 npm run auditar -- http://localhost:8000   # auditoria completa da 7.9 (ferramenta aberta)
 ```
 
@@ -63,3 +63,10 @@ npm run auditar -- http://localhost:8000   # auditoria completa da 7.9 (ferramen
 Cores, fontes e medidas vêm só dos tokens da identidade visual
 (`docs/identidade_visual/MANUAL_IDENTIDADE_VISUAL.md`); a paleta padrão do Tailwind está desligada
 e um teste (`tests/test_design_tokens.py`) recusa cores literais no código.
+
+## Interface compilada versionada (etapa 7.11, D7.37)
+
+`web/dist/` vai para o git, para a ferramenta rodar sem Node.js (`iniciar.bat` na raiz). O
+`npm run build` grava `dist/origem.json` com o SHA-256 das fontes; `tests/test_web_dist.py`
+refaz a conta e falha se a interface mudou e o `dist/` não foi recompilado. Depois de mudar
+`web/src`, rode `npm run build` e versione `dist/` junto.

@@ -146,6 +146,24 @@ html:is([data-tamanho="150"], [data-tamanho="175"], [data-tamanho="200"]) {
   & .grade-pagina { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* ---------------------------------------------------------------- 7.11: resumo imprimível
+   O tema claro e os detalhes abertos vêm de lib/impressao.ts (beforeprint). Aqui: o que sai do
+   papel, uma coluna só e nada de sombras, animações ou quebras no meio de um bloco. */
+@media print {
+  @page { margin: 14mm; }
+  .nao-imprimir, [data-radix-popper-content-wrapper] { display: none !important; }
+  html, body { background: var(--cor-superficie) !important; }  /* tema claro: branco */
+  html { font-size: 90%; scroll-padding-top: 0; }
+  main { padding: 0 !important; max-width: none !important; }
+  .grade-pagina { grid-template-columns: minmax(0, 1fr) !important; }
+  .cartao { box-shadow: none !important; border-color: var(--cor-borda-forte) !important; }
+  .cartao > *, li, figure { break-inside: avoid; }
+  section { position: static !important; }
+  * { animation: none !important; transition: none !important; }
+  /* cores dos dados e das faixas também no papel (navegadores tiram fundos por padrão) */
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
 /* fonte facilitada: troca a fonte de texto; números técnicos continuam em monoespaçada */
 html[data-fonte="facilitada"] { --fonte-texto: var(--fonte-leitura); }
 
@@ -251,10 +269,11 @@ html[data-foco="reforcado"] :focus-visible {
   .prosa { font-size: var(--tamanho-sm); line-height: 1.6; color: var(--cor-texto-secundario); }
   /* texto corrido com no máximo 75 caracteres por linha; tabelas usam a largura toda */
   .prosa > :not(table, .tabela-rolavel) { max-width: 75ch; }
-  .prosa h1, .prosa h2, .prosa h3 { color: var(--cor-texto); margin: 1.5rem 0 0.5rem; }
-  .prosa h1 { font-size: var(--tamanho-xl); }
-  .prosa h2 { font-size: var(--tamanho-lg); }
-  .prosa h3 { font-size: var(--tamanho-base); }
+  /* títulos da ficha rebaixados dois níveis (7.11): h3 = título da ficha, h4 = seção, h5 = item */
+  .prosa h3, .prosa h4, .prosa h5 { color: var(--cor-texto); margin: 1.5rem 0 0.5rem; font-weight: var(--peso-forte); }
+  .prosa h3 { font-size: var(--tamanho-xl); }
+  .prosa h4 { font-size: var(--tamanho-lg); }
+  .prosa h5 { font-size: var(--tamanho-base); }
   .prosa p, .prosa ul, .prosa ol { margin: 0.5rem 0; }
   .prosa ul { list-style: disc; padding-left: 1.25rem; }
   .prosa ol { list-style: decimal; padding-left: 1.25rem; }

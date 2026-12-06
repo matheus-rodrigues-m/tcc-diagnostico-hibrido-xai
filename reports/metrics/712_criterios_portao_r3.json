@@ -1,0 +1,18 @@
+{
+  "criado_em": "2026-12-06T13:14:37",
+  "etapa": "7.12, terceira rodada",
+  "base": "2.ª rodada aprovada em C1–C3, mas, na integração, os traços do bloco 6 se mostraram numericamente instáveis para imagens que não são radiografia (mesma foto: escore 1,0 num lote e 0,06 sozinha; diferença de até 7.630 entre GPU e CPU); a medida em lote não representava o uso, uma imagem por vez. Terceira rodada aprovada pelo discente ('Aprovado, pode seguir com a terceira rodada')",
+  "mudancas": [
+    "traços: só os blocos 3 e 4 de cada uma das 3 redes pediátricas (360 números), os mesmos do detector de domínio da 7.8b; recortados dos traços já extraídos",
+    "C4 (estabilidade): numa amostra sorteada antes (semente 712) de 500 não radiografias e 500 radiografias do teste, a decisão do portão é a mesma em pelo menos 99.8% dos casos entre (a) traços em lote na GPU, como na medida, (b) uma imagem por vez na GPU e (c) uma imagem por vez na CPU, como no uso"
+  ],
+  "igual_a_2a_rodada": "radiografias dos três hospitais no treino (teste do VinDr fora), divisão da Caltech por categoria, paisagens da Intel só no teste, limiar no ponto médio da validação, casos_teste/ e critérios C1–C3",
+  "aprovacao": {
+    "C1": "no teste, aceita ≥ 99.5% das radiografias em cada fonte (Kermany B, adulto, VinDr)",
+    "C2": "recusa ≥ 99.5% das não radiografias do teste (categorias da Caltech nunca vistas e paisagens da Intel), e ≥ 95% em cada categoria",
+    "C3": "aceita todas as radiografias de casos_teste/ e recusa as imagens de não radiografia de casos_teste/",
+    "C4": "estabilidade, como acima"
+  },
+  "ressalva": "o teste já foi visto nas rodadas 1 e 2 (só pelos escores do portão)",
+  "consequencia": "C1–C4 → o portão é instalado; senão, zona intermediária volta ao discente"
+}

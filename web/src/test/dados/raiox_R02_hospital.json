@@ -92,7 +92,7 @@
  "probability_threshold": 0.8409237207548339,
  "site": {
   "id": "demo_kermany_b",
-  "nome": "Demonstração: Kermany, metade B (Guangzhou, China)",
+  "nome": "Hospital de demonstração Kermany (Guangzhou, China)",
   "perfil_usado": true,
   "monitoramento": {
    "exames": 1,
@@ -110,7 +110,7 @@
   },
   "resumo": {
    "id": "demo_kermany_b",
-   "nome": "Demonstração: Kermany, metade B (Guangzhou, China)",
+   "nome": "Hospital de demonstração Kermany (Guangzhou, China)",
    "modulo": "pediatrico",
    "veredito": "serve",
    "usar": true,
@@ -127,7 +127,7 @@
   "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia."
  ],
  "notes": [
-  "Limiar e probabilidade ajustados para Demonstração: Kermany, metade B (Guangzhou, China) pela validação local de 05/12/2026 (AUC 0,988; sensibilidade 0,90 e especificidade 0,97 por validação cruzada; meta de sensibilidade 0,90)."
+  "Limiar e probabilidade ajustados para Hospital de demonstração Kermany (Guangzhou, China) pela validação local de 05/12/2026 (AUC 0,988; sensibilidade 0,90 e especificidade 0,97 por validação cruzada; meta de sensibilidade 0,90)."
  ],
  "image_info": {
   "formato": "imagem",
@@ -142,7 +142,7 @@
   {
    "chave": "populacao_pediatrico",
    "nivel": "alerta",
-   "titulo": "Resultado negativo não exclui pneumonia",
+   "titulo": "Validado só em um hospital",
    "texto": "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia."
   }
  ],

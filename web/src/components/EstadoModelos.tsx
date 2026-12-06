@@ -1,6 +1,7 @@
 import * as Popover from "@radix-ui/react-popover";
 import { CircleAlert, LoaderCircle } from "lucide-react";
 import { useApp } from "../lib/app";
+import { contagem } from "../lib/format";
 import type { EstadoModelo } from "../lib/types";
 
 // Pílula de estado na barra (heurística 1 da beta): carregando, prontos (GPU/CPU), indisponível
@@ -86,7 +87,7 @@ export function EstadoModelos() {
               <dd>
                 {status.integridade_ok
                   ? "arquivos dos modelos conferidos"
-                  : `${status.problemas_integridade.length} problema(s): ${status.problemas_integridade.join("; ")}`}
+                  : `${contagem(status.problemas_integridade.length, "problema", "problemas")}: ${status.problemas_integridade.join("; ")}`}
               </dd>
               <dt className="text-texto-secundario">Versão</dt>
               <dd>{status.versao}</dd>

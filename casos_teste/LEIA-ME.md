@@ -28,3 +28,5 @@ Para regenerar tudo: `python scripts/build_test_cases.py`.
   (imagens do NIH Clinical Center). **Não são versionadas** (regras do desafio); existem só na
   máquina onde os dados foram baixados.
 - R17–R21: arquivos sintéticos (R17 e R18 reaproveitam os pixels do R02).
+- R22–R25: desenhos sintéticos que não são radiografias (paisagem, veículo, planta), feitos por
+  `scripts/run_gate_712.py --fase casos`; a ferramenta deve recusar a análise (7.12).

@@ -5,6 +5,8 @@ Os testes de ponta a ponta mais amplos (entradas inválidas na tela, raio-X, lat
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -163,13 +165,16 @@ def test_xray_invalid_file_shows_friendly_error(data, expected):
     assert not at.metric  # nenhum resultado parcial
 
 
-def test_xray_dicom_out_of_scope_alert_on_screen():
+@pytest.mark.parametrize("nome,motivo", [
+    ("R17_tomografia_sintetica.dcm", "modalidade CT"),
+    ("R23_veiculo_sintetico.png", "não parece uma radiografia de tórax")])
+def test_xray_not_a_chest_radiograph_is_refused_on_screen(nome, motivo):
+    """7.12 (D7.38): antes, o DICOM fora do escopo só gerava alerta; agora a análise é recusada."""
     _weights()
-    from test_inference_inputs import dicom_mod
-
-    data = dicom_mod(lambda ds: setattr(ds, "Modality", "CT"))
-    at = _upload(_app("pages/raio_x.py"), "ct.dcm", data, "application/dicom", age=5)
-    assert "modalidade CT" in at.warning[0].value
+    f = Path(__file__).resolve().parents[1] / "casos_teste" / "raio_x" / nome
+    at = _upload(_app("pages/raio_x.py"), nome, f.read_bytes(), "application/octet-stream", age=5)
+    assert motivo in at.error[0].value
+    assert not at.metric  # nenhum resultado parcial
 
 
 def test_xray_requires_age():

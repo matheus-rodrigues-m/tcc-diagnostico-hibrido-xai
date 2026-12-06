@@ -1,8 +1,8 @@
 {
   "hospital": "demo_kermany_b",
-  "nome": "Demonstração: Kermany, metade B (Guangzhou, China)",
+  "nome": "Hospital de demonstração Kermany (Guangzhou, China)",
   "modulo": "pediatrico",
-  "criado_em": "2026-12-05T20:02:14",
+  "criado_em": "2026-12-05T23:35:50",
   "modulo_manifesto_sha256": "252bcf81efedd3a02c81419a902fbe8c1d77d65696d26f53946f6e105e4bdda6",
   "amostra_sha256": "0847eb9bb4738c9a433efe06b48fb09409390a49aba81a29ca3da4befe786b5b",
   "veredito": "serve",

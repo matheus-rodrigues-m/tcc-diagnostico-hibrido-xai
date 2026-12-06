@@ -76,7 +76,7 @@ test.describe("raio-X: hospital com validação local", () => {
   test("perfil 'serve': limiar e probabilidade do hospital", async ({ page }) => {
     await analisarCom(page, "demo_kermany_b");
     await expect(page.locator("#frase-resultado")).toHaveText("Padrão compatível com pneumonia");
-    await expect(page.getByText(/Limiar e probabilidade de Demonstração: Kermany/)).toBeVisible();
+    await expect(page.getByText(/Limiar e probabilidade de Hospital de demonstração Kermany/)).toBeVisible();
     await expect(page.getByRole("img", { name: /limiar de decisão em 84%/ })).toBeVisible();
     await expect(page.getByRole("list", { name: "Notas" })).toContainText("pela validação local de");
   });

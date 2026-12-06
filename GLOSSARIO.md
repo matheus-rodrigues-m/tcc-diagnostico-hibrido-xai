@@ -350,6 +350,19 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Detecção fora da distribuição (*out-of-distribution detection*, OOD)** — conferir, antes de
   confiar na saída, se a entrada vem do mesmo tipo de dado do treino. Não diz se o modelo acertou;
   diz se há base para confiar nele.
+- **Portão de entrada ("é radiografia de tórax?")** — um classificador pequeno que roda antes da
+  análise e decide se o arquivo é do tipo que a ferramenta sabe analisar. É mais forte que o
+  detector de domínio: este diz "é radiografia, mas diferente das do treino" e deixa ver a
+  leitura da rede; o portão diz "isto nem é radiografia" e recusa.
+  - **No projeto (7.12):** regressão logística sobre traços das redes pediátricas; recusa
+    paisagens, veículos, objetos, bichos e plantas com a mensagem "Não é possível analisar: a
+    imagem não parece uma radiografia de tórax" (D7.38).
+- ***Outlier exposure* (exposição a exemplos de fora)** — ensinar um detector a reconhecer o que
+  não pertence ao problema mostrando a ele exemplos de outra base, que não é a do problema
+  (Hendrycks, Mazeika & Dietterich 2019). O teste precisa ter tipos de exemplo que o treino não
+  mostrou, senão mede só a memória.
+  - **No projeto (7.12):** fotos da Caltech-101 divididas por categoria (o teste só tem categorias
+    nunca vistas) e paisagens da Intel só no teste.
 - **Distância de Mahalanobis** — distância que leva em conta a escala e a correlação das
   variáveis: um passo numa direção em que o treino varia pouco conta mais que o mesmo passo numa
   direção em que ele varia muito. Com uma variável só, é o número de desvios-padrão até a média.
@@ -439,6 +452,13 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   o resultado se repete.
 - **Reprodutibilidade** — rodar de novo e obter o mesmo resultado.
 - **Determinismo (bit a bit)** — resultados idênticos até o último dígito.
+- **Instabilidade numérica** — quando a mesma conta dá resultados bem diferentes conforme a ordem
+  das operações, o lote ou o processador (GPU ou CPU). Em ponto flutuante, somar em outra ordem
+  muda os últimos dígitos (Goldberg 1991); com números muito grandes, a diferença deixa de ser
+  pequena.
+  - **No projeto (7.12):** para fotos, o bloco 6 das redes dá números enormes, e a mesma foto teve
+    escore 1,0 em lote e 0,06 sozinha. O portão passou a usar só os blocos 3 e 4, e a decisão é
+    conferida em lote, uma imagem por vez e na CPU (critério C4, D7.38).
 
 ### Desbalanceamento
 - **Desbalanceamento de classes** — uma classe muito mais frequente (no Kermany, ~3 pneumonias para
@@ -894,6 +914,15 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   pode cair no lugar errado.
   - **No projeto (7.10):** o aviso "fora da faixa" empurrava a linha de baixo no meio do clique;
     agora o espaço fica reservado.
+- **Passada de leitura** — ler o texto de cada tela como um usuário cético, procurando
+  contradições, jargão e textos de rascunho que nenhuma ferramenta automática percebe.
+  - **No projeto (7.11):** achou o alerta "Resultado negativo não exclui pneumonia" sobre
+    resultados positivos e os códigos internos (D5.73, 5.9b) no resumo para o clínico.
+- **Árvore de acessibilidade** — a versão da página que o navegador entrega ao leitor de tela:
+  papéis, nomes, estados e ordem. Ler essa árvore mostra o que será anunciado.
+- **Carimbo de origem** — resumo criptográfico (SHA-256) das fontes, gravado junto do que foi
+  compilado; se as fontes mudarem sem nova compilação, a conferência falha.
+  - **No projeto (7.11):** `web/dist/origem.json`, conferido por `tests/test_web_dist.py`.
 - **Estiramento anisotrópico (augmentation de proporção)** — esticar a imagem num eixo e encolher
   no outro, mudando a forma sem mudar a área. O que sai da moldura é recortado; o que falta é
   preenchido.
@@ -1244,6 +1273,10 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Lee et al. (2018)** — detecção de entradas fora da distribuição pela distância de Mahalanobis
   nas características da rede, combinando várias camadas (usada na 7.8b; a segunda rodada usa
   as camadas intermediárias).
+- **Hendrycks & Gimpel (2017); Hendrycks, Mazeika & Dietterich (2019)** — linha de base de
+  detecção de entradas fora da distribuição e *outlier exposure* (base do portão da 7.12).
+- **Fei-Fei, Fergus & Perona (2004)** — a Caltech-101 (fotos de 101 categorias), usada como
+  "não radiografia" no portão; **Bansal (2018)**, as paisagens da Intel Image Classification.
 - **Ledoit & Wolf (2004)** — o encolhimento que estabiliza a covariância com muitas variáveis.
 - **Youssef et al. (2023)** — defendem trocar a validação externa única por validações locais
   recorrentes, em cada hospital (7.8c).

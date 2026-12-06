@@ -9,7 +9,7 @@ Gerado por `scripts/build_test_cases.py` com os serviços da ferramenta (CPU). A
 - Diagnóstico real: sem doença (num = 0)
 - **Modelo:** completo · **Probabilidade:** 38% · **Faixa:** Indeterminado: a decisão volta ao julgamento clínico
 - **Top-3:**
-  - ▼ vasos na fluoroscopia: 0 vaso(s) — diminui o risco
+  - ▼ vasos na fluoroscopia: 0 vasos — diminui o risco
   - ▼ tipo de dor torácica: angina típica — diminui o risco
   - ▲ sexo: masculino — aumenta o risco
 - **Alertas:** nenhum
@@ -19,7 +19,7 @@ Gerado por `scripts/build_test_cases.py` com os serviços da ferramenta (CPU). A
 - Diagnóstico real: com doença (num = 3)
 - **Modelo:** completo · **Probabilidade:** > 99% · **Faixa:** Alto risco
 - **Top-3:**
-  - ▲ vasos na fluoroscopia: 3 vaso(s) — aumenta o risco
+  - ▲ vasos na fluoroscopia: 3 vasos — aumenta o risco
   - ▲ cintilografia: defeito reversível — aumenta o risco
   - ▲ tipo de dor torácica: assintomática — aumenta o risco
 - **Alertas:** nenhum
@@ -40,7 +40,7 @@ Gerado por `scripts/build_test_cases.py` com os serviços da ferramenta (CPU). A
 - Diagnóstico real: com doença (num = 3)
 - **Modelo:** completo · **Probabilidade:** 75% · **Faixa:** Alto risco
 - **Top-3:**
-  - ▲ vasos na fluoroscopia: 2 vaso(s) — aumenta o risco
+  - ▲ vasos na fluoroscopia: 2 vasos — aumenta o risco
   - ▼ sexo: feminino — diminui o risco
   - ▲ tipo de dor torácica: assintomática — aumenta o risco
 - **Alertas:** nenhum
@@ -73,7 +73,7 @@ Gerado por `scripts/build_test_cases.py` com os serviços da ferramenta (CPU). A
 - Diagnóstico real: caso sintético
 - **Modelo:** completo · **Probabilidade:** 48% · **Faixa:** Indeterminado: a decisão volta ao julgamento clínico
 - **Top-3:**
-  - ▼ vasos na fluoroscopia: 0 vaso(s) — diminui o risco
+  - ▼ vasos na fluoroscopia: 0 vasos — diminui o risco
   - ▲ colesterol: 600 mg/dL — aumenta o risco
   - ▼ tipo de dor torácica: angina típica — diminui o risco
 - **Alertas:** 
@@ -229,14 +229,9 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 - **Notas (discretas):**
   - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
 
-### R17 — DICOM marcada como tomografia (CT): alerta de fora do escopo em primeiro lugar
+### R17 — DICOM marcada como tomografia (CT): análise recusada pelo cabeçalho (7.12)
 - Arquivo: `raio_x/R17_tomografia_sintetica.dcm` · Idade: **4 anos** · Diagnóstico real: —
-- **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Domínio do treino:** dentro · **Probabilidade:** > 99% · **Redes:** concordam · **Mapa:** com evidência
-- **Alertas (em destaque):**
-  - O cabeçalho DICOM indica modalidade CT. A ferramenta só foi feita e testada para radiografia de tórax: o resultado não tem validade para este exame.
-  - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
-- **Notas (discretas):**
-  - A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
+- **Esperado: mensagem de erro** — "Não é possível analisar: o cabeçalho DICOM indica modalidade CT. A ferramenta só analisa radiografias de tórax."
 
 ### R18 — a radiografia do R02 salva em PNG de 16 bits: lida pela janela de percentis
 - Arquivo: `raio_x/R18_png_16bits.png` · Idade: **4 anos** · Diagnóstico real: pneumonia bacteriana
@@ -258,3 +253,19 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 ### R21 — imagem de 400 × 40 px: mensagem de erro
 - Arquivo: `raio_x/R21_pequena_demais.png` · Idade: **3 anos** · Diagnóstico real: —
 - **Esperado: mensagem de erro** — "Imagem pequena demais (400×40 px): o mínimo é 64 px em cada lado."
+
+### R22 — não é radiografia: análise recusada pelo portão
+- Arquivo: `raio_x/R22_paisagem_sintetica.png` · Idade: **4 anos** · Diagnóstico real: — (paisagem)
+- **Esperado: mensagem de erro** — "Não é possível analisar: a imagem não parece uma radiografia de tórax. A ferramenta só analisa radiografias de tórax; fotos, paisagens, objetos e outros exames são recusados."
+
+### R23 — não é radiografia: análise recusada pelo portão
+- Arquivo: `raio_x/R23_veiculo_sintetico.png` · Idade: **4 anos** · Diagnóstico real: — (veículo)
+- **Esperado: mensagem de erro** — "Não é possível analisar: a imagem não parece uma radiografia de tórax. A ferramenta só analisa radiografias de tórax; fotos, paisagens, objetos e outros exames são recusados."
+
+### R24 — não é radiografia: análise recusada pelo portão
+- Arquivo: `raio_x/R24_planta_sintetica.png` · Idade: **4 anos** · Diagnóstico real: — (planta)
+- **Esperado: mensagem de erro** — "Não é possível analisar: a imagem não parece uma radiografia de tórax. A ferramenta só analisa radiografias de tórax; fotos, paisagens, objetos e outros exames são recusados."
+
+### R25 — não é radiografia, mesmo em cinza como uma radiografia: análise recusada pelo portão
+- Arquivo: `raio_x/R25_paisagem_cinza.png` · Idade: **4 anos** · Diagnóstico real: — (paisagem em tons de cinza)
+- **Esperado: mensagem de erro** — "Não é possível analisar: a imagem não parece uma radiografia de tórax. A ferramenta só analisa radiografias de tórax; fotos, paisagens, objetos e outros exames são recusados."

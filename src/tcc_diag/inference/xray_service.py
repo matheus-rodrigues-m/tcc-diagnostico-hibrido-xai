@@ -5,6 +5,10 @@ conjunto de 3 redes com o ponto de operação congelado (`vision.artifact`, 6.2)
 avisos. A margem e a probabilidade são as do artefato (float32, D6.4); o Grad-CAM devolve as
 mesmas margens, o que é conferido a cada chamada.
 
+Recusas antes de qualquer leitura (7.12, D7.38): DICOM de outra modalidade ou região e imagem
+que não parece radiografia de tórax (portão sobre os traços das redes pediátricas) levantam
+`NotChestRadiographError`, com o motivo.
+
 Avisos (decididos nas Fases 5 e 7):
 - sempre, por módulo: população validada do pediátrico (D5.73) ou saída "opacidade" do adulto
   (D5.68);
@@ -35,6 +39,7 @@ from tcc_diag.inference.errors import (
     InvalidImageError,
     InvalidInputError,
     ModelUnavailableError,
+    NotChestRadiographError,
 )
 from tcc_diag.inference.schemas import DomainResult, GradCamResult, XrayInput, XrayResult
 from tcc_diag.paths import XRAY_MODELS_DIR
@@ -43,6 +48,7 @@ from tcc_diag.vision import domain as DM
 from tcc_diag.vision import gradcam as G
 from tcc_diag.vision import local_validation as LV
 from tcc_diag.vision import prepare as PR
+from tcc_diag.vision import xray_gate as XG
 
 ADULT_AGE = 18
 RADIOGRAPHY = {"CR", "DX", "DR", "RG", "OT", "SC"}  # OT/SC: genéricos, comuns em exportações
@@ -107,9 +113,11 @@ class XRayService:
     def __init__(self, modules: dict[str, AR.XrayModule],
                  domains: dict[str, tuple[DM.DomainDetector, dict]],
                  sites: dict[tuple[str, str], dict] | None = None,
-                 site_problems: list[dict] | None = None):
+                 site_problems: list[dict] | None = None,
+                 gate: tuple[dict, float, tuple[int, ...]] | None = None):
         self.modules = modules
         self.domains = domains
+        self.gate = gate  # (números, limiar, blocos) do portão "é radiografia?" (7.12)
         self.sites = sites or {}
         self.site_problems = site_problems or []
         self.monitor = LV.AlertMonitor()
@@ -124,7 +132,7 @@ class XRayService:
 
     @classmethod
     def load(cls, device: str | torch.device = "auto", root: Path = XRAY_MODELS_DIR,
-             sites_root: Path = LV.SITES_DIR) -> XRayService:
+             sites_root: Path = LV.SITES_DIR, gate_root: Path = XG.GATE_DIR) -> XRayService:
         if device == "auto":
             device = "cuda" if torch.cuda.is_available() else "cpu"
         out, dom, shas = {}, {}, {}
@@ -137,7 +145,12 @@ class XRayService:
             except (AR.ArtifactError, DM.DomainError) as e:
                 raise ModelUnavailableError(f"módulo de raio-X {name} indisponível: {e}") from e
         sites, problems = LV.load_profiles(shas, sites_root)
-        return cls(out, dom, sites, problems)
+        try:
+            arrays, doc = XG.load_gate(shas["pediatrico"], gate_root)
+        except (OSError, XG.GateError) as e:
+            raise ModelUnavailableError(f"portão de radiografia indisponível: {e}") from e
+        return cls(out, dom, sites, problems,
+                   (arrays, float(doc["limiar"]), tuple(doc["blocos"])))
 
     def domain(self, name: str, x: torch.Tensor) -> DomainResult:
         det, meta = self.domains[name]
@@ -145,6 +158,33 @@ class XRayService:
         s = float(det.score(det.extract(mod.models, x.unsqueeze(0), mod.device))[0])
         return DomainResult(inside=not bool(det.outside(s)), score=s, threshold=det.threshold,
                             percentile=det.percentile(s), decides=meta["uso"] == "decide")
+
+    def radiograph_score(self, x: torch.Tensor) -> float:
+        """Probabilidade de ser radiografia, pelo portão (traços das redes pediátricas)."""
+        arrays, _, blocks = self.gate
+        mod = self.modules["pediatrico"]
+        feats = np.concatenate(DM.block_features(mod.models, x.unsqueeze(0), mod.device,
+                                                 blocks), axis=1)
+        return float(XG.score(arrays, feats)[0])
+
+    def check_radiograph(self, x: torch.Tensor, info) -> float:
+        """Recusa (NotChestRadiographError) arquivo que não é radiografia de tórax: primeiro
+        pelo cabeçalho DICOM (modalidade, região), depois pelo portão (7.12, D7.38)."""
+        dicom = info.dicom or {}
+        scope = []
+        if dicom.get("modality") and dicom["modality"] not in RADIOGRAPHY:
+            scope.append(f"modalidade {dicom['modality']}")
+        if dicom.get("body_part") and dicom["body_part"] not in CHEST:
+            scope.append(f"região {dicom['body_part']}")
+        if scope:
+            raise NotChestRadiographError(TX.XRAY_REFUSAL["dicom_fora_do_escopo"].format(
+                o_que=" e ".join(scope)))
+        if self.gate is None:
+            return float("nan")
+        s = self.radiograph_score(x)
+        if s < self.gate[1]:
+            raise NotChestRadiographError(TX.XRAY_REFUSAL["nao_radiografia"])
+        return s
 
     def predict(self, source: bytes | Path | str, age: float | dict | XrayInput,
                 site: str | None = None) -> XrayResult:
@@ -158,8 +198,10 @@ class XRayService:
             x, small, info = PR.prepare(source, mod.contrast)
         except PR.InvalidImageError as e:
             raise InvalidImageError(str(e)) from e
+        gate_score = self.check_radiograph(x, info)
         info_out = {"formato": info.fmt, "leitor": info.reader, "altura": info.height,
                     "largura": info.width, "proporcao": info.aspect,
+                    "semelhanca_radiografia": gate_score,
                     "dicom": {k: v for k, v in (info.dicom or {}).items()
                               if k in ("age", "sex", "view", "photometric", "bits",
                                        "modality", "body_part")}}
@@ -208,13 +250,6 @@ class XRayService:
         if dicom_age is not None and dicom_age == dicom_age and abs(dicom_age - inp.age) >= 1:
             warnings.append(TX.XRAY_WARNINGS["idade_dicom"].format(
                 idade=fmt_age(inp.age), dicom=fmt_age(float(dicom_age))))
-        scope = []
-        if info.dicom.get("modality") and info.dicom["modality"] not in RADIOGRAPHY:
-            scope.append(f"modalidade {info.dicom['modality']}")
-        if info.dicom.get("body_part") and info.dicom["body_part"] not in CHEST:
-            scope.append(f"região {info.dicom['body_part']}")
-        if scope:
-            warnings.insert(0, TX.XRAY_WARNINGS["escopo_dicom"].format(o_que=" e ".join(scope)))
         agree = len({mg >= thr for mg in margins}) == 1
         if not agree:
             warnings.append(TX.XRAY_WARNINGS["desacordo"])

@@ -15,7 +15,7 @@ Preencha na página **Risco cardíaco** e clique em **Estimar o risco**.
 | Angina no esforço | não |
 | Depressão do ST (mm) | 3.6 |
 | Inclinação do ST no pico | descendente |
-| Vasos principais na fluoroscopia (0–3) | 2 vaso(s) |
+| Vasos principais na fluoroscopia (0–3) | 2 vasos |
 | Cintilografia com tálio | normal |
 
 Objetivo do teste: alto risco numa mulher.

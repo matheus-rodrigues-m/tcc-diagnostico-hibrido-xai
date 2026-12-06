@@ -1,18 +1,18 @@
 {
   "name": "web",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/carimbo.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "verificar": "tsc -b && oxlint src && vitest run && vite build",
+    "verificar": "oxlint src && vitest run && npm run build",
     "auditar": "node scripts/auditar-acessibilidade.mjs",
-    "e2e": "vite build && playwright test",
-    "e2e:atualizar-prints": "vite build && playwright test visual --update-snapshots"
+    "e2e": "npm run build && playwright test",
+    "e2e:atualizar-prints": "npm run build && playwright test visual --update-snapshots=all"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",

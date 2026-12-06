@@ -27,7 +27,7 @@
         "na_tela": "38%",
         "faixa": "Indeterminado: a decisão volta ao julgamento clínico",
         "top3": [
-          "▼ vasos na fluoroscopia: 0 vaso(s) — diminui o risco",
+          "▼ vasos na fluoroscopia: 0 vasos — diminui o risco",
           "▼ tipo de dor torácica: angina típica — diminui o risco",
           "▲ sexo: masculino — aumenta o risco"
         ],
@@ -61,7 +61,7 @@
         "na_tela": "> 99%",
         "faixa": "Alto risco",
         "top3": [
-          "▲ vasos na fluoroscopia: 3 vaso(s) — aumenta o risco",
+          "▲ vasos na fluoroscopia: 3 vasos — aumenta o risco",
           "▲ cintilografia: defeito reversível — aumenta o risco",
           "▲ tipo de dor torácica: assintomática — aumenta o risco"
         ],
@@ -131,7 +131,7 @@
         "na_tela": "75%",
         "faixa": "Alto risco",
         "top3": [
-          "▲ vasos na fluoroscopia: 2 vaso(s) — aumenta o risco",
+          "▲ vasos na fluoroscopia: 2 vasos — aumenta o risco",
           "▼ sexo: feminino — diminui o risco",
           "▲ tipo de dor torácica: assintomática — aumenta o risco"
         ],
@@ -238,7 +238,7 @@
         "na_tela": "48%",
         "faixa": "Indeterminado: a decisão volta ao julgamento clínico",
         "top3": [
-          "▼ vasos na fluoroscopia: 0 vaso(s) — diminui o risco",
+          "▼ vasos na fluoroscopia: 0 vasos — diminui o risco",
           "▲ colesterol: 600 mg/dL — aumenta o risco",
           "▼ tipo de dor torácica: angina típica — diminui o risco"
         ],
@@ -726,25 +726,10 @@
       "idade_anos": 4,
       "idade_meses": 0,
       "real": "—",
-      "objetivo": "DICOM marcada como tomografia (CT): alerta de fora do escopo em primeiro lugar",
+      "objetivo": "DICOM marcada como tomografia (CT): análise recusada pelo cabeçalho (7.12)",
       "local": false,
       "esperado": {
-        "modulo": "pediatrico",
-        "status": "positivo",
-        "resultado": "padrão compatível com pneumonia",
-        "leitura_da_rede": "padrão compatível com pneumonia",
-        "dominio": "dentro",
-        "probabilidade": 1.0,
-        "na_tela": "> 99%",
-        "redes_concordam": true,
-        "mapa": "com evidência",
-        "alertas": [
-          "O cabeçalho DICOM indica modalidade CT. A ferramenta só foi feita e testada para radiografia de tórax: o resultado não tem validade para este exame.",
-          "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia."
-        ],
-        "notas": [
-          "A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar."
-        ]
+        "erro": "Não é possível analisar: o cabeçalho DICOM indica modalidade CT. A ferramenta só analisa radiografias de tórax."
       }
     },
     {
@@ -812,6 +797,58 @@
       "local": false,
       "esperado": {
         "erro": "Imagem pequena demais (400×40 px): o mínimo é 64 px em cada lado."
+      }
+    },
+    {
+      "id": "R22",
+      "arquivo": "R22_paisagem_sintetica.png",
+      "idade": "4 anos",
+      "idade_anos": 4,
+      "idade_meses": 0,
+      "real": "— (paisagem)",
+      "objetivo": "não é radiografia: análise recusada pelo portão",
+      "local": false,
+      "esperado": {
+        "erro": "Não é possível analisar: a imagem não parece uma radiografia de tórax. A ferramenta só analisa radiografias de tórax; fotos, paisagens, objetos e outros exames são recusados."
+      }
+    },
+    {
+      "id": "R23",
+      "arquivo": "R23_veiculo_sintetico.png",
+      "idade": "4 anos",
+      "idade_anos": 4,
+      "idade_meses": 0,
+      "real": "— (veículo)",
+      "objetivo": "não é radiografia: análise recusada pelo portão",
+      "local": false,
+      "esperado": {
+        "erro": "Não é possível analisar: a imagem não parece uma radiografia de tórax. A ferramenta só analisa radiografias de tórax; fotos, paisagens, objetos e outros exames são recusados."
+      }
+    },
+    {
+      "id": "R24",
+      "arquivo": "R24_planta_sintetica.png",
+      "idade": "4 anos",
+      "idade_anos": 4,
+      "idade_meses": 0,
+      "real": "— (planta)",
+      "objetivo": "não é radiografia: análise recusada pelo portão",
+      "local": false,
+      "esperado": {
+        "erro": "Não é possível analisar: a imagem não parece uma radiografia de tórax. A ferramenta só analisa radiografias de tórax; fotos, paisagens, objetos e outros exames são recusados."
+      }
+    },
+    {
+      "id": "R25",
+      "arquivo": "R25_paisagem_cinza.png",
+      "idade": "4 anos",
+      "idade_anos": 4,
+      "idade_meses": 0,
+      "real": "— (paisagem em tons de cinza)",
+      "objetivo": "não é radiografia, mesmo em cinza como uma radiografia: análise recusada pelo portão",
+      "local": false,
+      "esperado": {
+        "erro": "Não é possível analisar: a imagem não parece uma radiografia de tórax. A ferramenta só analisa radiografias de tórax; fotos, paisagens, objetos e outros exames são recusados."
       }
     }
   ]

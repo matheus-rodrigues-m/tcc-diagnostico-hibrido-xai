@@ -15,7 +15,7 @@ Preencha na página **Risco cardíaco** e clique em **Estimar o risco**.
 | Angina no esforço | não |
 | Depressão do ST (mm) | 0.0 |
 | Inclinação do ST no pico | ascendente |
-| Vasos principais na fluoroscopia (0–3) | 0 vaso(s) |
+| Vasos principais na fluoroscopia (0–3) | 0 vasos |
 | Cintilografia com tálio | não informado |
 
 Objetivo do teste: modelo reduzido escolhido sozinho, com aviso.

@@ -108,7 +108,7 @@ function Ficha({ id }: { id: string }) {
     );
   return (
     <div className="prosa">
-      <Markdown remarkPlugins={[remarkGfm]} components={{ table: TabelaRolavel }}>
+      <Markdown remarkPlugins={[remarkGfm]} components={COMPONENTES_FICHA}>
         {ficha.dados.markdown}
       </Markdown>
     </div>
@@ -274,6 +274,15 @@ export function Modelos() {
     </div>
   );
 }
+
+/** A ficha (markdown) começa em "#": dentro da seção "Fichas completas" (h2), os títulos descem
+ * dois níveis, para a página ter um só h1 e a hierarquia que o leitor de tela usa (7.11). */
+const COMPONENTES_FICHA = {
+  table: TabelaRolavel,
+  h1: ({ children }: { children?: React.ReactNode }) => <h3>{children}</h3>,
+  h2: ({ children }: { children?: React.ReactNode }) => <h4>{children}</h4>,
+  h3: ({ children }: { children?: React.ReactNode }) => <h5>{children}</h5>,
+};
 
 /** Tabela larga das fichas: rola dentro do próprio quadro (WCAG 1.4.10 admite rolagem em
  * tabelas) e o quadro recebe o foco, para rolar também pelo teclado (2.1.1; 7.9). */

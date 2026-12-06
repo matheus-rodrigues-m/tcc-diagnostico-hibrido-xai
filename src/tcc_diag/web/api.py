@@ -43,7 +43,7 @@ from tcc_diag.paths import (
 from tcc_diag.tabular.labels import CODES
 from tcc_diag.vision.input_errors import InvalidImageError  # base: também cobre a do serviço
 
-VERSION = "1.0.0-dev"
+VERSION = "1.0.0"
 MAX_UPLOAD_MB = 50
 WEB_DIST = PROJECT_ROOT / "web" / "dist"
 EXAMPLES_DIR = PROJECT_ROOT / "casos_teste"
@@ -196,13 +196,17 @@ def create_app(device: str = "auto", preload: bool = True, serve_web: bool = Tru
     async def arquivo(arquivo: Annotated[UploadFile, File()]) -> dict:
         """Lê o arquivo sem rodar os modelos: pré-visualização e idade do cabeçalho DICOM, para
         a interface sugerir a idade com confirmação (7.5, §10)."""
-        from tcc_diag.vision.prepare import read_image, to_cache
+        from tcc_diag.vision.prepare import read_image, to_cache, to_tensor
 
         gray, info = read_image(await _read(arquivo))
+        small = to_cache(gray)
+        if models.state["raio_x"] == "pronto":  # 7.12: recusa já na escolha do arquivo
+            ped = models.xray.modules["pediatrico"]  # o portão usa as redes pediátricas
+            models.xray.check_radiograph(to_tensor(small, ped.contrast), info)
         age = info.dicom.get("age") if info.dicom else None
         return {"formato": info.fmt, "largura": info.width, "altura": info.height,
                 "idade_dicom": None if age is None or age != age else round(float(age), 2),
-                "imagem": _png(to_cache(gray))}
+                "imagem": _png(small)}
 
     @app.get("/api/hospitais")
     def hospitais() -> dict:
@@ -335,6 +339,23 @@ def _png(a: np.ndarray) -> str:
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+# Resumo para o clínico (7.11): as fichas completas guardam as referências às decisões do projeto
+# (D5.73, 5.9b…), mas o resumo da página "Modelos e evidências" não deve mostrá-las.
+_CODIGO = r"(?:D5C|D\d+)\.\d+[a-z]?|\d[A-C]?\.\d+[a-z]?(?:\.\d+)?"
+_TERMOS = {"metade B": "metade do teste oficial", "em B:": "no teste do módulo:",
+           "teste_novo": "teste novo"}
+
+
+def plain(text: str) -> str:
+    """Tira os códigos internos (decisões e etapas) e troca jargão por termos claros."""
+    t = re.sub(rf"\s*\((?:\s*(?:{_CODIGO})\s*[,;]?)+\)", "", text)  # "(D5.73)", "(5.9e, D5.83)"
+    t = re.sub(rf"\s*[;,]\s*(?:{_CODIGO})(?=\s*\))", "", t)  # "…; D5C.12)"
+    t = re.sub(rf"\(\s*(?:{_CODIGO})\s*[,;]\s*", "(", t)  # "(5.9e, a adaptação…"
+    for a, b in _TERMOS.items():
+        t = t.replace(a, b)
+    return t[:1].upper() + t[1:]
+
+
 def _json(p: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
@@ -347,10 +368,11 @@ def _module_overview() -> list[dict]:
         main = m["desempenho"]["tabela"][0]
         out.append({"id": key, "tipo": "raio-x", "titulo": m["titulo"],
                     "para_quem": m["uso"]["populacao_alvo"], "uso": m["uso"]["pretendido"],
-                    "desempenho": {"conjunto": main["conjunto"], "auc": main["auc"],
+                    "desempenho": {"conjunto": plain(main["conjunto"]), "auc": main["auc"],
                                    "sensibilidade": main["sens"],
                                    "especificidade": main["esp"]},
-                    "limites": m["limitacoes"][:2], "nao_usar": m["uso"]["nao_usar"]})
+                    "limites": [plain(x) for x in m["limitacoes"][:2]],
+                    "nao_usar": [plain(x) for x in m["uso"]["nao_usar"]]})
     for key, man, title, who in (
             ("cardiaco_completo", "manifest.json", "Risco de doença coronariana (modelo completo)",
              "adultos encaminhados para investigação de doença coronariana, com fluoroscopia e "
@@ -367,9 +389,9 @@ def _module_overview() -> list[dict]:
                                    "auc": perf["auc_mean"],
                                    "sensibilidade": thr.get("sens"),
                                    "especificidade": thr.get("esp")},
-                    "limites": ["população de alto risco (encaminhados), dados de 1981–1984",
-                                "não usar fora de populações semelhantes sem recalibração"],
-                    "nao_usar": ["para descartar investigação em paciente sintomático"]})
+                    "limites": ["População de alto risco (encaminhados), dados de 1981–1984.",
+                                "Fora de populações semelhantes, só com recalibração."],
+                    "nao_usar": ["para descartar investigação em paciente sintomático."]})
     return out
 
 

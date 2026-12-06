@@ -10,7 +10,9 @@ export function VisualizadorMapa({ imagem, mapa, legenda }: { imagem: string; ma
   const visivel = mapa !== null && mostrar;
 
   return (
-    <figure className="grid gap-4 sm:grid-cols-[minmax(0,18rem)_1fr]">
+    // 7.11: o nome da figura é só o título; sem isso, o leitor de tela lia a legenda inteira,
+    // com os controles ("Opacidade 100% Ver só a radiografia…")
+    <figure className="grid gap-4 sm:grid-cols-[minmax(0,18rem)_1fr]" aria-labelledby="titulo-mapa">
       <div className="relative aspect-square w-full overflow-hidden rounded-controle border border-borda bg-[black]">
         <img src={imagem} alt="Radiografia enviada, reduzida para 256 × 256 pixels" className="absolute inset-0 size-full" />
         {mapa && (
@@ -24,7 +26,9 @@ export function VisualizadorMapa({ imagem, mapa, legenda }: { imagem: string; ma
         )}
       </div>
       <figcaption className="grid content-start gap-3 text-sm">
-        <p className="font-semibold">Mapa de evidência</p>
+        <p id="titulo-mapa" className="font-semibold">
+          Mapa de evidência
+        </p>
         {mapa ? (
           <>
             <div>
@@ -34,7 +38,7 @@ export function VisualizadorMapa({ imagem, mapa, legenda }: { imagem: string; ma
                 <span>muita</span>
               </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="nao-imprimir flex items-center gap-3">
               <span id="rotulo-opacidade" className="text-xs text-texto-secundario">
                 Opacidade
               </span>
@@ -59,7 +63,7 @@ export function VisualizadorMapa({ imagem, mapa, legenda }: { imagem: string; ma
             </div>
             <button
               type="button"
-              className="btn btn-secundario justify-self-start"
+              className="nao-imprimir btn btn-secundario justify-self-start"
               aria-pressed={!mostrar}
               onClick={() => setMostrar((m) => !m)}
             >

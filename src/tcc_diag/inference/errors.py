@@ -28,5 +28,10 @@ class InvalidImageError(InferenceError, _PrepareImageError):
     """Imagem que não pode ser lida como radiografia."""
 
 
+class NotChestRadiographError(InvalidImageError):
+    """Arquivo legível que não é radiografia de tórax (7.12): o portão ou o cabeçalho DICOM
+    recusam a análise antes de qualquer leitura."""
+
+
 class ModelUnavailableError(InferenceError, RuntimeError):
     """Artefato de modelo ausente, adulterado ou incompatível."""

@@ -92,7 +92,7 @@ def show_value(field: str, v) -> str:
     if v is None:
         return "não informado" if field in ("ca", "thal") else "(deixe em branco)"
     if field == "ca":
-        return f"{v} vaso(s)"
+        return f"{v} vaso" if v == 1 else f"{v} vasos"  # como a opção da tela (7.11)
     if field in CODES:
         return CODES[field][v]
     return str(v).replace(".0", "") if field != "oldpeak" else str(v)
@@ -161,7 +161,7 @@ XRAY = [  # id, arquivo de destino, origem, idade (anos, meses), diagnóstico re
     ("R16", "R13_adulto_normal_PA_rsna.dcm", None, (60, 0), "normal",
      "mesma DICOM do R13 com idade digitada diferente da do cabeçalho: alerta"),
     ("R17", "R17_tomografia_sintetica.dcm", "sintetico:ct", (4, 0), "—",
-     "DICOM marcada como tomografia (CT): alerta de fora do escopo em primeiro lugar"),
+     "DICOM marcada como tomografia (CT): análise recusada pelo cabeçalho (7.12)"),
     ("R18", "R18_png_16bits.png", "sintetico:png16", (4, 0), "pneumonia bacteriana",
      "a radiografia do R02 salva em PNG de 16 bits: lida pela janela de percentis"),
     ("R19", "R19_nao_e_imagem.png", "sintetico:pdf", (3, 0), "—",
@@ -169,6 +169,15 @@ XRAY = [  # id, arquivo de destino, origem, idade (anos, meses), diagnóstico re
     ("R20", "R20_vazio.png", "sintetico:vazio", (3, 0), "—", "arquivo vazio: mensagem de erro"),
     ("R21", "R21_pequena_demais.png", "sintetico:pequena", (3, 0), "—",
      "imagem de 400 × 40 px: mensagem de erro"),
+    # 7.12 (D7.38): fotos que não são radiografia, criadas por `run_gate_712.py --fase casos`
+    ("R22", "R22_paisagem_sintetica.png", None, (4, 0), "— (paisagem)",
+     "não é radiografia: análise recusada pelo portão"),
+    ("R23", "R23_veiculo_sintetico.png", None, (4, 0), "— (veículo)",
+     "não é radiografia: análise recusada pelo portão"),
+    ("R24", "R24_planta_sintetica.png", None, (4, 0), "— (planta)",
+     "não é radiografia: análise recusada pelo portão"),
+    ("R25", "R25_paisagem_cinza.png", None, (4, 0), "— (paisagem em tons de cinza)",
+     "não é radiografia, mesmo em cinza como uma radiografia: análise recusada pelo portão"),
 ]
 
 
@@ -307,6 +316,8 @@ Para regenerar tudo: `python scripts/build_test_cases.py`.
   (imagens do NIH Clinical Center). **Não são versionadas** (regras do desafio); existem só na
   máquina onde os dados foram baixados.
 - R17–R21: arquivos sintéticos (R17 e R18 reaproveitam os pixels do R02).
+- R22–R25: desenhos sintéticos que não são radiografias (paisagem, veículo, planta), feitos por
+  `scripts/run_gate_712.py --fase casos`; a ferramenta deve recusar a análise (7.12).
 """
 
 

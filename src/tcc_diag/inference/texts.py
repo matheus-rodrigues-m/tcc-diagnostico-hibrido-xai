@@ -34,6 +34,17 @@ XRAY_INCONCLUSIVE = "inconclusivo: radiografia diferente das usadas no treino"
 # detector dos blocos 3 e 4 foi aprovado e decide; esta saída só volta se o detector instalado for
 # um reprovado (uso "descritivo").
 XRAY_INCONCLUSIVE_NEGATIVE = "inconclusivo: um negativo deste módulo não descarta pneumonia"
+# 7.12 (D7.38): recusas antes de qualquer leitura (o arquivo é legível, mas não é radiografia de
+# tórax). Antes, o DICOM de outra modalidade ou região só recebia um alerta (7.3).
+XRAY_REFUSAL = {
+    "nao_radiografia": (
+        "Não é possível analisar: a imagem não parece uma radiografia de tórax. A ferramenta só "
+        "analisa radiografias de tórax; fotos, paisagens, objetos e outros exames são recusados."),
+    "dicom_fora_do_escopo": (
+        "Não é possível analisar: o cabeçalho DICOM indica {o_que}. A ferramenta só analisa "
+        "radiografias de tórax."),
+}
+
 # 7.8c.2 (D7.34): perfil do hospital com veredito "não serve" → o modelo não roda
 XRAY_SITE_BLOCKED = "módulo não usado neste hospital: reprovado na validação local"
 
@@ -61,9 +72,6 @@ XRAY_WARNINGS = {
     "idade_fora_pediatrico": (  # D5.67
         "Idade de {idade} fora da faixa validada do módulo pediátrico (1 a 5 anos)."),
     "idade_dicom": "A idade informada ({idade}) difere da do cabeçalho DICOM ({dicom}).",
-    "escopo_dicom": (  # 7.3: entrada fora do escopo (tomografia, outra região)
-        "O cabeçalho DICOM indica {o_que}. A ferramenta só foi feita e testada para radiografia "
-        "de tórax: o resultado não tem validade para este exame."),
     "desacordo": (  # D5.27, T28
         "As 3 redes do conjunto discordam sobre o resultado. Na validação, o erro foi de 47% "
         "nesses casos, contra 9% quando concordam."),
@@ -132,10 +140,10 @@ HEART_WARNINGS = {
 # "alerta" (vermelho) = limite de validade ou erro demonstrado; "atencao" (âmbar) = desacordo,
 # extrapolação, modelo reduzido, qualidade da imagem. O texto completo continua o de cima.
 WARNING_META = {
-    "populacao_pediatrico": ("alerta", "Resultado negativo não exclui pneumonia"),
+    # 7.11: o título valia só para negativos e aparecia também sobre positivos e inconclusivos
+    "populacao_pediatrico": ("alerta", "Validado só em um hospital"),
     "saida_adulto": ("alerta", "Opacidade não é só pneumonia"),
     "idade_fora_pediatrico": ("alerta", "Idade fora da faixa validada"),
-    "escopo_dicom": ("alerta", "Exame fora do escopo da ferramenta"),
     "fora_do_dominio": ("alerta", "Radiografia diferente das do treino"),
     "idade_dicom": ("atencao", "Idade diferente da do DICOM"),
     "desacordo": ("atencao", "As 3 redes discordam"),

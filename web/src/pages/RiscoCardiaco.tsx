@@ -6,9 +6,10 @@ import { checarNumero, lerNumero, NAO_INFORMADO } from "../lib/ficha";
 import { Contribuicoes } from "../components/Contribuicoes";
 import { EscalaFaixas } from "../components/Escalas";
 import { ListaAlertas, Mensagem } from "../components/Mensagem";
+import { BotaoImprimir, CabecalhoImpressao } from "../components/Impressao";
 import { CabecalhoPagina } from "../components/Pagina";
 import { api, ApiError } from "../lib/api";
-import { formatarProbabilidade } from "../lib/format";
+import { contagem, formatarProbabilidade } from "../lib/format";
 import { useCarga, useFocoAoMontar } from "../lib/hooks";
 import type { Campo, DadosCardiacos, ExemploCardiaco, ResultadoCardiaco } from "../lib/types";
 import { COR_ZONA, TITULO_ZONA } from "../lib/zonas";
@@ -90,7 +91,7 @@ export function RiscoCardiaco() {
     if (Object.keys(e).length) {
       setTocados(new Set(lista.map((c) => c.campo)));
       const primeiro = lista.find((c) => e[c.campo]);
-      setAnuncio(`Revise ${Object.keys(e).length} campo(s) antes de calcular.`);
+      setAnuncio(`Revise ${contagem(Object.keys(e).length, "campo", "campos")} antes de calcular.`);
       if (primeiro) document.getElementById(`campo-${primeiro.campo}`)?.focus();
       return;
     }
@@ -101,7 +102,7 @@ export function RiscoCardiaco() {
       const r = await api.cardiaco(dados);
       setFase({ tipo: "resultado", r, dados: JSON.stringify(dados) });
       setAnuncio(
-        `Resultado: ${TITULO_ZONA[r.zone]}, probabilidade ${formatarProbabilidade(r.probability)}. ${r.alertas.length} alerta(s).`,
+        `Resultado: ${TITULO_ZONA[r.zone]}, probabilidade ${formatarProbabilidade(r.probability)}. ${contagem(r.alertas.length, "alerta", "alertas", "nenhum alerta")}.`,
       );
     } catch (err) {
       const mensagem = err instanceof Error ? err.message : String(err);
@@ -170,7 +171,7 @@ export function RiscoCardiaco() {
 
       {campos.estado === "pronto" && (
         <div className="grade-pagina grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_minmax(21rem,26rem)]">
-          <form onSubmit={enviar} noValidate className="grid gap-5" aria-label="Ficha do paciente">
+          <form onSubmit={enviar} noValidate className="nao-imprimir grid gap-5" aria-label="Ficha do paciente">
             {grupos.map((g) => (
               <fieldset key={g} className="cartao grid gap-4 p-5">
                 <legend className="float-left mb-1 text-lg font-semibold">{g}</legend>
@@ -295,6 +296,13 @@ function ResultadoCartao({
   const notas = Object.values(r.notes);
   return (
     <article className="cartao grid gap-5 p-5" aria-labelledby="zona-resultado">
+      <CabecalhoImpressao
+        titulo="resumo do risco cardíaco"
+        linhas={[
+          desatualizado ? "Atenção: a ficha mudou depois deste cálculo; este resultado é da ficha anterior." : null,
+          `Os ${r.contributions.length} dados usados estão em "Todas as contribuições".`,
+        ]}
+      />
       {desatualizado && (
         <Mensagem nivel="atencao" titulo="A ficha mudou depois do cálculo">
           <p>Este resultado é da ficha anterior.</p>
@@ -335,7 +343,7 @@ function ResultadoCartao({
         <p className="text-xs text-texto-terciario">{r.explanation_caption}</p>
       </div>
 
-      <details className="border-t border-borda pt-4">
+      <details className="border-t border-borda pt-4" data-abrir-ao-imprimir>
         <summary className="cursor-pointer text-sm font-medium text-texto-secundario hover:text-texto">
           Ver as {r.contributions.length} contribuições
         </summary>
@@ -353,6 +361,9 @@ function ResultadoCartao({
           )}
         </div>
       </details>
+      <div className="nao-imprimir border-t border-borda pt-4">
+        <BotaoImprimir />
+      </div>
     </article>
   );
 }

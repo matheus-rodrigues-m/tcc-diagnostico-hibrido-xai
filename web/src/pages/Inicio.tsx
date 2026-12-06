@@ -70,7 +70,8 @@ export function Inicio() {
                 <Link to={para} className="btn btn-primario">
                   {acao}
                 </Link>
-                <Link to={exemplo} className="btn btn-discreto">
+                {/* 7.11: os dois links tinham o mesmo nome para o leitor de tela (WCAG 2.4.9) */}
+                <Link to={exemplo} className="btn btn-discreto" aria-label={`Ver com um exemplo: ${titulo.toLocaleLowerCase("pt-BR")}`}>
                   Ver com um exemplo
                 </Link>
               </div>

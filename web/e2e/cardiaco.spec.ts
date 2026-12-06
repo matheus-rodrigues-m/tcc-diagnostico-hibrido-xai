@@ -31,7 +31,7 @@ async function preencher(page: Page, dados: Record<string, number | null>) {
   }
 }
 
-/** "▼ vasos na fluoroscopia: 0 vaso(s) — diminui o risco" → partes. */
+/** "▼ vasos na fluoroscopia: 0 vasos — diminui o risco" → partes. */
 function partes(item: string) {
   const m = /^[▲▼] (.+?): (.+) — (aumenta|diminui) o risco$/.exec(item);
   if (!m) throw new Error(`top-3 em formato inesperado: ${item}`);

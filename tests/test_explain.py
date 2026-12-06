@@ -143,7 +143,8 @@ def test_format_value_and_out_of_fold_case(xy):
 
     expected = {("cp", 4.0): "assintomática", ("thal", 7): "defeito reversível",
                 ("chol", 243.0): "243 mg/dL", ("oldpeak", 1.9): "1,9 mm",
-                ("ca", np.nan): "não informado", ("ca", 2.0): "2 vaso(s)"}  # fmt: skip
+                ("ca", np.nan): "não informado", ("ca", 2.0): "2 vasos",
+                ("ca", 1.0): "1 vaso"}  # fmt: skip
     for (feat, value), text in expected.items():
         assert E.format_value(feat, value) == text
     assert set(E.FEATURE_LABELS) == set(FEATURES)

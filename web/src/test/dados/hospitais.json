@@ -2,11 +2,11 @@
  "hospitais": [
   {
    "id": "demo_kermany_b",
-   "nome": "Demonstração: Kermany, metade B (Guangzhou, China)",
+   "nome": "Hospital de demonstração Kermany (Guangzhou, China)",
    "modulos": [
     {
      "id": "demo_kermany_b",
-     "nome": "Demonstração: Kermany, metade B (Guangzhou, China)",
+     "nome": "Hospital de demonstração Kermany (Guangzhou, China)",
      "modulo": "pediatrico",
      "veredito": "serve",
      "usar": true,
@@ -22,11 +22,11 @@
   },
   {
    "id": "demo_vindr_dev",
-   "nome": "Demonstração: VinDr-PCXR (Hanói, Vietnã)",
+   "nome": "Hospital de demonstração VinDr (Hanói, Vietnã)",
    "modulos": [
     {
      "id": "demo_vindr_dev",
-     "nome": "Demonstração: VinDr-PCXR (Hanói, Vietnã)",
+     "nome": "Hospital de demonstração VinDr (Hanói, Vietnã)",
      "modulo": "pediatrico",
      "veredito": "não serve",
      "usar": false,

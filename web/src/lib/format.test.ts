@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatarComparacao, formatarIdade, formatarMargem, formatarNumero, formatarProbabilidade, maiuscula } from "./format";
+import { contagem, formatarComparacao, formatarIdade, formatarMargem, formatarNumero, formatarProbabilidade, maiuscula } from "./format";
 
 describe("formatarProbabilidade (D7.21: nunca 0% nem 100%)", () => {
   // os mesmos casos de tests/test_web_api.py::test_probability_is_never_shown_as_certain
@@ -41,4 +41,13 @@ describe("números no padrão brasileiro", () => {
     expect(maiuscula("padrão compatível com pneumonia")).toBe("Padrão compatível com pneumonia");
     expect(maiuscula("")).toBe("");
   });
+});
+
+describe("contagem (7.11: sem plural com \"(s)\")", () => {
+  it.each([
+    [0, "0 alertas"],
+    [1, "1 alerta"],
+    [2, "2 alertas"],
+  ])("%d → %s", (n, esperado) => expect(contagem(n, "alerta", "alertas")).toBe(esperado));
+  it("zero por extenso, quando pedido", () => expect(contagem(0, "alerta", "alertas", "nenhum alerta")).toBe("nenhum alerta"));
 });

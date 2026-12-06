@@ -11,6 +11,13 @@ export function formatarProbabilidade(p: number): string {
 const decimais = (n: number) =>
   new Intl.NumberFormat("pt-BR", { minimumFractionDigits: n, maximumFractionDigits: n });
 
+/** Contagem com o substantivo no número certo (7.11): 1 alerta, 2 alertas; com `nenhum`,
+ * o zero sai por extenso ("nenhum alerta"), como se fala. */
+export function contagem(n: number, singular: string, plural: string, nenhum?: string): string {
+  if (n === 0 && nenhum) return nenhum;
+  return `${n} ${n === 1 ? singular : plural}`;
+}
+
 /** Número com `casas` decimais e vírgula: 0,988 → "0,99". */
 export function formatarNumero(x: number, casas = 0): string {
   return decimais(casas).format(x);

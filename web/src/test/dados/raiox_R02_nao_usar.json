@@ -18,11 +18,11 @@
  "probability_threshold": null,
  "site": {
   "id": "demo_vindr_dev",
-  "nome": "Demonstração: VinDr-PCXR (Hanói, Vietnã)",
+  "nome": "Hospital de demonstração VinDr (Hanói, Vietnã)",
   "perfil_usado": true,
   "resumo": {
    "id": "demo_vindr_dev",
-   "nome": "Demonstração: VinDr-PCXR (Hanói, Vietnã)",
+   "nome": "Hospital de demonstração VinDr (Hanói, Vietnã)",
    "modulo": "pediatrico",
    "veredito": "não serve",
    "usar": false,
@@ -36,7 +36,7 @@
   }
  },
  "warnings": [
-  "A validação local em Demonstração: VinDr-PCXR (Hanói, Vietnã) reprovou este módulo (AUC 0,689; no limiar local, sensibilidade 0,90 e especificidade 0,22). O modelo não foi usado e nenhuma leitura é mostrada."
+  "A validação local em Hospital de demonstração VinDr (Hanói, Vietnã) reprovou este módulo (AUC 0,689; no limiar local, sensibilidade 0,90 e especificidade 0,22). O modelo não foi usado e nenhuma leitura é mostrada."
  ],
  "notes": [],
  "image_info": {
@@ -53,7 +53,7 @@
    "chave": "hospital_nao_usar",
    "nivel": "alerta",
    "titulo": "Módulo reprovado neste hospital",
-   "texto": "A validação local em Demonstração: VinDr-PCXR (Hanói, Vietnã) reprovou este módulo (AUC 0,689; no limiar local, sensibilidade 0,90 e especificidade 0,22). O modelo não foi usado e nenhuma leitura é mostrada."
+   "texto": "A validação local em Hospital de demonstração VinDr (Hanói, Vietnã) reprovou este módulo (AUC 0,689; no limiar local, sensibilidade 0,90 e especificidade 0,22). O modelo não foi usado e nenhuma leitura é mostrada."
   }
  ],
  "imagem": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",

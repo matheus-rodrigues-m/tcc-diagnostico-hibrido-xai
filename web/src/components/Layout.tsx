@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useApp } from "../lib/app";
 import { useAtalhos } from "../lib/atalhos";
+import { useImpressao } from "../lib/impressao";
 import { useTema } from "../lib/tema";
 import { EstadoModelos } from "./EstadoModelos";
 import { MenuAcessibilidade } from "./MenuAcessibilidade";
@@ -15,7 +16,7 @@ const DESTINOS = [
   { para: "/", rotulo: "Início", Icone: House },
   { para: "/raio-x", rotulo: "Raio-X", Icone: ScanLine },
   { para: "/risco-cardiaco", rotulo: "Risco cardíaco", Icone: HeartPulse },
-  { para: "/modelos", rotulo: "Modelos e evidências", Icone: BookOpenCheck },
+  { para: "/modelos", rotulo: "Modelos e evidências", curto: "Modelos", Icone: BookOpenCheck },
 ];
 
 const AVISO_PADRAO =
@@ -43,6 +44,7 @@ export function Layout() {
   const irPara = useCallback((destino: string) => void navegar(destino), [navegar]);
   const abrirMenu = useCallback(() => setMenuAberto(true), []);
   useAtalhos(irPara, abrirMenu);
+  useImpressao();
 
   // ao trocar de página, o foco vai para o conteúdo (leitor de tela anuncia a página nova)
   useEffect(() => {
@@ -62,7 +64,7 @@ export function Layout() {
       >
         Pular para o conteúdo
       </a>
-      <header className="sticky top-0 z-40 border-b border-borda bg-superficie">
+      <header className="nao-imprimir sticky top-0 z-40 border-b border-borda bg-superficie">
         <div className="barra-topo mx-auto flex max-w-[var(--layout-largura-conteudo)] flex-wrap items-center gap-x-6 px-4 sm:px-6 md:h-14 md:flex-nowrap">
           <Link to="/" className="flex h-14 shrink-0 items-center gap-2.5 font-semibold tracking-[-0.01em] text-texto">
             <Simbolo />
@@ -70,21 +72,32 @@ export function Layout() {
           </Link>
           <nav aria-label="Principal" className="barra-nav order-last -mx-4 h-11 w-[calc(100%+2rem)] overflow-x-auto border-t border-borda px-1 md:order-none md:mx-0 md:h-full md:w-auto md:min-w-0 md:flex-1 md:border-t-0 md:px-0">
             <ul className="flex h-full items-stretch gap-1">
-              {DESTINOS.map(({ para, rotulo, Icone }) => (
+              {DESTINOS.map(({ para, rotulo, curto, Icone }) => (
                 <li key={para} className="flex">
                   <NavLink
                     to={para}
                     end={para === "/"}
+                    aria-label={curto ? rotulo : undefined}
                     className={({ isActive }) =>
-                      `flex items-center gap-2 whitespace-nowrap border-b-2 px-3 text-sm font-medium ${
+                      `flex items-center gap-2 whitespace-nowrap border-b-2 px-2.5 text-sm font-medium sm:px-3 ${
                         isActive
                           ? "border-marca text-texto"
                           : "border-transparent text-texto-secundario hover:text-texto"
                       }`
                     }
                   >
-                    <Icone className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                    <span>{rotulo}</span>
+                    {/* 7.11: no celular, só o nome (os 4 destinos cabem na barra) */}
+                    <Icone className="size-4 max-sm:hidden" strokeWidth={1.75} aria-hidden="true" />
+                    {/* 7.11: no celular o rótulo longo saía cortado da barra; o curto cabe, e o
+                        nome acessível continua o completo */}
+                    {curto ? (
+                      <>
+                        <span className="max-sm:hidden">{rotulo}</span>
+                        <span className="sm:hidden">{curto}</span>
+                      </>
+                    ) : (
+                      <span>{rotulo}</span>
+                    )}
                   </NavLink>
                 </li>
               ))}

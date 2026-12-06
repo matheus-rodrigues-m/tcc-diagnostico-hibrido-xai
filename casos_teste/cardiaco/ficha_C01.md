@@ -15,7 +15,7 @@ Preencha na página **Risco cardíaco** e clique em **Estimar o risco**.
 | Angina no esforço | não |
 | Depressão do ST (mm) | 2.3 |
 | Inclinação do ST no pico | descendente |
-| Vasos principais na fluoroscopia (0–3) | 0 vaso(s) |
+| Vasos principais na fluoroscopia (0–3) | 0 vasos |
 | Cintilografia com tálio | defeito fixo |
 
 Objetivo do teste: faixa indeterminada; top-3 com dois fatores que diminuem e um que aumenta o risco.

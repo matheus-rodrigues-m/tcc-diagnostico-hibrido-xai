@@ -112,7 +112,17 @@ export const ESTADOS: { nome: string; caminho: string; preparo?: (page: Page) =>
   },
   { nome: "risco-vazio", caminho: "/risco-cardiaco" },
   { nome: "risco-C01", caminho: "/risco-cardiaco?exemplo=C01", preparo: async (p) => p.locator("#zona-resultado").waitFor() },
-  { nome: "modelos", caminho: "/modelos", preparo: async (p) => p.getByRole("tab").first().waitFor() },
+  {
+    nome: "modelos",
+    caminho: "/modelos",
+    // 7.11: espera a ficha e todas as figuras, senão a altura da página varia entre execuções
+    preparo: async (p) => {
+      await p.getByRole("tabpanel").getByRole("heading", { name: /Model card/ }).waitFor();
+      // figuras com carregamento preguiçoso fora da tela não carregariam nunca: pede todas agora
+      await p.evaluate(() => document.querySelectorAll<HTMLImageElement>("img[loading=lazy]").forEach((i) => (i.loading = "eager")));
+      await p.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0));
+    },
+  },
   {
     nome: "menu-acessibilidade",
     caminho: "/",

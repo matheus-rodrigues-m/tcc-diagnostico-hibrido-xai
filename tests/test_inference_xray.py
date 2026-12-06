@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -12,7 +13,12 @@ from PIL import Image
 
 from tcc_diag.inference import texts as TX
 from tcc_diag.inference import xray_service as XS
-from tcc_diag.inference.errors import InvalidImageError, InvalidInputError, ModelUnavailableError
+from tcc_diag.inference.errors import (
+    InvalidImageError,
+    InvalidInputError,
+    ModelUnavailableError,
+    NotChestRadiographError,
+)
 from tcc_diag.inference.schemas import DomainResult
 from tcc_diag.paths import KERMANY_RAW_DIR
 from tcc_diag.vision import artifact as AR
@@ -32,6 +38,18 @@ needs_weights = pytest.mark.skipif(not _weights_present(), reason="pesos fora do
 @pytest.fixture(scope="module")
 def svc():
     return XS.XRayService.load("cpu")
+
+
+@pytest.fixture(autouse=True)
+def _sem_portao(request, monkeypatch):
+    """Os testes das outras regras usam texturas sintéticas, que o portão "é radiografia?"
+    (7.12) recusa com razão; neles só o escore do portão é desligado (a regra do cabeçalho
+    DICOM continua). Os testes do portão têm "portao" no nome e usam o portão real."""
+    if "portao" in request.node.name:
+        return
+    for nome in ("svc", "sites"):
+        if nome in request.fixturenames:
+            monkeypatch.setattr(request.getfixturevalue(nome), "gate", None)
 
 
 def png(a: np.ndarray) -> bytes:
@@ -428,3 +446,39 @@ def test_installed_demo_profiles_load(svc):
     assert names["demo_kermany_b"]["modulos"][0]["veredito"] == "serve"
     assert names["demo_vindr_dev"]["modulos"][0]["veredito"] == "não serve"
     assert svc.site_problems == []
+
+
+# ------------------------------------------------------------------ portão (7.12)
+
+CASOS_RX = Path(__file__).resolve().parents[1] / "casos_teste" / "raio_x"
+
+
+@needs_weights
+@pytest.mark.parametrize("nome", ["R22_paisagem_sintetica.png", "R23_veiculo_sintetico.png",
+                                  "R24_planta_sintetica.png", "R25_paisagem_cinza.png"])
+def test_portao_refuses_what_is_not_a_radiograph(svc, nome):
+    with pytest.raises(NotChestRadiographError, match="não parece uma radiografia de tórax"):
+        svc.predict((CASOS_RX / nome).read_bytes(), 4)
+
+
+@needs_weights
+@pytest.mark.parametrize("nome,idade", [("R01_crianca_normal.jpeg", 3),
+                                        ("R02_pneumonia_bacteriana.jpeg", 4),
+                                        ("R18_png_16bits.png", 4)])
+def test_portao_accepts_real_radiographs(svc, nome, idade):
+    r = svc.predict((CASOS_RX / nome).read_bytes(), idade)
+    assert r.image_info["semelhanca_radiografia"] >= svc.gate[1]
+
+
+@needs_weights
+def test_portao_is_required_and_tamper_checked(tmp_path):
+    with pytest.raises(ModelUnavailableError, match="portão"):
+        XS.XRayService.load("cpu", gate_root=tmp_path)
+    import shutil
+
+    from tcc_diag.vision import xray_gate as XG
+    for f in ("portao.json", "portao.npz"):
+        shutil.copy(XG.GATE_DIR / f, tmp_path / f)
+    (tmp_path / "portao.npz").write_bytes((tmp_path / "portao.npz").read_bytes() + b"x")
+    with pytest.raises(ModelUnavailableError, match="SHA-256"):
+        XS.XRayService.load("cpu", gate_root=tmp_path)

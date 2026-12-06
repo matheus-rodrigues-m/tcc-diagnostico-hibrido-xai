@@ -74,9 +74,14 @@ def test_heart_prediction_and_errors(client):
 
 
 def test_xray_file_preview_reads_dicom_age(client):
-    from test_inference_inputs import dicom_mod
+    # radiografia real (RSNA, R13): uma imagem sintética seria recusada pelo portão (7.12)
+    from pydicom import dcmread
 
-    data = dicom_mod(lambda ds: setattr(ds, "PatientAge", "41"))
+    ds = dcmread(CASES / "raio_x" / "R13_adulto_normal_PA_rsna.dcm")
+    ds.PatientAge = "41"
+    buf = io.BytesIO()
+    ds.save_as(buf)
+    data = buf.getvalue()
     r = client.post("/api/raio-x/arquivo", files={"arquivo": ("x.dcm", data)}).json()
     assert r["formato"] == "dicom" and r["idade_dicom"] == 41
     assert _decode(r["imagem"]).shape == (256, 256)
@@ -143,7 +148,26 @@ def test_models_overview_and_cards(client):
     assert 0.9 < d["lime"]["spearman_global"] < 1
     card = client.get("/api/modelos/raiox_pediatrico/ficha").json()["markdown"]
     assert card.startswith("# Model card")
+    # 7.11: o resumo para o clínico não mostra códigos internos nem jargão (a ficha mostra)
+    resumo = json.dumps(d["modulos"], ensure_ascii=False)
+    for codigo in ("D5.73", "D5C.12", "5.9b", "5.9e", "metade B", "teste_novo", "(D4.3)"):
+        assert codigo not in resumo, codigo
+    assert "D5.73" in card
     assert client.get("/api/modelos/xyz/ficha").status_code == 404
+
+
+@pytest.mark.parametrize("bruto,limpo", [
+    ("reprovado no VinDr-PCXR (D5.73). Nenhuma", "Reprovado no VinDr-PCXR. Nenhuma"),
+    ("ao VinDr (5.9e, D5.83) e a receita", "Ao VinDr e a receita"),
+    ("(rede: AUC 0,768 e 0,823; D5C.12).", "(rede: AUC 0,768 e 0,823)."),
+    ("Kermany, metade B (com adaptação local; 5.9b)",
+     "Kermany, metade do teste oficial (com adaptação local)"),
+    ("RSNA teste_novo, adultos (5.9c)", "RSNA teste novo, adultos"),
+    ("normal (D4.3); outras", "Normal; outras"),
+])
+def test_plain_removes_internal_codes(bruto, limpo):
+    from tcc_diag.web.api import plain
+    assert plain(bruto) == limpo
 
 
 def test_examples_only_public_files(client):
@@ -209,7 +233,7 @@ def test_every_warning_template_has_a_level_and_title():
     ("populacao_pediatrico", {}), ("saida_adulto", {}),
     ("idade_fora_pediatrico", {"idade": "9 anos"}),
     ("idade_dicom", {"idade": "4 anos", "dicom": "41 anos"}),
-    ("escopo_dicom", {"o_que": "tomografia"}), ("desacordo", {}),
+    ("desacordo", {}),
     ("proporcao", {"valor": "2,11", "lo": "0,93", "hi": "1,65"}), ("bordas", {"lados": "em cima"}),
     ("reduzido", {}), ("baixo_risco", {}),
     ("fora_do_treino", {"nome": "colesterol", "valor": "600 mg/dL", "lo": "126", "hi": "564"}),
@@ -304,3 +328,15 @@ def test_hospitals_and_rejected_profile_over_the_api(client):
     body = r.json()
     assert body["site"]["perfil_usado"] and body["threshold"] > 7
     assert 0 < body["limiar_probabilidade"] < 1
+
+
+def test_not_a_radiograph_is_refused_on_preview_and_analysis(client):
+    """7.12: imagem que não é radiografia é recusada já na leitura do arquivo e na análise."""
+    for nome, motivo in (("R23_veiculo_sintetico.png", "não parece uma radiografia de tórax"),
+                         ("R17_tomografia_sintetica.dcm", "modalidade CT")):
+        f = CASES / "raio_x" / nome
+        r = client.post("/api/raio-x/arquivo", files={"arquivo": (f.name, f.read_bytes())})
+        assert r.status_code == 422 and motivo in r.json()["mensagem"]
+        r = client.post("/api/raio-x", files={"arquivo": (f.name, f.read_bytes())},
+                        data={"idade_anos": "4"})
+        assert r.status_code == 422 and motivo in r.json()["mensagem"]

@@ -1,5 +1,5 @@
 {
- "versao": "1.0.0-dev",
+ "versao": "1.0.0",
  "modelos": {
   "raio_x": "pronto",
   "cardiaco": "pronto"

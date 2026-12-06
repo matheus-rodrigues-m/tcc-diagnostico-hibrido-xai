@@ -1,0 +1,207 @@
+{
+  "etapa": "7.12, segunda rodada",
+  "criterios_criados_em": "2026-12-06T12:12:31",
+  "inicio": "2026-12-06T12:12:41",
+  "fim": "2026-12-06T12:12:49",
+  "C": 0.03162277660168379,
+  "limiar": 0.550678695232532,
+  "limiar_info": {
+    "maior_nao_radiografia": 0.310221326195894,
+    "quantil_radiografias": 0.7695747079640992,
+    "sobreposicao": false
+  },
+  "n": {
+    "treino_kermany": 3000,
+    "treino_adulto": 3420,
+    "treino_vindr": 5196,
+    "val_kermany": 825,
+    "val_adulto": 560,
+    "val_vindr": 2532,
+    "teste_kermany_B": 312,
+    "teste_adulto": 3000,
+    "teste_vindr": 1397
+  },
+  "validacao": {
+    "aceita_radiografias": 0.9984682154710237,
+    "aceita_por_fonte": {
+      "val_kermany": 1.0,
+      "val_adulto": 1.0,
+      "val_vindr": 0.9976303317535545
+    },
+    "recusa_nao_radiografias": 1.0
+  },
+  "teste": {
+    "aceita_por_fonte": {
+      "kermany_B": 1.0,
+      "adulto": 1.0,
+      "vindr": 0.9985683607730852
+    },
+    "recusa_geral": 0.9997487857980237,
+    "recusa_intel": 0.9997087661392098,
+    "recusa_caltech": 1.0,
+    "recusa_por_categoria": {
+      "caltech101/Faces_easy": 1.0,
+      "caltech101/bonsai": 1.0,
+      "caltech101/buddha": 1.0,
+      "caltech101/cannon": 1.0,
+      "caltech101/car_side": 1.0,
+      "caltech101/chair": 1.0,
+      "caltech101/dollar_bill": 1.0,
+      "caltech101/emu": 1.0,
+      "caltech101/euphonium": 1.0,
+      "caltech101/flamingo_head": 1.0,
+      "caltech101/headphone": 1.0,
+      "caltech101/helicopter": 1.0,
+      "caltech101/ibis": 1.0,
+      "caltech101/pigeon": 1.0,
+      "caltech101/platypus": 1.0,
+      "caltech101/rooster": 1.0,
+      "caltech101/saxophone": 1.0,
+      "caltech101/snoopy": 1.0,
+      "caltech101/stapler": 1.0,
+      "caltech101/wheelchair": 1.0,
+      "caltech101/wild_cat": 1.0,
+      "intel/buildings": 1.0,
+      "intel/forest": 0.9957805907172996,
+      "intel/glacier": 1.0,
+      "intel/mountain": 1.0,
+      "intel/sea": 1.0,
+      "intel/sem_rotulo": 0.9998630324613067,
+      "intel/street": 1.0
+    },
+    "piores_categorias": [
+      [
+        "intel/forest",
+        0.9957805907172996
+      ],
+      [
+        "intel/sem_rotulo",
+        0.9998630324613067
+      ],
+      [
+        "caltech101/Faces_easy",
+        1.0
+      ],
+      [
+        "caltech101/bonsai",
+        1.0
+      ],
+      [
+        "caltech101/buddha",
+        1.0
+      ],
+      [
+        "caltech101/cannon",
+        1.0
+      ]
+    ],
+    "radiografias_menor_escore": {
+      "teste_kermany_B": 0.9774488919250549,
+      "teste_adulto": 0.6881769867361234,
+      "teste_vindr": 0.4184903770804016
+    },
+    "nao_radiografias_maior_escore": 1.0
+  },
+  "casos_teste": {
+    "R01_crianca_normal.jpeg": {
+      "radiografia": true,
+      "aceita": true,
+      "escore": 0.9993480018681414
+    },
+    "R02_pneumonia_bacteriana.jpeg": {
+      "radiografia": true,
+      "aceita": true,
+      "escore": 0.9992024647559818
+    },
+    "R03_pneumonia_viral.jpeg": {
+      "radiografia": true,
+      "aceita": true,
+      "escore": 0.9974860759428029
+    },
+    "R04_falso_positivo_imagem_larga.jpeg": {
+      "radiografia": true,
+      "aceita": true,
+      "escore": 0.990646064675015
+    },
+    "R05_normal_larga_acerto.jpeg": {
+      "radiografia": true,
+      "aceita": true,
+      "escore": 0.9995575917697421
+    },
+    "R06_falso_negativo_desacordo.jpeg": {
+      "radiografia": true,
+      "aceita": true,
+      "escore": 0.9992763262366594
+    },
+    "R07_normal_desacordo.jpeg": {
+      "radiografia": true,
+      "aceita": true,
+      "escore": 0.999363422731181
+    },
+    "R08_pneumonia_larga.jpeg": {
+      "radiografia": true,
+      "aceita": true,
+      "escore": 0.9995560527280128
+    },
+    "R12_adulto_opacidade_AP_rsna.dcm": {
+      "radiografia": true,
+      "aceita": true,
+      "escore": 0.9984410972942602
+    },
+    "R13_adulto_normal_PA_rsna.dcm": {
+      "radiografia": true,
+      "aceita": true,
+      "escore": 0.999787938734043
+    },
+    "R14_adulto_outra_doenca_rsna.dcm": {
+      "radiografia": true,
+      "aceita": true,
+      "escore": 0.9997338850147293
+    },
+    "R15_adulto_falso_negativo_rsna.dcm": {
+      "radiografia": true,
+      "aceita": true,
+      "escore": 0.9971667597358024
+    },
+    "R17_tomografia_sintetica.dcm": {
+      "radiografia": true,
+      "aceita": true,
+      "escore": 0.9992024647559818
+    },
+    "R18_png_16bits.png": {
+      "radiografia": true,
+      "aceita": true,
+      "escore": 0.9990070186495796
+    },
+    "R22_paisagem_sintetica.png": {
+      "radiografia": false,
+      "aceita": false,
+      "escore": 0.0006200239730360947
+    },
+    "R23_veiculo_sintetico.png": {
+      "radiografia": false,
+      "aceita": false,
+      "escore": 9.957475971813075e-05
+    },
+    "R24_planta_sintetica.png": {
+      "radiografia": false,
+      "aceita": false,
+      "escore": 0.0033386398653477366
+    },
+    "R25_paisagem_cinza.png": {
+      "radiografia": false,
+      "aceita": false,
+      "escore": 0.0006200239730360947
+    }
+  },
+  "veredito": {
+    "C1": true,
+    "C2": true,
+    "C3": true,
+    "aprovado": true
+  },
+  "artefato": {
+    "arquivo": "portao.npz",
+    "sha256": "c595b99e0387b6b5ab97365012e2e77511a39ab06bc2d83d9badc4f47f46c96c"
+  }
+}

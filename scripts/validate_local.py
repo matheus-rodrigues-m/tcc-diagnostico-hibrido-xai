@@ -116,7 +116,7 @@ def demo_kermany_b(log) -> dict:
     log(f"metade B: margem float32 × gravada na 5.9b, maior diferença {np.abs(m - ref).max():.3f}")
     return validate("demo_kermany_b", "pediatrico", B["y"].astype(int).to_numpy(), m, ins,
                     B["patient_key"].to_numpy(), mod, sha, log,
-                    display="Demonstração: Kermany, metade B (Guangzhou, China)")
+                    display="Hospital de demonstração Kermany (Guangzhou, China)")
 
 
 def demo_vindr_dev(log) -> dict:
@@ -138,7 +138,7 @@ def demo_vindr_dev(log) -> dict:
         "no_teste": PP.operating_point(yt, mt, t_local),
         "no_teste_com_o_limiar_do_modulo": PP.operating_point(yt, mt, mod.threshold)}}
     return validate("demo_vindr_dev", "pediatrico", y, m, ins, None, mod, sha, log, extra,
-                    display="Demonstração: VinDr-PCXR (Hanói, Vietnã)")
+                    display="Hospital de demonstração VinDr (Hanói, Vietnã)")
 
 
 def real_site(site: str, csv: Path, module: str, log) -> dict:

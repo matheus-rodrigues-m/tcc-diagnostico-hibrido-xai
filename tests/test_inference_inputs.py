@@ -11,7 +11,6 @@ from PIL import Image
 from pydicom import dcmread
 from test_vision_prepare import _dicom_bytes
 
-from tcc_diag.inference import texts as TX
 from tcc_diag.inference.errors import InvalidImageError
 from tcc_diag.vision import prepare as PR
 
@@ -123,6 +122,18 @@ def svc():
     return XRayService.load("cpu")
 
 
+@pytest.fixture(autouse=True)
+def _sem_portao(request, monkeypatch):
+    """Os testes das outras regras usam texturas sintéticas, que o portão "é radiografia?"
+    (7.12) recusa com razão; neles só o escore do portão é desligado (a regra do cabeçalho
+    DICOM continua). Os testes do portão têm "portao" no nome e usam o portão real."""
+    if "portao" in request.node.name:
+        return
+    for nome in ("svc", "sites"):
+        if nome in request.fixturenames:
+            monkeypatch.setattr(request.getfixturevalue(nome), "gate", None)
+
+
 @pytest.mark.parametrize("case", list(INVALID))
 def test_service_raises_only_invalid_image(svc, case):
     with pytest.raises(InvalidImageError):
@@ -132,16 +143,19 @@ def test_service_raises_only_invalid_image(svc, case):
 @pytest.mark.parametrize("field,value,text", [
     ("Modality", "CT", "modalidade CT"), ("BodyPartExamined", "KNEE", "região KNEE"),
 ])
-def test_dicom_out_of_scope_is_first_alert(svc, field, value, text):
-    r = svc.predict(dicom_mod(lambda ds: setattr(ds, field, value)), 5)
-    assert text in r.warnings[0] and "radiografia de tórax" in r.warnings[0]
+def test_dicom_out_of_scope_is_refused(svc, field, value, text):
+    """7.12 (D7.38): antes era só um alerta; agora a análise é recusada, com o motivo."""
+    from tcc_diag.inference.errors import NotChestRadiographError
+
+    with pytest.raises(NotChestRadiographError) as e:
+        svc.predict(dicom_mod(lambda ds: setattr(ds, field, value)), 5)
+    assert text in str(e.value) and "radiografias de tórax" in str(e.value)
 
 
-def test_chest_dicom_has_no_scope_alert(svc):
+def test_chest_dicom_is_analysed(svc):
     r = svc.predict(dicom_mod(lambda ds: (setattr(ds, "Modality", "CR"),
                                           setattr(ds, "BodyPartExamined", "CHEST"))), 5)
-    prefix = TX.XRAY_WARNINGS["escopo_dicom"].split("{")[0]
-    assert not any(w.startswith(prefix) for w in r.warnings)
+    assert r.status in ("positivo", "negativo", "inconclusivo")
 
 
 @pytest.mark.parametrize("raw,years", [("041Y", 41), ("41", 41), ("006M", 0.5), (" 7 ", 7),

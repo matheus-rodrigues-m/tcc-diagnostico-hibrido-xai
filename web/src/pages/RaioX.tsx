@@ -4,11 +4,13 @@ import { useSearchParams } from "react-router";
 import { Concordancia } from "../components/Concordancia";
 import { EscalaProbabilidade } from "../components/Escalas";
 import { ListaAlertas, Mensagem } from "../components/Mensagem";
+import { BotaoImprimir, CabecalhoImpressao } from "../components/Impressao";
 import { CabecalhoPagina } from "../components/Pagina";
 import { VisualizadorMapa } from "../components/VisualizadorMapa";
 import { api, ApiError } from "../lib/api";
 import { useApp } from "../lib/app";
 import {
+  contagem,
   formatarComparacao,
   formatarIdade,
   formatarMargem,
@@ -138,9 +140,9 @@ export function RaioX() {
       setFase({ tipo: "resultado", r, idade: formatarIdade(Number(a), m ? Number(m) : 0) });
       setAnuncio(
         r.status === "inconclusivo" || r.probability === null
-          ? `Análise concluída: ${maiuscula(r.output_text)}. ${r.alertas.length} alerta(s).`
+          ? `Análise concluída: ${maiuscula(r.output_text)}. ${contagem(r.alertas.length, "alerta", "alertas", "nenhum alerta")}.`
           : `Análise concluída: ${maiuscula(r.output_text)}, probabilidade ${formatarProbabilidade(r.probability)}. ` +
-              `${r.alertas.length} alerta(s).`,
+              `${contagem(r.alertas.length, "alerta", "alertas", "nenhum alerta")}.`,
       );
     } catch (e) {
       const mensagem = e instanceof ApiError || e instanceof Error ? e.message : String(e);
@@ -226,7 +228,7 @@ export function RaioX() {
 
       <div className="grade-pagina grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(19rem,23rem)_1fr]">
         {/* ---------------------------------------------------------- exame */}
-        <form className="cartao grid gap-6 p-5" onSubmit={enviar} noValidate aria-labelledby="titulo-exame">
+        <form className="nao-imprimir cartao grid gap-6 p-5" onSubmit={enviar} noValidate aria-labelledby="titulo-exame">
           <h2 id="titulo-exame" className="text-lg">
             Exame
           </h2>
@@ -259,7 +261,7 @@ export function RaioX() {
                   <button
                     id="escolher-arquivo"
                     type="button"
-                    className="mt-1 text-xs font-medium text-marca underline underline-offset-4"
+                    className="mt-1 inline-flex min-h-6 items-center text-xs font-medium text-marca underline underline-offset-4"
                     onClick={() => entrada.current?.click()}
                   >
                     Trocar arquivo
@@ -459,7 +461,7 @@ export function RaioX() {
             </Mensagem>
           )}
           {fase.tipo === "resultado" && (
-            <ResultadoCartao r={fase.r} idade={fase.idade} onNova={recomecar} />
+            <ResultadoCartao r={fase.r} idade={fase.idade} arquivo={arquivo?.name} onNova={recomecar} />
           )}
         </section>
       </div>
@@ -470,10 +472,12 @@ export function RaioX() {
 function ResultadoCartao({
   r,
   idade,
+  arquivo,
   onNova,
 }: {
   r: ResultadoRaioX;
   idade: string;
+  arquivo?: string;
   onNova: () => void;
 }) {
   const tituloRef = useFocoAoMontar<HTMLHeadingElement>();
@@ -487,7 +491,7 @@ function ResultadoCartao({
     r.positive === null ||
     r.domain === null
   ) {
-    return <ResultadoNaoUsar r={r} idade={idade} modulo={modulo} onNova={onNova} tituloRef={tituloRef} />;
+    return <ResultadoNaoUsar r={r} idade={idade} arquivo={arquivo} modulo={modulo} onNova={onNova} tituloRef={tituloRef} />;
   }
   const inconclusivo = r.status === "inconclusivo";
   const limiarMargem = r.threshold ?? 0;
@@ -517,6 +521,10 @@ function ResultadoCartao({
   const foraDoDominio = r.domain.decides && !r.domain.inside;
   return (
     <article className="cartao grid gap-6 p-5 sm:p-6" aria-labelledby="frase-resultado">
+      <CabecalhoImpressao
+        titulo="resumo da radiografia de tórax"
+        linhas={[arquivo && `Arquivo: ${arquivo}`, `Idade: ${idade}`, r.site && `Hospital: ${r.site.nome}`]}
+      />
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-xs text-texto-secundario">
@@ -543,7 +551,7 @@ function ResultadoCartao({
         <>
           <ListaAlertas alertas={r.alertas} />
           {/* D7.29: a leitura da rede continua acessível, fechada e marcada como não validada */}
-          <details className="rounded-controle border border-borda p-4">
+          <details className="nao-imprimir rounded-controle border border-borda p-4">
             <summary className="cursor-pointer text-sm font-medium">Ver a leitura da rede (não validada)</summary>
             <div className="mt-4 grid gap-6">
               <p className="text-sm">
@@ -569,7 +577,7 @@ function ResultadoCartao({
         </>
       )}
 
-      <details className="border-t border-borda pt-4">
+      <details className="border-t border-borda pt-4" data-abrir-ao-imprimir>
         <summary className="cursor-pointer text-sm font-medium text-texto-secundario hover:text-texto">
           Detalhes técnicos
         </summary>
@@ -600,8 +608,9 @@ function ResultadoCartao({
             <>
               <dt className="text-texto-secundario">Monitoramento</dt>
               <dd>
-                {local.monitoramento.exames} exame(s) deste módulo em {local.nome} desde que a ferramenta foi aberta;
-                janela atual: {local.monitoramento.janela_atual.positivos} positivo(s) em{" "}
+                {contagem(local.monitoramento.exames, "exame", "exames")} deste módulo em {local.nome} desde que a
+                ferramenta foi aberta; janela atual:{" "}
+                {contagem(local.monitoramento.janela_atual.positivos, "positivo", "positivos")} em{" "}
                 {local.monitoramento.janela_atual.exames}. A cada {local.monitoramento.janela} exames, a validação local
                 espera de {local.monitoramento.faixa_esperada[0]} a {local.monitoramento.faixa_esperada[1]} positivos.
               </dd>
@@ -621,11 +630,12 @@ function ResultadoCartao({
         </dl>
       </details>
 
-      <div className="flex flex-wrap gap-3 border-t border-borda pt-4">
+      <div className="nao-imprimir flex flex-wrap gap-3 border-t border-borda pt-4">
         <button type="button" className="btn btn-secundario" onClick={onNova}>
           <RotateCcw className="size-4" aria-hidden="true" />
           Nova análise
         </button>
+        <BotaoImprimir />
       </div>
     </article>
   );
@@ -635,12 +645,14 @@ function ResultadoCartao({
 function ResultadoNaoUsar({
   r,
   idade,
+  arquivo,
   modulo,
   onNova,
   tituloRef,
 }: {
   r: ResultadoRaioX;
   idade: string;
+  arquivo?: string;
   modulo: string;
   onNova: () => void;
   tituloRef: React.RefObject<HTMLHeadingElement | null>;
@@ -648,6 +660,10 @@ function ResultadoNaoUsar({
   const v = r.site?.resumo;
   return (
     <article className="cartao grid gap-6 p-5 sm:p-6" aria-labelledby="frase-resultado">
+      <CabecalhoImpressao
+        titulo="resumo da radiografia de tórax"
+        linhas={[arquivo && `Arquivo: ${arquivo}`, `Idade: ${idade}`, r.site && `Hospital: ${r.site.nome}`]}
+      />
       <div className="min-w-0">
         <p className="text-xs text-texto-secundario">
           {modulo}, escolhido pela idade ({idade})
@@ -662,7 +678,7 @@ function ResultadoNaoUsar({
         resultado nessas condições poderia ser tomado como válido. Leia a radiografia sem o apoio deste módulo.
       </p>
       {v && (
-        <details className="border-t border-borda pt-4">
+        <details className="border-t border-borda pt-4" data-abrir-ao-imprimir>
           <summary className="cursor-pointer text-sm font-medium text-texto-secundario hover:text-texto">
             Validação local em {r.site?.nome}
           </summary>
@@ -683,11 +699,12 @@ function ResultadoNaoUsar({
           </dl>
         </details>
       )}
-      <div className="flex flex-wrap gap-3 border-t border-borda pt-4">
+      <div className="nao-imprimir flex flex-wrap gap-3 border-t border-borda pt-4">
         <button type="button" className="btn btn-secundario" onClick={onNova}>
           <RotateCcw className="size-4" aria-hidden="true" />
           Nova análise
         </button>
+        <BotaoImprimir />
       </div>
     </article>
   );

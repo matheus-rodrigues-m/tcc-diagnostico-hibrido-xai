@@ -13,8 +13,8 @@ export default defineConfig({
   timeout: 90_000,
   expect: {
     timeout: 20_000,
-    // regressão visual: até 1% dos pixels diferentes (antisserrilhado de texto entre execuções)
-    toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: "disabled", caret: "hide" },
+    // regressão visual: até 0,2% dos pixels (7.11; com 1%, uma troca de título de alerta passava)
+    toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: "disabled", caret: "hide" },
   },
   // um servidor só, com os modelos na memória: testes em sequência
   workers: 1,

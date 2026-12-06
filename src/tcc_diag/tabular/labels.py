@@ -36,7 +36,8 @@ def format_value(feature: str, value) -> str:
     if feature in _CODES:
         return _CODES[feature].get(int(value), str(value))
     if feature == "ca":
-        return f"{int(value)} vaso(s)"
+        n = int(value)
+        return f"{n} vaso" if n == 1 else f"{n} vasos"  # 7.11: plural, como nas opções da ficha
     v = float(value)
     txt = f"{v:.1f}".replace(".", ",") if feature == "oldpeak" else f"{v:.0f}"
     return txt + _UNITS.get(feature, "")

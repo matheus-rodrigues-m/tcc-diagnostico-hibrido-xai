@@ -1,0 +1,24 @@
+{
+  "criado_em": "2026-12-06T11:41:21",
+  "etapa": "7.12",
+  "base": "gate da 7.11: 'Garanta que se mandar imagem que não seja de uma radiografia (paisagem, veículo, objeto, bicho, planta, etc), a ferramenta aponta que não é possível realizar a análise por não se tratar de uma radiografia'",
+  "tracos": "média por canal da saída dos blocos 3, 4 e 6 de cada uma das 3 redes do módulo pediátrico (936 números), na entrada da análise (prepare → 224 px em tons de cinza; cache de 256 px para as radiografias, com paridade da 6.1)",
+  "modelo": "padronização + regressão logística L2, C entre 13 valores de 1e-4 a 1e2 por validação cruzada estratificada de 5 folds (semente 42, AUC), pesos de classe balanceados",
+  "radiografias": {
+    "treino": "Kermany (amostra de 3.000 do treino) e adulto RSNA (treino, 3.420)",
+    "validacao": "Kermany (validação, 825) e adulto (validação, 560)",
+    "teste": "Kermany metade B (312), adulto teste novo (3.000) e VinDr-PCXR inteiro (treino, validação e teste; hospital nunca visto pelo portão), além das radiografias de casos_teste/"
+  },
+  "nao_radiografias": {
+    "caltech101": "categorias sorteadas (semente 712): 60% treino, 20% validação, 20% teste; uma categoria nunca aparece em dois conjuntos",
+    "intel": "paisagens (prédios, floresta, geleira, montanha, mar, rua; seg_test e seg_pred): só no teste"
+  },
+  "limiar": "o maior escore que aceita ≥ 99.5% das radiografias da validação (Kermany e adulto); abaixo dele, a análise é recusada",
+  "aprovacao": {
+    "C1": "no teste, aceita ≥ 99.5% das radiografias em cada fonte (Kermany B, adulto, VinDr)",
+    "C2": "recusa ≥ 99.5% das não radiografias do teste (categorias da Caltech nunca vistas e paisagens da Intel), e ≥ 95% em cada categoria",
+    "C3": "aceita todas as radiografias de casos_teste/ e recusa as imagens de não radiografia de casos_teste/"
+  },
+  "consequencia": "C1–C3 → o portão é instalado e recusa a análise; se algum falhar, não é instalado, e a falha é relatada ao discente antes de qualquer ajuste (nova rodada exigiria novo pré-registro)",
+  "dicom": "independente do portão: DICOM cuja modalidade não é de radiografia (CR, DX, DR, RG, OT, SC) ou cuja região não é tórax é recusado pelo cabeçalho, em vez do alerta da 7.3"
+}

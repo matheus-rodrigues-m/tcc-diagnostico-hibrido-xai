@@ -115,7 +115,7 @@
     {
       "chave": "populacao_pediatrico",
       "nivel": "alerta",
-      "titulo": "Resultado negativo não exclui pneumonia",
+      "titulo": "Validado só em um hospital",
       "texto": "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia."
     }
   ],
