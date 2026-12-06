@@ -33,6 +33,24 @@ npm run verificar   # tsc (estrito) + oxlint + vitest + build
 - `src/test/telas.test.tsx`: as telas usadas como o usuário (papéis, rótulos, textos), com a API
   simulada pelas respostas reais salvas em `src/test/dados/` (imagens trocadas por 1 pixel).
 
+### Ponta a ponta, acessibilidade e regressão visual (etapa 7.10)
+
+Com o Python do projeto em `../.venv` e o Microsoft Edge instalado:
+
+```bash
+npm run e2e                    # compila, sobe a API na CPU (porta 8766) e roda e2e/ no Edge
+npm run e2e:atualizar-prints   # aceita uma mudança visual intencional (revise as imagens!)
+npm run auditar -- http://localhost:8000   # auditoria completa da 7.9 (ferramenta aberta)
+```
+
+- `e2e/raio-x.spec.ts` e `e2e/cardiaco.spec.ts`: cada caso de `casos_teste/resultados_esperados.json`
+  pela tela (arquivo, idade, ficha campo a campo), conferido com o esperado; casos do RSNA são
+  pulados onde as imagens não existem (não são versionadas).
+- `e2e/acessibilidade.spec.ts`: axe-core (WCAG 2.2 A/AA) em 9 estados × 4 temas, refluxo a 320 px,
+  texto a 200% e o ciclo do Tab.
+- `e2e/visual.spec.ts`: capturas comparadas com `e2e/prints-referencia/` (Edge no Windows; em
+  outro sistema, gere referências próprias).
+
 ## Organização
 
 | Pasta | Conteúdo |

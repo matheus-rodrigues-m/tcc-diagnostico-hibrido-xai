@@ -117,12 +117,16 @@ export function CampoNumerico({
         />
         {campo.unidade && <span className="unidade">{campo.unidade}</span>}
       </div>
-      <Retorno
-        id={`${id}-retorno`}
-        erro={erro}
-        aviso={aviso}
-        dica={`Faixa vista no treino: ${formatarNumero(campo.treino[0], casas)}–${formatarNumero(campo.treino[1], casas)}${un}`}
-      />
+      {/* espaço de duas linhas: o aviso "fora da faixa" (que aparece ao sair do campo) não
+          empurra a linha de baixo no meio de um clique (achado pelo teste de ponta a ponta, 7.10) */}
+      <div className="min-h-[2lh] text-sm">
+        <Retorno
+          id={`${id}-retorno`}
+          erro={erro}
+          aviso={aviso}
+          dica={`Faixa vista no treino: ${formatarNumero(campo.treino[0], casas)}–${formatarNumero(campo.treino[1], casas)}${un}`}
+        />
+      </div>
     </div>
   );
 }

@@ -18,5 +18,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     css: false,
+    // só os testes de unidade e de tela; os de ponta a ponta (e2e/) rodam no Playwright (7.10)
+    include: ["src/**/*.test.{ts,tsx}"],
   },
 });

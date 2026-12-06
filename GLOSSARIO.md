@@ -885,6 +885,15 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   só parte dos problemas, por isso entra junto com teclado e inspeção.
   - **No projeto (7.9):** 81 verificações, 0 violações, depois de corrigir os oito defeitos que
     ela e as outras verificações acharam.
+- **Teste de ponta a ponta** — teste que usa o sistema inteiro de verdade (servidor, modelos,
+  navegador), agindo como um usuário: clica, digita, envia arquivos e confere o que aparece.
+  - **No projeto (7.10):** os 31 casos de `casos_teste/` passam pela tela no Edge.
+- **Regressão visual** — comparar capturas de tela com imagens de referência aprovadas, para
+  perceber quando uma mudança altera a aparência sem querer.
+- **Deslocamento de layout** — conteúdo que muda de lugar enquanto a pessoa interage; um clique
+  pode cair no lugar errado.
+  - **No projeto (7.10):** o aviso "fora da faixa" empurrava a linha de baixo no meio do clique;
+    agora o espaço fica reservado.
 - **Estiramento anisotrópico (augmentation de proporção)** — esticar a imagem num eixo e encolher
   no outro, mudando a forma sem mudar a área. O que sai da moldura é recortado; o que falta é
   preenchido.

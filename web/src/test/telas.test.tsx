@@ -119,6 +119,15 @@ describe("raio-X", () => {
     expect(screen.getByTestId("camada-mapa")).toHaveStyle({ opacity: "1" });
   });
 
+  it("sem mapa de evidência, diz que nenhuma região aumentou a chance (D5.43)", async () => {
+    m.raioX.mockResolvedValue({ ...raioxR02, mapa: null, gradcam: { ...raioxR02.gradcam, mass: null, null_seeds: 3 } });
+    renderizarApp("/raio-x?exemplo=R02");
+    await screen.findByRole("heading", { name: "Padrão compatível com pneumonia" });
+    expect(screen.getByText(conteudo.gradcam_nulo)).toBeInTheDocument();
+    expect(screen.queryByText(conteudo.gradcam_legenda)).not.toBeInTheDocument();
+    expect(screen.queryByTestId("camada-mapa")).not.toBeInTheDocument();
+  });
+
   it("o mapa pode ser escondido para ver só a radiografia", async () => {
     const u = userEvent.setup();
     renderizarApp("/raio-x?exemplo=R02");

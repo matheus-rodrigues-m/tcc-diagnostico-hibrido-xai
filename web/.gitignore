@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# testes de ponta a ponta (7.10): relatórios e rastros locais
+test-results
+playwright-report

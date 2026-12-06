@@ -7,6 +7,7 @@ import { ListaAlertas, Mensagem } from "../components/Mensagem";
 import { CabecalhoPagina } from "../components/Pagina";
 import { VisualizadorMapa } from "../components/VisualizadorMapa";
 import { api, ApiError } from "../lib/api";
+import { useApp } from "../lib/app";
 import {
   formatarComparacao,
   formatarIdade,
@@ -476,6 +477,7 @@ function ResultadoCartao({
   onNova: () => void;
 }) {
   const tituloRef = useFocoAoMontar<HTMLHeadingElement>();
+  const { conteudo } = useApp();
   const modulo = r.module === "pediatrico" ? "Módulo pediátrico" : "Módulo adulto";
   const dicom = Object.entries(r.image_info.dicom ?? {}).filter(([, v]) => v !== null && v !== "");
   if (
@@ -497,7 +499,10 @@ function ResultadoCartao({
       <Concordancia margens={r.seed_margins} positivo={r.positive} limiar={limiarMargem} />
     </>
   );
-  const mapa = <VisualizadorMapa imagem={r.imagem} mapa={r.mapa} legenda={r.gradcam.legend} />;
+  // sem mapa (as 3 redes sem evidência da classe positiva, D5.43): o texto do serviço diz isso,
+  // em vez da legenda de um mapa que não está na tela (achado pelo teste de ponta a ponta, 7.10)
+  const legendaMapa = r.mapa ? r.gradcam.legend : (conteudo?.gradcam_nulo ?? "Nenhuma evidência localizada.");
+  const mapa = <VisualizadorMapa imagem={r.imagem} mapa={r.mapa} legenda={legendaMapa} />;
   const notas = r.notes.length > 0 && (
     <ul className="grid gap-2" aria-label="Notas">
       {r.notes.map((n) => (
