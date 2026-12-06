@@ -2390,6 +2390,46 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
   - que o perfil recusa outro módulo.
 - **Mensagem para o artigo:** a ferramenta passa a ter um procedimento executável e pré-registrado para um hospital novo, que mede antes de usar. O limiar e a probabilidade ficam locais; o modelo não é retreinado. No VinDr, o procedimento conclui corretamente que o módulo pediátrico não deve ser usado, mesmo com o limiar corrigido.
 
+### 2.64 Perfil do hospital na ferramenta (Etapa 7.8c.2, D7.34)
+- **Base:** as quatro recomendações aprovadas no gate da 7.8c.1, congeladas às 20:01:57 num adendo (`reports/metrics/78c2_criterios_adendo.json`) que não muda a regra da 7.8c.1:
+  1. a sensibilidade-alvo padrão é 0,90; o hospital pode escolher outra, entre 0,80 e 0,99, ao rodar a validação (`--sensibilidade`), e ela fica gravada no perfil;
+  2. sem hospital escolhido, a ferramenta funciona como antes;
+  3. com perfil "não serve", o modelo não roda e nenhuma leitura aparece;
+  4. o detector de domínio não muda.
+- **Comportamento por caso:**
+
+| hospital escolhido | o que a ferramenta faz |
+|---|---|
+| nenhum | como antes: limiar e probabilidade do treino do módulo |
+| com perfil "serve" para o módulo da idade | limiar local e probabilidade recalibrada σ(a + b·margem); concordância das 3 redes e escala da tela no limiar local; nota com a data e os números da validação; a leitura entra no monitoramento |
+| com perfil "não serve" | o modelo não roda; status `nao_usar`, sem probabilidade, mapa nem leitura da rede; alerta "Módulo reprovado neste hospital" com a AUC e o ponto de operação da validação |
+| sem perfil para o módulo da idade (ex.: só o pediátrico foi validado e o paciente é adulto) | como antes, com o aviso "Sem validação local" |
+
+- **Monitoramento** (Sculley et al. 2015, §7):
+  - a ferramenta conta, por hospital e módulo, as leituras positivas em janelas de 100 exames;
+  - se uma janela sai da faixa binomial do perfil (99%), os resultados seguintes trazem o alerta "Taxa de positivos fora do esperado", com a sugestão de refazer a validação local;
+  - a contagem fica só na memória do servidor, nada é gravado (D7.18); o andamento aparece nos detalhes técnicos.
+- **Segurança da carga:** perfil validado com outro manifesto do módulo, de módulo desconhecido ou corrompido não é carregado; aparece em `problemas_hospitais` no estado da ferramenta.
+- **Código:**
+  - `src/tcc_diag/inference/xray_service.py` (`predict(..., site=)`, `hospitals()`);
+  - `src/tcc_diag/vision/local_validation.py` (`ADDENDUM`, `load_profiles`, `AlertMonitor`);
+  - `src/tcc_diag/web/api.py` (`GET /api/hospitais`; campo `hospital` em `POST /api/raio-x`);
+  - `web/src/pages/RaioX.tsx`: escolha do hospital, lembrada no navegador, com a ajuda dizendo o que acontece com o módulo da idade; cartão "módulo não usado neste hospital"; limiar local na escala, na concordância e nos detalhes técnicos.
+- **Prints** (`docs/interface_web/prints_7_8c/`, Playwright + Edge, servidor real, caso R02): perfil "serve" (escuro e claro), perfil "não serve" (computador e celular). O primeiro print mostrou o nome longo do hospital alargando a coluna do formulário; o menu passou a usar o mesmo estilo dos campos e a respeitar a largura.
+- **Verificação:**
+  - 640 testes Python (11 novos), 0 falhas; `ruff` limpo. Os testes conferem:
+    - sem hospital, nada muda;
+    - perfil "serve" usa o limiar e a probabilidade locais;
+    - perfil "não serve" nunca roda o modelo;
+    - aviso sem perfil e hospital desconhecido recusado;
+    - o monitoramento avisa quando a taxa sai da faixa;
+    - perfis de outro modelo recusados;
+    - meta fora da faixa recusada;
+    - a regra da 7.8c.1 continua igual à congelada;
+    - API de ponta a ponta.
+  - Interface: 52 testes (3 novos: hospital validado, hospital reprovado, lista vazia), `tsc`, `oxlint` e *build* limpos.
+- **Mensagem para o artigo:** a validação local deixa de ser só um relatório e passa a controlar a ferramenta. Num hospital onde o módulo foi validado, valem o limiar e a probabilidade dali; onde foi reprovado, a ferramenta se recusa a dar a leitura. Em operação, a taxa de positivos é vigiada contra o que a validação previa.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -2437,6 +2477,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | T41 | Recorte do pulmão: a caixa justa (Lj) entrou por um adendo, depois de ver as caixas do treino (não as AUCs); o ganho sobre L é pequeno (0,025) e o IC encosta no zero; a segmentação falha mais nas pneumonias do VinDr (88% contra 97,5% plausíveis), e imagens que entram inteiras podem virar atalho; a caixa justa estica a imagem (a proporção já foi atalho, T29) | Adendo congelado antes de qualquer AUC com recorte e ordem de preferência que põe Lj por último; análise só nas plausíveis mostra o mesmo ganho; estimativa final só na leitura única do teste (5C.3) |
 | T42 | Aumentação na sonda linear: o efeito muda de sinal com o sentido (ajuda Kermany → VinDr, prejudica VinDr → Kermany); o sentido do teste principal da D5C.5 é justamente o que favorece La, e a regra da média dos dois sentidos rejeita La | Regra pré-registrada mantida (Lj); o ganho de La no K→V fica só descritivo; a leitura única do teste (5C.3) mede Lj, sem nova escolha |
 | T43 | Limiar do modelo final (5C.2e): a margem tem escala diferente em cada hospital (limiar de 90% de sensibilidade +1,55 no Kermany e −3,11 no VinDr); o limiar pré-registrado (o menor) é definido pelo VinDr, com 132 pneumonias (IC do limiar −3,32 a −2,66, sensibilidade 0,84–0,95 nos extremos) e custa especificidade (0,35 no Kermany, 0,42 no VinDr); a sensibilidade de 0,90 é otimista por ter sido escolhida nas mesmas imagens; a CV do C não agrupa pacientes do Kermany | Regra aplicada como congelada; três pontos de operação relatados (limiar final, margem 0, limiar do próprio hospital); AUC sempre por hospital (a somada, 0,960, fica fora; modelo trivial da prevalência 0,794); CV por paciente conferida (C 0,003, AUCs iguais); leitura honesta só no teste (5C.3), com métrica principal sem limiar a fixar na 5C.1c; validação local (7.8c) como condição de uso |
+| T47 | Perfil na ferramenta (7.8c.2): a escolha do hospital é do usuário e fica lembrada no navegador, então um hospital errado aplica o limiar errado; o monitoramento zera quando a ferramenta é fechada, e uma sessão curta pode nunca fechar uma janela de 100 exames; os perfis instalados são demonstrações, não hospitais reais | O hospital usado aparece em todo resultado e a ajuda do formulário diz o que vai acontecer; perfil preso ao SHA-256 do modelo; monitoramento sem gravar dados por decisão de privacidade (D7.18), com persistência como trabalho futuro do caminho até o produto; demonstrações nomeadas como tal |
 | T46 | Validação local (7.8c.1): as demonstrações não são hospitais reais (a metade B é o teste do próprio módulo, já lido; o VinDr não tem ID de paciente, então cada imagem conta como paciente e o IC fica estreito); o piso de 100/100 vem da literatura de modelos de regressão, não de redes; a sensibilidade-alvo de 0,90 é a mesma para todos os hospitais; o limiar local muda o comportamento do módulo no hospital de origem | Regra congelada antes de qualquer dado; ponto de operação por validação cruzada; demonstrações relatadas como ilustração do procedimento; escolha da sensibilidade-alvo e uso do perfil na ferramenta decididos na 7.8c.2; perfil preso ao SHA-256 do módulo |
 | T45 | Leitura única (5C.3): o teste do VinDr já foi lido três vezes (5.9d, 5.9e, 5C.3), sempre por modelos pré-registrados, mas o reúso acumula; o recorte tira o abdome da entrada, então a comparação do Grad-CAM com modelos de imagem inteira não é igual; a segmentação falha mais nas pneumonias (87% contra 98% plausíveis); rótulo de um radiologista; o BRAX (único teste ainda intocado) não foi lido | Cada leitura com pré-registro e SHA-256; o teste do VinDr passa a ser tratado como gasto (nenhuma nova escolha pode usá-lo; Dwork et al. 2015); AUC só nas plausíveis igual; ressalva do recorte registrada junto do Grad-CAM; BRAX fica como única confirmação possível |
 | T44 | Teste final (5C.1c): a condição S4 de substituição foi criada depois de ver o limiar da 5C.2e na validação; o teste do VinDr e a metade B já foram lidos por outros modelos; a régua (aprovado/parcial/reprovado) foi herdada da 5.9d, sem justificativa clínica própria | S4 só torna a substituição mais difícil (conservadora) e foi congelada antes de qualquer leitura de teste; nenhuma escolha da 5C olhou esses testes; régua mantida para comparar com a EfficientNet; desfecho provável registrado antes da leitura |
@@ -2590,6 +2631,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 7.8 | 2026-12-04 | Aplicação web com as 4 telas sobre a API local; alertas com nível (D7.24); erro 500 da pré-visualização corrigido (D7.25); defeitos de layout no celular e no painel estreito achados ao renderizar; 44 testes da interface (§2.49) |
 | 7.8b | 2026-12-04 | Detector de radiografia fora do domínio (Mahalanobis na penúltima camada) pré-registrado e **reprovado** (VinDr 0,4% marcado, AUC 0,576; crianças no adulto 7,1%); regra pré-registrada aplicada: negativo do pediátrico vira inconclusivo (D7.30); exploratório: blocos 3–4 separam os hospitais (AUC 0,98), a última camada não (0,50) (§2.50) |
 | 7.8b (2ª rodada) | 2026-12-04 | Detector nos blocos 3–4 pré-registrado com a mesma régua e conferido em imagens fora da escolha: **aprovado** nos dois módulos (teste do VinDr 92,9% marcado, AUC 0,978; falsos negativos marcados 95,5%; adultos do RSNA 95,5%; Kermany B 4,2%; crianças no adulto 93,9%; RSNA no adulto 7,9%); instalado e decidindo (D7.32): pneumonias do VinDr mostradas como negativo caem de 91% para 4,1%; o negativo dentro do domínio volta; exploratório: o detector também reage à leitura do arquivo (Kermany em 16 bits 56% marcado, T39) (§2.51) |
+| 7.8c.2 | 2026-12-05 | Gate da 7.8c.1 aprovado com as quatro recomendações. Adendo congelado às 20:01:57 (sensibilidade-alvo do hospital entre 0,80 e 0,99); serviço, API e tela de Raio-X com o hospital: perfil "serve" → limiar e probabilidade locais; "não serve" → o modelo não roda; sem perfil → como antes, com aviso; detector de domínio inalterado; monitoramento da taxa de positivos só na memória; 4 prints; 640 testes Python (11 novos) e 52 da interface (§2.64; D7.34) |
 | 7.8c.1 | 2026-12-05 | Gate da 5C.4 aprovado. Validação local pré-registrada (19:31:33): amostra ≥ 100/100, AUC, limiar local por sensibilidade 0,90 medido por validação cruzada agrupada, recalibração logística, régua da 5.9d, perfil do hospital preso ao SHA-256 do módulo; Kermany B **serve** (0,988; 0,90/0,97), VinDr treino + validação **não serve** (0,689; 0,90/0,22; 93% fora do domínio); 629 testes (8 novos) (§2.63; D7.33) |
 | Caminho até o produto | 2026-12-04 | Pergunta do discente registrada como trabalho futuro: dados de muitos hospitais, validação clínica (leitores, prospectivo), regulação (ANVISA RDC 657/2022, ISO 13485, IEC 62304, ISO 14971, IEC 62366), integração e monitoramento; Fase 5C antecipada para antes da 7.8c (D5C.1) (§2.52) |
 | 5C.1a | 2026-12-04 | Busca da terceira base pediátrica: PadChest e NIH pediátrico descartados por estarem no pré-treino da TorchXRayVision; candidata BRAX (Albert Einstein, São Paulo; rótulo Pneumonia por NLP; acesso credenciado); falta contar as crianças na planilha (D5C.2) (§2.53) |

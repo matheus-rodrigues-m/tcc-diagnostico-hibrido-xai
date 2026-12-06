@@ -4,7 +4,9 @@ Uso:
     python scripts/validate_local.py --fase criterios                     # congela a regra
     python scripts/validate_local.py --demo kermany_b                      # hospital de origem
     python scripts/validate_local.py --demo vindr_dev                      # hospital novo
-    python scripts/validate_local.py --hospital NOME --amostra lista.csv   # hospital real
+    python scripts/validate_local.py --fase adendo                        # 7.8c.2: congela o adendo
+    python scripts/validate_local.py --hospital ID --amostra lista.csv \
+        [--nome "Hospital X"] [--sensibilidade 0.90]                       # hospital real
 
 O CSV de um hospital real tem as colunas `arquivo` (PNG, JPEG ou DICOM), `rotulo` (1 =
 pneumonia/opacidade, 0 = normal) e, se houver, `paciente`. Cada arquivo passa pelo mesmo caminho
@@ -76,14 +78,20 @@ def from_cache(mod, det, cache_paths) -> tuple[np.ndarray, np.ndarray]:
     return np.concatenate(ms), np.concatenate(ins)
 
 
-def validate(site: str, module: str, y, m, inside, groups, mod, sha, log, extra=None) -> dict:
+TARGET = LV.SENS_TARGET  # trocado por --sensibilidade (adendo da 7.8c.2)
+NAME: str | None = None  # nome para exibir na ferramenta (--nome)
+
+
+def validate(site: str, module: str, y, m, inside, groups, mod, sha, log, extra=None,
+             display: str | None = None) -> dict:
     crit = json.loads(LV.CRITERIA_FILE.read_text(encoding="utf-8"))
     rep = LV.evaluate(y, m, T=mod.T, module_threshold=mod.threshold, groups=groups,
-                      inside=inside)
+                      inside=inside, target=TARGET)
     out = {"hospital": site, "modulo": module, "criterios_criados_em": crit["criado_em"],
            "criado_em": now(), "modulo_manifesto_sha256": sha, **rep, **(extra or {})}
     if rep.get("ok"):
-        prof = LV.profile(site, module, sha, rep, LV.sample_sha256(y, m, groups))
+        prof = LV.profile(site, module, sha, rep, LV.sample_sha256(y, m, groups),
+                          display=NAME or display)
         out["perfil"] = LV.save_profile(prof).relative_to(LV.SITES_DIR.parent.parent).as_posix()
     path = METRICS_DIR / f"78c_{site}_{module}.json"
     path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -107,7 +115,8 @@ def demo_kermany_b(log) -> dict:
     ref = stored[[f"coorte_54c_s{s}" for s in (42, 43, 44)]].mean(axis=1).to_numpy()
     log(f"metade B: margem float32 × gravada na 5.9b, maior diferença {np.abs(m - ref).max():.3f}")
     return validate("demo_kermany_b", "pediatrico", B["y"].astype(int).to_numpy(), m, ins,
-                    B["patient_key"].to_numpy(), mod, sha, log)
+                    B["patient_key"].to_numpy(), mod, sha, log,
+                    display="Demonstração: Kermany, metade B (Guangzhou, China)")
 
 
 def demo_vindr_dev(log) -> dict:
@@ -121,14 +130,15 @@ def demo_vindr_dev(log) -> dict:
     pop = VD.in_population(T)
     mt, _ = from_cache(mod, det, T.loc[pop, "cache_percentil"])
     yt = T.loc[pop, "y"].astype(int).to_numpy()
-    t_local = PP.sens_threshold(y, m, LV.SENS_TARGET)
+    t_local = PP.sens_threshold(y, m, TARGET)
     extra = {"transporte_no_vindr_descritivo": {
         "nota": "teste do VinDr já gasto (T45): só mostra se o limiar local viaja dentro do "
                 "mesmo hospital; não decide nada",
         "n": int(len(yt)), "limiar_local_do_vindr_dev": float(t_local),
         "no_teste": PP.operating_point(yt, mt, t_local),
         "no_teste_com_o_limiar_do_modulo": PP.operating_point(yt, mt, mod.threshold)}}
-    return validate("demo_vindr_dev", "pediatrico", y, m, ins, None, mod, sha, log, extra)
+    return validate("demo_vindr_dev", "pediatrico", y, m, ins, None, mod, sha, log, extra,
+                    display="Demonstração: VinDr-PCXR (Hanói, Vietnã)")
 
 
 def real_site(site: str, csv: Path, module: str, log) -> dict:
@@ -146,12 +156,17 @@ def real_site(site: str, csv: Path, module: str, log) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--fase", choices=["criterios"])
+    ap.add_argument("--fase", choices=["criterios", "adendo"])
     ap.add_argument("--demo", choices=["kermany_b", "vindr_dev"])
     ap.add_argument("--hospital")
     ap.add_argument("--amostra", type=Path)
     ap.add_argument("--modulo", choices=AR.MODULES, default="pediatrico")
+    ap.add_argument("--sensibilidade", type=float, default=LV.SENS_TARGET,
+                    help="sensibilidade-alvo do hospital (0,80 a 0,99; padrão 0,90)")
+    ap.add_argument("--nome", help="nome do hospital como aparece na ferramenta")
     a = ap.parse_args()
+    global TARGET, NAME
+    TARGET, NAME = LV.check_target(a.sensibilidade), a.nome
 
     def log(msg: str) -> None:
         print(f"{datetime.now():%H:%M:%S} {msg}", flush=True)
@@ -160,9 +175,14 @@ def main() -> int:
         crit = V.freeze_document(LV.CRITERIA_FILE, LV.CRITERIA)
         log(f"regra da validação local congelada em {crit['criado_em']}")
         return 0
-    if not LV.CRITERIA_FILE.exists():
-        raise SystemExit("congele antes a regra: --fase criterios")
+    if a.fase == "adendo":
+        add = V.freeze_document(LV.ADDENDUM_FILE, LV.ADDENDUM)
+        log(f"adendo da 7.8c.2 congelado em {add['criado_em']}")
+        return 0
+    if not LV.CRITERIA_FILE.exists() or not LV.ADDENDUM_FILE.exists():
+        raise SystemExit("congele antes a regra e o adendo: --fase criterios e --fase adendo")
     V.freeze_document(LV.CRITERIA_FILE, LV.CRITERIA)  # recusa se o código mudou
+    V.freeze_document(LV.ADDENDUM_FILE, LV.ADDENDUM)
     if a.demo == "kermany_b":
         demo_kermany_b(log)
     elif a.demo == "vindr_dev":

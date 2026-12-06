@@ -1,0 +1,12 @@
+{
+  "criado_em": "2026-12-05T20:01:57",
+  "etapa": "7.8c.2",
+  "base": "gate da 7.8c.1 ('Aprovado, pode seguir com a 7.8c.2 e as recomendações'); complementa 78c_criterios_validacao_local.json sem mudar nada dele",
+  "sensibilidade_alvo": "padrão 0,90; o hospital pode escolher outra entre 0,80 e 0,99 ao rodar a validação (escolha clínica dele), sempre antes de ver o resultado; a meta usada fica gravada no perfil e vale para o limiar e para a validação cruzada",
+  "ferramenta_sem_perfil": "sem hospital escolhido, a ferramenta funciona como antes (limiar e probabilidade do treino do módulo); com hospital escolhido mas sem perfil para o módulo da idade, idem, com um aviso",
+  "perfil_serve": "limiar local e probabilidade recalibrada σ(a + b·margem) do perfil; os demais avisos e o detector de domínio continuam iguais",
+  "perfil_nao_serve": "o modelo não roda e nenhuma leitura é mostrada: só o aviso de que a validação local reprovou o módulo naquele hospital, com o motivo",
+  "detector_de_dominio": "inalterado, inclusive em hospital que 'serve' (afrouxar exigiria nova medida)",
+  "monitoramento": "contagem só na memória do servidor (nada gravado, D7.18), por hospital e módulo: a cada 100 exames com leitura, o número de leituras positivas é comparado com a faixa binomial do perfil; fora da faixa, aviso nos resultados seguintes até a próxima janela",
+  "perfil_invalido": "perfil validado com outro manifesto do módulo é recusado na carga e aparece como problema no estado da ferramenta"
+}

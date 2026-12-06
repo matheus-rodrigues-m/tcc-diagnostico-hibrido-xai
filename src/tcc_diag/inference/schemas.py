@@ -160,16 +160,20 @@ class XrayResult(BaseModel):
     model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)
 
     module: Literal["pediatrico", "adulto"]
-    status: Literal["positivo", "negativo", "inconclusivo"]  # D7.29
-    positive: bool      # leitura da rede (margem >= limiar), mesmo quando o status é inconclusivo
+    # D7.29; "nao_usar" (D7.34): hospital cujo perfil reprovou o módulo, sem leitura nenhuma
+    status: Literal["positivo", "negativo", "inconclusivo", "nao_usar"]
+    positive: bool | None  # leitura da rede (margem ≥ limiar), mesmo se inconclusivo
     output_text: str
     network_text: str   # leitura da rede em palavras (secundária quando inconclusivo)
-    probability: float
-    margin: float
+    probability: float | None
+    margin: float | None
     seed_margins: list[float]
-    agreement: bool
+    agreement: bool | None
     gradcam: GradCamResult
-    domain: DomainResult
+    domain: DomainResult | None
+    threshold: float | None = None              # limiar de margem usado (0 = o do treino)
+    probability_threshold: float | None = None  # probabilidade no limiar (escala da tela)
+    site: dict | None = None                    # hospital escolhido e o uso do perfil (7.8c.2)
     warnings: list[str]
     notes: list[str]
     image_info: dict

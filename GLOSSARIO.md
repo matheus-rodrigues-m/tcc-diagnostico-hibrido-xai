@@ -869,6 +869,11 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Monitoramento da taxa de alertas** — contar quantos exames o modelo sinaliza a cada janela
   (aqui, 100) e avisar quando o número sai da faixa esperada; uma mudança pode indicar outro
   aparelho, outra população ou defeito (Sculley et al. 2015).
+- **Recusa por hospital** — quando a validação local reprova o módulo num hospital, a ferramenta
+  não calcula nem mostra a leitura ali, para que um número sem validade não seja tomado como
+  válido.
+  - **No projeto (7.8c.2):** com o perfil de demonstração do VinDr, a tela mostra só "módulo não
+    usado neste hospital" e o motivo (AUC 0,689).
 - **Estiramento anisotrópico (augmentation de proporção)** — esticar a imagem num eixo e encolher
   no outro, mudando a forma sem mudar a área. O que sai da moldura é recortado; o que falta é
   preenchido.

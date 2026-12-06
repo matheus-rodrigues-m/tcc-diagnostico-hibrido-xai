@@ -13,6 +13,13 @@ Avisos (decididos nas Fases 5 e 7):
 - proporção ou bordas lisas fora da faixa das normais do treino do módulo (D5.38, D7.2).
 Grad-CAM (D5.43, D5.69): média das massas das redes com mapa não nulo; se as três forem nulas,
 "nenhuma evidência localizada". Legenda fixa.
+
+Hospital (7.8c.2, D7.34; perfis da validação local da 7.8c.1 em `models/hospitais/`):
+- sem hospital: como antes (limiar e probabilidade do treino do módulo);
+- hospital sem perfil para o módulo da idade: como antes, com aviso;
+- perfil "serve": limiar local e probabilidade recalibrada σ(a + b·margem); o detector de domínio
+  e os demais avisos não mudam; a leitura entra no monitoramento da taxa de positivos;
+- perfil "não serve": o modelo não roda e nenhuma leitura é devolvida.
 """
 
 from __future__ import annotations
@@ -24,12 +31,17 @@ import torch
 
 from tcc_diag.inference import schemas as SC
 from tcc_diag.inference import texts as TX
-from tcc_diag.inference.errors import InvalidImageError, ModelUnavailableError
+from tcc_diag.inference.errors import (
+    InvalidImageError,
+    InvalidInputError,
+    ModelUnavailableError,
+)
 from tcc_diag.inference.schemas import DomainResult, GradCamResult, XrayInput, XrayResult
 from tcc_diag.paths import XRAY_MODELS_DIR
 from tcc_diag.vision import artifact as AR
 from tcc_diag.vision import domain as DM
 from tcc_diag.vision import gradcam as G
+from tcc_diag.vision import local_validation as LV
 from tcc_diag.vision import prepare as PR
 
 ADULT_AGE = 18
@@ -68,6 +80,22 @@ def combine_cams(cams: np.ndarray) -> tuple[np.ndarray | None, int]:
     return G.to_mass(cams[~null]).mean(axis=0), int(null.sum())
 
 
+def br(v: float, nd: int = 3) -> str:
+    return f"{v:.{nd}f}".replace(".", ",")
+
+
+def site_summary(prof: dict) -> dict:
+    """O que a interface mostra de um perfil (só agregados)."""
+    r = prof["resumo"]
+    return {"id": prof["hospital"], "nome": prof.get("nome", prof["hospital"]),
+            "modulo": prof["modulo"], "veredito": prof["veredito"],
+            "usar": bool(prof["usar_no_hospital"]), "validado_em": prof["criado_em"][:10],
+            "n": r["n"], "positivos": r["positivos"], "auc": r["auc"],
+            "sensibilidade": r["sens_validacao_cruzada"],
+            "especificidade": r["esp_validacao_cruzada"],
+            "sensibilidade_alvo": prof.get("sensibilidade_alvo", LV.SENS_TARGET)}
+
+
 def fmt_comparison(percentile: float) -> str:
     """Trecho do aviso de domínio: "todas as radiografias" ou "97,3% das radiografias"."""
     if percentile >= 0.9995:
@@ -77,24 +105,39 @@ def fmt_comparison(percentile: float) -> str:
 
 class XRayService:
     def __init__(self, modules: dict[str, AR.XrayModule],
-                 domains: dict[str, tuple[DM.DomainDetector, dict]]):
+                 domains: dict[str, tuple[DM.DomainDetector, dict]],
+                 sites: dict[tuple[str, str], dict] | None = None,
+                 site_problems: list[dict] | None = None):
         self.modules = modules
         self.domains = domains
+        self.sites = sites or {}
+        self.site_problems = site_problems or []
+        self.monitor = LV.AlertMonitor()
+
+    def hospitals(self) -> list[dict]:
+        """Hospitais com perfil (um item por hospital, com os módulos validados)."""
+        out: dict[str, dict] = {}
+        for (site, _), prof in sorted(self.sites.items()):
+            h = out.setdefault(site, {"id": site, "nome": prof.get("nome", site), "modulos": []})
+            h["modulos"].append(site_summary(prof))
+        return list(out.values())
 
     @classmethod
-    def load(cls, device: str | torch.device = "auto",
-             root: Path = XRAY_MODELS_DIR) -> XRayService:
+    def load(cls, device: str | torch.device = "auto", root: Path = XRAY_MODELS_DIR,
+             sites_root: Path = LV.SITES_DIR) -> XRayService:
         if device == "auto":
             device = "cuda" if torch.cuda.is_available() else "cpu"
-        out, dom = {}, {}
+        out, dom, shas = {}, {}, {}
         for name in AR.MODULES:
             try:
                 out[name] = AR.XrayModule.load(name, device, root=root)
                 d = AR.module_dir(name, root)
                 dom[name] = (DM.DomainDetector.load(d), DM.read_meta(d))
+                shas[name] = AR.sha256_file(d / AR.MANIFEST)
             except (AR.ArtifactError, DM.DomainError) as e:
                 raise ModelUnavailableError(f"módulo de raio-X {name} indisponível: {e}") from e
-        return cls(out, dom)
+        sites, problems = LV.load_profiles(shas, sites_root)
+        return cls(out, dom, sites, problems)
 
     def domain(self, name: str, x: torch.Tensor) -> DomainResult:
         det, meta = self.domains[name]
@@ -103,14 +146,25 @@ class XRayService:
         return DomainResult(inside=not bool(det.outside(s)), score=s, threshold=det.threshold,
                             percentile=det.percentile(s), decides=meta["uso"] == "decide")
 
-    def predict(self, source: bytes | Path | str, age: float | dict | XrayInput) -> XrayResult:
+    def predict(self, source: bytes | Path | str, age: float | dict | XrayInput,
+                site: str | None = None) -> XrayResult:
         inp = SC.validate(XrayInput, {"age": age} if isinstance(age, (int, float)) else age)
         name = route(inp.age)
         mod = self.modules[name]
+        if site is not None and site not in {s for s, _ in self.sites}:
+            raise InvalidInputError("Hospital sem validação local cadastrada.", ["hospital"])
+        prof = self.sites.get((site, name)) if site is not None else None
         try:
             x, small, info = PR.prepare(source, mod.contrast)
         except PR.InvalidImageError as e:
             raise InvalidImageError(str(e)) from e
+        info_out = {"formato": info.fmt, "leitor": info.reader, "altura": info.height,
+                    "largura": info.width, "proporcao": info.aspect,
+                    "dicom": {k: v for k, v in (info.dicom or {}).items()
+                              if k in ("age", "sex", "view", "photometric", "bits",
+                                       "modality", "body_part")}}
+        if prof is not None and not prof["usar_no_hospital"]:
+            return self._blocked(name, prof, small, info_out)
 
         cams, margins = [], []
         for m in mod.models:
@@ -121,6 +175,16 @@ class XRayService:
         if np.abs(check - np.asarray(margins)).max() > MARGIN_TOL:
             raise RuntimeError("Grad-CAM e artefato discordam na margem")
         pred = mod.decide(np.asarray(margins)[None, :])[0]
+        thr, proba = mod.threshold, pred.proba
+        site_info = None
+        if prof is not None:  # perfil "serve": limiar e probabilidade locais (D7.34)
+            thr = float(prof["limiar_local"])
+            a, b = prof["recalibracao"]["a"], prof["recalibracao"]["b"]
+            proba = float(AR.sigmoid(a + b * pred.margin))
+        positive = bool(pred.margin >= thr)
+        if site is not None:
+            site_info = {"id": site, "nome": prof.get("nome", site) if prof else
+                         self._site_name(site), "perfil_usado": prof is not None}
         mass, n_null = combine_cams(np.stack(cams))
 
         dom = self.domain(name, x)
@@ -130,7 +194,7 @@ class XRayService:
         # detectores instalados (segunda rodada, blocos 3 e 4) foram aprovados e decidem; esta
         # regra fica como salvaguarda para um detector com uso "descritivo".
         out_of_domain = dom.decides and not dom.inside
-        negative_blocked = name == "pediatrico" and not dom.decides and not pred.positive
+        negative_blocked = name == "pediatrico" and not dom.decides and not positive
         warnings = [TX.XRAY_WARNINGS["populacao_pediatrico" if name == "pediatrico"
                                      else "saida_adulto"]]
         if out_of_domain:
@@ -151,9 +215,22 @@ class XRayService:
             scope.append(f"região {info.dicom['body_part']}")
         if scope:
             warnings.insert(0, TX.XRAY_WARNINGS["escopo_dicom"].format(o_que=" e ".join(scope)))
-        agree = len({mg >= mod.threshold for mg in margins}) == 1
+        agree = len({mg >= thr for mg in margins}) == 1
         if not agree:
             warnings.append(TX.XRAY_WARNINGS["desacordo"])
+        if site is not None and prof is None:
+            warnings.append(TX.XRAY_WARNINGS["sem_validacao_local"].format(
+                hospital=site_info["nome"], modulo=name))
+        if prof is not None:
+            rate = prof["monitoramento"]["taxa_esperada_de_alertas"]
+            mon = self.monitor.add((site, name), positive, rate)
+            site_info["monitoramento"] = mon
+            site_info["resumo"] = site_summary(prof)
+            if mon["alerta"]:
+                last = mon["ultima_janela"]
+                warnings.append(TX.XRAY_WARNINGS["monitoramento"].format(
+                    janela=last["janela"], hospital=site_info["nome"],
+                    positivos=last["positivos"], lo=last["esperado"][0], hi=last["esperado"][1]))
         notes = []
         ranges = mod.manifest["entrada"]["faixas_normais_treino"]
         ood = AR.out_of_range(info.aspect, small, ranges)
@@ -162,7 +239,7 @@ class XRayService:
             if name == "adulto":
                 warnings.append(text)
                 return
-            aligned = any(SHORTCUT_PUSHES_POSITIVE[k] == pred.positive for k in keys)
+            aligned = any(SHORTCUT_PUSHES_POSITIVE[k] == positive for k in keys)
             notes.append(text + TX.XRAY_WARNINGS["direcao_a_favor" if aligned
                                                  else "direcao_contra"])
 
@@ -174,24 +251,48 @@ class XRayService:
         if ood["bordas"]:
             place(TX.XRAY_WARNINGS["bordas"].format(
                 lados=", ".join(TX.BORDER_NAMES[s] for s in ood["bordas"])), ood["bordas"])
-        notes.append(TX.XRAY_WARNINGS["calibracao"])
+        if prof is None:
+            notes.append(TX.XRAY_WARNINGS["calibracao"])
+        else:
+            r = site_summary(prof)
+            notes.append(TX.XRAY_WARNINGS["limiar_local"].format(
+                hospital=r["nome"], data="/".join(reversed(r["validado_em"].split("-"))),
+                auc=br(r["auc"]),
+                sens=br(r["sensibilidade"], 2), esp=br(r["especificidade"], 2),
+                meta=br(r["sensibilidade_alvo"], 2)))
 
         pos_text, neg_text = TX.XRAY_OUTPUT[name]
-        reading = pos_text if pred.positive else neg_text
+        reading = pos_text if positive else neg_text
         output = (TX.XRAY_INCONCLUSIVE if out_of_domain else
                   TX.XRAY_INCONCLUSIVE_NEGATIVE if negative_blocked else reading)
         status = ("inconclusivo" if out_of_domain or negative_blocked else
-                  "positivo" if pred.positive else "negativo")
+                  "positivo" if positive else "negativo")
+        p_thr = (float(AR.sigmoid(thr / mod.T)) if prof is None else  # 0,5 no limiar do treino
+                 float(AR.sigmoid(prof["recalibracao"]["a"] + prof["recalibracao"]["b"] * thr)))
         return XrayResult(
-            module=name, status=status, positive=pred.positive, output_text=output,
-            network_text=reading, probability=pred.proba, margin=pred.margin,
+            module=name, status=status, positive=positive, output_text=output,
+            network_text=reading, probability=proba, margin=pred.margin,
             seed_margins=list(pred.margins), agreement=agree,
             gradcam=GradCamResult(mass=None if mass is None else mass.tolist(),
                                   null_seeds=n_null, legend=TX.GRADCAM_LEGEND),
-            domain=dom, warnings=warnings, notes=notes,
-            image_info={"formato": info.fmt, "leitor": info.reader, "altura": info.height,
-                        "largura": info.width, "proporcao": info.aspect,
-                        "dicom": {k: v for k, v in (info.dicom or {}).items()
-                                  if k in ("age", "sex", "view", "photometric", "bits",
-                                           "modality", "body_part")}},
-            disclaimer=TX.DISCLAIMER, image_256=small)
+            domain=dom, warnings=warnings, notes=notes, image_info=info_out,
+            disclaimer=TX.DISCLAIMER, image_256=small, threshold=thr,
+            probability_threshold=p_thr, site=site_info)
+
+    def _site_name(self, site: str) -> str:
+        return next((p.get("nome", site) for (s, _), p in self.sites.items() if s == site), site)
+
+    def _blocked(self, name: str, prof: dict, small: np.ndarray, info_out: dict) -> XrayResult:
+        """Perfil "não serve" (D7.34): nada do modelo é calculado nem devolvido."""
+        r = site_summary(prof)
+        warn = TX.XRAY_WARNINGS["hospital_nao_usar"].format(
+            hospital=r["nome"], auc=br(r["auc"]), sens=br(r["sensibilidade"], 2),
+            esp=br(r["especificidade"], 2))
+        return XrayResult(
+            module=name, status="nao_usar", positive=None, output_text=TX.XRAY_SITE_BLOCKED,
+            network_text="", probability=None, margin=None, seed_margins=[], agreement=None,
+            gradcam=GradCamResult(mass=None, null_seeds=0, legend=TX.GRADCAM_LEGEND),
+            domain=None, warnings=[warn], notes=[], image_info=info_out,
+            disclaimer=TX.DISCLAIMER, image_256=small, threshold=None,
+            probability_threshold=None,
+            site={"id": r["id"], "nome": r["nome"], "perfil_usado": True, "resumo": r})

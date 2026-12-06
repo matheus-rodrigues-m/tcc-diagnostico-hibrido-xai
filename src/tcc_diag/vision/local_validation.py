@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 from datetime import datetime
 from pathlib import Path
 
@@ -104,6 +105,35 @@ CRITERIA = {
                                "VinDr (já gasto, T45; não decide nada), para ver se um limiar "
                                "local viaja dentro do mesmo hospital",
     },
+}
+
+
+ADDENDUM_FILE = METRICS_DIR / "78c2_criterios_adendo.json"
+TARGET_RANGE = (0.80, 0.99)
+
+ADDENDUM = {
+    "etapa": "7.8c.2",
+    "base": "gate da 7.8c.1 ('Aprovado, pode seguir com a 7.8c.2 e as recomendações'); "
+            "complementa 78c_criterios_validacao_local.json sem mudar nada dele",
+    "sensibilidade_alvo": f"padrão {_br(SENS_TARGET)}; o hospital pode escolher outra entre "
+                          f"{_br(TARGET_RANGE[0])} e {_br(TARGET_RANGE[1])} ao rodar a validação "
+                          "(escolha clínica dele), sempre antes de ver o resultado; a meta usada "
+                          "fica gravada no perfil e vale para o limiar e para a validação cruzada",
+    "ferramenta_sem_perfil": "sem hospital escolhido, a ferramenta funciona como antes (limiar e "
+                             "probabilidade do treino do módulo); com hospital escolhido mas sem "
+                             "perfil para o módulo da idade, idem, com um aviso",
+    "perfil_serve": "limiar local e probabilidade recalibrada σ(a + b·margem) do perfil; os "
+                    "demais avisos e o detector de domínio continuam iguais",
+    "perfil_nao_serve": "o modelo não roda e nenhuma leitura é mostrada: só o aviso de que a "
+                        "validação local reprovou o módulo naquele hospital, com o motivo",
+    "detector_de_dominio": "inalterado, inclusive em hospital que 'serve' (afrouxar exigiria "
+                           "nova medida)",
+    "monitoramento": f"contagem só na memória do servidor (nada gravado, D7.18), por hospital "
+                     f"e módulo: a cada {MONITOR_WINDOW} exames com leitura, o número de "
+                     "leituras positivas é comparado com a faixa binomial do perfil; fora da "
+                     "faixa, aviso nos resultados seguintes até a próxima janela",
+    "perfil_invalido": "perfil validado com outro manifesto do módulo é recusado na carga e "
+                       "aparece como problema no estado da ferramenta",
 }
 
 
@@ -181,14 +211,23 @@ def monitor(n_positive: int, n: int, rate: float, alpha: float = MONITOR_ALPHA) 
 # ------------------------------------------------------------------ avaliação completa
 
 
-def evaluate(y, m, *, T: float, module_threshold: float, groups=None, inside=None) -> dict:
+def check_target(target: float) -> float:
+    if not TARGET_RANGE[0] <= target <= TARGET_RANGE[1]:
+        raise ValueError(f"sensibilidade-alvo fora de {TARGET_RANGE}: {target}")
+    return float(target)
+
+
+def evaluate(y, m, *, T: float, module_threshold: float, groups=None, inside=None,
+             target: float = SENS_TARGET) -> dict:
     """Relatório da validação local (só agregados). `m`: margem do módulo (média das redes);
-    `T`: temperatura do módulo; `inside`: dentro do domínio (detector da 7.8b), opcional."""
+    `T`: temperatura do módulo; `inside`: dentro do domínio (detector da 7.8b), opcional;
+    `target`: sensibilidade-alvo do hospital (padrão 0,90; adendo da 7.8c.2)."""
+    target = check_target(target)
     y, m = np.asarray(y).astype(int), np.asarray(m, float)
     g = _groups(groups, len(y))
     enough = sufficient(y)
     rep = {"n": int(len(y)), "pacientes": int(len(np.unique(g))), **enough,
-           "prevalencia": float(y.mean())}
+           "prevalencia": float(y.mean()), "sensibilidade_alvo": target}
     if y.sum() < 2 or (y == 0).sum() < 2:
         return rep | {"veredito": verdict(0, 0, 0, False)}
     boots = V.group_bootstrap_indices(g, N_BOOT, BOOT_SEED)
@@ -197,15 +236,15 @@ def evaluate(y, m, *, T: float, module_threshold: float, groups=None, inside=Non
     rep["auc"] = {"auc": auc, "ic95": [float(lo), float(hi)]}
     rep["limiar_do_modulo"] = {"limiar": module_threshold,
                                **PP.operating_point(y, m, module_threshold)}
-    t_local = PP.sens_threshold(y, m, SENS_TARGET)
-    cf = cross_fitted(y, m, groups)
+    t_local = PP.sens_threshold(y, m, target)
+    cf = cross_fitted(y, m, groups, target=target)
     a = cf["alerta"]
     sens = float(a[y == 1].mean())
     spec = float((~a[y == 0]).mean())
     s_ci = V.bootstrap_ci(lambda ix: a[ix][y[ix] == 1].mean(), boots)
     e_ci = V.bootstrap_ci(lambda ix: (~a[ix][y[ix] == 0]).mean(), boots)
     rep["limiar_local"] = {
-        "limiar": float(t_local), "regra": f"maior margem com sensibilidade ≥ {_br(SENS_TARGET)}",
+        "limiar": float(t_local), "regra": f"maior margem com sensibilidade ≥ {_br(target)}",
         "na_amostra_inteira_otimista": PP.operating_point(y, m, t_local),
         "validacao_cruzada": {"sensibilidade": sens, "sens_ic95": [float(v) for v in s_ci],
                               "especificidade": spec, "esp_ic95": [float(v) for v in e_ci],
@@ -242,14 +281,15 @@ def sample_sha256(y, m, groups=None) -> str:
 
 
 def profile(site: str, module: str, module_manifest_sha: str, report: dict,
-            sample_sha: str) -> dict:
+            sample_sha: str, display: str | None = None) -> dict:
     """Perfil do hospital (só se a amostra for suficiente)."""
     if not report.get("ok"):
         raise ValueError("amostra insuficiente: perfil não é gravado")
-    return {"hospital": site, "modulo": module, "criado_em":
+    return {"hospital": site, "nome": display or site, "modulo": module, "criado_em":
             datetime.now().isoformat(timespec="seconds"),
             "modulo_manifesto_sha256": module_manifest_sha, "amostra_sha256": sample_sha,
             "veredito": report["veredito"], "usar_no_hospital": report["veredito"] == "serve",
+            "sensibilidade_alvo": report["sensibilidade_alvo"],
             "limiar_local": report["limiar_local"]["limiar"],
             "recalibracao": report["probabilidade"]["recalibracao"],
             "monitoramento": report["monitoramento"],
@@ -281,3 +321,57 @@ def load_profile(site: str, module: str, module_manifest_sha: str,
         raise RuntimeError(f"perfil de {site} foi validado com outro {module}: refaça a "
                            "validação local")
     return prof
+
+
+def load_profiles(manifest_sha: dict[str, str], root: Path = SITES_DIR
+                  ) -> tuple[dict[tuple[str, str], dict], list[dict]]:
+    """Todos os perfis de `root`: ({(hospital, módulo): perfil}, problemas). Perfil de módulo
+    desconhecido ou validado com outro manifesto vai para os problemas, não para o uso."""
+    ok, bad = {}, []
+    for p in sorted(Path(root).glob("*.json")) if Path(root).is_dir() else []:
+        try:
+            prof = json.loads(p.read_text(encoding="utf-8"))
+            key = (prof["hospital"], prof["modulo"])
+            if prof["modulo"] not in manifest_sha:
+                raise RuntimeError(f"módulo desconhecido: {prof['modulo']}")
+            if prof["modulo_manifesto_sha256"] != manifest_sha[prof["modulo"]]:
+                raise RuntimeError("validado com outro modelo: refaça a validação local")
+            ok[key] = prof
+        except (OSError, KeyError, ValueError, RuntimeError) as e:
+            bad.append({"arquivo": p.name, "motivo": str(e)})
+    return ok, bad
+
+
+# ------------------------------------------------------------------ monitoramento em operação
+
+
+class AlertMonitor:
+    """Contagem, só na memória, das leituras positivas por (hospital, módulo), em janelas de
+    `window` exames; a última janela fechada é comparada com a faixa do perfil (Sculley et al.
+    2015, §7). Nada é gravado (D7.18)."""
+
+    def __init__(self, window: int = MONITOR_WINDOW, alpha: float = MONITOR_ALPHA):
+        self.window, self.alpha = window, alpha
+        self._lock = threading.Lock()
+        self._state: dict[tuple[str, str], dict] = {}
+
+    def add(self, key: tuple[str, str], positive: bool, rate: float) -> dict:
+        with self._lock:
+            st = self._state.setdefault(key, {"exames": 0, "positivos_janela": 0,
+                                              "na_janela": 0, "ultima": None})
+            st["exames"] += 1
+            st["na_janela"] += 1
+            st["positivos_janela"] += int(bool(positive))
+            if st["na_janela"] == self.window:
+                st["ultima"] = monitor(st["positivos_janela"], self.window, rate, self.alpha)
+                st["na_janela"] = st["positivos_janela"] = 0
+            return self.state(key, rate)
+
+    def state(self, key: tuple[str, str], rate: float) -> dict:
+        st = self._state.get(key, {"exames": 0, "positivos_janela": 0, "na_janela": 0,
+                                   "ultima": None})
+        lo, hi = alert_band(rate, self.window, self.alpha)
+        return {"exames": st["exames"], "janela": self.window, "faixa_esperada": [lo, hi],
+                "janela_atual": {"exames": st["na_janela"], "positivos": st["positivos_janela"]},
+                "ultima_janela": st["ultima"],
+                "alerta": bool(st["ultima"] and st["ultima"]["alerta"])}

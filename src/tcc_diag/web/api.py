@@ -145,7 +145,8 @@ def create_app(device: str = "auto", preload: bool = True, serve_web: bool = Tru
             dev = models.xray.modules["pediatrico"].device.type
         return {"versao": VERSION, "modelos": models.state, "erros": models.errors,
                 "dispositivo": {"cuda": "GPU", "cpu": "CPU"}.get(dev), "integridade_ok":
-                not problems, "problemas_integridade": problems}
+                not problems, "problemas_integridade": problems,
+                "problemas_hospitais": [] if models.xray is None else models.xray.site_problems}
 
     @app.get("/api/conteudo")
     def conteudo() -> dict:
@@ -203,20 +204,27 @@ def create_app(device: str = "auto", preload: bool = True, serve_web: bool = Tru
                 "idade_dicom": None if age is None or age != age else round(float(age), 2),
                 "imagem": _png(to_cache(gray))}
 
+    @app.get("/api/hospitais")
+    def hospitais() -> dict:
+        """Hospitais com validação local (7.8c.1) e o veredito de cada módulo (7.8c.2)."""
+        svc = models.get("raio_x")
+        return {"hospitais": svc.hospitals(), "problemas": svc.site_problems}
+
     @app.post("/api/raio-x")
     async def raio_x(arquivo: Annotated[UploadFile, File()],
                      idade_anos: Annotated[float, Form()],
-                     idade_meses: Annotated[float, Form()] = 0) -> dict:
+                     idade_meses: Annotated[float, Form()] = 0,
+                     hospital: Annotated[str | None, Form()] = None) -> dict:
         data = await _read(arquivo)
         svc = models.get("raio_x")
-        r = svc.predict(data, {"age": idade_anos + idade_meses / 12})
+        r = svc.predict(data, {"age": idade_anos + idade_meses / 12}, site=hospital or None)
         out = r.model_dump()
         out["alertas"] = alerts(r.warnings)
         out["imagem"] = _png(r.image_256)
         from tcc_diag.inference.display import gradcam_layer  # torch: só após a carga
 
         out["mapa"] = None if r.gradcam.mass is None else _png(gradcam_layer(r.gradcam.mass))
-        out["limiar_probabilidade"] = 0.5
+        out["limiar_probabilidade"] = r.probability_threshold
         return out
 
     # ---------------------------------------------------------------- modelos e evidências

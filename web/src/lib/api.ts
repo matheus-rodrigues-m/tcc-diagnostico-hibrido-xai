@@ -5,6 +5,7 @@ import type {
   Conteudo,
   DadosCardiacos,
   Exemplos,
+  Hospitais,
   Modelos,
   PreviaArquivo,
   ResultadoCardiaco,
@@ -80,11 +81,16 @@ export const api = {
     }),
   previa: (arquivo: File) =>
     request<PreviaArquivo>("/api/raio-x/arquivo", { method: "POST", body: formulario(arquivo) }),
-  raioX: (arquivo: File, anos: number, meses: number) =>
+  raioX: (arquivo: File, anos: number, meses: number, hospital = "") =>
     request<ResultadoRaioX>("/api/raio-x", {
       method: "POST",
-      body: formulario(arquivo, { idade_anos: String(anos), idade_meses: String(meses) }),
+      body: formulario(arquivo, {
+        idade_anos: String(anos),
+        idade_meses: String(meses),
+        ...(hospital ? { hospital } : {}),
+      }),
     }),
+  hospitais: () => request<Hospitais>("/api/hospitais"),
   modelos: () => request<Modelos>("/api/modelos"),
   ficha: (modulo: string) =>
     request<{ modulo: string; markdown: string }>(`/api/modelos/${encodeURIComponent(modulo)}/ficha`),

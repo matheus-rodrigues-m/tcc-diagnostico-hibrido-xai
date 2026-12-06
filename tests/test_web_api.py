@@ -198,7 +198,8 @@ def test_api_module_imports_fast():
 def test_every_warning_template_has_a_level_and_title():
     from tcc_diag.inference import texts as TX
 
-    only_notes = {"direcao_a_favor", "direcao_contra", "calibracao", "contribuicoes"}
+    only_notes = {"direcao_a_favor", "direcao_contra", "calibracao", "contribuicoes",
+                  "limiar_local"}
     keys = (set(TX.XRAY_WARNINGS) | set(TX.HEART_WARNINGS)) - only_notes
     assert keys == set(TX.WARNING_META)
     assert {lvl for lvl, _ in TX.WARNING_META.values()} == {"alerta", "atencao"}
@@ -281,3 +282,25 @@ def test_missing_build_shows_instructions(monkeypatch, tmp_path):
     monkeypatch.setattr(A, "WEB_DIST", tmp_path / "dist")
     r = TestClient(A.create_app(preload=False)).get("/")
     assert r.status_code == 503 and "npm run build" in r.text
+
+
+def test_hospitals_and_rejected_profile_over_the_api(client):
+    h = client.get("/api/hospitais").json()
+    ids = {x["id"] for x in h["hospitais"]}
+    assert {"demo_kermany_b", "demo_vindr_dev"} <= ids and h["problemas"] == []
+    img = (CASES / "raio_x").glob("*.jp*g")
+    f = next(img)
+    r = client.post("/api/raio-x", files={"arquivo": (f.name, f.read_bytes())},
+                    data={"idade_anos": "3", "hospital": "demo_vindr_dev"})
+    body = r.json()
+    assert r.status_code == 200 and body["status"] == "nao_usar"
+    assert body["probability"] is None and body["mapa"] is None
+    assert body["alertas"][0]["chave"] == "hospital_nao_usar"
+    r = client.post("/api/raio-x", files={"arquivo": (f.name, f.read_bytes())},
+                    data={"idade_anos": "3", "hospital": "inexistente"})
+    assert r.status_code == 422 and r.json()["campos"] == ["hospital"]
+    r = client.post("/api/raio-x", files={"arquivo": (f.name, f.read_bytes())},
+                    data={"idade_anos": "3", "hospital": "demo_kermany_b"})
+    body = r.json()
+    assert body["site"]["perfil_usado"] and body["threshold"] > 7
+    assert 0 < body["limiar_probabilidade"] < 1

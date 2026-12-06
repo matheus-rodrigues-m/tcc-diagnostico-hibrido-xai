@@ -1,11 +1,13 @@
 {
   "hospital": "demo_kermany_b",
+  "nome": "Demonstração: Kermany, metade B (Guangzhou, China)",
   "modulo": "pediatrico",
-  "criado_em": "2026-12-05T19:34:41",
+  "criado_em": "2026-12-05T20:02:14",
   "modulo_manifesto_sha256": "252bcf81efedd3a02c81419a902fbe8c1d77d65696d26f53946f6e105e4bdda6",
   "amostra_sha256": "0847eb9bb4738c9a433efe06b48fb09409390a49aba81a29ca3da4befe786b5b",
   "veredito": "serve",
   "usar_no_hospital": true,
+  "sensibilidade_alvo": 0.9,
   "limiar_local": 7.644957542419434,
   "recalibracao": {
     "a": -1.694550492340868,

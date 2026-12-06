@@ -16,12 +16,40 @@ import {
   maiuscula,
 } from "../lib/format";
 import { useCarga, useFocoAoMontar } from "../lib/hooks";
-import type { ExemploRaioX, PreviaArquivo, ResultadoRaioX } from "../lib/types";
+import type { ExemploRaioX, Hospital, ModuloRaioX, PreviaArquivo, ResultadoRaioX } from "../lib/types";
 
 // Tela de raio-X (descoberta §10 e §11): envio + idade à esquerda; resultado com os limites à
 // direita. A idade decide o módulo (D5.67: < 18 anos → pediátrico).
 const IDADE_ADULTO = 18;
 const ACEITOS = ".dcm,.dicom,image/png,image/jpeg,application/dicom";
+const CHAVE_HOSPITAL = "sl.hospital";
+const NOME_MODULO: Record<ModuloRaioX, string> = { pediatrico: "pediátrico", adulto: "adulto" };
+
+function lerHospital(): string {
+  try {
+    return localStorage.getItem(CHAVE_HOSPITAL) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** O que acontece com o módulo da idade no hospital escolhido (7.8c.2, D7.34). */
+function ajudaHospital(h: Hospital | undefined, modulo: ModuloRaioX | null): string {
+  if (!h) return "Sem hospital, valem o limiar e a probabilidade do treino do módulo.";
+  if (!modulo) return "Informe a idade para ver como este hospital usa o módulo.";
+  const v = h.modulos.find((m) => m.modulo === modulo);
+  if (!v) {
+    return `Este hospital não tem validação local do módulo ${NOME_MODULO[modulo]}: valem o limiar e a probabilidade do treino.`;
+  }
+  return v.usar
+    ? `Validação local de ${formatarData(v.validado_em)}: o limiar e a probabilidade são os deste hospital.`
+    : `A validação local reprovou o módulo ${NOME_MODULO[modulo]} neste hospital: nenhuma leitura será mostrada.`;
+}
+
+function formatarData(iso: string): string {
+  const [a, m, d] = iso.split("-");
+  return `${d}/${m}/${a}`;
+}
 
 type Fase =
   | { tipo: "vazio" }
@@ -53,13 +81,29 @@ export function RaioX() {
   const [anuncio, setAnuncio] = useState("");
   const entrada = useRef<HTMLInputElement>(null);
   const exemplos = useCarga(api.exemplos);
+  const hospitais = useCarga(api.hospitais);
+  const [hospital, setHospital] = useState(lerHospital);
   const [parametros, setParametros] = useSearchParams();
   const exemploPedido = useRef(parametros.get("exemplo"));
 
   const errosIdade = validarIdade(anos, meses);
   const idadeOk = !errosIdade.anos && !errosIdade.meses;
   const idadeNum = idadeOk ? Number(anos) + (meses ? Number(meses) : 0) / 12 : null;
-  const modulo = idadeNum === null ? null : idadeNum < IDADE_ADULTO ? "pediatrico" : "adulto";
+  const modulo: ModuloRaioX | null = idadeNum === null ? null : idadeNum < IDADE_ADULTO ? "pediatrico" : "adulto";
+  const listaHospitais = hospitais.estado === "pronto" ? hospitais.dados.hospitais : [];
+  const hospitalEscolhido = listaHospitais.find((h) => h.id === hospital);
+  // hospital lembrado que não existe mais (perfil removido) → volta para "nenhum"
+  const hospitalEnviado = hospitalEscolhido ? hospital : "";
+
+  function escolherHospital(id: string) {
+    setHospital(id);
+    try {
+      if (id) localStorage.setItem(CHAVE_HOSPITAL, id);
+      else localStorage.removeItem(CHAVE_HOSPITAL);
+    } catch {
+      /* armazenamento indisponível: a escolha vale só nesta página */
+    }
+  }
 
   async function escolher(f: File) {
     setArquivo(null);
@@ -89,10 +133,10 @@ export function RaioX() {
     setFase({ tipo: "analisando" });
     setAnuncio("Analisando a radiografia…");
     try {
-      const r = await api.raioX(f, Number(a), m ? Number(m) : 0);
+      const r = await api.raioX(f, Number(a), m ? Number(m) : 0, hospitalEnviado);
       setFase({ tipo: "resultado", r, idade: formatarIdade(Number(a), m ? Number(m) : 0) });
       setAnuncio(
-        r.status === "inconclusivo"
+        r.status === "inconclusivo" || r.probability === null
           ? `Análise concluída: ${maiuscula(r.output_text)}. ${r.alertas.length} alerta(s).`
           : `Análise concluída: ${maiuscula(r.output_text)}, probabilidade ${formatarProbabilidade(r.probability)}. ` +
               `${r.alertas.length} alerta(s).`,
@@ -320,6 +364,33 @@ export function RaioX() {
             </p>
           </fieldset>
 
+          {listaHospitais.length > 0 && (
+            <div className="grid gap-2">
+              <label htmlFor="hospital" className="text-sm font-medium">
+                Hospital
+              </label>
+              <div className="entrada">
+                <select
+                  id="hospital"
+                  className="truncate"
+                  value={hospitalEnviado}
+                  onChange={(e) => escolherHospital(e.target.value)}
+                  aria-describedby="hospital-ajuda"
+                >
+                  <option value="">Nenhum (limiar do treino)</option>
+                  {listaHospitais.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.nome}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <p id="hospital-ajuda" className="text-xs text-texto-terciario">
+                {ajudaHospital(hospitalEscolhido, modulo)}
+              </p>
+            </div>
+          )}
+
           <div className="grid gap-2">
             <button type="submit" className="btn btn-primario w-full" disabled={!!motivoBloqueio || fase.tipo === "analisando"} aria-describedby="motivo-bloqueio">
               <ScanLine className="size-4" aria-hidden="true" />
@@ -407,11 +478,23 @@ function ResultadoCartao({
   const tituloRef = useFocoAoMontar<HTMLHeadingElement>();
   const modulo = r.module === "pediatrico" ? "Módulo pediátrico" : "Módulo adulto";
   const dicom = Object.entries(r.image_info.dicom ?? {}).filter(([, v]) => v !== null && v !== "");
+  if (
+    r.status === "nao_usar" ||
+    r.probability === null ||
+    r.margin === null ||
+    r.positive === null ||
+    r.domain === null
+  ) {
+    return <ResultadoNaoUsar r={r} idade={idade} modulo={modulo} onNova={onNova} tituloRef={tituloRef} />;
+  }
   const inconclusivo = r.status === "inconclusivo";
+  const limiarMargem = r.threshold ?? 0;
+  const limiarP = r.limiar_probabilidade ?? 0.5;
+  const local = r.site?.perfil_usado ? r.site : null;
   const leitura = (
     <>
-      <EscalaProbabilidade p={r.probability} limiar={r.limiar_probabilidade} />
-      <Concordancia margens={r.seed_margins} positivo={r.positive} />
+      <EscalaProbabilidade p={r.probability} limiar={limiarP} />
+      <Concordancia margens={r.seed_margins} positivo={r.positive} limiar={limiarMargem} />
     </>
   );
   const mapa = <VisualizadorMapa imagem={r.imagem} mapa={r.mapa} legenda={r.gradcam.legend} />;
@@ -434,6 +517,11 @@ function ResultadoCartao({
           <p className="text-xs text-texto-secundario">
             {modulo}, escolhido pela idade ({idade})
           </p>
+          {r.site && (
+            <p className="text-xs text-texto-secundario">
+              {local ? `Limiar e probabilidade de ${r.site.nome} (validação local)` : `Hospital: ${r.site.nome}, sem validação local deste módulo`}
+            </p>
+          )}
           <h3 id="frase-resultado" ref={tituloRef} tabIndex={-1} className="mt-1 text-xl outline-none">
             {maiuscula(r.output_text)}
           </h3>
@@ -482,7 +570,12 @@ function ResultadoCartao({
         </summary>
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
           <dt className="text-texto-secundario">Margem do conjunto</dt>
-          <dd className="font-mono">{formatarMargem(r.margin)} (positivo acima de 0, que equivale a 50%)</dd>
+          <dd>
+            <span className="font-mono">{formatarMargem(r.margin)}</span> (positivo a partir de{" "}
+            <span className="font-mono">{formatarMargem(limiarMargem)}</span>, que equivale a{" "}
+            {formatarProbabilidade(limiarP)}
+            {local ? `, limiar de ${local.nome}` : ", limiar do treino"})
+          </dd>
           <dt className="text-texto-secundario">Margem de cada rede</dt>
           <dd className="font-mono">{r.seed_margins.map(formatarMargem).join("  ")}</dd>
           <dt className="text-texto-secundario">Semelhança com o treino</dt>
@@ -498,6 +591,17 @@ function ResultadoCartao({
               </span>
             )}
           </dd>
+          {local?.monitoramento && (
+            <>
+              <dt className="text-texto-secundario">Monitoramento</dt>
+              <dd>
+                {local.monitoramento.exames} exame(s) deste módulo em {local.nome} desde que a ferramenta foi aberta;
+                janela atual: {local.monitoramento.janela_atual.positivos} positivo(s) em{" "}
+                {local.monitoramento.janela_atual.exames}. A cada {local.monitoramento.janela} exames, a validação local
+                espera de {local.monitoramento.faixa_esperada[0]} a {local.monitoramento.faixa_esperada[1]} positivos.
+              </dd>
+            </>
+          )}
           <dt className="text-texto-secundario">Arquivo</dt>
           <dd>
             {r.image_info.formato === "dicom" ? "DICOM" : "imagem"}, {r.image_info.largura} × {r.image_info.altura} px
@@ -512,6 +616,68 @@ function ResultadoCartao({
         </dl>
       </details>
 
+      <div className="flex flex-wrap gap-3 border-t border-borda pt-4">
+        <button type="button" className="btn btn-secundario" onClick={onNova}>
+          <RotateCcw className="size-4" aria-hidden="true" />
+          Nova análise
+        </button>
+      </div>
+    </article>
+  );
+}
+
+/** Perfil do hospital reprovou o módulo (D7.34): sem probabilidade, mapa nem leitura da rede. */
+function ResultadoNaoUsar({
+  r,
+  idade,
+  modulo,
+  onNova,
+  tituloRef,
+}: {
+  r: ResultadoRaioX;
+  idade: string;
+  modulo: string;
+  onNova: () => void;
+  tituloRef: React.RefObject<HTMLHeadingElement | null>;
+}) {
+  const v = r.site?.resumo;
+  return (
+    <article className="cartao grid gap-6 p-5 sm:p-6" aria-labelledby="frase-resultado">
+      <div className="min-w-0">
+        <p className="text-xs text-texto-secundario">
+          {modulo}, escolhido pela idade ({idade})
+        </p>
+        <h3 id="frase-resultado" ref={tituloRef} tabIndex={-1} className="mt-1 text-xl outline-none">
+          {maiuscula(r.output_text)}
+        </h3>
+      </div>
+      <ListaAlertas alertas={r.alertas} />
+      <p className="text-sm text-texto-secundario">
+        A ferramenta não calcula a leitura quando a validação local mostra que o módulo não funciona no hospital: um
+        resultado nessas condições poderia ser tomado como válido. Leia a radiografia sem o apoio deste módulo.
+      </p>
+      {v && (
+        <details className="border-t border-borda pt-4">
+          <summary className="cursor-pointer text-sm font-medium text-texto-secundario hover:text-texto">
+            Validação local em {r.site?.nome}
+          </summary>
+          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
+            <dt className="text-texto-secundario">Data</dt>
+            <dd>{formatarData(v.validado_em)}</dd>
+            <dt className="text-texto-secundario">Amostra</dt>
+            <dd>
+              {v.n} radiografias, {v.positivos} com o achado
+            </dd>
+            <dt className="text-texto-secundario">AUC</dt>
+            <dd>{formatarNumero(v.auc, 3)} (o mínimo para servir é 0,90)</dd>
+            <dt className="text-texto-secundario">No limiar local</dt>
+            <dd>
+              sensibilidade {formatarNumero(v.sensibilidade, 2)} e especificidade {formatarNumero(v.especificidade, 2)}{" "}
+              (o mínimo é 0,85 e 0,70)
+            </dd>
+          </dl>
+        </details>
+      )}
       <div className="flex flex-wrap gap-3 border-t border-borda pt-4">
         <button type="button" className="btn btn-secundario" onClick={onNova}>
           <RotateCcw className="size-4" aria-hidden="true" />

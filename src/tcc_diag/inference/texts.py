@@ -34,6 +34,8 @@ XRAY_INCONCLUSIVE = "inconclusivo: radiografia diferente das usadas no treino"
 # detector dos blocos 3 e 4 foi aprovado e decide; esta saída só volta se o detector instalado for
 # um reprovado (uso "descritivo").
 XRAY_INCONCLUSIVE_NEGATIVE = "inconclusivo: um negativo deste módulo não descarta pneumonia"
+# 7.8c.2 (D7.34): perfil do hospital com veredito "não serve" → o modelo não roda
+XRAY_SITE_BLOCKED = "módulo não usado neste hospital: reprovado na validação local"
 
 
 def format_probability(p: float) -> str:
@@ -82,6 +84,22 @@ XRAY_WARNINGS = {
     "calibracao": (  # D5.26
         "A probabilidade está calibrada para a população de validação do módulo; em outro "
         "hospital pode não estar."),
+    # 7.8c.2 (D7.34): perfil do hospital (validação local, 7.8c.1)
+    "hospital_nao_usar": (
+        "A validação local em {hospital} reprovou este módulo (AUC {auc}; no limiar local, "
+        "sensibilidade {sens} e especificidade {esp}). O modelo não foi usado e nenhuma leitura "
+        "é mostrada."),
+    "sem_validacao_local": (
+        "{hospital} não tem validação local do módulo {modulo}: foram usados o limiar e a "
+        "probabilidade do treino do módulo."),
+    "monitoramento": (
+        "Nos últimos {janela} exames deste módulo em {hospital}, {positivos} saíram positivos; "
+        "a validação local previa de {lo} a {hi}. Pode ser outro aparelho, outra população ou "
+        "um defeito: refaça a validação local."),
+    "limiar_local": (
+        "Limiar e probabilidade ajustados para {hospital} pela validação local de {data} (AUC "
+        "{auc}; sensibilidade {sens} e especificidade {esp} por validação cruzada; meta de "
+        "sensibilidade {meta})."),
 }
 
 BORDER_NAMES = {"top": "em cima", "bottom": "embaixo", "left": "à esquerda",
@@ -126,6 +144,9 @@ WARNING_META = {
     "reduzido": ("atencao", "Modelo reduzido"),
     "baixo_risco": ("alerta", "Baixo risco não exclui doença"),
     "fora_do_treino": ("atencao", "Valor fora da faixa do treino"),
+    "hospital_nao_usar": ("alerta", "Módulo reprovado neste hospital"),
+    "sem_validacao_local": ("atencao", "Sem validação local"),
+    "monitoramento": ("alerta", "Taxa de positivos fora do esperado"),
 }
 
 HEART_NOTES = {  # vista detalhada (não aparecem por padrão)

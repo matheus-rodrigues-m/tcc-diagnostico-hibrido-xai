@@ -1,0 +1,45 @@
+{
+ "hospitais": [
+  {
+   "id": "demo_kermany_b",
+   "nome": "Demonstração: Kermany, metade B (Guangzhou, China)",
+   "modulos": [
+    {
+     "id": "demo_kermany_b",
+     "nome": "Demonstração: Kermany, metade B (Guangzhou, China)",
+     "modulo": "pediatrico",
+     "veredito": "serve",
+     "usar": true,
+     "validado_em": "2026-12-05",
+     "n": 312,
+     "positivos": 195,
+     "auc": 0.9878588647819417,
+     "sensibilidade": 0.9025641025641026,
+     "especificidade": 0.9743589743589743,
+     "sensibilidade_alvo": 0.9
+    }
+   ]
+  },
+  {
+   "id": "demo_vindr_dev",
+   "nome": "Demonstração: VinDr-PCXR (Hanói, Vietnã)",
+   "modulos": [
+    {
+     "id": "demo_vindr_dev",
+     "nome": "Demonstração: VinDr-PCXR (Hanói, Vietnã)",
+     "modulo": "pediatrico",
+     "veredito": "não serve",
+     "usar": false,
+     "validado_em": "2026-12-05",
+     "n": 6050,
+     "positivos": 920,
+     "auc": 0.6889927112467158,
+     "sensibilidade": 0.8989130434782608,
+     "especificidade": 0.2212475633528265,
+     "sensibilidade_alvo": 0.9
+    }
+   ]
+  }
+ ],
+ "problemas": []
+}

@@ -1,8 +1,17 @@
 import { CircleCheck, CircleX } from "lucide-react";
 
-/** As 3 redes do conjunto (D5.27): cada ícone diz se a rede concorda com o resultado final. */
-export function Concordancia({ margens, positivo }: { margens: number[]; positivo: boolean }) {
-  const concordam = margens.map((m) => m > 0 === positivo);
+/** As 3 redes do conjunto (D5.27): cada ícone diz se a rede concorda com o resultado final.
+ * `limiar`: o limiar de margem usado (0 = o do treino; o do hospital com validação local). */
+export function Concordancia({
+  margens,
+  positivo,
+  limiar = 0,
+}: {
+  margens: number[];
+  positivo: boolean;
+  limiar?: number;
+}) {
+  const concordam = margens.map((m) => m >= limiar === positivo);
   const discordantes = concordam.filter((c) => !c).length;
   const frase =
     discordantes === 0

@@ -151,10 +151,12 @@
     background: var(--cor-superficie-elevada); overflow: hidden;
   }
   .entrada:focus-within { outline: var(--foco-largura) solid var(--cor-foco); outline-offset: 1px; }
-  .entrada input {
+  .entrada input, .entrada select {
     flex: 1; min-width: 0; border: 0; background: transparent; color: var(--cor-texto);
     font: inherit; padding: 0 0.75rem; outline: none;
   }
+  /* opções do menu nativo seguem o tema (o fundo transparente não vale dentro da lista) */
+  .entrada select option { background: var(--cor-superficie-elevada); color: var(--cor-texto); }
   .entrada .unidade {
     display: flex; align-items: center; padding: 0 0.75rem; font-size: var(--tamanho-sm);
     color: var(--cor-texto-secundario); border-left: 1px solid var(--cor-borda);

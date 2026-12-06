@@ -6,10 +6,13 @@ import campos from "./dados/campos.json";
 import cardiacoC01 from "./dados/cardiaco_C01.json";
 import conteudo from "./dados/conteudo.json";
 import exemplos from "./dados/exemplos.json";
+import hospitais from "./dados/hospitais.json";
 import modelos from "./dados/modelos.json";
 import previaDicom from "./dados/previa_dicom.json";
 import raioxR02 from "./dados/raiox_R02.json";
 import raioxR04 from "./dados/raiox_R04.json";
+import raioxR02Hospital from "./dados/raiox_R02_hospital.json";
+import raioxR02NaoUsar from "./dados/raiox_R02_nao_usar.json";
 import raioxR06 from "./dados/raiox_R06.json";
 import status from "./dados/status.json";
 import { renderizarApp } from "./renderizar";
@@ -27,6 +30,7 @@ const m = vi.hoisted(() => ({
   ficha: vi.fn(),
   exemplos: vi.fn(),
   arquivoExemplo: vi.fn(),
+  hospitais: vi.fn(),
 }));
 vi.mock("../lib/api", async (original) => ({ ...(await original<typeof import("../lib/api")>()), api: m }));
 
@@ -41,6 +45,7 @@ beforeEach(() => {
   m.cardiaco.mockResolvedValue(cardiacoC01);
   m.raioX.mockResolvedValue(raioxR02);
   m.previa.mockResolvedValue({ ...previaDicom, idade_dicom: null, formato: "imagem" });
+  m.hospitais.mockResolvedValue(hospitais);
   m.arquivoExemplo.mockImplementation(async (nome: string) => new File(["x"], nome, { type: "image/jpeg" }));
 });
 
@@ -102,7 +107,7 @@ describe("raio-X", () => {
     expect(screen.getByText(/Módulo pediátrico \(menor de 18 anos\)/)).toBeInTheDocument();
     await u.click(screen.getByRole("button", { name: /Analisar radiografia/ }));
 
-    expect(m.raioX).toHaveBeenCalledWith(expect.any(File), 4, 0);
+    expect(m.raioX).toHaveBeenCalledWith(expect.any(File), 4, 0, "");
     const titulo = await screen.findByRole("heading", { name: "Padrão compatível com pneumonia" });
     expect(titulo).toHaveFocus();
     expect(screen.getByText("> 99%")).toBeInTheDocument();
@@ -160,6 +165,57 @@ describe("raio-X", () => {
     expect(within(alertas).getByText(/radiografias diferentes das do treino saem como inconclusivas/)).toBeInTheDocument();
     expect(within(alertas).getByText("As 3 redes discordam")).toBeInTheDocument();
     expect(screen.getByText("1 das 3 redes discorda")).toBeInTheDocument();
+  });
+
+  it("hospital com validação local: envia o hospital e usa o limiar e a probabilidade dele (7.8c.2)", async () => {
+    const u = userEvent.setup();
+    m.raioX.mockResolvedValue(raioxR02Hospital);
+    const { container } = renderizarApp("/raio-x");
+    const escolha = await screen.findByLabelText("Hospital");
+    expect(screen.getByText(/Sem hospital, valem o limiar e a probabilidade do treino/)).toBeInTheDocument();
+    await u.selectOptions(escolha, "demo_kermany_b");
+    expect(screen.getByText("Informe a idade para ver como este hospital usa o módulo.")).toBeInTheDocument();
+    await u.upload(container.querySelector<HTMLInputElement>("#arquivo")!, new File(["x"], "r02.jpeg", { type: "image/jpeg" }));
+    await screen.findByText("r02.jpeg");
+    await u.type(screen.getByLabelText("Anos"), "4");
+    expect(screen.getByText(/Validação local de 05\/12\/2026: o limiar e a probabilidade são os deste hospital/)).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: /Analisar radiografia/ }));
+    expect(m.raioX).toHaveBeenCalledWith(expect.any(File), 4, 0, "demo_kermany_b");
+    await screen.findByRole("heading", { name: "Padrão compatível com pneumonia" });
+    expect(screen.getByText(/Limiar e probabilidade de Demonstração: Kermany, metade B/)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /limiar de decisão em 84%, acima dele/ })).toBeInTheDocument();
+    expect(screen.getByText("As 3 redes concordam")).toBeInTheDocument();
+    expect(localStorage.getItem("sl.hospital")).toBe("demo_kermany_b");
+  });
+
+  it("hospital que reprovou o módulo: nenhuma leitura, só o motivo (7.8c.2)", async () => {
+    const u = userEvent.setup();
+    m.raioX.mockResolvedValue(raioxR02NaoUsar);
+    const { container } = renderizarApp("/raio-x");
+    await u.selectOptions(await screen.findByLabelText("Hospital"), "demo_vindr_dev");
+    await u.upload(container.querySelector<HTMLInputElement>("#arquivo")!, new File(["x"], "r02.jpeg", { type: "image/jpeg" }));
+    await screen.findByText("r02.jpeg");
+    await u.type(screen.getByLabelText("Anos"), "4");
+    expect(screen.getByText(/reprovou o módulo pediátrico neste hospital: nenhuma leitura será mostrada/)).toBeInTheDocument();
+    await u.click(screen.getByRole("button", { name: /Analisar radiografia/ }));
+    const titulo = await screen.findByRole("heading", {
+      name: "Módulo não usado neste hospital: reprovado na validação local",
+    });
+    expect(titulo).toHaveFocus();
+    expect(screen.queryByText("probabilidade")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("camada-mapa")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^As 3 redes concordam$|^\d das 3 redes discord/)).not.toBeInTheDocument();
+    const alertas = screen.getByRole("list", { name: "Alertas do resultado" });
+    expect(within(alertas).getByText("Módulo reprovado neste hospital")).toBeInTheDocument();
+    expect(screen.getByText(/Validação local em Demonstração: VinDr-PCXR/)).toBeInTheDocument();
+  });
+
+  it("sem hospitais validados, a escolha de hospital não aparece", async () => {
+    m.hospitais.mockResolvedValue({ hospitais: [], problemas: [] });
+    renderizarApp("/raio-x");
+    await screen.findByRole("button", { name: /Analisar radiografia/ });
+    await waitFor(() => expect(m.hospitais).toHaveBeenCalled());
+    expect(screen.queryByLabelText("Hospital")).not.toBeInTheDocument();
   });
 
   it("idade do DICOM é sugerida, mas só entra com confirmação", async () => {

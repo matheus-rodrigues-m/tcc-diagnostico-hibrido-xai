@@ -1,0 +1,62 @@
+{
+ "module": "pediatrico",
+ "status": "nao_usar",
+ "positive": null,
+ "output_text": "módulo não usado neste hospital: reprovado na validação local",
+ "network_text": "",
+ "probability": null,
+ "margin": null,
+ "seed_margins": [],
+ "agreement": null,
+ "gradcam": {
+  "mass": null,
+  "null_seeds": 0,
+  "legend": "Onde a rede encontrou evidência; não confirma o diagnóstico nem o motivo, e pode parecer plausível mesmo quando a rede erra."
+ },
+ "domain": null,
+ "threshold": null,
+ "probability_threshold": null,
+ "site": {
+  "id": "demo_vindr_dev",
+  "nome": "Demonstração: VinDr-PCXR (Hanói, Vietnã)",
+  "perfil_usado": true,
+  "resumo": {
+   "id": "demo_vindr_dev",
+   "nome": "Demonstração: VinDr-PCXR (Hanói, Vietnã)",
+   "modulo": "pediatrico",
+   "veredito": "não serve",
+   "usar": false,
+   "validado_em": "2026-12-05",
+   "n": 6050,
+   "positivos": 920,
+   "auc": 0.6889927112467158,
+   "sensibilidade": 0.8989130434782608,
+   "especificidade": 0.2212475633528265,
+   "sensibilidade_alvo": 0.9
+  }
+ },
+ "warnings": [
+  "A validação local em Demonstração: VinDr-PCXR (Hanói, Vietnã) reprovou este módulo (AUC 0,689; no limiar local, sensibilidade 0,90 e especificidade 0,22). O modelo não foi usado e nenhuma leitura é mostrada."
+ ],
+ "notes": [],
+ "image_info": {
+  "formato": "imagem",
+  "leitor": "pil",
+  "altura": 1040,
+  "largura": 1336,
+  "proporcao": 1.2846153846153847,
+  "dicom": {}
+ },
+ "disclaimer": "Apoio à decisão, não diagnóstico. Ferramenta acadêmica (TCC, UFSJ), sem registro na ANVISA; a decisão clínica é do profissional que interpreta o exame.",
+ "alertas": [
+  {
+   "chave": "hospital_nao_usar",
+   "nivel": "alerta",
+   "titulo": "Módulo reprovado neste hospital",
+   "texto": "A validação local em Demonstração: VinDr-PCXR (Hanói, Vietnã) reprovou este módulo (AUC 0,689; no limiar local, sensibilidade 0,90 e especificidade 0,22). O modelo não foi usado e nenhuma leitura é mostrada."
+  }
+ ],
+ "imagem": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+ "mapa": null,
+ "limiar_probabilidade": null
+}

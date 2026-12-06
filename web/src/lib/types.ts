@@ -116,19 +116,65 @@ export interface DominioRaioX {
   decides: boolean;
 }
 
+/** Resumo da validação local de um módulo num hospital (7.8c.1). */
+export interface ValidacaoLocal {
+  id: string;
+  nome: string;
+  modulo: ModuloRaioX;
+  veredito: "serve" | "não serve";
+  usar: boolean;
+  validado_em: string;
+  n: number;
+  positivos: number;
+  auc: number;
+  sensibilidade: number;
+  especificidade: number;
+  sensibilidade_alvo: number;
+}
+
+export interface Hospital {
+  id: string;
+  nome: string;
+  modulos: ValidacaoLocal[];
+}
+
+export interface Hospitais {
+  hospitais: Hospital[];
+  problemas: { arquivo: string; motivo: string }[];
+}
+
+/** Hospital escolhido na análise (7.8c.2): perfil usado ou não, e o monitoramento. */
+export interface HospitalNoResultado {
+  id: string;
+  nome: string;
+  perfil_usado: boolean;
+  resumo?: ValidacaoLocal;
+  monitoramento?: {
+    exames: number;
+    janela: number;
+    faixa_esperada: [number, number];
+    janela_atual: { exames: number; positivos: number };
+    alerta: boolean;
+  };
+}
+
 export interface ResultadoRaioX {
   module: ModuloRaioX;
-  status: "positivo" | "negativo" | "inconclusivo";
+  /** "nao_usar": a validação local reprovou o módulo no hospital escolhido; sem leitura */
+  status: "positivo" | "negativo" | "inconclusivo" | "nao_usar";
   /** leitura da rede (margem ≥ limiar), mesmo quando o status é inconclusivo */
-  positive: boolean;
+  positive: boolean | null;
   output_text: string;
   /** leitura da rede em palavras; secundária quando o resultado é inconclusivo */
   network_text: string;
-  domain: DominioRaioX;
-  probability: number;
-  margin: number;
+  domain: DominioRaioX | null;
+  probability: number | null;
+  margin: number | null;
   seed_margins: number[];
-  agreement: boolean;
+  agreement: boolean | null;
+  /** limiar de margem usado (0 = o do treino do módulo) */
+  threshold?: number | null;
+  site?: HospitalNoResultado | null;
   gradcam: { mass: number[][] | null; null_seeds: number; legend: string };
   warnings: string[];
   alertas: Alerta[];
@@ -144,7 +190,7 @@ export interface ResultadoRaioX {
   disclaimer: string;
   imagem: string;
   mapa: string | null;
-  limiar_probabilidade: number;
+  limiar_probabilidade: number | null;
 }
 
 // ---------------------------------------------------------------- modelos e exemplos

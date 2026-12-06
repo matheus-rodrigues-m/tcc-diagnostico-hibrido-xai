@@ -340,3 +340,91 @@ def test_real_detector_flags_a_synthetic_image_in_both_modules(svc):
         r = svc.predict(png(chest_like()), age)
         assert not r.domain.inside and r.domain.score > r.domain.threshold
         assert 0.0 <= r.domain.percentile <= 1.0
+
+
+# ------------------------------------------------------------------ hospital (7.8c.2)
+
+
+def _profile(site, usar, limiar=5.0, a=-2.0, b=0.4, rate=0.5):
+    return {"hospital": site, "nome": f"Hospital {site}", "modulo": "pediatrico",
+            "criado_em": "2026-12-05T20:00:00", "veredito": "serve" if usar else "não serve",
+            "usar_no_hospital": usar, "sensibilidade_alvo": 0.9, "limiar_local": limiar,
+            "recalibracao": {"a": a, "b": b},
+            "monitoramento": {"taxa_esperada_de_alertas": rate, "janela": 100,
+                              "intervalo_de_positivos": [37, 63]},
+            "resumo": {"n": 400, "positivos": 150, "auc": 0.95, "sens_validacao_cruzada": 0.9,
+                       "esp_validacao_cruzada": 0.8}}
+
+
+@pytest.fixture
+def sites(svc, monkeypatch):
+    monkeypatch.setattr(svc, "sites", {("serve", "pediatrico"): _profile("serve", True),
+                                       ("nao", "pediatrico"): _profile("nao", False)})
+    monkeypatch.setattr(svc, "monitor", XS.LV.AlertMonitor())
+    return svc
+
+
+@needs_weights
+def test_without_hospital_nothing_changes(sites, monkeypatch):
+    force(sites, monkeypatch, "pediatrico", 3.0)
+    r = sites.predict(png(chest_like()), 3)
+    assert r.site is None and r.threshold == 0.0 and r.probability_threshold == pytest.approx(0.5)
+    assert r.status == "positivo" and TX.XRAY_WARNINGS["calibracao"] in r.notes
+
+
+@needs_weights
+def test_serving_profile_uses_local_threshold_and_probability(sites, monkeypatch):
+    """Margem 3: positivo no limiar do treino (0), negativo no limiar local (5)."""
+    force(sites, monkeypatch, "pediatrico", 3.0)
+    r = sites.predict(png(chest_like()), 3, site="serve")
+    assert r.threshold == 5.0 and r.status == "negativo" and r.positive is False
+    assert r.probability == pytest.approx(1 / (1 + np.exp(-(-2.0 + 0.4 * 3.0))))
+    assert r.probability_threshold == pytest.approx(1 / (1 + np.exp(-(-2.0 + 0.4 * 5.0))))
+    assert r.site["perfil_usado"] and r.site["monitoramento"]["exames"] == 1
+    assert _has(r.notes, "Limiar e probabilidade ajustados para Hospital serve")
+    assert TX.XRAY_WARNINGS["calibracao"] not in r.notes
+    force(sites, monkeypatch, "pediatrico", 6.0)
+    assert sites.predict(png(chest_like()), 3, site="serve").status == "positivo"
+
+
+@needs_weights
+def test_rejected_profile_never_runs_the_model(sites, monkeypatch):
+    def boom(*a, **k):
+        raise AssertionError("o modelo não deveria rodar")
+
+    monkeypatch.setattr(XS.G, "gradcam", boom)
+    monkeypatch.setattr(sites.modules["pediatrico"], "seed_margins", boom)
+    r = sites.predict(png(chest_like()), 3, site="nao")
+    assert r.status == "nao_usar" and r.output_text == TX.XRAY_SITE_BLOCKED
+    assert r.probability is None and r.margin is None and r.positive is None
+    assert r.seed_margins == [] and r.gradcam.mass is None and r.domain is None
+    assert len(r.warnings) == 1 and "reprovou este módulo" in r.warnings[0]
+
+
+@needs_weights
+def test_hospital_without_profile_for_the_module_warns(sites, monkeypatch):
+    force(sites, monkeypatch, "adulto", 3.0)
+    r = sites.predict(png(chest_like()), 45, site="serve")
+    assert r.threshold == 0.0 and r.site == {"id": "serve", "nome": "Hospital serve",
+                                             "perfil_usado": False}
+    assert _has(r.warnings, "não tem validação local do módulo adulto")
+    with pytest.raises(InvalidInputError):
+        sites.predict(png(chest_like()), 3, site="desconhecido")
+
+
+@needs_weights
+def test_monitor_warns_when_the_positive_rate_drifts(sites, monkeypatch):
+    force(sites, monkeypatch, "pediatrico", 9.0)  # sempre positivo; esperado 50%
+    for _ in range(99):
+        r = sites.predict(png(chest_like(300, 300)), 3, site="serve")
+        assert not _has(r.warnings, "refaça a validação local")
+    r = sites.predict(png(chest_like(300, 300)), 3, site="serve")
+    assert _has(r.warnings, "100 saíram positivos") and r.site["monitoramento"]["alerta"]
+
+
+@needs_weights
+def test_installed_demo_profiles_load(svc):
+    names = {h["id"]: h for h in svc.hospitals()}
+    assert names["demo_kermany_b"]["modulos"][0]["veredito"] == "serve"
+    assert names["demo_vindr_dev"]["modulos"][0]["veredito"] == "não serve"
+    assert svc.site_problems == []

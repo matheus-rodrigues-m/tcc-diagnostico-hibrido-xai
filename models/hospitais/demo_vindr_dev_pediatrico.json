@@ -1,11 +1,13 @@
 {
   "hospital": "demo_vindr_dev",
+  "nome": "Demonstração: VinDr-PCXR (Hanói, Vietnã)",
   "modulo": "pediatrico",
-  "criado_em": "2026-12-05T19:36:05",
+  "criado_em": "2026-12-05T20:04:28",
   "modulo_manifesto_sha256": "252bcf81efedd3a02c81419a902fbe8c1d77d65696d26f53946f6e105e4bdda6",
   "amostra_sha256": "605bb249793c9eba86ad4984031a79c9f233c7f0c186e082c36e020374a21d3c",
   "veredito": "não serve",
   "usar_no_hospital": false,
+  "sensibilidade_alvo": 0.9,
   "limiar_local": -9.390192985534668,
   "recalibracao": {
     "a": -0.004325182185000536,

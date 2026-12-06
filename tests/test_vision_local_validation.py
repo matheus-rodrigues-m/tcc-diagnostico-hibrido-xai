@@ -100,3 +100,59 @@ def test_criteria_are_serializable_and_follow_the_ruler():
     assert c == json.loads(json.dumps(c, ensure_ascii=False))
     assert "0,90" in c["veredito"] and "0,85" in c["veredito"] and "0,70" in c["veredito"]
     assert LV.MIN_POS == LV.MIN_NEG == 100 and LV.SENS_TARGET == PP.SENS_TARGET
+
+
+# ------------------------------------------------------------------ 7.8c.2
+
+
+def test_hospital_target_is_bounded_and_used():
+    y, m = _sample()
+    rep = LV.evaluate(y, m, T=1.0, module_threshold=0.0, target=0.95)
+    assert rep["sensibilidade_alvo"] == 0.95
+    assert rep["limiar_local"]["limiar"] == PP.sens_threshold(y, m, 0.95)
+    assert rep["limiar_local"]["na_amostra_inteira_otimista"]["sensibilidade"] >= 0.95
+    assert "0,95" in rep["limiar_local"]["regra"]
+    for bad in (0.5, 0.995):
+        with pytest.raises(ValueError):
+            LV.evaluate(y, m, T=1.0, module_threshold=0.0, target=bad)
+    prof = LV.profile("h", "pediatrico", "x", rep, "s", display="Hospital H")
+    assert prof["sensibilidade_alvo"] == 0.95 and prof["nome"] == "Hospital H"
+
+
+def test_load_profiles_rejects_other_models(tmp_path):
+    y, m = _sample()
+    rep = LV.evaluate(y, m, T=1.0, module_threshold=0.0)
+    LV.save_profile(LV.profile("a", "pediatrico", "sha_ped", rep, "s"), tmp_path)
+    LV.save_profile(LV.profile("b", "pediatrico", "sha_antigo", rep, "s"), tmp_path)
+    LV.save_profile(LV.profile("c", "outro", "sha_ped", rep, "s"), tmp_path)
+    (tmp_path / "quebrado.json").write_text("{", encoding="utf-8")
+    ok, bad = LV.load_profiles({"pediatrico": "sha_ped", "adulto": "sha_ad"}, tmp_path)
+    assert set(ok) == {("a", "pediatrico")}
+    assert {b["arquivo"] for b in bad} == {"b_pediatrico.json", "c_outro.json", "quebrado.json"}
+    assert LV.load_profiles({"pediatrico": "x"}, tmp_path / "nao_existe") == ({}, [])
+
+
+def test_alert_monitor_windows():
+    mon = LV.AlertMonitor(window=10, alpha=0.01)
+    key = ("h", "pediatrico")
+    for _ in range(9):
+        st = mon.add(key, True, 0.2)
+    assert st["ultima_janela"] is None and not st["alerta"]
+    st = mon.add(key, True, 0.2)  # 10 de 10 positivos, esperado ~2
+    assert st["alerta"] and st["ultima_janela"]["positivos"] == 10
+    assert st["janela_atual"] == {"exames": 0, "positivos": 0} and st["exames"] == 10
+    for i in range(10):
+        st = mon.add(key, i < 2, 0.2)
+    assert not st["alerta"]
+    assert mon.state(("x", "adulto"), 0.2)["exames"] == 0
+
+
+def test_addendum_keeps_the_frozen_rule():
+    a = LV.ADDENDUM
+    assert a == json.loads(json.dumps(a, ensure_ascii=False))
+    assert "0,80" in a["sensibilidade_alvo"] and "0,99" in a["sensibilidade_alvo"]
+    assert "inalterado" in a["detector_de_dominio"] and "não roda" in a["perfil_nao_serve"]
+    frozen = LV.CRITERIA_FILE
+    if frozen.exists():  # a regra da 7.8c.1 não mudou
+        old = json.loads(frozen.read_text(encoding="utf-8"))
+        assert {k: v for k, v in old.items() if k != "criado_em"} == LV.CRITERIA
