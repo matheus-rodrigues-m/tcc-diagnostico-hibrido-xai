@@ -63,12 +63,14 @@ test.describe("raio-X: casos de teste", () => {
 test.describe("raio-X: hospital com validação local", () => {
   const R02 = `${CASOS_DIR}raio_x/R02_pneumonia_bacteriana.jpeg`;
 
-  async function analisarCom(page: import("@playwright/test").Page, hospital: string) {
+  const R06 = `${CASOS_DIR}raio_x/R06_falso_negativo_desacordo.jpeg`;
+
+  async function analisarCom(page: import("@playwright/test").Page, hospital: string, arquivo = R02, anos = "4") {
     await abrir(page, "/raio-x");
     await page.getByLabel("Hospital").selectOption(hospital);
-    await page.locator("#arquivo").setInputFiles(R02);
-    await expect(page.getByText("R02_pneumonia_bacteriana.jpeg", { exact: true })).toBeVisible();
-    await page.getByLabel("Anos", { exact: true }).fill("4");
+    await page.locator("#arquivo").setInputFiles(arquivo);
+    await expect(page.getByText(arquivo.split("/").pop()!, { exact: true })).toBeVisible();
+    await page.getByLabel("Anos", { exact: true }).fill(anos);
     await page.getByRole("button", { name: /Analisar radiografia/ }).click();
     await expect(page.locator("#frase-resultado")).toBeFocused();
   }
@@ -77,8 +79,15 @@ test.describe("raio-X: hospital com validação local", () => {
     await analisarCom(page, "demo_kermany_b");
     await expect(page.locator("#frase-resultado")).toHaveText("Padrão compatível com pneumonia");
     await expect(page.getByText(/Limiar e probabilidade de Hospital de demonstração Kermany/)).toBeVisible();
-    await expect(page.getByRole("img", { name: /limiar de decisão em 84%/ })).toBeVisible();
+    await expect(page.getByRole("img", { name: /limiar de decisão em 69%/ })).toBeVisible();
     await expect(page.getByRole("list", { name: "Notas" })).toContainText("pela validação local de");
+  });
+
+  test("perfil 'serve': o desacordo das redes continua julgado no limiar do módulo (R06, D7.39)", async ({ page }) => {
+    await analisarCom(page, "demo_kermany_b", R06, "3");
+    await expect(page.locator("#frase-resultado")).toHaveText("Sem padrão de pneumonia detectado");
+    await expect(page.getByText("1 das 3 redes discorda no limiar do módulo")).toBeVisible();
+    await expect(page.getByRole("list", { name: "Alertas do resultado" })).toContainText("As 3 redes discordam");
   });
 
   test("perfil 'não serve': o modelo não roda e nenhuma leitura aparece", async ({ page }) => {

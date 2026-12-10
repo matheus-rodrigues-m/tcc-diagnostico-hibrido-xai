@@ -495,12 +495,13 @@ function ResultadoCartao({
   }
   const inconclusivo = r.status === "inconclusivo";
   const limiarMargem = r.threshold ?? 0;
+  const limiarModulo = r.module_threshold ?? 0;
   const limiarP = r.limiar_probabilidade ?? 0.5;
   const local = r.site?.perfil_usado ? r.site : null;
   const leitura = (
     <>
       <EscalaProbabilidade p={r.probability} limiar={limiarP} />
-      <Concordancia margens={r.seed_margins} positivo={r.positive} limiar={limiarMargem} />
+      <Concordancia margens={r.seed_margins} margem={r.margin} limiar={limiarModulo} noLimiarDoModulo={local !== null} />
     </>
   );
   // sem mapa (as 3 redes sem evidência da classe positiva, D5.43): o texto do serviço diz isso,

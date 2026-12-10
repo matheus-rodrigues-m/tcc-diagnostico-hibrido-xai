@@ -14,6 +14,7 @@ import raioxR04 from "./dados/raiox_R04.json";
 import raioxR02Hospital from "./dados/raiox_R02_hospital.json";
 import raioxR02NaoUsar from "./dados/raiox_R02_nao_usar.json";
 import raioxR06 from "./dados/raiox_R06.json";
+import raioxR06Hospital from "./dados/raiox_R06_hospital.json";
 import status from "./dados/status.json";
 import { renderizarApp } from "./renderizar";
 
@@ -206,14 +207,25 @@ describe("raio-X", () => {
     await u.upload(container.querySelector<HTMLInputElement>("#arquivo")!, new File(["x"], "r02.jpeg", { type: "image/jpeg" }));
     await screen.findByText("r02.jpeg");
     await u.type(screen.getByLabelText("Anos"), "4");
-    expect(screen.getByText(/Validação local de 05\/12\/2026: o limiar e a probabilidade são os deste hospital/)).toBeInTheDocument();
+    expect(screen.getByText(/Validação local de 10\/12\/2026: o limiar e a probabilidade são os deste hospital/)).toBeInTheDocument();
     await u.click(screen.getByRole("button", { name: /Analisar radiografia/ }));
     expect(m.raioX).toHaveBeenCalledWith(expect.any(File), 4, 0, "demo_kermany_b");
     await screen.findByRole("heading", { name: "Padrão compatível com pneumonia" });
     expect(screen.getByText(/Limiar e probabilidade de Hospital de demonstração Kermany/)).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /limiar de decisão em 84%, acima dele/ })).toBeInTheDocument();
-    expect(screen.getByText("As 3 redes concordam")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /limiar de decisão em 69%, acima dele/ })).toBeInTheDocument();
+    expect(screen.getByText("As 3 redes concordam no limiar do módulo")).toBeInTheDocument();
     expect(localStorage.getItem("sl.hospital")).toBe("demo_kermany_b");
+  });
+
+  it("com o limiar do hospital, o desacordo das redes continua julgado no limiar do módulo (D7.39)", async () => {
+    // R06: margens −0,64, −4,22 e +1,92; no limiar do hospital (5,70) as 3 ficariam do mesmo lado
+    m.raioX.mockResolvedValue(raioxR06Hospital);
+    renderizarApp("/raio-x?exemplo=R06");
+    await screen.findByRole("heading", { name: "Sem padrão de pneumonia detectado" });
+    expect(screen.getByText("1 das 3 redes discorda no limiar do módulo")).toBeInTheDocument();
+    const alertas = screen.getByRole("list", { name: "Alertas do resultado" });
+    expect(within(alertas).getByText("As 3 redes discordam")).toBeInTheDocument();
+    expect(within(alertas).getByText(/continua sendo julgada no limiar do módulo/)).toBeInTheDocument();
   });
 
   it("hospital que reprovou o módulo: nenhuma leitura, só o motivo (7.8c.2)", async () => {

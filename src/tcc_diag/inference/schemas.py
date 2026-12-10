@@ -172,6 +172,7 @@ class XrayResult(BaseModel):
     gradcam: GradCamResult
     domain: DomainResult | None
     threshold: float | None = None              # limiar de margem usado (0 = o do treino)
+    module_threshold: float | None = None       # limiar do módulo: julga a concordância (D7.39)
     probability_threshold: float | None = None  # probabilidade no limiar (escala da tela)
     site: dict | None = None                    # hospital escolhido e o uso do perfil (7.8c.2)
     warnings: list[str]

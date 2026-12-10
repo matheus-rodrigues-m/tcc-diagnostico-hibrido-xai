@@ -894,6 +894,20 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   válido.
   - **No projeto (7.8c.2):** com o perfil de demonstração do VinDr, a tela mostra só "módulo não
     usado neste hospital" e o motivo (AUC 0,689).
+- **Troca sensibilidade × especificidade** — subir o limiar reduz os alarmes falsos (mais
+  especificidade) e deixa passar mais doentes (menos sensibilidade); descer faz o contrário. A AUC
+  não muda: só se escolhe outro ponto da mesma curva ROC.
+  - **No projeto (7.13):** no perfil de demonstração do Kermany, a meta 0,95 em vez de 0,90 achou
+    185 das 195 pneumonias em vez de 176 (validação cruzada), ao custo de 4 alarmes falsos em
+    117 normais em vez de 3.
+- **Limiar do módulo × limiar do hospital** — o limiar do módulo é o do treino, onde as regras e
+  os números dos alertas foram medidos; o do hospital vem da validação local e decide o
+  resultado ali. Uma regra só vale no limiar em que foi medida.
+  - **No projeto (7.13, D7.39):** o desacordo das 3 redes ("erro de 47% contra 9%") foi medido no
+    limiar do módulo; por isso continua julgado nele mesmo quando o hospital tem limiar próprio.
+- **Desacordo entre as redes** — as redes do conjunto, treinadas com sementes diferentes, ficam
+  de lados diferentes do limiar. É um sinal de incerteza do caso: na validação do módulo
+  pediátrico, o erro foi de 47% quando discordam e de 9% quando concordam (D5.27).
 - **WCAG 2.2 AA** — diretrizes de acessibilidade para conteúdo web do W3C (2023); o nível AA é o
   piso usual em serviços públicos e de saúde.
   - **No projeto (7.9):** verificado critério a critério em `docs/acessibilidade/`.

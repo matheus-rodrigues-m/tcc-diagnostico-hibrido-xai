@@ -326,7 +326,10 @@ def test_hospitals_and_rejected_profile_over_the_api(client):
     r = client.post("/api/raio-x", files={"arquivo": (f.name, f.read_bytes())},
                     data={"idade_anos": "3", "hospital": "demo_kermany_b"})
     body = r.json()
-    assert body["site"]["perfil_usado"] and body["threshold"] > 7
+    prof = json.loads((PROJECT_ROOT / "models" / "hospitais" / "demo_kermany_b_pediatrico.json")
+                      .read_text(encoding="utf-8"))
+    assert body["site"]["perfil_usado"] and body["threshold"] == prof["limiar_local"]
+    assert body["module_threshold"] == 0.0
     assert 0 < body["limiar_probabilidade"] < 1
 
 

@@ -2,7 +2,7 @@
   "hospital": "demo_kermany_b",
   "modulo": "pediatrico",
   "criterios_criados_em": "2026-12-05T19:31:33",
-  "criado_em": "2026-12-05T23:35:50",
+  "criado_em": "2026-12-10T00:25:37",
   "modulo_manifesto_sha256": "252bcf81efedd3a02c81419a902fbe8c1d77d65696d26f53946f6e105e4bdda6",
   "n": 312,
   "pacientes": 213,
@@ -10,7 +10,7 @@
   "negativos": 117,
   "ok": true,
   "prevalencia": 0.625,
-  "sensibilidade_alvo": 0.9,
+  "sensibilidade_alvo": 0.95,
   "auc": {
     "auc": 0.9878588647819417,
     "ic95": [
@@ -30,35 +30,35 @@
     "vn": 100
   },
   "limiar_local": {
-    "limiar": 7.644957542419434,
-    "regra": "maior margem com sensibilidade ≥ 0,90",
+    "limiar": 5.703795750935872,
+    "regra": "maior margem com sensibilidade ≥ 0,95",
     "na_amostra_inteira_otimista": {
-      "sensibilidade": 0.9025641025641026,
-      "especificidade": 0.9743589743589743,
-      "vpp": 0.9832402234636871,
-      "vpn": 0.8571428571428571,
-      "vp": 176,
-      "fn": 19,
-      "fp": 3,
-      "vn": 114
+      "sensibilidade": 0.9538461538461539,
+      "especificidade": 0.9658119658119658,
+      "vpp": 0.9789473684210527,
+      "vpn": 0.9262295081967213,
+      "vp": 186,
+      "fn": 9,
+      "fp": 4,
+      "vn": 113
     },
     "validacao_cruzada": {
-      "sensibilidade": 0.9025641025641026,
+      "sensibilidade": 0.9487179487179487,
       "sens_ic95": [
-        0.8549959677419354,
-        0.9426759885881104
+        0.9162002810022414,
+        0.9768884655806621
       ],
-      "especificidade": 0.9743589743589743,
+      "especificidade": 0.9658119658119658,
       "esp_ic95": [
-        0.9444314641744548,
-        1.0
+        0.9321992759585321,
+        0.9921875
       ],
       "limiares_dos_folds": [
-        6.907016277313232,
-        7.200742721557617,
-        8.272899945576986,
-        7.200742721557617,
-        7.996527512868245
+        5.670999209086101,
+        5.670999209086101,
+        6.307113329569499,
+        5.703795750935872,
+        5.670999209086101
       ]
     }
   },
@@ -82,11 +82,11 @@
     "auc_fora": null
   },
   "monitoramento": {
-    "taxa_esperada_de_alertas": 0.5737179487179487,
+    "taxa_esperada_de_alertas": 0.6089743589743589,
     "janela": 100,
     "intervalo_de_positivos": [
-      45,
-      70
+      48,
+      73
     ]
   },
   "veredito": "serve",

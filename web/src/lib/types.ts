@@ -174,6 +174,8 @@ export interface ResultadoRaioX {
   agreement: boolean | null;
   /** limiar de margem usado (0 = o do treino do módulo) */
   threshold?: number | null;
+  /** limiar do módulo: a concordância das 3 redes é julgada nele, mesmo com hospital (D7.39) */
+  module_threshold?: number | null;
   site?: HospitalNoResultado | null;
   gradcam: { mass: number[][] | null; null_seeds: number; legend: string };
   warnings: string[];

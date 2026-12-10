@@ -10,13 +10,13 @@
      "modulo": "pediatrico",
      "veredito": "serve",
      "usar": true,
-     "validado_em": "2026-12-05",
+     "validado_em": "2026-12-10",
      "n": 312,
      "positivos": 195,
      "auc": 0.9878588647819417,
-     "sensibilidade": 0.9025641025641026,
-     "especificidade": 0.9743589743589743,
-     "sensibilidade_alvo": 0.9
+     "sensibilidade": 0.9487179487179487,
+     "especificidade": 0.9658119658119658,
+     "sensibilidade_alvo": 0.95
     }
    ]
   },

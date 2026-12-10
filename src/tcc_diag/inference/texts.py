@@ -60,6 +60,11 @@ def format_probability(p: float) -> str:
     return f"{int(p * 100 + 0.5)}%"
 
 
+# D7.39: com o limiar do hospital, o desacordo continua julgado no limiar do módulo
+XRAY_DISAGREEMENT_AT_SITE = (
+    " Com o limiar do hospital, a discordância continua sendo julgada no limiar do módulo, onde "
+    "esse erro foi medido.")
+
 XRAY_WARNINGS = {
     "populacao_pediatrico": (  # D5.73, D5.83, D7.32
         "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de "

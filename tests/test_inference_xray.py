@@ -406,6 +406,27 @@ def test_serving_profile_uses_local_threshold_and_probability(sites, monkeypatch
 
 
 @needs_weights
+def test_disagreement_is_judged_at_the_module_threshold(sites, monkeypatch):
+    """D7.39 (R06): margens −0,5, −4 e +2 discordam no limiar do módulo (0), onde o erro de
+    47% × 9% foi medido; no limiar local (5) as 3 ficariam do mesmo lado."""
+    margins = [-0.5, -4.0, 2.0]
+    force(sites, monkeypatch, "pediatrico", 0.0)
+    it = iter(margins)
+    monkeypatch.setattr(XS.G, "gradcam", lambda m, arch, x: (np.zeros((1, 7, 7)),
+                                                            np.array([next(it)])))
+    monkeypatch.setattr(sites.modules["pediatrico"], "seed_margins",
+                        lambda x: np.array([margins]))
+    r = sites.predict(png(chest_like()), 3, site="serve")
+    assert r.status == "negativo" and r.threshold == 5.0 and r.module_threshold == 0.0
+    assert r.agreement is False
+    alert = next(w for w in r.warnings if w.startswith(TX.XRAY_WARNINGS["desacordo"]))
+    assert alert.endswith(TX.XRAY_DISAGREEMENT_AT_SITE)
+    it = iter(margins)
+    r = sites.predict(png(chest_like()), 3)  # sem hospital: o texto de sempre
+    assert TX.XRAY_WARNINGS["desacordo"] in r.warnings and r.agreement is False
+
+
+@needs_weights
 def test_rejected_profile_never_runs_the_model(sites, monkeypatch):
     def boom(*a, **k):
         raise AssertionError("o modelo não deveria rodar")

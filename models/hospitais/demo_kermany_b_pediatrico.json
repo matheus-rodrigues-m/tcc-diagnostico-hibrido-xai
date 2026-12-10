@@ -2,31 +2,31 @@
   "hospital": "demo_kermany_b",
   "nome": "Hospital de demonstração Kermany (Guangzhou, China)",
   "modulo": "pediatrico",
-  "criado_em": "2026-12-05T23:35:50",
+  "criado_em": "2026-12-10T00:25:37",
   "modulo_manifesto_sha256": "252bcf81efedd3a02c81419a902fbe8c1d77d65696d26f53946f6e105e4bdda6",
   "amostra_sha256": "0847eb9bb4738c9a433efe06b48fb09409390a49aba81a29ca3da4befe786b5b",
   "veredito": "serve",
   "usar_no_hospital": true,
-  "sensibilidade_alvo": 0.9,
-  "limiar_local": 7.644957542419434,
+  "sensibilidade_alvo": 0.95,
+  "limiar_local": 5.703795750935872,
   "recalibracao": {
     "a": -1.694550492340868,
     "b": 0.43946190649849776
   },
   "monitoramento": {
-    "taxa_esperada_de_alertas": 0.5737179487179487,
+    "taxa_esperada_de_alertas": 0.6089743589743589,
     "janela": 100,
     "intervalo_de_positivos": [
-      45,
-      70
+      48,
+      73
     ]
   },
   "resumo": {
     "n": 312,
     "positivos": 195,
     "auc": 0.9878588647819417,
-    "sens_validacao_cruzada": 0.9025641025641026,
-    "esp_validacao_cruzada": 0.9743589743589743
+    "sens_validacao_cruzada": 0.9487179487179487,
+    "esp_validacao_cruzada": 0.9658119658119658
   },
   "criterios": "78c_criterios_validacao_local.json"
 }

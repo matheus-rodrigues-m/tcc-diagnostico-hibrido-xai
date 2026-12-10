@@ -88,8 +88,9 @@
   "percentile": 0.7987878787878788,
   "decides": true
  },
- "threshold": 7.644957542419434,
- "probability_threshold": 0.8409237207548339,
+ "threshold": 5.703795750935872,
+ "module_threshold": 0.0,
+ "probability_threshold": 0.6925462732597749,
  "site": {
   "id": "demo_kermany_b",
   "nome": "Hospital de demonstração Kermany (Guangzhou, China)",
@@ -98,8 +99,8 @@
    "exames": 1,
    "janela": 100,
    "faixa_esperada": [
-    45,
-    70
+    48,
+    73
    ],
    "janela_atual": {
     "exames": 1,
@@ -114,20 +115,20 @@
    "modulo": "pediatrico",
    "veredito": "serve",
    "usar": true,
-   "validado_em": "2026-12-05",
+   "validado_em": "2026-12-10",
    "n": 312,
    "positivos": 195,
    "auc": 0.9878588647819417,
-   "sensibilidade": 0.9025641025641026,
-   "especificidade": 0.9743589743589743,
-   "sensibilidade_alvo": 0.9
+   "sensibilidade": 0.9487179487179487,
+   "especificidade": 0.9658119658119658,
+   "sensibilidade_alvo": 0.95
   }
  },
  "warnings": [
   "Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia."
  ],
  "notes": [
-  "Limiar e probabilidade ajustados para Hospital de demonstração Kermany (Guangzhou, China) pela validação local de 05/12/2026 (AUC 0,988; sensibilidade 0,90 e especificidade 0,97 por validação cruzada; meta de sensibilidade 0,90)."
+  "Limiar e probabilidade ajustados para Hospital de demonstração Kermany (Guangzhou, China) pela validação local de 10/12/2026 (AUC 0,988; sensibilidade 0,95 e especificidade 0,97 por validação cruzada; meta de sensibilidade 0,95)."
  ],
  "image_info": {
   "formato": "imagem",
@@ -135,6 +136,7 @@
   "altura": 1040,
   "largura": 1336,
   "proporcao": 1.2846153846153847,
+  "semelhanca_radiografia": 0.9999925765287818,
   "dicom": {}
  },
  "disclaimer": "Apoio à decisão, não diagnóstico. Ferramenta acadêmica (TCC, UFSJ), sem registro na ANVISA; a decisão clínica é do profissional que interpreta o exame.",
@@ -148,5 +150,5 @@
  ],
  "imagem": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
  "mapa": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
- "limiar_probabilidade": 0.8409237207548339
+ "limiar_probabilidade": 0.6925462732597749
 }

@@ -250,9 +250,11 @@ class XRayService:
         if dicom_age is not None and dicom_age == dicom_age and abs(dicom_age - inp.age) >= 1:
             warnings.append(TX.XRAY_WARNINGS["idade_dicom"].format(
                 idade=fmt_age(inp.age), dicom=fmt_age(float(dicom_age))))
-        agree = len({mg >= thr for mg in margins}) == 1
+        # D7.39: no limiar do módulo, onde o erro de 47% × 9% foi medido, mesmo com hospital
+        agree = len({mg >= mod.threshold for mg in margins}) == 1
         if not agree:
-            warnings.append(TX.XRAY_WARNINGS["desacordo"])
+            warnings.append(TX.XRAY_WARNINGS["desacordo"]
+                            + (TX.XRAY_DISAGREEMENT_AT_SITE if prof is not None else ""))
         if site is not None and prof is None:
             warnings.append(TX.XRAY_WARNINGS["sem_validacao_local"].format(
                 hospital=site_info["nome"], modulo=name))
@@ -312,7 +314,7 @@ class XRayService:
                                   null_seeds=n_null, legend=TX.GRADCAM_LEGEND),
             domain=dom, warnings=warnings, notes=notes, image_info=info_out,
             disclaimer=TX.DISCLAIMER, image_256=small, threshold=thr,
-            probability_threshold=p_thr, site=site_info)
+            module_threshold=mod.threshold, probability_threshold=p_thr, site=site_info)
 
     def _site_name(self, site: str) -> str:
         return next((p.get("nome", site) for (s, _), p in self.sites.items() if s == site), site)

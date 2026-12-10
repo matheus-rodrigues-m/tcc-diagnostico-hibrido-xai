@@ -28,7 +28,7 @@ Comparações lado a lado (beta à esquerda): `comparacao_04.png` (pneumonia), `
 | `16_modelos_ficha_pediatrico.png` | Modelos e evidências | resumo dos 4 módulos sem códigos internos (7.11); fichas completas em abas |
 | `17_modelos_explicacoes.png` | Modelos e evidências | SHAP × LIME e Grad-CAM com as figuras de evidência |
 | `18_celular_inicio.png` | Início no celular | barra com os 4 destinos visíveis (7.11) |
-| `19_novo_hospital_validado.png` | novo | limiar e probabilidade do hospital de demonstração Kermany (7.8c.2) |
+| `19_novo_hospital_validado.png` | novo | limiar e probabilidade do hospital de demonstração Kermany (7.8c.2); refeito na 7.13 com a meta de sensibilidade 0,95 (limiar 69%) e a concordância "no limiar do módulo" (D7.39) |
 | `20_novo_menu_acessibilidade.png` | novo | menu de acessibilidade (7.9) |
 | `21_novo_foto_recusada.png` | novo (R23) | foto que não é radiografia: "Não é possível analisar: a imagem não parece uma radiografia de tórax" (7.12, D7.38) |
 
