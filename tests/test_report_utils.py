@@ -75,3 +75,37 @@ def test_save_table_latex_has_no_symbol_pdflatex_rejects(tmp_path):
     t = tex.read_text(encoding="utf-8")
     assert r"$\Delta$ AUC $\geq$ 0,8" in t and r"$\rho$ $\times$ $\varphi$$_0$" in t
     assert {c for c in t if ord(c) > 127} <= RP.LATEX_OK
+
+
+def test_figure_standard_8_2(tmp_path):
+    """Fase 8.2: tamanho em cm (largura do texto ABNT), vírgula nos eixos, PNG 300 dpi + PDF."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from PIL import Image
+
+    assert RP.LARGURA_CM == 16.0 and RP.cm(16, 8) == (16 / 2.54, 8 / 2.54)
+    assert len(RP.CAT3) == 3 and len(RP.PAR_ORDINAL) == 2
+    RP.apply_style()
+    fig, ax = plt.subplots(figsize=RP.cm(RP.LARGURA_CM, 6))
+    ax.plot([0.5, 0.75, 1.0], [0.25, 0.5, 0.75])
+    RP.virgula(ax)
+    fig.canvas.draw()
+    rotulos = [t.get_text() for t in ax.get_xticklabels() + ax.get_yticklabels() if t.get_text()]
+    assert rotulos and all("." not in r for r in rotulos) and any("," in r for r in rotulos)
+    # só no eixo x: os nomes do eixo y (gráfico de floresta) continuam nomes
+    fig2, ax2 = plt.subplots()
+    ax2.plot([0.5, 0.9], [0, 1])
+    ax2.set_yticks([0, 1])
+    ax2.set_yticklabels(["Hungria", "Suíça"])
+    RP.virgula(ax2, "x")
+    fig2.canvas.draw()
+    assert [t.get_text() for t in ax2.get_yticklabels()] == ["Hungria", "Suíça"]
+    plt.close(fig2)
+    png = RP.savefig(fig, "fig_teste", directory=tmp_path, final=True)
+    plt.close(fig)
+    assert png.with_suffix(".pdf").is_file()
+    im = Image.open(png)
+    assert round(im.info["dpi"][0]) == 300
+    assert abs(im.size[0] / 300 * 2.54 - RP.LARGURA_CM) < 0.2  # sem bbox justa: 16 cm exatos

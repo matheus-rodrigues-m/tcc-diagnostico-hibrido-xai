@@ -1,0 +1,88 @@
+{
+  "etapa": "8.2",
+  "notebook": "15_figuras_tcc.ipynb",
+  "figuras": [
+    "15_f01_sistema",
+    "15_f02_protocolo",
+    "15_f03_auc_dentro_fora",
+    "15_f04_vazamento",
+    "15_f05_interface_raio_x",
+    "15_f06_interface_cardiaco"
+  ],
+  "paleta": {
+    "CAT3": [
+      "#257de0",
+      "#e0661f",
+      "#1a9e77"
+    ],
+    "PAR_ORDINAL": [
+      "#6aa3e6",
+      "#174f97"
+    ]
+  },
+  "largura_cm": 16.0,
+  "densidade_capturas_dpi": {
+    "15_f05_interface_raio_x": 401,
+    "15_f06_interface_cardiaco": 401
+  },
+  "inventario": {
+    "total": 102,
+    "dpi": {
+      "300": 99,
+      "150": 3
+    },
+    "abaixo_de_16cm_a_300dpi": [
+      "5c2d_aumentacao_kermany.png"
+    ],
+    "fora_do_git": [
+      "13f_gradcam_vindr.png",
+      "13g_gradcam_vindr_adaptado.png",
+      "5c2c_recorte_vindr.png"
+    ]
+  },
+  "arquivos_lidos": [
+    "docs/versao_1_0/alta_resolucao/04_raio_x_pneumonia.png",
+    "docs/versao_1_0/alta_resolucao/14_cardiaco_resultado.png",
+    "reports/metrics/04b_replicacao_vazamento_resumo.json",
+    "reports/metrics/13b_vazamento_resumo.json",
+    "reports/tables/14_valores.csv"
+  ],
+  "checks": [
+    {
+      "name": "6 figuras novas no padrão (4 gráficos/diagramas + 2 capturas)",
+      "ok": true
+    },
+    {
+      "name": "novas: 300 dpi e 16 cm de largura (1.890 px ± 1)",
+      "ok": true
+    },
+    {
+      "name": "gráficos e diagramas também em PDF vetorial",
+      "ok": true
+    },
+    {
+      "name": "capturas da interface com densidade ≥ 300 dpi antes da redução",
+      "ok": true
+    },
+    {
+      "name": "F03: 12 AUCs, cada uma igual a 14_valores.csv e dentro do próprio IC",
+      "ok": true
+    },
+    {
+      "name": "F04: Δ da divisão por imagem = 8,8 p.p. (igual à T04)",
+      "ok": true
+    },
+    {
+      "name": "F04: 15 práticas (12 tabulares + 3 de imagens)",
+      "ok": true
+    },
+    {
+      "name": "inventário cobre todas as figuras da pasta",
+      "ok": true
+    },
+    {
+      "name": "só resumos, tabelas da 8.1 e capturas foram lidos",
+      "ok": true
+    }
+  ]
+}

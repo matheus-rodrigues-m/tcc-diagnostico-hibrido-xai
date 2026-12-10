@@ -50,3 +50,22 @@ def test_tables_match_their_sources():
     ad = {x["index"]: x for x in _j("13e_modulo_adulto_resumo")["teste_novo"]}["AUC geral"]
     t07 = pd.read_csv(TABLES_DIR / "14_t07_adulto_rsna.csv", dtype=str)
     assert t07.loc[2, "AUC geral"] == RP.fmt_ci(ad["valor"], ad["IC inf"], ad["IC sup"])
+
+
+FIGS = METRICS_DIR / "15_figuras_resumo.json"
+
+
+@pytest.mark.skipif(not FIGS.is_file(), reason="notebook 15 ainda não executado")
+def test_final_figures_8_2():
+    """Etapa 8.2: as figuras do texto existem, a 300 dpi e 16 cm, e passaram nas verificações."""
+    from PIL import Image
+
+    r = json.loads(FIGS.read_text(encoding="utf-8"))
+    assert r["checks"] and all(c["ok"] for c in r["checks"])
+    px = round(RP.LARGURA_CM / 2.54 * 300)
+    for nome in r["figuras"]:
+        png = PROJECT_ROOT / "reports" / "figures" / f"{nome}.png"
+        im = Image.open(png)
+        assert round(im.info["dpi"][0]) == 300 and abs(im.size[0] - px) <= 1, nome
+        if "interface" not in nome:
+            assert png.with_suffix(".pdf").is_file(), nome

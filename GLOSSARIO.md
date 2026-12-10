@@ -1103,6 +1103,16 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   ferramenta que empacota a interface.
 - **Fonte única (tabelas geradas)** — cada número do texto sai, por código, do arquivo onde foi
   medido, com a origem registrada (`14_valores.csv`). Evita que cópias feitas à mão divirjam.
+- **dpi (pontos por polegada)** — quantos pixels cabem em 2,54 cm na impressão. A 300 dpi, uma
+  figura de 16 cm precisa de 1.890 pixels de largura; com menos, fica borrada no papel.
+- **PDF vetorial** — figura guardada como formas e texto, não como pixels: não perde nitidez em
+  nenhum tamanho e o texto continua selecionável.
+- **Gráfico de floresta (*forest plot*)** — um ponto por estudo ou avaliação, com uma linha
+  horizontal para o IC, todos na mesma escala; mostra de uma vez onde as estimativas caem.
+- **Gráfico de pontos ligados (*dumbbell*)** — dois pontos por item (antes e depois) ligados por
+  uma linha; o comprimento da linha é a diferença.
+- **Segunda codificação** — repetir numa forma (marcador, texto) a informação que a cor carrega,
+  para quem não distingue as cores e para a impressão em tons de cinza.
 - **booktabs / adjustbox (LaTeX)** — pacotes que dão às tabelas as linhas de qualidade editorial
   (`\toprule`, `\midrule`, `\bottomrule`) e que encolhem uma tabela larga até caber na página.
 - **Componente controlado × não controlado (React)** — controlado: o campo mostra sempre o valor

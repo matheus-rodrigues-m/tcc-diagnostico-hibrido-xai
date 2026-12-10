@@ -35,13 +35,53 @@ def apply_style() -> None:
     plt.rcParams.update(STYLE)
 
 
-def savefig(fig, name: str, directory: Path = FIGURES_DIR) -> Path:
-    """Salva `name`.png em reports/figures (300 dpi) e informa o caminho."""
+def savefig(fig, name: str, directory: Path = FIGURES_DIR, final: bool = False) -> Path:
+    """Salva `name`.png em reports/figures (300 dpi) e informa o caminho.
+
+    `final=True` (figuras do texto, etapa 8.2): sem recorte justo, para a largura impressa ser
+    exatamente a da figura (16 cm = largura do texto), e também em PDF vetorial para o LaTeX.
+    """
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{name}.png"
-    fig.savefig(path)
-    print(f"figura salva: reports/figures/{path.name}")
+    if final:
+        import matplotlib.pyplot as plt
+
+        with plt.rc_context({"savefig.bbox": "standard"}):  # bbox_inches=None cairia no "tight"
+            fig.savefig(path, dpi=300)
+            fig.savefig(path.with_suffix(".pdf"))
+    else:
+        fig.savefig(path)
+    print(f"figura salva: reports/figures/{path.name}" + (" (+ .pdf)" if final else ""))
     return path
+
+
+# ---- padrão das figuras do texto (etapa 8.2) -------------------------------------------------
+# A4 com margens da ABNT NBR 14724 (3 cm à esquerda, 2 cm à direita): 16 cm de largura útil.
+LARGURA_CM = 16.0
+# paleta validada pelo validador da skill de visualização (daltonismo em todos os pares,
+# separação para visão normal e contraste ≥ 3:1 sobre branco); a forma do marcador repete a
+# informação, para a impressão em tons de cinza
+CAT3 = ("#257de0", "#e0661f", "#1a9e77")
+# um tom em dois níveis (antes → depois), validado como escala ordinal
+PAR_ORDINAL = ("#6aa3e6", "#174f97")
+
+
+def cm(largura: float, altura: float) -> tuple[float, float]:
+    """Tamanho da figura em centímetros (o matplotlib usa polegadas)."""
+    return largura / 2.54, altura / 2.54
+
+
+def virgula(ax, eixos: str = "xy") -> None:
+    """Vírgula decimal nos números dos eixos pedidos (o matplotlib usa ponto).
+
+    Use `eixos="x"` quando o eixo y tem nomes (gráfico de floresta): o formatador substituiria
+    os rótulos por números.
+    """
+    from matplotlib.ticker import FuncFormatter
+
+    f = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",").replace("-", "−"))
+    for e in eixos:
+        (ax.xaxis if e == "x" else ax.yaxis).set_major_formatter(f)
 
 
 def fmt(v: float, nd: int = 3) -> str:

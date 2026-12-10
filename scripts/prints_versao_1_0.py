@@ -3,11 +3,14 @@
 Uso:
     python scripts/prints_versao_1_0.py            # servidor na GPU, como os prints de 2026-12-10
     python scripts/prints_versao_1_0.py --cpu
+    python scripts/prints_versao_1_0.py --alta     # só as telas 04 e 14, com o dobro de pixels
 
 Sobe o servidor local numa porta própria, espera os modelos, chama `prints_versao_1_0.mjs`
 (Playwright + Edge: 21 prints e 2 resumos em PDF em `docs/versao_1_0/`), desliga o servidor e
 monta as comparações lado a lado com a beta (`comparacao_04/05/14.png`). Os prints da beta
 (`docs/versao_beta_streamlit/`, Streamlit) não são refeitos: são o registro do "antes".
+Com `--alta`, grava só as telas 04 e 14 com o dobro de pixels em `docs/versao_1_0/alta_resolucao/`:
+são as capturas da interface das figuras do texto (etapa 8.2), que pedem 300 dpi em 16 cm.
 Requer o Edge instalado e `npm install` em `web/`.
 """
 
@@ -76,6 +79,8 @@ def comparacoes() -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--cpu", action="store_true", help="servidor na CPU (padrão: GPU)")
+    ap.add_argument("--alta", action="store_true",
+                    help="só as telas 04 e 14, com o dobro de pixels")
     args = ap.parse_args()
 
     cmd = [sys.executable, "-m", "tcc_diag.web", "--porta", str(PORTA), "--sem-navegador"]
@@ -84,12 +89,15 @@ def main() -> int:
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         print("servidor:", esperar_modelos())
+        saida, extra = (OUT / "alta_resolucao", ["2", "04,14"]) if args.alta else (OUT, [])
+        saida.mkdir(exist_ok=True)
         subprocess.run(["node", str(PROJECT_ROOT / "scripts" / "prints_versao_1_0.mjs"),
-                        str(OUT), str(CASOS), str(PORTA)], check=True)
+                        str(saida), str(CASOS), str(PORTA), *extra], check=True)
     finally:
         servidor.terminate()
         servidor.wait(timeout=30)
-    comparacoes()
+    if not args.alta:
+        comparacoes()
     return 0
 
 

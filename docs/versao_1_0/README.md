@@ -7,7 +7,9 @@ inteira), servidor real na GPU. **Refeitos em 2026-12-10**, depois dos testes ma
 mostrar a versão final: perfil Kermany com meta 0,95 (7.13), concordância "no limiar do módulo"
 (D7.39), botão "Limpar campos" no Raio-X e arquivos próprios do R09 e do R11. Os resultados e os
 textos das telas não mudaram; o print 18 saiu idêntico. Para refazer tudo (prints, resumos em PDF e
-comparações): `python scripts/prints_versao_1_0.py` (sobe o servidor sozinho; `--cpu` sem GPU). Radiografias do Kermany (CC BY 4.0); nenhuma do RSNA ou do VinDr.
+comparações): `python scripts/prints_versao_1_0.py` (sobe o servidor sozinho; `--cpu` sem GPU).
+`alta_resolucao/`: as telas 04 e 14 com o dobro de pixels (`--alta`), de onde saem as capturas
+da interface nas figuras do texto (etapa 8.2: 300 dpi em 16 cm). Radiografias do Kermany (CC BY 4.0); nenhuma do RSNA ou do VinDr.
 
 Comparações lado a lado (beta à esquerda, refeitas com os prints finais): `comparacao_04.png` (pneumonia), `comparacao_05.png`
 (falso positivo do atalho geométrico) e `comparacao_14.png` (resultado cardíaco).
