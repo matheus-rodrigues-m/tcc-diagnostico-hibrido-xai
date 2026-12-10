@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Resultados no Kermany: este trabalho e a literatura revisada, com o protocolo de validação de cada um}
+\label{tab:14-t08-literatura}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llllllll}
+\toprule
+Trabalho & Teste & Acurácia & Sensibilidade & Especificidade & AUC & Protocolo de validação & Fonte \\
+\midrule
+Kermany et al. 2018 & oficial (624) & 0,928 & 0,932 & 0,901 & 0,968 & modelo escolhido pelo teste (p. 13) & p. 7 \\
+Salehi et al. 2021 (DenseNet-121) & 80/20 por imagem & 0,868 & — & — & 0,860 & SMOTE/augmentation antes da divisão; mesmo paciente nos dois lados (p. 3, 6) & p. 1 (sens > 0,91) \\
+Kundu et al. 2021 (ensemble) & CV 5-fold por imagem & 0,988 & 0,988 & — & — & divisão por imagem; sem validação separada (p. 13–15) & p. 1 \\
+Sebastian et al. 2025 (ResNet-50 padrão) & 15\% por imagem (878) & 0,859 & 0,982 & 0,654 & 0,949 & redivisão por imagem (p. 6–7) & Tab. 6, p. 14 \\
+Sebastian et al. 2025 (melhor variante) & 15\% por imagem (878) & 0,961 & 0,960 & 0,950 & 0,985 & redivisão por imagem (p. 6–7) & Tab. 6, p. 14 \\
+Buriboev et al. 2025 (CLAHE) & redivisão (1.066) & 0,987 & 0,986 & — & — & divisões inconsistentes (p. 4, 20) & p. 1, 15 \\
+Este trabalho (EfficientNet-B0, 3 sementes) & oficial (624), intocado & 0,888 & 0,992 & 0,714 & 0,974 & divisão por paciente; tudo escolhido na validação; avaliação única pré-registrada & etapa 5.4 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

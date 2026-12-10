@@ -1,0 +1,29 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Replicação do vazamento: acurácia sob práticas da literatura e sob o protocolo correto (nas imagens, conjunto das 3 sementes e também a diferença de AUC no RSNA)}
+\label{tab:14-t04-vazamento}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllllll}
+\toprule
+Módulo & Prática da literatura & Modelo & Acurácia com a prática & Acurácia correta & $\Delta$ (p.p.) & $\Delta$ AUC fora (RSNA) \\
+\midrule
+cardíaco & (d) duplicatas & LR & 0,859 & 0,861 & -0,2 & — \\
+cardíaco & (d) duplicatas & RF & 0,997 & 0,827 & 17,0 & — \\
+cardíaco & (d) duplicatas & XGBoost & 0,996 & 0,802 & 19,4 & — \\
+cardíaco & (b) SMOTE antes do split & LR & 0,862 & 0,847 & 1,5 & — \\
+cardíaco & (b) SMOTE antes do split & RF & 0,837 & 0,813 & 2,4 & — \\
+cardíaco & (b) SMOTE antes do split & XGBoost & 0,814 & 0,788 & 2,5 & — \\
+cardíaco & (c) seleção fora da CV & LR & 0,851 & 0,841 & 1,0 & — \\
+cardíaco & (c) seleção fora da CV & RF & 0,831 & 0,817 & 1,4 & — \\
+cardíaco & (c) seleção fora da CV & XGBoost & 0,802 & 0,784 & 1,7 & — \\
+cardíaco & (e) split único (melhor dos 200 $-$ mediana) & LR & 0,934 & 0,853 & 8,2 & — \\
+cardíaco & (e) split único (melhor dos 200 $-$ mediana) & RF & 0,951 & 0,820 & 13,1 & — \\
+cardíaco & (e) split único (melhor dos 200 $-$ mediana) & XGBoost & 0,918 & 0,803 & 11,5 & — \\
+raio-X & divisão por imagem & EfficientNet-B0, 3 sementes & 0,976 & 0,888 & 8,8 & 0,016 (0,013–0,019) \\
+raio-X & seleção pelo teste & EfficientNet-B0, 3 sementes & 0,905 & 0,888 & 1,8 & -0,008 (-0,009–-0,006) \\
+raio-X & augmentation antes da divisão & EfficientNet-B0, 3 sementes & 0,975 & 0,888 & 8,7 & 0,002 (-0,001–0,005) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

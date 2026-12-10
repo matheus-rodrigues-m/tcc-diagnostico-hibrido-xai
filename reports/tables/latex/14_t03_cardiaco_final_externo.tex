@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Módulo cardíaco: modelo completo e reduzido no Cleveland e em outros centros. Cleveland fora da amostra: predições das 10 repetições da CV (IC por bootstrap); \textsuperscript{a} IC aproximado de Hanley e McNeil, sem as predições gravadas}
+\label{tab:14-t03-cardiaco-final-externo}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllllll}
+\toprule
+Cenário & Modelo & n & Prevalência & AUC (IC 95\%) & CITL & Doentes em baixo risco \\
+\midrule
+Cleveland, fora da amostra & completo & 303 & 0,459 & 0,913 (0,902–0,922) & 0,00 & 0,050 \\
+Cleveland, fora da amostra & completo, ca e thal apagados & 303 & 0,459 & 0,867 (0,855–0,880) & 1,18 & 0,200 \\
+Cleveland, fora da amostra & completo, ca, thal e slope apagados & 303 & 0,459 & 0,855 (0,841–0,868) & 1,21 & 0,228 \\
+Hungria & completo & 294 & 0,360 & 0,893 (0,853–0,931) & 0,61 & 0,170 \\
+VA Long Beach & completo & 200 & 0,745 & 0,706 (0,619–0,785) & 1,87 & 0,161 \\
+Suíça & completo & 123 & 0,935 & 0,729 (0,551–0,885) & 3,94 & 0,165 \\
+Cleveland (CV aninhada) & reduzido & 303 & 0,459 & 0,877 (0,832–0,923) & 0,00 & 0,060 \\
+Hungria & reduzido & 294 & 0,360 & 0,887 (0,843–0,931) \textsuperscript{a} & -0,43 & 0,066 \\
+VA Long Beach & reduzido & 200 & 0,745 & 0,729 (0,656–0,802) \textsuperscript{a} & 0,42 & 0,013 \\
+Suíça & reduzido & 123 & 0,935 & 0,772 (0,635–0,908) \textsuperscript{a} & 2,53 & 0,043 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

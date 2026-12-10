@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Metas fixadas no plano antes dos experimentos e resultados obtidos}
+\label{tab:14-t09-metas}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllll}
+\toprule
+Módulo & Meta (fixada antes) & Atingida & Resultado & Observação \\
+\midrule
+Raio-X pediátrico, teste oficial & AUC $\geq$ 0,95 & sim & 0,974 (0,960–0,985) & — \\
+Raio-X pediátrico, teste oficial & sensibilidade $\geq$ 0,95 & sim & 0,992 (0,982–1,000) & — \\
+Raio-X pediátrico, teste oficial & acurácia $\geq$ 0,90 & não & 0,888 (0,859–0,913) & atalho de enquadramento (T29); com adaptação local (metade B): 0,936 \\
+Raio-X pediátrico, teste oficial & especificidade $\geq$ 0,80 & não & 0,714 (0,651–0,766) & atalho de enquadramento (T29); com adaptação local: 0,855 (0,788–0,916) \\
+Cardíaco, CV aninhada & AUC $\geq$ 0,88 & sim & 0,913 (0,874–0,951) & — \\
+Cardíaco, CV aninhada & acurácia 0,83–0,87 & sim & 0,846 & — \\
+Cardíaco, limiar operacional & MCC $\geq$ 0,65 & sim & 0,695 (0,599–0,792) & — \\
+SHAP & aditividade < 10$^{-}$$^{6}$ & sim & 1,3e-15 & — \\
+SHAP & estabilidade $\rho$ $\geq$ 0,8 & sim & 0,907 & — \\
+LIME & estabilidade (Jaccard top-5) $\geq$ 0,7 & sim & 0,937 & — \\
+Grad-CAM & mapa muda com a randomização & sim & 0,000 & $\rho$ $\approx$ 0 \\
+Ferramenta & raio-X + Grad-CAM < 5 s na CPU (p95) & sim & 0,16 s & — \\
+Ferramenta & raio-X + Grad-CAM < 2 s na GPU (p95) & sim & 0,09 s & — \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

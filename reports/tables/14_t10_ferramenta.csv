@@ -1,0 +1,16 @@
+Componente,Verificação,Resultado,Critério
+"Detector de domínio, pediátrico",marcadas como fora: validação (Kermany),"0,051 (0,038–0,068)","≈ 0,05 (limiar no quantil 95%)"
+"Detector de domínio, pediátrico",marcadas como fora: metade B do Kermany,"0,042 (0,025–0,070)","≤ 0,10 (P1)"
+"Detector de domínio, pediátrico",marcadas como fora: VinDr-PCXR,"0,929 (0,912–0,943)","≥ 0,80 (P2)"
+"Detector de domínio, adulto",marcadas como fora: teste novo (NIH),"0,079 (0,070–0,089)","≤ 0,10 (A1)"
+"Detector de domínio, adulto",marcadas como fora: crianças do Kermany,"0,939 (0,907–0,961)","≥ 0,80 (A2)"
+"Portão ""é radiografia de tórax?""",radiografias aceitas: Kermany B,"1,000 (0,988–1,000)","≥ 0,995 (C1, pré-registrado)"
+"Portão ""é radiografia de tórax?""",radiografias aceitas: teste novo adulto,"1,000 (0,998–1,000)","≥ 0,995 (C1, pré-registrado)"
+"Portão ""é radiografia de tórax?""",radiografias aceitas: VinDr-PCXR,"0,999 (0,995–1,000)","≥ 0,995 (C1, pré-registrado)"
+"Portão ""é radiografia de tórax?""",não radiografias recusadas (categorias da Caltech nunca vistas e paisagens da Intel),"1,000","≥ 0,995 (C2, pré-registrado)"
+"Validação local, Kermany B","sensibilidade no limiar local (meta 0,95)","0,949 (0,916–0,977)",veredito: serve
+"Validação local, VinDr (desenvolvimento)",AUC do módulo no hospital,"0,689 (0,669–0,709)",veredito: não serve
+Desempenho,"raio-X + Grad-CAM, p95 (CPU / GPU)","0,16 s / 0,09 s",< 5 s / < 2 s
+Desempenho,"risco cardíaco, p95","0,076 s",—
+Acessibilidade,verificações automáticas WCAG 2.2 AA (axe-core) com violação,0 de 81,0
+Acessibilidade,páginas com problema de teclado,0 de 12,0

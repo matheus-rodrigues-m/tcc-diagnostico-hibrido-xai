@@ -1,0 +1,148 @@
+tabela,linha,métrica,estimativa,ic_inf,ic_sup,método do IC,fonte
+14_t01,UCI Heart Disease · Cleveland,prevalência,0.45874587458745875,,,,ver Registros
+14_t01,UCI Heart Disease · Hungria,prevalência,0.36054421768707484,,,,ver Registros
+14_t01,UCI Heart Disease · VA Long Beach,prevalência,0.745,,,,ver Registros
+14_t01,UCI Heart Disease · Suíça,prevalência,0.9349593495934959,,,,ver Registros
+14_t01,Kermany (Guangzhou) · treino,prevalência,0.7422519509476031,,,,ver Registros
+14_t01,Kermany (Guangzhou) · validação,prevalência,0.7416331994645248,,,,ver Registros
+14_t01,Kermany (Guangzhou) · teste oficial,prevalência,0.625,,,,ver Registros
+14_t01,Kermany (Guangzhou) · metade B do teste,prevalência,0.625,,,,ver Registros
+14_t01,RSNA 2018 (NIH) · ajuste fino: treino,prevalência,0.40450824268251656,,,,ver Registros
+14_t01,RSNA 2018 (NIH) · ajuste fino: validação,prevalência,0.40484196368527237,,,,ver Registros
+14_t01,RSNA 2018 (NIH) · teste (opacidade × normal),prevalência,0.4043507512895268,,,,ver Registros
+14_t01,"RSNA ↔ NIH (5.9a) · teste novo (adultos, opacidade × normal)",prevalência,0.5287295730100158,,,,ver Registros
+14_t01,VinDr-PCXR · treino oficial (população da tarefa),prevalência,0.15206611570247933,,,,ver Registros
+14_t01,VinDr-PCXR · teste (população da tarefa),prevalência,0.15843429636533085,,,,ver Registros
+14_t02,Classe majoritária,AUC,0.5,,,CV corrigida (Nadeau–Bengio),tab_folds_dummy.csv
+14_t02,Classe majoritária,Brier,0.24833136098037284,0.24764878761214246,0.24901393434860322,CV corrigida (Nadeau–Bengio),tab_folds_dummy.csv
+14_t02,Classe majoritária,Acurácia,0.5411827956989247,0.5326136129379276,0.5497519784599217,CV corrigida (Nadeau–Bengio),tab_folds_dummy.csv
+14_t02,Classe majoritária,Sensibilidade,0.0,,,CV corrigida (Nadeau–Bengio),tab_folds_dummy.csv
+14_t02,Classe majoritária,Especificidade,1.0,,,CV corrigida (Nadeau–Bengio),tab_folds_dummy.csv
+14_t02,Classe majoritária,MCC,0.0,,,CV corrigida (Nadeau–Bengio),tab_folds_dummy.csv
+14_t02,Regressão logística,AUC,0.9127700118508942,0.8742576854991675,0.951282338202621,CV corrigida (Nadeau–Bengio),tab_folds_lr.csv
+14_t02,Regressão logística,Brier,0.12175764711861173,0.09795863943578087,0.1455566548014426,CV corrigida (Nadeau–Bengio),tab_folds_lr.csv
+14_t02,Regressão logística,Acurácia,0.8478136200716845,0.7925819430658168,0.9030452970775522,CV corrigida (Nadeau–Bengio),tab_folds_lr.csv
+14_t02,Regressão logística,Sensibilidade,0.7912087912087912,0.7054303951063382,0.8769871873112441,CV corrigida (Nadeau–Bengio),tab_folds_lr.csv
+14_t02,Regressão logística,Especificidade,0.8957107843137256,0.838622505682448,0.9527990629450033,CV corrigida (Nadeau–Bengio),tab_folds_lr.csv
+14_t02,Regressão logística,MCC,0.6979187181160532,0.5847977799126776,0.8110396563194289,CV corrigida (Nadeau–Bengio),tab_folds_lr.csv
+14_t02,SVM-RBF,AUC,0.9059799881491057,0.8669586172096951,0.9450013590885163,CV corrigida (Nadeau–Bengio),tab_folds_svm.csv
+14_t02,SVM-RBF,Brier,0.12093828036809672,0.09490791656249375,0.14696864417369968,CV corrigida (Nadeau–Bengio),tab_folds_svm.csv
+14_t02,SVM-RBF,Acurácia,0.8369892473118278,0.7917632735002861,0.8822152211233695,CV corrigida (Nadeau–Bengio),tab_folds_svm.csv
+14_t02,SVM-RBF,Sensibilidade,0.7791208791208792,0.6967433646451965,0.861498393596562,CV corrigida (Nadeau–Bengio),tab_folds_svm.csv
+14_t02,SVM-RBF,Especificidade,0.8861519607843137,0.8362211047980951,0.9360828167705323,CV corrigida (Nadeau–Bengio),tab_folds_svm.csv
+14_t02,SVM-RBF,MCC,0.6763049610885424,0.5831811027144702,0.7694288194626147,CV corrigida (Nadeau–Bengio),tab_folds_svm.csv
+14_t02,SVM-RBF,"P(equivalente à LR, AUC)",0.7332,,,,04_comparacao_campeao.bayes_vs_lr
+14_t02,Random forest,AUC,0.9101816688213747,0.8699869960836591,0.9503763415590903,CV corrigida (Nadeau–Bengio),tab_folds_rf.csv
+14_t02,Random forest,Brier,0.14907442860738385,0.12984525061463212,0.16830360660013557,CV corrigida (Nadeau–Bengio),tab_folds_rf.csv
+14_t02,Random forest,Acurácia,0.8324014336917561,0.7771880778979832,0.8876147894855291,CV corrigida (Nadeau–Bengio),tab_folds_rf.csv
+14_t02,Random forest,Sensibilidade,0.7749084249084249,0.6873772031594814,0.8624396466573685,CV corrigida (Nadeau–Bengio),tab_folds_rf.csv
+14_t02,Random forest,Especificidade,0.8816176470588234,0.8171181978479245,0.9461170962697223,CV corrigida (Nadeau–Bengio),tab_folds_rf.csv
+14_t02,Random forest,MCC,0.6683899456229055,0.5557464387465408,0.7810334524992703,CV corrigida (Nadeau–Bengio),tab_folds_rf.csv
+14_t02,Random forest,"P(equivalente à LR, AUC)",0.7923,,,,04_comparacao_campeao.bayes_vs_lr
+14_t02,XGBoost,AUC,0.9056487017884077,0.8627043520241627,0.9485930515526527,CV corrigida (Nadeau–Bengio),tab_folds_xgb.csv
+14_t02,XGBoost,Brier,0.12529117804930837,0.09548025892854545,0.15510209717007128,CV corrigida (Nadeau–Bengio),tab_folds_xgb.csv
+14_t02,XGBoost,Acurácia,0.8324731182795698,0.7850390362626349,0.8799072002965047,CV corrigida (Nadeau–Bengio),tab_folds_xgb.csv
+14_t02,XGBoost,Sensibilidade,0.7891941391941392,0.710207192096563,0.8681810862917153,CV corrigida (Nadeau–Bengio),tab_folds_xgb.csv
+14_t02,XGBoost,Especificidade,0.8697303921568627,0.8028672965874357,0.9365934877262896,CV corrigida (Nadeau–Bengio),tab_folds_xgb.csv
+14_t02,XGBoost,MCC,0.6690772216361273,0.5726973670558011,0.7654570762164534,CV corrigida (Nadeau–Bengio),tab_folds_xgb.csv
+14_t02,XGBoost,"P(equivalente à LR, AUC)",0.5869,,,,04_comparacao_campeao.bayes_vs_lr
+14_t02,LightGBM,AUC,0.9029452165481578,0.8587469548493442,0.9471434782469715,CV corrigida (Nadeau–Bengio),tab_folds_lgbm.csv
+14_t02,LightGBM,Brier,0.12530868767425385,0.0946655528112543,0.1559518225372534,CV corrigida (Nadeau–Bengio),tab_folds_lgbm.csv
+14_t02,LightGBM,Acurácia,0.8312903225806452,0.7784806307347557,0.8841000144265346,CV corrigida (Nadeau–Bengio),tab_folds_lgbm.csv
+14_t02,LightGBM,Sensibilidade,0.7891941391941392,0.6977341676969652,0.8806541106913132,CV corrigida (Nadeau–Bengio),tab_folds_lgbm.csv
+14_t02,LightGBM,Especificidade,0.8672794117647058,0.7973945753840892,0.9371642481453224,CV corrigida (Nadeau–Bengio),tab_folds_lgbm.csv
+14_t02,LightGBM,MCC,0.6675223641688247,0.5597821940342997,0.7752625343033497,CV corrigida (Nadeau–Bengio),tab_folds_lgbm.csv
+14_t02,LightGBM,"P(equivalente à LR, AUC)",0.4879,,,,04_comparacao_campeao.bayes_vs_lr
+14_t02,CatBoost,AUC,0.9081124757595345,0.8693692983633721,0.9468556531556969,CV corrigida (Nadeau–Bengio),tab_folds_cat.csv
+14_t02,CatBoost,Brier,0.1265207146787491,0.10128131520271791,0.15176011415478027,CV corrigida (Nadeau–Bengio),tab_folds_cat.csv
+14_t02,CatBoost,Acurácia,0.8378853046594981,0.7762427542803397,0.8995278550386564,CV corrigida (Nadeau–Bengio),tab_folds_cat.csv
+14_t02,CatBoost,Sensibilidade,0.7915750915750916,0.698462665025738,0.8846875181244453,CV corrigida (Nadeau–Bengio),tab_folds_cat.csv
+14_t02,CatBoost,Especificidade,0.8774509803921567,0.807020311740795,0.9478816490435185,CV corrigida (Nadeau–Bengio),tab_folds_cat.csv
+14_t02,CatBoost,MCC,0.6792067262374514,0.5541456418211279,0.8042678106537748,CV corrigida (Nadeau–Bengio),tab_folds_cat.csv
+14_t02,CatBoost,"P(equivalente à LR, AUC)",0.6649,,,,04_comparacao_campeao.bayes_vs_lr
+14_t03,"Cleveland, fora da amostra · completo",AUC,0.9126,0.902,0.922,bootstrap (2.5),04c.estresse
+14_t03,"Cleveland, fora da amostra · completo, ca e thal apagados",AUC,0.8674,0.855,0.88,bootstrap (2.5),04c.estresse
+14_t03,"Cleveland, fora da amostra · completo, ca, thal e slope apagados",AUC,0.855,0.841,0.868,bootstrap (2.5),04c.estresse
+14_t03,Hungria · completo,AUC,0.8926,0.853,0.931,bootstrap (2.5),04c.estresse
+14_t03,VA Long Beach · completo,AUC,0.7055,0.619,0.785,bootstrap (2.5),04c.estresse
+14_t03,Suíça · completo,AUC,0.7293,0.551,0.885,bootstrap (2.5),04c.estresse
+14_t03,Cleveland · reduzido,AUC,0.8773695054945055,0.8318027832058116,0.9229362277831995,CV corrigida (Nadeau–Bengio),04d.desempenho_esperado_lr_red
+14_t03,Hungria · reduzido,AUC,0.887,0.8431406190733653,0.9308593809266347,Hanley–McNeil (aprox.),04d.estresse_centros
+14_t03,VA Long Beach · reduzido,AUC,0.7289,0.655696067119659,0.802103932880341,Hanley–McNeil (aprox.),04d.estresse_centros
+14_t03,Suíça · reduzido,AUC,0.7717,0.6354435579017008,0.9079564420982993,Hanley–McNeil (aprox.),04d.estresse_centros
+14_t04,(d) duplicatas · LR,acurácia com vazamento,0.8585,,,,04b.sintese
+14_t04,(d) duplicatas · RF,acurácia com vazamento,0.9966,,,,04b.sintese
+14_t04,(d) duplicatas · XGBoost,acurácia com vazamento,0.9956,,,,04b.sintese
+14_t04,(b) SMOTE antes do split · LR,acurácia com vazamento,0.8616,,,,04b.sintese
+14_t04,(b) SMOTE antes do split · RF,acurácia com vazamento,0.8369,,,,04b.sintese
+14_t04,(b) SMOTE antes do split · XGBoost,acurácia com vazamento,0.8136,,,,04b.sintese
+14_t04,(c) seleção fora da CV · LR,acurácia com vazamento,0.8512,,,,04b.sintese
+14_t04,(c) seleção fora da CV · RF,acurácia com vazamento,0.831,,,,04b.sintese
+14_t04,(c) seleção fora da CV · XGBoost,acurácia com vazamento,0.8019,,,,04b.sintese
+14_t04,(e) split único (melhor dos 200 − mediana) · LR,acurácia com vazamento,0.9344,,,,04b.sintese
+14_t04,(e) split único (melhor dos 200 − mediana) · RF,acurácia com vazamento,0.9508,,,,04b.sintese
+14_t04,(e) split único (melhor dos 200 − mediana) · XGBoost,acurácia com vazamento,0.918,,,,04b.sintese
+14_t04,imagens · divisão por imagem,acurácia no próprio teste,0.9759615384615384,,,,13b.interno
+14_t04,imagens · divisão por imagem,Δ AUC no RSNA,0.015872349631470994,0.013126212529327158,0.01855917754977329,DeLong (5.7),13b.rsna_delong
+14_t04,imagens · seleção pelo teste,acurácia no próprio teste,0.905448717948718,,,,13b.interno
+14_t04,imagens · seleção pelo teste,Δ AUC no RSNA,-0.00781944333072715,-0.009133149498484167,-0.006480102426591081,DeLong (5.7),13b.rsna_delong
+14_t04,imagens · augmentation antes da divisão,acurácia no próprio teste,0.975051975051975,,,,13b.interno
+14_t04,imagens · augmentation antes da divisão,Δ AUC no RSNA,0.0019585413200222668,-0.0008723121475923745,0.00465931552029682,DeLong (5.7),13b.rsna_delong
+14_t05,SHAP,ρ entre folds,0.90659,,,,05.estabilidade
+14_t05,SHAP,W entre modelos,0.9157509157509157,,,,05b.global
+14_t05,LIME,Jaccard top-5,0.9366,,,,06.estabilidade
+14_t05,LIME,R² local,0.6525,,,,06.kernel_fidelidade
+14_t05,LIME × SHAP,mesmo top-1,0.4158,,,,06.concordancia_shap
+14_t05,Grad-CAM,ρ após randomização,0.0,,,,12.sanidade_robustez
+14_t05,Grad-CAM RSNA,pointing game sem ajuste,0.2915047196002221,,,,13.gradcam_caixas
+14_t05,Grad-CAM RSNA,pointing game com ajuste,0.7576261785912368,,,,13.gradcam_caixas
+14_t05,Grad-CAM adulto,pointing game,0.6520438683948155,,,,13e.localizacao
+14_t05,Grad-CAM VinDr,pointing game,0.0,,,,13f.localizacao
+14_t06,"Kermany, teste oficial · EfficientNet-B0, 3 sementes (5.3)",AUC,0.9739864124479509,0.9599672485355457,0.9852138124275973,bootstrap por paciente (5.4),11.principal
+14_t06,"Kermany, teste oficial · EfficientNet-B0, 3 sementes (5.3)",sensibilidade,0.9923076923076923,0.9822470150714425,1.0,bootstrap por paciente (5.4),11.principal
+14_t06,"Kermany, teste oficial · EfficientNet-B0, 3 sementes (5.3)",especificidade,0.7136752136752137,0.6512580613640805,0.7663966021520907,bootstrap por paciente (5.4),11.principal
+14_t06,"Kermany, metade B · adaptado à coorte (módulo da ferramenta)",AUC,0.9878807801884726,0.973,0.997,bootstrap por paciente,13d.B
+14_t06,"Kermany, metade B · adaptado à coorte (módulo da ferramenta)",sensibilidade,0.9846153846153847,0.966,1.0,bootstrap por paciente,13d.B
+14_t06,"Kermany, metade B · adaptado à coorte (módulo da ferramenta)",especificidade,0.8547008547008547,0.788,0.916,bootstrap por paciente,13d.B
+14_t06,"VinDr-PCXR, teste · módulo da ferramenta, sem adaptação",AUC,0.698390984300697,0.652,0.742,bootstrap por paciente,13f.principal
+14_t06,"VinDr-PCXR, teste · módulo da ferramenta, sem adaptação",sensibilidade,0.08823529411764706,0.048,0.132,bootstrap por paciente,13f.principal
+14_t06,"VinDr-PCXR, teste · módulo da ferramenta, sem adaptação",especificidade,0.9889258028792912,0.982,0.996,bootstrap por paciente,13f.principal
+14_t06,"VinDr-PCXR, teste sem duplicatas · adaptado: Kermany + VinDr (5.9e)",AUC,0.8459858445865909,0.813,0.877,bootstrap por paciente,13g.vindr
+14_t06,"VinDr-PCXR, teste sem duplicatas · adaptado: Kermany + VinDr (5.9e)",sensibilidade,0.9166666666666666,0.872,0.956,bootstrap por paciente,13g.vindr
+14_t06,"VinDr-PCXR, teste sem duplicatas · adaptado: Kermany + VinDr (5.9e)",especificidade,0.5211442786069652,0.488,0.555,bootstrap por paciente,13g.vindr
+14_t06,"VinDr-PCXR, teste · rede de radiografias + recorte, treino só Kermany (5C)",AUC,0.7681519119275617,0.7293767507002801,0.8061528564914338,bootstrap (5C.3),5c3.leitura_1
+14_t06,"VinDr-PCXR, teste · rede de radiografias + recorte, treino só Kermany (5C)",sensibilidade,0.08823529411764706,0.054200397865096235,0.14046811820850236,Wilson,5c3.leitura_1
+14_t06,"VinDr-PCXR, teste · rede de radiografias + recorte, treino só Kermany (5C)",especificidade,0.9856035437430787,0.9755253779431031,0.991567592354592,Wilson,5c3.leitura_1
+14_t06,"VinDr-PCXR, teste sem duplicatas · rede de radiografias + recorte, Kermany + VinDr (5C)",AUC,0.8232868396114665,0.786712271973466,0.856444896055437,bootstrap (5C.3),5c3.leitura_2
+14_t06,"VinDr-PCXR, teste sem duplicatas · rede de radiografias + recorte, Kermany + VinDr (5C)",sensibilidade,0.9345238095238095,0.8865712429609606,0.9630491047826065,Wilson,5c3.leitura_2
+14_t06,"VinDr-PCXR, teste sem duplicatas · rede de radiografias + recorte, Kermany + VinDr (5C)",especificidade,0.4191542288557214,0.3855111646087059,0.45356617094946533,Wilson,5c3.leitura_2
+14_t07,"pediátrico, sem ajuste (zero-shot)",AUC geral,0.9219213584788405,0.9138843459143676,0.9301613724905254,DeLong,13.resultados
+14_t07,"pediátrico, sem ajuste (zero-shot)",AUC AP,0.857923199767712,0.8386020130529102,0.8762899676177172,DeLong,13.resultados
+14_t07,"pediátrico, sem ajuste (zero-shot)",AUC PA,0.853819321814671,0.8318376040577756,0.8755519090400096,DeLong,13.resultados
+14_t07,"pediátrico, sem ajuste (zero-shot)",sensibilidade,0.9051580698835274,0.8907593965411437,0.9178339600412201,Wilson,13.pontos_operacao
+14_t07,"pediátrico, sem ajuste (zero-shot)",especificidade,0.7786144578313253,0.7624287907344608,0.7939953506713936,Wilson,13.pontos_operacao
+14_t07,pediátrico + ajuste fino no RSNA,AUC geral,0.9795344021677391,0.9758337352262693,0.9831493078842505,DeLong,13.resultados
+14_t07,pediátrico + ajuste fino no RSNA,AUC AP,0.9837420150987224,0.9788350196727214,0.988300636235696,DeLong,13.resultados
+14_t07,pediátrico + ajuste fino no RSNA,AUC PA,0.9650879723698876,0.9547149353047684,0.9746632895316515,DeLong,13.resultados
+14_t07,pediátrico + ajuste fino no RSNA,sensibilidade,0.9073765945646145,0.8931152018497304,0.919905770648211,Wilson,13.pontos_operacao
+14_t07,pediátrico + ajuste fino no RSNA,especificidade,0.9450301204819277,0.9357018290813744,0.9530729481371659,Wilson,13.pontos_operacao
+14_t07,módulo adulto,AUC geral,0.976067323755802,0.9699556359395052,0.9814721001304604,bootstrap por paciente,13e.teste_novo
+14_t07,módulo adulto,AUC AP,0.9758712643678161,0.9646321249329363,0.9851945183848411,bootstrap por paciente,13e.teste_novo
+14_t07,módulo adulto,AUC PA,0.9742053963914995,0.9628984930564409,0.9838977281792226,bootstrap por paciente,13e.teste_novo
+14_t07,módulo adulto,Sensibilidade (IC 95%),0.9022931206380858,0.8823529411764706,0.920413846291294,bootstrap por paciente,13e.teste_novo
+14_t07,módulo adulto,Especificidade (IC 95%),0.9519015659955258,0.9370911404512614,0.9657772273554809,bootstrap por paciente,13e.teste_novo
+14_t08,Kermany et al. 2018,AUC,0.968,,,,11_literatura.csv
+14_t08,Salehi et al. 2021 (DenseNet-121),AUC,0.86,,,,11_literatura.csv
+14_t08,Sebastian et al. 2025 (ResNet-50 padrão),AUC,0.949,,,,11_literatura.csv
+14_t08,Sebastian et al. 2025 (melhor variante),AUC,0.985,,,,11_literatura.csv
+14_t08,"Este trabalho (EfficientNet-B0, 3 sementes)",AUC,0.9739864124479509,,,,11_literatura.csv
+14_t10,dom ped val,fração,0.05090909090909091,0.03788188949019419,0.06809912519707563,Wilson (7.8b),78b_dominio_r2
+14_t10,dom ped B,fração,0.041666666666666664,0.024509383006655255,0.06997301627087396,Wilson (7.8b),78b_dominio_r2
+14_t10,dom ped vindr,fração,0.9291705498602051,0.9122408528453297,0.9430382529653211,Wilson (7.8b),78b_dominio_r2
+14_t10,dom adu teste,fração,0.07866666666666666,0.06956292580188018,0.08884805072399447,Wilson (7.8b),78b_dominio_r2
+14_t10,dom adu kermany,fração,0.9391025641025641,0.9068530151080634,0.9606708401295485,Wilson (7.8b),78b_dominio_r2
+14_t10,portão Kermany B,aceitas,1.0,0.9878373826063318,1.0,Wilson,712_portao_r3
+14_t10,portão teste novo adulto,aceitas,0.9996666666666667,0.9981141811156959,0.9999411560581286,Wilson,712_portao_r3
+14_t10,portão VinDr-PCXR,aceitas,0.9985683607730852,0.9947950173729003,0.9996073050517262,Wilson,712_portao_r3
+14_t10,validação local Kermany B,sensibilidade,0.9487179487179487,0.9162002810022414,0.9768884655806621,CV estratificada (7.8c),78c_demo_kermany_b
+14_t10,validação local VinDr,AUC,0.6889927112467158,0.6685909249927166,0.708860239010012,bootstrap (7.8c),78c_demo_vindr_dev

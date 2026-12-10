@@ -1,0 +1,25 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Validação quantitativa das explicações (SHAP, LIME e Grad-CAM)}
+\label{tab:14-t05-explicacoes}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllll}
+\toprule
+Método & Propriedade & Resultado & Critério ou referência & Fonte \\
+\midrule
+SHAP (LR) & aditividade: maior |f(x) $-$ ($\varphi$$_0$ + $\Sigma$$\varphi$)| & 1,3e-15 & < 10$^{-}$$^{6}$ (Lundberg \& Lee 2017) & 05 \\
+SHAP (LR) & estabilidade entre folds ($\rho$ de Spearman mediano) & 0,907 & $\geq$ 0,8 (meta do plano) & 05 \\
+SHAP (6 modelos) & concordância do ranking global (W de Kendall) & 0,916 & top-3 = ca, thal, cp (Ahmadian 2025) & 05b \\
+LIME (LR) & estabilidade: Jaccard do top-5 em 10 repetições & 0,937 & $\geq$ 0,7 (meta do plano) & 06 \\
+LIME (LR) & fidelidade local: R\textsuperscript{2} mediano do modelo substituto & 0,652 & 1 = substituto perfeito & 06 \\
+LIME $\times$ SHAP & mesma variável principal por paciente & 0,416 & 1 = sempre a mesma & 06 \\
+Grad-CAM (EfficientNet-B0) & randomização dos pesos: $\rho$ entre mapas (final) & 0,000 & $\approx$ 0: o mapa depende dos pesos (Adebayo et al. 2018) & 12 \\
+Grad-CAM, RSNA & pointing game, pediátrico sem ajuste & 0,292 & mapa médio das caixas: 0,579 & 13 \\
+Grad-CAM, RSNA & pointing game, após o ajuste fino & 0,758 & mapa médio das caixas: 0,579 & 13 \\
+Grad-CAM, módulo adulto & pointing game no teste novo & 0,652 & mapa médio das caixas: 0,468 & 13e \\
+Grad-CAM, VinDr-PCXR & pointing game, módulo pediátrico & 0,000 & mapa médio das caixas: 0,549 & 13f \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

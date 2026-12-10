@@ -1,0 +1,14 @@
+Módulo,Meta (fixada antes),Atingida,Resultado,Observação
+"Raio-X pediátrico, teste oficial","AUC ≥ 0,95",sim,"0,974 (0,960–0,985)",—
+"Raio-X pediátrico, teste oficial","sensibilidade ≥ 0,95",sim,"0,992 (0,982–1,000)",—
+"Raio-X pediátrico, teste oficial","acurácia ≥ 0,90",não,"0,888 (0,859–0,913)","atalho de enquadramento (T29); com adaptação local (metade B): 0,936"
+"Raio-X pediátrico, teste oficial","especificidade ≥ 0,80",não,"0,714 (0,651–0,766)","atalho de enquadramento (T29); com adaptação local: 0,855 (0,788–0,916)"
+"Cardíaco, CV aninhada","AUC ≥ 0,88",sim,"0,913 (0,874–0,951)",—
+"Cardíaco, CV aninhada","acurácia 0,83–0,87",sim,"0,846",—
+"Cardíaco, limiar operacional","MCC ≥ 0,65",sim,"0,695 (0,599–0,792)",—
+SHAP,aditividade < 10⁻⁶,sim,"1,3e-15",—
+SHAP,"estabilidade ρ ≥ 0,8",sim,"0,907",—
+LIME,"estabilidade (Jaccard top-5) ≥ 0,7",sim,"0,937",—
+Grad-CAM,mapa muda com a randomização,sim,"0,000",ρ ≈ 0
+Ferramenta,raio-X + Grad-CAM < 5 s na CPU (p95),sim,"0,16 s",—
+Ferramenta,raio-X + Grad-CAM < 2 s na GPU (p95),sim,"0,09 s",—

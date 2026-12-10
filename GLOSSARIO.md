@@ -590,6 +590,13 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 ### Incerteza e testes
 - **Intervalo de confiança (IC 95%)** — faixa que, pelo método usado, contém o valor verdadeiro em
   95% das repetições do estudo.
+- **IC de Wilson** — intervalo para uma proporção (sensibilidade, especificidade, fração de casos).
+  Ao contrário do intervalo comum (p ± 1,96·EP), continua confiável perto de 0 e de 1 e com poucos
+  casos, onde estão vários resultados do TCC (sensibilidade 0,088 no VinDr; recusa de 100% no portão).
+- **IC de Hanley–McNeil** — intervalo aproximado da AUC calculado só com a AUC e o número de doentes
+  e não doentes, sem as predições. Usado na 8.1 apenas onde as predições não foram gravadas.
+- **IC corrigido da validação cruzada (Nadeau–Bengio)** — os folds compartilham dados de treino, então
+  as estimativas não são independentes; a correção alarga o IC para não superestimar a precisão.
 - **Bootstrap** — reamostrar os dados com reposição milhares de vezes para estimar a incerteza.
   - **Estratificado:** mantém a proporção das classes.
   - **Pareado:** usa os mesmos sorteios para todos os modelos comparados.
@@ -1094,6 +1101,10 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   Python).
 - **React / TypeScript / Vite** — biblioteca para montar interfaces, JavaScript com tipos e
   ferramenta que empacota a interface.
+- **Fonte única (tabelas geradas)** — cada número do texto sai, por código, do arquivo onde foi
+  medido, com a origem registrada (`14_valores.csv`). Evita que cópias feitas à mão divirjam.
+- **booktabs / adjustbox (LaTeX)** — pacotes que dão às tabelas as linhas de qualidade editorial
+  (`\toprule`, `\midrule`, `\bottomrule`) e que encolhem uma tabela larga até caber na página.
 - **Componente controlado × não controlado (React)** — controlado: o campo mostra sempre o valor
   guardado pela página. Não controlado: o próprio campo guarda o valor. Trocar de um para o outro
   no meio do uso deixa a tela e os dados discordando. Foi o defeito do "Limpar ficha": a lista

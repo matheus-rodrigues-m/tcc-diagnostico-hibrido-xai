@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Radiografias de adultos: validação externa no RSNA e módulo adulto no teste novo (AUC geral e por incidência)}
+\label{tab:14-t07-adulto-rsna}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllllll}
+\toprule
+Conjunto & Modelo & AUC geral & AUC AP & AUC PA & Sensibilidade (IC 95\%) & Especificidade (IC 95\%) \\
+\midrule
+RSNA, teste & pediátrico, sem ajuste (zero-shot) & 0,922 (0,914–0,930) & 0,858 (0,839–0,876) & 0,854 (0,832–0,876) & 0,905 (0,891–0,918) & 0,779 (0,762–0,794) \\
+RSNA, teste & pediátrico + ajuste fino no RSNA & 0,980 (0,976–0,983) & 0,984 (0,979–0,988) & 0,965 (0,955–0,975) & 0,907 (0,893–0,920) & 0,945 (0,936–0,953) \\
+RSNA $\leftrightarrow$ NIH, teste novo & módulo adulto (5.9c) & 0,976 (0,970–0,981) & 0,976 (0,965–0,985) & 0,974 (0,963–0,984) & 0,902 (0,882–0,920) & 0,952 (0,937–0,966) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

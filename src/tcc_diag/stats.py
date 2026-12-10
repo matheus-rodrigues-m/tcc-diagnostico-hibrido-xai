@@ -145,3 +145,42 @@ def delong_test(y_true, p1, p2) -> dict[str, float]:
     z = diff / se
     return {"auc1": float(aucs[0]), "auc2": float(aucs[1]), "diff": diff, "se": se, "z": float(z),
             "p": float(2 * stats.norm.sf(abs(z)))}  # fmt: skip
+
+
+def wilson_ci(k: int, n: int, alpha: float = 0.05) -> tuple[float, float]:
+    """IC de Wilson (escore) para uma proporção k/n.
+
+    Usado na Fase 8 para sensibilidade, especificidade e frações cujo IC não foi gravado. O
+    intervalo de Wald (p ± z·EP) tem cobertura ruim perto de 0 e 1 e com n pequeno, justamente
+    onde estão vários resultados do TCC (sensibilidade 0,088 no VinDr; recusa de 100% no
+    portão); o de Wilson mantém a cobertura perto da nominal (Brown, Cai & DasGupta 2001,
+    Statistical Science 16(2), 101–133; Wilson 1927, JASA 22, 209–212).
+    """
+    if n <= 0 or not 0 <= k <= n:
+        raise ValueError(f"proporção inválida: {k}/{n}")
+    z = stats.norm.ppf(1 - alpha / 2)
+    p = k / n
+    centro = (p + z**2 / (2 * n)) / (1 + z**2 / n)
+    meia = z / (1 + z**2 / n) * np.sqrt(p * (1 - p) / n + z**2 / (4 * n**2))
+    return float(max(0.0, centro - meia)), float(min(1.0, centro + meia))
+
+
+def hanley_mcneil_ci(
+    auc: float, n_pos: int, n_neg: int, alpha: float = 0.05
+) -> tuple[float, float]:
+    """IC aproximado da AUC só com a AUC e os tamanhos das classes (Hanley & McNeil 1982,
+    Radiology 143, 29–36, eq. 2).
+
+    Usado na Fase 8 apenas onde as predições não foram gravadas (por exemplo, o modelo reduzido
+    nos outros centros do UCI); onde há predições, vale o IC gravado (DeLong ou bootstrap).
+    Supõe escores com distribuição exponencial; é mais largo ou mais estreito que o DeLong
+    conforme os dados, por isso a tabela indica o método.
+    """
+    if n_pos < 1 or n_neg < 1 or not 0 <= auc <= 1:
+        raise ValueError("AUC em [0, 1] e pelo menos 1 caso de cada classe")
+    q1, q2 = auc / (2 - auc), 2 * auc**2 / (1 + auc)
+    var = (auc * (1 - auc) + (n_pos - 1) * (q1 - auc**2) + (n_neg - 1) * (q2 - auc**2)) / (
+        n_pos * n_neg)
+    z = stats.norm.ppf(1 - alpha / 2)
+    se = float(np.sqrt(max(var, 0.0)))
+    return float(max(0.0, auc - z * se)), float(min(1.0, auc + z * se))

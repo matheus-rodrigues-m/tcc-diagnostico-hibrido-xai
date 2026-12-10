@@ -1,0 +1,235 @@
+{
+  "etapa": "8.1",
+  "notebook": "14_consolidacao_resultados_tcc.ipynb",
+  "tabelas": [
+    {
+      "tabela": "14_t01_bases",
+      "título": "Bases de dados e uso de cada parte",
+      "rótulo LaTeX": "tab:14-t01-bases",
+      "linhas": 14,
+      "CSV": "reports/tables/14_t01_bases.csv",
+      "LaTeX": "reports/tables/latex/14_t01_bases.tex",
+      "fontes": "01_eda, 04c, 07b, 13c, 13f, 13g, 78c; NOTAS §2.33 (contagem do teste novo)"
+    },
+    {
+      "tabela": "14_t02_cardiaco_cv_aninhada",
+      "título": "Módulo cardíaco: sete modelos na validação cruzada aninhada (média dos 30 folds externos, IC 95% corrigido)",
+      "rótulo LaTeX": "tab:14-t02-cardiaco-cv-aninhada",
+      "linhas": 7,
+      "CSV": "reports/tables/14_t02_cardiaco_cv_aninhada.csv",
+      "LaTeX": "reports/tables/latex/14_t02_cardiaco_cv_aninhada.tex",
+      "fontes": "03b, 04, tab_folds_*.csv"
+    },
+    {
+      "tabela": "14_t03_cardiaco_final_externo",
+      "título": "Módulo cardíaco: modelo completo e reduzido no Cleveland e em outros centros. Cleveland fora da amostra: predições das 10 repetições da CV (IC por bootstrap); ᵃ IC aproximado de Hanley e McNeil, sem as predições gravadas",
+      "rótulo LaTeX": "tab:14-t03-cardiaco-final-externo",
+      "linhas": 10,
+      "CSV": "reports/tables/14_t03_cardiaco_final_externo.csv",
+      "LaTeX": "reports/tables/latex/14_t03_cardiaco_final_externo.tex",
+      "fontes": "04c, 04d"
+    },
+    {
+      "tabela": "14_t04_vazamento",
+      "título": "Replicação do vazamento: acurácia sob práticas da literatura e sob o protocolo correto (nas imagens, conjunto das 3 sementes e também a diferença de AUC no RSNA)",
+      "rótulo LaTeX": "tab:14-t04-vazamento",
+      "linhas": 15,
+      "CSV": "reports/tables/14_t04_vazamento.csv",
+      "LaTeX": "reports/tables/latex/14_t04_vazamento.tex",
+      "fontes": "04b, 13b"
+    },
+    {
+      "tabela": "14_t05_explicacoes",
+      "título": "Validação quantitativa das explicações (SHAP, LIME e Grad-CAM)",
+      "rótulo LaTeX": "tab:14-t05-explicacoes",
+      "linhas": 11,
+      "CSV": "reports/tables/14_t05_explicacoes.csv",
+      "LaTeX": "reports/tables/latex/14_t05_explicacoes.tex",
+      "fontes": "05, 05b, 06, 12, 13, 13e, 13f"
+    },
+    {
+      "tabela": "14_t06_pediatrico",
+      "título": "Módulo pediátrico: desempenho no hospital de origem e num hospital novo (linha principal de cada leitura pré-registrada)",
+      "rótulo LaTeX": "tab:14-t06-pediatrico",
+      "linhas": 6,
+      "CSV": "reports/tables/14_t06_pediatrico.csv",
+      "LaTeX": "reports/tables/latex/14_t06_pediatrico.tex",
+      "fontes": "11, 13d, 13f, 13g, 5c3"
+    },
+    {
+      "tabela": "14_t07_adulto_rsna",
+      "título": "Radiografias de adultos: validação externa no RSNA e módulo adulto no teste novo (AUC geral e por incidência)",
+      "rótulo LaTeX": "tab:14-t07-adulto-rsna",
+      "linhas": 3,
+      "CSV": "reports/tables/14_t07_adulto_rsna.csv",
+      "LaTeX": "reports/tables/latex/14_t07_adulto_rsna.tex",
+      "fontes": "13, 13e"
+    },
+    {
+      "tabela": "14_t08_literatura",
+      "título": "Resultados no Kermany: este trabalho e a literatura revisada, com o protocolo de validação de cada um",
+      "rótulo LaTeX": "tab:14-t08-literatura",
+      "linhas": 7,
+      "CSV": "reports/tables/14_t08_literatura.csv",
+      "LaTeX": "reports/tables/latex/14_t08_literatura.tex",
+      "fontes": "11_literatura.csv (etapa 5.4)"
+    },
+    {
+      "tabela": "14_t09_metas",
+      "título": "Metas fixadas no plano antes dos experimentos e resultados obtidos",
+      "rótulo LaTeX": "tab:14-t09-metas",
+      "linhas": 13,
+      "CSV": "reports/tables/14_t09_metas.csv",
+      "LaTeX": "reports/tables/latex/14_t09_metas.tex",
+      "fontes": "PLANO (Metas de métricas), 04a, 11, 13d, 05, 06, 12, 73"
+    },
+    {
+      "tabela": "14_t10_ferramenta",
+      "título": "A ferramenta: salvaguardas fora do domínio, validação local, desempenho e acessibilidade",
+      "rótulo LaTeX": "tab:14-t10-ferramenta",
+      "linhas": 15,
+      "CSV": "reports/tables/14_t10_ferramenta.csv",
+      "LaTeX": "reports/tables/latex/14_t10_ferramenta.tex",
+      "fontes": "78b, 712, 78c, 73, 79"
+    }
+  ],
+  "n_valores": 147,
+  "arquivos_lidos": [
+    "reports/metrics/01_eda_resumo.json",
+    "reports/metrics/03b_cv_aninhada_modelos_resumo.json",
+    "reports/metrics/04_comparacao_campeao_resumo.json",
+    "reports/metrics/04a_overfitting_calibracao_resumo.json",
+    "reports/metrics/04b_replicacao_vazamento_resumo.json",
+    "reports/metrics/04c_modelo_final_resumo.json",
+    "reports/metrics/04d_modelo_reduzido_resumo.json",
+    "reports/metrics/05_shap_resumo.json",
+    "reports/metrics/05b_shap_modelos_resumo.json",
+    "reports/metrics/06_lime_resumo.json",
+    "reports/metrics/07b_divisoes_resumo.json",
+    "reports/metrics/11_avaliacao_resumo.json",
+    "reports/metrics/12_gradcam_resumo.json",
+    "reports/metrics/13_rsna_resumo.json",
+    "reports/metrics/13b_vazamento_resumo.json",
+    "reports/metrics/13c_rsna_nih_resumo.json",
+    "reports/metrics/13d_adaptacao_resumo.json",
+    "reports/metrics/13e_modulo_adulto_resumo.json",
+    "reports/metrics/13f_vindr_externo_resumo.json",
+    "reports/metrics/13g_vindr_adaptacao_resumo.json",
+    "reports/metrics/5c3_teste_final_resumo.json",
+    "reports/metrics/712_portao_r3_resumo.json",
+    "reports/metrics/73_latencia.json",
+    "reports/metrics/78b_dominio_r2_resumo.json",
+    "reports/metrics/78c_demo_kermany_b_pediatrico.json",
+    "reports/metrics/78c_demo_vindr_dev_pediatrico.json",
+    "reports/metrics/79_auditoria_acessibilidade.json",
+    "reports/metrics/tab_folds_cat.csv",
+    "reports/metrics/tab_folds_dummy.csv",
+    "reports/metrics/tab_folds_lgbm.csv",
+    "reports/metrics/tab_folds_lr.csv",
+    "reports/metrics/tab_folds_rf.csv",
+    "reports/metrics/tab_folds_svm.csv",
+    "reports/metrics/tab_folds_xgb.csv",
+    "reports/tables/11_literatura.csv"
+  ],
+  "metodos_ic": {
+    "sem IC (contagem, critério ou valor exato)": 49,
+    "CV corrigida (Nadeau–Bengio)": 43,
+    "bootstrap por paciente": 14,
+    "Wilson": 11,
+    "bootstrap (2.5)": 6,
+    "DeLong": 6,
+    "Wilson (7.8b)": 5,
+    "Hanley–McNeil (aprox.)": 3,
+    "DeLong (5.7)": 3,
+    "bootstrap por paciente (5.4)": 3,
+    "bootstrap (5C.3)": 2,
+    "CV estratificada (7.8c)": 1,
+    "bootstrap (7.8c)": 1
+  },
+  "checks": [
+    {
+      "name": "T01: 14 partes, sem célula vazia",
+      "ok": true
+    },
+    {
+      "name": "T02: IC da AUC recalculado = gravado na 2.2 (< 1e-9)",
+      "ok": true
+    },
+    {
+      "name": "T02: LR com AUC 0,913 (0,874–0,951)",
+      "ok": true
+    },
+    {
+      "name": "T03: 10 cenários",
+      "ok": true
+    },
+    {
+      "name": "T04: Δ acurácia das imagens confere com 13b (< 1e-9)",
+      "ok": true
+    },
+    {
+      "name": "T04: 12 linhas tabulares + 3 de imagens",
+      "ok": true
+    },
+    {
+      "name": "T05: LIME padrão estável (≥ 0,7) e SHAP aditivo (< 1e-6)",
+      "ok": true
+    },
+    {
+      "name": "T06: teste oficial com AUC 0,974 e sensibilidade 0,992",
+      "ok": true
+    },
+    {
+      "name": "T06: 5C com sensibilidade 15/170 (0,088)",
+      "ok": true
+    },
+    {
+      "name": "T07: contagens do RSNA exatas (sens·1803, esp·2656)",
+      "ok": true
+    },
+    {
+      "name": "T07: módulo adulto com AUC 0,976",
+      "ok": true
+    },
+    {
+      "name": "T08: última linha é este trabalho, AUC 0,974",
+      "ok": true
+    },
+    {
+      "name": "T09: 11 de 13 metas atingidas (as 2 do enquadramento não)",
+      "ok": true
+    },
+    {
+      "name": "T10: portão recusou todas as não radiografias",
+      "ok": true
+    },
+    {
+      "name": "T10: VinDr reprovado na validação local",
+      "ok": true
+    },
+    {
+      "name": "10 tabelas, cada uma com CSV e LaTeX",
+      "ok": true
+    },
+    {
+      "name": "nenhuma célula vazia ou NaN nas tabelas",
+      "ok": true
+    },
+    {
+      "name": "todo IC contém a estimativa",
+      "ok": true
+    },
+    {
+      "name": "LaTeX compatível com pdfLaTeX: só acentos e travessões fora do ASCII",
+      "ok": true
+    },
+    {
+      "name": "só resumos gravados foram lidos (nenhum dado bruto ou de teste)",
+      "ok": true
+    },
+    {
+      "name": "números-chave iguais aos do PLANO (0,974; 0,992; 0,888; 0,714; 0,855; 0,976)",
+      "ok": true
+    }
+  ]
+}

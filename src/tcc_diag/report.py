@@ -12,7 +12,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-from tcc_diag.paths import FIGURES_DIR
+from tcc_diag.paths import FIGURES_DIR, TABLES_DIR
 
 # paleta dos notebooks: normal / pneumonia (ou classe positiva) / alternativa; tinta e grade
 C_N, C_P, C_ALT = "#257de0", "#f47230", "#9a9a9a"
@@ -54,3 +54,58 @@ def born(path: Path | str) -> datetime:
     pré-registro → leitura do teste."""
     st = os.stat(path)
     return datetime.fromtimestamp(getattr(st, "st_birthtime", st.st_ctime))
+
+
+def fmt_ci(est: float, lo: float | None, hi: float | None, nd: int = 3) -> str:
+    """Estimativa com IC, como no texto: "0,974 (0,960–0,985)"; sem IC, só a estimativa."""
+    if lo is None or hi is None:
+        return fmt(est, nd)
+    return f"{fmt(est, nd)} ({fmt(lo, nd)}–{fmt(hi, nd)})"
+
+
+def save_table(df, name: str, caption: str, label: str,
+               directory: Path = TABLES_DIR) -> tuple[Path, Path]:
+    """Grava uma tabela final do TCC em CSV e em LaTeX (booktabs), com legenda e rótulo.
+
+    O CSV fica em `directory/name.csv`; o LaTeX em `directory/latex/name.tex`, pronto para
+    `\\input{}` (requer `\\usepackage{booktabs,adjustbox}`). O texto é escapado (&, %, _ …).
+    """
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "latex").mkdir(exist_ok=True)
+    csv = directory / f"{name}.csv"
+    df.to_csv(csv, index=False, encoding="utf-8")
+    tex = directory / "latex" / f"{name}.tex"
+    body = df.to_latex(index=False, escape=True, column_format="l" * df.shape[1])
+    # adjustbox: tabela larga encolhe até caber na página; a estreita fica do tamanho natural
+    tex.write_text(_latex_unicode(
+        "\\begin{table}[htbp]\n\\centering\n\\small\n"
+        f"\\caption{{{_latex_escape(caption)}}}\n\\label{{{label}}}\n"
+        "\\begin{adjustbox}{max width=\\textwidth}\n"
+        f"{body}\\end{{adjustbox}}\n\\end{{table}}\n"), encoding="utf-8")
+    return csv, tex
+
+
+# símbolos que o pdfLaTeX (abnTeX2) não aceita direto; acentos e travessões ficam (inputenc)
+_LATEX_UNICODE = {
+    "Δ": r"$\Delta$", "ρ": r"$\rho$", "φ": r"$\varphi$", "Σ": r"$\Sigma$", "×": r"$\times$",
+    "≥": r"$\geq$", "≤": r"$\leq$", "≈": r"$\approx$", "↔": r"$\leftrightarrow$",
+    "→": r"$\rightarrow$", "−": r"$-$", "·": r"$\cdot$", "√": r"$\surd$", "…": r"\dots{}",
+    "₀": r"$_0$", "⁻": r"$^{-}$", "⁶": r"$^{6}$", "²": r"\textsuperscript{2}",
+    "ᵃ": r"\textsuperscript{a}",
+}
+LATEX_OK = set("áàâãéêíóôõúüçÁÀÂÃÉÊÍÓÔÕÚÜÇ–—")
+
+
+def _latex_unicode(s: str) -> str:
+    """Troca os símbolos fora do alcance do `inputenc` pelos comandos LaTeX equivalentes."""
+    for a, b in _LATEX_UNICODE.items():
+        s = s.replace(a, b)
+    return s
+
+
+def _latex_escape(s: str) -> str:
+    """Escapa o texto da legenda (o corpo da tabela é escapado pelo próprio pandas)."""
+    for a, b in (("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("_", r"\_"),
+                 ("#", r"\#"), ("$", r"\$")):
+        s = s.replace(a, b)
+    return s

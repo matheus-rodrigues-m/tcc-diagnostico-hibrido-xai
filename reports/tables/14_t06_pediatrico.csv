@@ -1,0 +1,7 @@
+Conjunto,Modelo,Limiar,n (pneumonias),AUC (IC 95%),Sensibilidade (IC 95%),Especificidade (IC 95%),Leitura
+"Kermany, teste oficial","EfficientNet-B0, 3 sementes (5.3)",margem 0,624 (390),"0,974 (0,960–0,985)","0,992 (0,982–1,000)","0,714 (0,651–0,766)",AUC e sensibilidade na meta; especificidade não
+"Kermany, metade B",adaptado à coorte (módulo da ferramenta),margem 0,312 (195),"0,988 (0,973–0,997)","0,985 (0,966–1,000)","0,855 (0,788–0,916)",metas atingidas (5.9b)
+"VinDr-PCXR, teste","módulo da ferramenta, sem adaptação",margem 0,1.073 (170),"0,698 (0,652–0,742)","0,088 (0,048–0,132)","0,989 (0,982–0,996)",reprovado (5.9d)
+"VinDr-PCXR, teste sem duplicatas",adaptado: Kermany + VinDr (5.9e),do VinDr,972 (168),"0,846 (0,813–0,877)","0,917 (0,872–0,956)","0,521 (0,488–0,555)",parcial; não substitui (5.9e)
+"VinDr-PCXR, teste","rede de radiografias + recorte, treino só Kermany (5C)",do Kermany,1.073 (170),"0,768 (0,729–0,806)","0,088 (0,054–0,140)","0,986 (0,976–0,992)","generaliza melhor (H1, p = 0,001); reprovado"
+"VinDr-PCXR, teste sem duplicatas","rede de radiografias + recorte, Kermany + VinDr (5C)",do VinDr,972 (168),"0,823 (0,787–0,856)","0,935 (0,887–0,963)","0,419 (0,386–0,454)",equivalente à 5.9e; não substitui

@@ -13,6 +13,8 @@ from tcc_diag.stats import (
     corrected_resampled_ci,
     corrected_se,
     delong_test,
+    hanley_mcneil_ci,
+    wilson_ci,
 )
 
 
@@ -100,3 +102,43 @@ def test_notebook_04_champion_and_checks():
     assert s["campeao"]["modelo"] == "lr" and s["campeao"]["mesmo_campeao_nas_duas_variantes"]
     assert s["friedman"]["auc"]["p"] > 0.05
     assert all(c["ok"] for c in s["checks"])
+
+
+def test_wilson_ci_reference_values_and_statsmodels():
+    """Fase 8: IC de Wilson (Brown, Cai & DasGupta 2001) para proporções sem IC gravado."""
+    from statsmodels.stats.proportion import proportion_confint
+
+    lo, hi = wilson_ci(8, 10)
+    assert (round(lo, 4), round(hi, 4)) == (0.4902, 0.9433)  # valor de tabela
+    assert wilson_ci(0, 10)[0] == 0.0 and round(wilson_ci(0, 10)[1], 4) == 0.2775
+    assert wilson_ci(10, 10)[1] == pytest.approx(1.0)
+    for k, n in [(1, 7), (170, 1073), (15, 170), (3000, 3000)]:
+        assert wilson_ci(k, n) == pytest.approx(proportion_confint(k, n, method="wilson"))
+    with pytest.raises(ValueError):
+        wilson_ci(5, 0)
+    with pytest.raises(ValueError):
+        wilson_ci(6, 5)
+
+
+def test_hanley_mcneil_table_value_and_bootstrap():
+    """Fase 8: IC da AUC sem as predições (Hanley & McNeil 1982), onde elas não foram gravadas."""
+    # Tabela II do artigo: AUC 0,90 com 50 positivos e 50 negativos → EP 0,032
+    lo, hi = hanley_mcneil_ci(0.9, 50, 50)
+    assert round((hi - lo) / 2 / stats.norm.ppf(0.975), 3) == 0.032
+    # mais casos → IC mais estreito; limites em [0, 1]
+    assert hanley_mcneil_ci(0.9, 500, 500)[1] - hanley_mcneil_ci(0.9, 500, 500)[0] < hi - lo
+    assert hanley_mcneil_ci(0.999, 5, 5)[1] <= 1.0
+    # é uma aproximação: com escores binormais, o EP fica perto do EP de bootstrap
+    rng = np.random.default_rng(0)
+    y = np.r_[np.ones(300), np.zeros(400)].astype(int)
+    p = np.r_[rng.normal(1.5, 1, 300), rng.normal(0, 1, 400)]
+    auc = roc_auc_score(y, p)
+    boot = []
+    for _ in range(400):
+        i = np.r_[rng.choice(300, 300), 300 + rng.choice(400, 400)]
+        boot.append(roc_auc_score(y[i], p[i]))
+    lo, hi = hanley_mcneil_ci(auc, 300, 400)
+    assert lo < auc < hi
+    assert 0.7 < ((hi - lo) / (2 * stats.norm.ppf(0.975))) / np.std(boot) < 1.4
+    with pytest.raises(ValueError):
+        hanley_mcneil_ci(0.8, 0, 10)
