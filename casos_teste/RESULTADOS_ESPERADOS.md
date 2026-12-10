@@ -218,7 +218,7 @@ Na página **Raio-X**, envie o arquivo, digite a idade (anos e meses), escolha n
     - nota que some: A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
 
 ### R09 — mesma imagem do R01 com 6 meses: aviso de idade fora da faixa validada
-- Arquivo: `raio_x/R01_crianca_normal.jpeg` (o mesmo do R01: este caso não tem arquivo próprio) · Idade: **0 anos e 6 meses** · Diagnóstico real: normal
+- Arquivo: `raio_x/R09_crianca_normal_6_meses.jpeg` · Idade: **0 anos e 6 meses** · Diagnóstico real: normal
 - Hospital de origem da imagem: Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial
 - **Teste 1 — campo Hospital: "Nenhum (limiar do treino)"**
   - **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Probabilidade:** < 1% · **Limiar na tela:** 50% · **Domínio do treino:** dentro · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
@@ -234,7 +234,7 @@ Na página **Raio-X**, envie o arquivo, digite a idade (anos e meses), escolha n
     - nota que some: A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
 
 ### R10 — mesma imagem do R01 com 12 anos: aviso de idade fora da faixa validada
-- Arquivo: `raio_x/R01_crianca_normal.jpeg` (o mesmo do R01: este caso não tem arquivo próprio) · Idade: **12 anos** · Diagnóstico real: normal
+- Arquivo: `raio_x/R10_crianca_normal_12_anos.jpeg` · Idade: **12 anos** · Diagnóstico real: normal
 - Hospital de origem da imagem: Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial
 - **Teste 1 — campo Hospital: "Nenhum (limiar do treino)"**
   - **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Probabilidade:** < 1% · **Limiar na tela:** 50% · **Domínio do treino:** dentro · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
@@ -250,7 +250,7 @@ Na página **Raio-X**, envie o arquivo, digite a idade (anos e meses), escolha n
     - nota que some: A probabilidade está calibrada para a população de validação do módulo; em outro hospital pode não estar.
 
 ### R11 — imagem de criança com idade de adulto: vai para o módulo adulto, que avisa que nunca viu imagem não quadrada
-- Arquivo: `raio_x/R01_crianca_normal.jpeg` (o mesmo do R01: este caso não tem arquivo próprio) · Idade: **45 anos** · Diagnóstico real: normal (criança)
+- Arquivo: `raio_x/R11_crianca_com_idade_de_adulto.jpeg` · Idade: **45 anos** · Diagnóstico real: normal (criança)
 - Hospital de origem da imagem: Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial
 - **Teste 1 — campo Hospital: "Nenhum (limiar do treino)"**
   - **Módulo:** adulto · **Resultado:** inconclusivo: radiografia diferente das usadas no treino · **Leitura da rede (não validada, dentro do detalhe):** sem opacidade detectada, 7% · **Domínio do treino:** fora · **Redes:** concordam · **Mapa:** com evidência
@@ -323,7 +323,7 @@ Na página **Raio-X**, envie o arquivo, digite a idade (anos e meses), escolha n
     - alerta a mais: Hospital de demonstração Kermany (Guangzhou, China) não tem validação local do módulo adulto: foram usados o limiar e a probabilidade do treino do módulo.
 
 ### R16 — mesma DICOM do R13 com idade digitada diferente da do cabeçalho: alerta
-- Arquivo: `raio_x/R13_adulto_normal_PA_rsna.dcm` *(local)* (o mesmo do R13: este caso não tem arquivo próprio) · Idade: **60 anos** · Diagnóstico real: normal
+- Arquivo: `raio_x/R16_adulto_idade_divergente_rsna.dcm` *(local)* · Idade: **60 anos** · Diagnóstico real: normal
 - Hospital de origem da imagem: NIH Clinical Center (Bethesda, EUA), via RSNA Pneumonia Detection Challenge
 - **Teste 1 — campo Hospital: "Nenhum (limiar do treino)"**
   - **Módulo:** adulto · **Resultado:** sem opacidade detectada · **Probabilidade:** < 1% · **Limiar na tela:** 50% · **Domínio do treino:** dentro · **Redes:** concordam · **Mapa:** nenhuma evidência localizada

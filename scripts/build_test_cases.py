@@ -139,11 +139,14 @@ XRAY = [  # id, arquivo de destino, origem, idade (anos, meses), diagnóstico re
      "normal", "redes discordam; o conjunto erra (falso positivo)"),
     ("R08", "R08_pneumonia_larga.jpeg", K.format("PNEUMONIA/person109_bacteria_526.jpeg"),
      (3, 0), "pneumonia bacteriana", "acerto em imagem larga: nota a favor do resultado"),
-    ("R09", "R01_crianca_normal.jpeg", None, (0, 6), "normal",
+    ("R09", "R09_crianca_normal_6_meses.jpeg", K.format("NORMAL/IM-0070-0001.jpeg"),
+     (0, 6), "normal",
      "mesma imagem do R01 com 6 meses: aviso de idade fora da faixa validada"),
-    ("R10", "R01_crianca_normal.jpeg", None, (12, 0), "normal",
+    ("R10", "R10_crianca_normal_12_anos.jpeg", K.format("NORMAL/IM-0070-0001.jpeg"),
+     (12, 0), "normal",
      "mesma imagem do R01 com 12 anos: aviso de idade fora da faixa validada"),
-    ("R11", "R01_crianca_normal.jpeg", None, (45, 0), "normal (criança)",
+    ("R11", "R11_crianca_com_idade_de_adulto.jpeg", K.format("NORMAL/IM-0070-0001.jpeg"),
+     (45, 0), "normal (criança)",
      "imagem de criança com idade de adulto: vai para o módulo adulto, que avisa que nunca "
      "viu imagem não quadrada"),
     ("R12", "R12_adulto_opacidade_AP_rsna.dcm", "rsna:252e33a2-395e-4abd-bc4b-b67e6e8e7fdf",
@@ -155,7 +158,8 @@ XRAY = [  # id, arquivo de destino, origem, idade (anos, meses), diagnóstico re
      "positivo sem ser pneumonia: por isso a saída diz 'ou outra anormalidade'"),
     ("R15", "R15_adulto_falso_negativo_rsna.dcm", "rsna:1eda3687-bdf5-469f-8fba-5000c559f48b",
      (27, 0), "opacidade pulmonar", "ERRO do modelo (falso negativo) no adulto"),
-    ("R16", "R13_adulto_normal_PA_rsna.dcm", None, (60, 0), "normal",
+    ("R16", "R16_adulto_idade_divergente_rsna.dcm",
+     "rsna:1f6f5cb0-c537-4346-9300-98cf782d434f", (60, 0), "normal",
      "mesma DICOM do R13 com idade digitada diferente da do cabeçalho: alerta"),
     ("R17", "R17_tomografia_sintetica.dcm", "sintetico:ct", (4, 0), "—",
      "DICOM marcada como tomografia (CT): análise recusada pelo cabeçalho (7.12)"),
@@ -350,9 +354,9 @@ Pasta para testar a ferramenta à mão (aberta pelo `iniciar.bat`; ver o guia no
 - `cardiaco/`: fichas com os valores a preencher na página **Risco cardíaco**, já com os nomes
   exatos dos campos e das opções da tela.
 - `raio_x/`: radiografias para a página **Raio-X**. A idade de cada caso está em
-  `RESULTADOS_ESPERADOS.md`. R09–R11 não têm arquivo próprio (usam o do R01 com outra idade),
-  nem o R16 (usa o do R13). Os `.dcm` (R12–R15, R17) são DICOM: o Explorador do Windows não
-  mostra miniatura, mas a ferramenta lê esses arquivos.
+  `RESULTADOS_ESPERADOS.md`. R09–R11 são cópias da imagem do R01 e o R16, da DICOM do R13,
+  com arquivo próprio para testar outra idade. Os `.dcm` (R12–R17) são DICOM: o Explorador do
+  Windows não mostra miniatura, mas a ferramenta lê esses arquivos.
 - `RESULTADOS_ESPERADOS.md`: o que a tela deve mostrar em cada caso (para conferir à mão) e,
   em cada radiografia, o hospital de onde a imagem vem;
   `resultados_esperados.json`: o mesmo em formato de máquina.
@@ -372,9 +376,9 @@ Para regenerar tudo: `python scripts/build_test_cases.py`.
 - Radiografias pediátricas (R01–R11): Kermany, Zhang & Goldbaum (2018), *Labeled Optical
   Coherence Tomography (OCT) and Chest X-Ray Images for Classification*, Mendeley Data, v2,
   CC BY 4.0. Pacientes do teste oficial (metade B), que o módulo não viu no treino.
-- Radiografias adultas (R12–R16, arquivos `*_rsna.dcm`): RSNA Pneumonia Detection Challenge
-  (imagens do NIH Clinical Center). **Não são versionadas** (regras do desafio); existem só na
-  máquina onde os dados foram baixados.
+- Radiografias adultas (R12–R16, arquivos `*_rsna.dcm`; R16 é cópia do R13): RSNA Pneumonia
+  Detection Challenge (imagens do NIH Clinical Center). **Não são versionadas** (regras do
+  desafio); existem só na máquina onde os dados foram baixados.
 - R17–R21: arquivos sintéticos (R17 e R18 reaproveitam os pixels do R02).
 - R22–R25: desenhos sintéticos que não são radiografias (paisagem, veículo, planta), feitos por
   `scripts/run_gate_712.py --fase casos`; a ferramenta deve recusar a análise (7.12).

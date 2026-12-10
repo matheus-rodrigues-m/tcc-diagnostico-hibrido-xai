@@ -665,7 +665,7 @@
     },
     {
       "id": "R09",
-      "arquivo": "R01_crianca_normal.jpeg",
+      "arquivo": "R09_crianca_normal_6_meses.jpeg",
       "hospital": "Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial",
       "idade": "0 anos e 6 meses",
       "idade_anos": 0,
@@ -714,7 +714,7 @@
     },
     {
       "id": "R10",
-      "arquivo": "R01_crianca_normal.jpeg",
+      "arquivo": "R10_crianca_normal_12_anos.jpeg",
       "hospital": "Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial",
       "idade": "12 anos",
       "idade_anos": 12,
@@ -763,7 +763,7 @@
     },
     {
       "id": "R11",
-      "arquivo": "R01_crianca_normal.jpeg",
+      "arquivo": "R11_crianca_com_idade_de_adulto.jpeg",
       "hospital": "Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial",
       "idade": "45 anos",
       "idade_anos": 45,
@@ -1009,7 +1009,7 @@
     },
     {
       "id": "R16",
-      "arquivo": "R13_adulto_normal_PA_rsna.dcm",
+      "arquivo": "R16_adulto_idade_divergente_rsna.dcm",
       "hospital": "NIH Clinical Center (Bethesda, EUA), via RSNA Pneumonia Detection Challenge",
       "idade": "60 anos",
       "idade_anos": 60,

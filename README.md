@@ -201,7 +201,7 @@ gabarito e marque ok ou divergente.
 | Acertos | R01, R02, R03 | resultado e probabilidade; R01 sem mapa ("Nenhuma evidência localizada"), R02 e R03 com o mapa sobre a lesão |
 | Erros do modelo, de propósito | R04, R06, R07 | R04 sai **inconclusivo**; R06 e R07 mostram que as redes discordam |
 | Enquadramento incomum | R05, R08 | a nota diz se o enquadramento empurra para o resultado obtido ou para o oposto |
-| Idade | imagem do R01 com 0 anos e 6 meses (R09), 12 anos (R10) e 45 anos (R11) | aviso de idade fora da faixa; com 45 anos, troca para o módulo adulto |
+| Idade | R09 (0 anos e 6 meses), R10 (12 anos) e R11 (45 anos), cópias da imagem do R01 | aviso de idade fora da faixa; com 45 anos, troca para o módulo adulto |
 | Adultos (só existem na máquina do autor) | R12 a R16 | R14 positivo "ou outra anormalidade"; R16 avisa que a idade digitada difere da do DICOM |
 | Arquivos com problema | R18 a R21 | R18 (PNG de 16 bits) é lido; R19 a R21 dão mensagem clara, sem travar |
 | Não é radiografia de tórax | R17, R22 a R25 | "Não é possível analisar…" já ao escolher o arquivo |
