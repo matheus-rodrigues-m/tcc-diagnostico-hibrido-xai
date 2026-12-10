@@ -107,3 +107,22 @@ test.describe("raio-X: hospital com validação local", () => {
     await expect(page.getByTestId("camada-mapa")).toHaveCount(0);
   });
 });
+
+// Usabilidade (pedido do discente nos testes manuais, depois da 7.13)
+test("raio-X: Limpar campos tira o arquivo e a idade e mantém o hospital", async ({ page }) => {
+  await abrir(page, "/raio-x");
+  await page.getByLabel("Hospital").selectOption("demo_kermany_b");
+  await page.locator("#arquivo").setInputFiles(`${CASOS_DIR}raio_x/R01_crianca_normal.jpeg`);
+  await expect(page.getByText("R01_crianca_normal.jpeg", { exact: true })).toBeVisible();
+  await page.getByLabel("Anos", { exact: true }).fill("3");
+  await page.getByLabel("Meses (opcional)").fill("4");
+  await page.getByRole("button", { name: /Analisar radiografia/ }).click();
+  await expect(page.locator("#frase-resultado")).toBeVisible();
+
+  await page.getByRole("button", { name: "Limpar campos" }).click();
+  await expect(page.getByRole("button", { name: /Escolher arquivo/ })).toBeFocused();
+  await expect(page.getByLabel("Anos", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Meses (opcional)")).toHaveValue("");
+  await expect(page.locator("#frase-resultado")).toHaveCount(0);
+  await expect(page.getByLabel("Hospital")).toHaveValue("demo_kermany_b");
+});

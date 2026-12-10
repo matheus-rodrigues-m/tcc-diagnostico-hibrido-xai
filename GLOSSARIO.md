@@ -1094,6 +1094,13 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   Python).
 - **React / TypeScript / Vite** — biblioteca para montar interfaces, JavaScript com tipos e
   ferramenta que empacota a interface.
+- **Componente controlado × não controlado (React)** — controlado: o campo mostra sempre o valor
+  guardado pela página. Não controlado: o próprio campo guarda o valor. Trocar de um para o outro
+  no meio do uso deixa a tela e os dados discordando. Foi o defeito do "Limpar ficha": a lista
+  mostrava a opção antiga com a ficha vazia.
+- **Busca pelas primeiras letras (*typeahead*)** — numa lista, digitar o começo do nome leva até
+  a opção, como num seletor nativo. Com a lista fechada, a opção é escolhida na hora; aberta, o
+  Enter confirma.
 - **FastAPI** — biblioteca Python para criar a API; gera a documentação dos *endpoints* sozinha.
 - **Persona** — retrato de um tipo de usuário pelo comportamento e pelo contexto (não pela
   idade ou pelo gênero); aqui, hipóteses a validar.

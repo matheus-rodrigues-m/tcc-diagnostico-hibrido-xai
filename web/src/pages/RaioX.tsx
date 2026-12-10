@@ -395,10 +395,24 @@ export function RaioX() {
           )}
 
           <div className="grid gap-2">
-            <button type="submit" className="btn btn-primario w-full" disabled={!!motivoBloqueio || fase.tipo === "analisando"} aria-describedby="motivo-bloqueio">
-              <ScanLine className="size-4" aria-hidden="true" />
-              {fase.tipo === "analisando" ? "Analisando…" : "Analisar radiografia"}
-            </button>
+            {/* um embaixo do outro: lado a lado, com texto a 200%, o principal invadia o vizinho
+                (axe target-size, WCAG 2.5.8) */}
+            <div className="grid gap-2">
+              <button
+                type="submit"
+                className="btn btn-primario w-full"
+                disabled={!!motivoBloqueio || fase.tipo === "analisando"}
+                aria-describedby="motivo-bloqueio"
+              >
+                <ScanLine className="size-4" aria-hidden="true" />
+                {fase.tipo === "analisando" ? "Analisando…" : "Analisar radiografia"}
+              </button>
+              {/* arquivo, idade e resultado; o hospital fica (é da instalação, lembrado entre visitas) */}
+              <button type="button" className="btn btn-secundario w-full" onClick={recomecar} disabled={fase.tipo === "analisando"}>
+                <RotateCcw className="size-4" aria-hidden="true" />
+                Limpar campos
+              </button>
+            </div>
             <p id="motivo-bloqueio" className="text-xs text-texto-secundario">
               {motivoBloqueio ?? ""}
             </p>

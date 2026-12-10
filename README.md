@@ -112,7 +112,8 @@ que valem a pena ler antes do primeiro uso.
    - deixe **"Nenhum (limiar do treino)"** para usar o modelo como foi validado;
    - um hospital de demonstração aplica o limiar e a probabilidade medidos na validação local
      daquele hospital (veja a seção 6).
-4. Clique em **Analisar radiografia**.
+4. Clique em **Analisar radiografia**. Para o próximo exame, **Limpar campos** (logo abaixo) tira o
+   arquivo, a idade e o resultado; o hospital escolhido fica, porque é da instalação.
 
 Sem arquivo próprio, abra **"Experimentar com um exemplo público (Kermany)"**, no fim da coluna
 da esquerda.
@@ -124,6 +125,10 @@ da esquerda.
    a ferramenta usa um modelo reduzido, um pouco menos preciso, e avisa.
 3. Clique em **Calcular risco**. Um campo obrigatório vazio ou um valor impossível é apontado no
    próprio campo, e o foco vai para o primeiro problema.
+4. **Limpar ficha** esvazia todos os campos, inclusive as listas, que voltam a "Escolha…".
+
+Nas listas, digite as primeiras letras da opção: com a lista fechada, a opção é escolhida na hora;
+aberta (Enter ou espaço), as letras levam até a opção e o Enter confirma.
 
 **Modelos e evidências.** Um resumo dos 4 modelos (o que fazem, onde foram validados, os
 limites) e as fichas completas (*model cards*) em abas. Mostra também as figuras que sustentam

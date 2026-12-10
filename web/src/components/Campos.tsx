@@ -182,7 +182,9 @@ export function CampoOpcoes({
   return (
     <div className="grid content-start gap-1.5">
       <Rotulo campo={campo} htmlFor={id} />
-      <Select.Root value={valor || undefined} onValueChange={onChange} name={campo.campo}>
+      {/* sempre controlado: "" mostra o "Escolha…"; com undefined o Radix passava a guardar a
+          opção anterior e o "Limpar ficha" deixava a lista preenchida só na tela */}
+      <Select.Root value={valor} onValueChange={onChange} name={campo.campo}>
         <Select.Trigger
           id={id}
           aria-invalid={!!erro}

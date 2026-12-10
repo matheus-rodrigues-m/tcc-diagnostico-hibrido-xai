@@ -78,3 +78,50 @@ test.describe("risco cardíaco: casos de teste", () => {
     });
   }
 });
+
+// Usabilidade (pedido do discente nos testes manuais, depois da 7.13)
+test.describe("risco cardíaco: ficha", () => {
+  async function listas(page: Page) {
+    const { campos } = (await (await page.request.get("/api/cardiaco/campos")).json()) as { campos: CampoApi[] };
+    return campos.filter((c) => c.tipo === "opcoes" && ((c.opcoes?.length ?? 0) > 2 || c.opcional));
+  }
+
+  test("Limpar ficha volta todas as listas ao vazio (antes, a lista mostrava a opção anterior)", async ({ page }) => {
+    await abrir(page, "/risco-cardiaco");
+    await preencher(page, CASOS.cardiaco[0].dados);
+    await page.getByRole("button", { name: /Limpar ficha/ }).click();
+    for (const c of await listas(page)) {
+      await expect(page.locator(`#campo-${c.campo}`)).toHaveText(c.opcional ? "Não informado" : "Escolha…");
+    }
+    // refeita a ficha, calcula sem "Escolha uma opção." fantasma
+    await preencher(page, CASOS.cardiaco[0].dados);
+    await page.getByRole("button", { name: /Calcular risco/ }).click();
+    await expect(page.locator("#zona-resultado")).toBeFocused();
+    await expect(page.getByText("Escolha uma opção.", { exact: true })).toHaveCount(0);
+  });
+
+  test("lista aceita as primeiras letras: com ela fechada ou aberta (e Enter)", async ({ page }) => {
+    await abrir(page, "/risco-cardiaco");
+    const [c] = await listas(page);
+    const rotulos = c.opcoes!.map((o) => maiuscula(o.rotulo));
+    // a última opção, pelo menor começo que só ela tem
+    const alvo = rotulos[rotulos.length - 1];
+    let n = 1;
+    while (rotulos.filter((r) => r.toLowerCase().startsWith(alvo.slice(0, n).toLowerCase())).length > 1) n++;
+    const lista = page.locator(`#campo-${c.campo}`);
+
+    await lista.focus();
+    await page.keyboard.type(alvo.slice(0, n).toLowerCase());
+    await expect(lista).toHaveText(alvo);
+
+    await page.getByRole("button", { name: /Limpar ficha/ }).click();
+    await expect(page.locator("#campo-age")).toBeFocused(); // o Limpar devolve o foco ao 1º campo
+    await lista.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("listbox")).toBeVisible(); // digita com a lista já aberta
+    await page.keyboard.type(alvo.slice(0, n).toLowerCase(), { delay: 100 }); // ritmo de digitação humano
+    await expect(page.getByRole("option", { name: alvo, exact: true })).toHaveAttribute("data-highlighted", "");
+    await page.keyboard.press("Enter");
+    await expect(lista).toHaveText(alvo);
+  });
+});
