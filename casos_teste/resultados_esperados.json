@@ -278,6 +278,7 @@
     {
       "id": "R01",
       "arquivo": "R01_crianca_normal.jpeg",
+      "hospital": "Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial",
       "idade": "3 anos",
       "idade_anos": 3,
       "idade_meses": 0,
@@ -305,6 +306,7 @@
     {
       "id": "R02",
       "arquivo": "R02_pneumonia_bacteriana.jpeg",
+      "hospital": "Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial",
       "idade": "4 anos",
       "idade_anos": 4,
       "idade_meses": 0,
@@ -332,6 +334,7 @@
     {
       "id": "R03",
       "arquivo": "R03_pneumonia_viral.jpeg",
+      "hospital": "Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial",
       "idade": "2 anos",
       "idade_anos": 2,
       "idade_meses": 0,
@@ -359,6 +362,7 @@
     {
       "id": "R04",
       "arquivo": "R04_falso_positivo_imagem_larga.jpeg",
+      "hospital": "Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial",
       "idade": "3 anos",
       "idade_anos": 3,
       "idade_meses": 0,
@@ -388,6 +392,7 @@
     {
       "id": "R05",
       "arquivo": "R05_normal_larga_acerto.jpeg",
+      "hospital": "Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial",
       "idade": "3 anos",
       "idade_anos": 3,
       "idade_meses": 0,
@@ -416,6 +421,7 @@
     {
       "id": "R06",
       "arquivo": "R06_falso_negativo_desacordo.jpeg",
+      "hospital": "Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial",
       "idade": "3 anos",
       "idade_anos": 3,
       "idade_meses": 0,
@@ -444,6 +450,7 @@
     {
       "id": "R07",
       "arquivo": "R07_normal_desacordo.jpeg",
+      "hospital": "Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial",
       "idade": "3 anos",
       "idade_anos": 3,
       "idade_meses": 0,
@@ -472,6 +479,7 @@
     {
       "id": "R08",
       "arquivo": "R08_pneumonia_larga.jpeg",
+      "hospital": "Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial",
       "idade": "3 anos",
       "idade_anos": 3,
       "idade_meses": 0,
@@ -500,6 +508,7 @@
     {
       "id": "R09",
       "arquivo": "R01_crianca_normal.jpeg",
+      "hospital": "Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial",
       "idade": "0 anos e 6 meses",
       "idade_anos": 0,
       "idade_meses": 6,
@@ -528,6 +537,7 @@
     {
       "id": "R10",
       "arquivo": "R01_crianca_normal.jpeg",
+      "hospital": "Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial",
       "idade": "12 anos",
       "idade_anos": 12,
       "idade_meses": 0,
@@ -556,6 +566,7 @@
     {
       "id": "R11",
       "arquivo": "R01_crianca_normal.jpeg",
+      "hospital": "Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial",
       "idade": "45 anos",
       "idade_anos": 45,
       "idade_meses": 0,
@@ -585,6 +596,7 @@
     {
       "id": "R12",
       "arquivo": "R12_adulto_opacidade_AP_rsna.dcm",
+      "hospital": "NIH Clinical Center (Bethesda, EUA), via RSNA Pneumonia Detection Challenge",
       "idade": "49 anos",
       "idade_anos": 49,
       "idade_meses": 0,
@@ -612,6 +624,7 @@
     {
       "id": "R13",
       "arquivo": "R13_adulto_normal_PA_rsna.dcm",
+      "hospital": "NIH Clinical Center (Bethesda, EUA), via RSNA Pneumonia Detection Challenge",
       "idade": "41 anos",
       "idade_anos": 41,
       "idade_meses": 0,
@@ -639,6 +652,7 @@
     {
       "id": "R14",
       "arquivo": "R14_adulto_outra_doenca_rsna.dcm",
+      "hospital": "NIH Clinical Center (Bethesda, EUA), via RSNA Pneumonia Detection Challenge",
       "idade": "79 anos",
       "idade_anos": 79,
       "idade_meses": 0,
@@ -666,6 +680,7 @@
     {
       "id": "R15",
       "arquivo": "R15_adulto_falso_negativo_rsna.dcm",
+      "hospital": "NIH Clinical Center (Bethesda, EUA), via RSNA Pneumonia Detection Challenge",
       "idade": "27 anos",
       "idade_anos": 27,
       "idade_meses": 0,
@@ -694,6 +709,7 @@
     {
       "id": "R16",
       "arquivo": "R13_adulto_normal_PA_rsna.dcm",
+      "hospital": "NIH Clinical Center (Bethesda, EUA), via RSNA Pneumonia Detection Challenge",
       "idade": "60 anos",
       "idade_anos": 60,
       "idade_meses": 0,
@@ -722,6 +738,7 @@
     {
       "id": "R17",
       "arquivo": "R17_tomografia_sintetica.dcm",
+      "hospital": "arquivo sintético com os pixels do R02, que vem do Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany",
       "idade": "4 anos",
       "idade_anos": 4,
       "idade_meses": 0,
@@ -735,6 +752,7 @@
     {
       "id": "R18",
       "arquivo": "R18_png_16bits.png",
+      "hospital": "arquivo sintético com os pixels do R02, que vem do Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany",
       "idade": "4 anos",
       "idade_anos": 4,
       "idade_meses": 0,
@@ -763,6 +781,7 @@
     {
       "id": "R19",
       "arquivo": "R19_nao_e_imagem.png",
+      "hospital": "nenhum: arquivo sintético para testar a leitura",
       "idade": "3 anos",
       "idade_anos": 3,
       "idade_meses": 0,
@@ -776,6 +795,7 @@
     {
       "id": "R20",
       "arquivo": "R20_vazio.png",
+      "hospital": "nenhum: arquivo sintético para testar a leitura",
       "idade": "3 anos",
       "idade_anos": 3,
       "idade_meses": 0,
@@ -789,6 +809,7 @@
     {
       "id": "R21",
       "arquivo": "R21_pequena_demais.png",
+      "hospital": "nenhum: arquivo sintético para testar a leitura",
       "idade": "3 anos",
       "idade_anos": 3,
       "idade_meses": 0,
@@ -802,6 +823,7 @@
     {
       "id": "R22",
       "arquivo": "R22_paisagem_sintetica.png",
+      "hospital": "nenhum: desenho sintético, não é radiografia",
       "idade": "4 anos",
       "idade_anos": 4,
       "idade_meses": 0,
@@ -815,6 +837,7 @@
     {
       "id": "R23",
       "arquivo": "R23_veiculo_sintetico.png",
+      "hospital": "nenhum: desenho sintético, não é radiografia",
       "idade": "4 anos",
       "idade_anos": 4,
       "idade_meses": 0,
@@ -828,6 +851,7 @@
     {
       "id": "R24",
       "arquivo": "R24_planta_sintetica.png",
+      "hospital": "nenhum: desenho sintético, não é radiografia",
       "idade": "4 anos",
       "idade_anos": 4,
       "idade_meses": 0,
@@ -841,6 +865,7 @@
     {
       "id": "R25",
       "arquivo": "R25_paisagem_cinza.png",
+      "hospital": "nenhum: desenho sintético, não é radiografia",
       "idade": "4 anos",
       "idade_anos": 4,
       "idade_meses": 0,

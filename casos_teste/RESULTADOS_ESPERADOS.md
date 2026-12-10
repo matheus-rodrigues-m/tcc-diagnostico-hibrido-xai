@@ -87,10 +87,11 @@ Gerado por `scripts/build_test_cases.py` com os serviços da ferramenta (CPU). A
 
 ## Raio-X de tórax
 
-Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) e clique em **Analisar**. Os arquivos marcados *(local)* vêm do RSNA e não vão para o git; numa cópia sem eles, esses casos não estão disponíveis.
+Na página **Raio-X**, envie o arquivo, digite a idade (anos e meses) e clique em **Analisar radiografia**, com o campo **Hospital** em "Nenhum (limiar do treino)". Os arquivos marcados *(local)* vêm do RSNA e não vão para o git; numa cópia sem eles, esses casos não estão disponíveis.
 
 ### R01 — acerto claro: sem padrão de pneumonia
 - Arquivo: `raio_x/R01_crianca_normal.jpeg` · Idade: **3 anos** · Diagnóstico real: normal
+- Hospital de origem da imagem: Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial
 - **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Domínio do treino:** dentro · **Probabilidade:** < 1% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
 - **Alertas (em destaque):**
   - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
@@ -99,6 +100,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R02 — acerto claro: padrão de pneumonia, mapa sobre a lesão
 - Arquivo: `raio_x/R02_pneumonia_bacteriana.jpeg` · Idade: **4 anos** · Diagnóstico real: pneumonia bacteriana
+- Hospital de origem da imagem: Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial
 - **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Domínio do treino:** dentro · **Probabilidade:** > 99% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
   - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
@@ -107,6 +109,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R03 — acerto em pneumonia viral
 - Arquivo: `raio_x/R03_pneumonia_viral.jpeg` · Idade: **2 anos** · Diagnóstico real: pneumonia viral
+- Hospital de origem da imagem: Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial
 - **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Domínio do treino:** dentro · **Probabilidade:** > 99% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
   - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
@@ -115,6 +118,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R04 — ERRO do modelo (falso positivo) pelo atalho geométrico: imagem muito larga; a nota diz que o enquadramento empurra para o resultado obtido
 - Arquivo: `raio_x/R04_falso_positivo_imagem_larga.jpeg` · Idade: **3 anos** · Diagnóstico real: normal
+- Hospital de origem da imagem: Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial
 - **Módulo:** pediátrico · **Resultado:** inconclusivo: radiografia diferente das usadas no treino · **Domínio do treino:** fora · **Leitura da rede (não validada, dentro do detalhe):** padrão compatível com pneumonia, > 99% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
   - Esta radiografia é diferente das usadas no treino do módulo: fica mais distante delas que 99,2% das radiografias de validação, que vêm do mesmo hospital do treino. Fora desse domínio o desempenho do módulo não é conhecido, por isso o resultado é inconclusivo.
@@ -125,6 +129,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R05 — imagem larga, mas acerto: a nota diz que o enquadramento empurraria para o resultado oposto
 - Arquivo: `raio_x/R05_normal_larga_acerto.jpeg` · Idade: **3 anos** · Diagnóstico real: normal
+- Hospital de origem da imagem: Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial
 - **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Domínio do treino:** dentro · **Probabilidade:** 1% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
   - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
@@ -134,6 +139,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R06 — ERRO do modelo (falso negativo) com as 3 redes discordando: alerta de desacordo
 - Arquivo: `raio_x/R06_falso_negativo_desacordo.jpeg` · Idade: **3 anos** · Diagnóstico real: pneumonia bacteriana
+- Hospital de origem da imagem: Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial
 - **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Domínio do treino:** dentro · **Probabilidade:** 35% · **Redes:** discordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
   - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
@@ -143,6 +149,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R07 — redes discordam; o conjunto erra (falso positivo)
 - Arquivo: `raio_x/R07_normal_desacordo.jpeg` · Idade: **3 anos** · Diagnóstico real: normal
+- Hospital de origem da imagem: Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial
 - **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Domínio do treino:** dentro · **Probabilidade:** 73% · **Redes:** discordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
   - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
@@ -152,6 +159,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R08 — acerto em imagem larga: nota a favor do resultado
 - Arquivo: `raio_x/R08_pneumonia_larga.jpeg` · Idade: **3 anos** · Diagnóstico real: pneumonia bacteriana
+- Hospital de origem da imagem: Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial
 - **Módulo:** pediátrico · **Resultado:** padrão compatível com pneumonia · **Domínio do treino:** dentro · **Probabilidade:** > 99% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
   - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
@@ -161,6 +169,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R09 — mesma imagem do R01 com 6 meses: aviso de idade fora da faixa validada
 - Arquivo: `raio_x/R01_crianca_normal.jpeg` · Idade: **0 anos e 6 meses** · Diagnóstico real: normal
+- Hospital de origem da imagem: Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial
 - **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Domínio do treino:** dentro · **Probabilidade:** < 1% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
 - **Alertas (em destaque):**
   - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
@@ -170,6 +179,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R10 — mesma imagem do R01 com 12 anos: aviso de idade fora da faixa validada
 - Arquivo: `raio_x/R01_crianca_normal.jpeg` · Idade: **12 anos** · Diagnóstico real: normal
+- Hospital de origem da imagem: Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial
 - **Módulo:** pediátrico · **Resultado:** sem padrão de pneumonia detectado · **Domínio do treino:** dentro · **Probabilidade:** < 1% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
 - **Alertas (em destaque):**
   - Módulo pediátrico validado só na população do Kermany (Guangzhou, China; crianças de 1 a 5 anos). Num teste externo (VinDr-PCXR, Vietnã) foi reprovado e deixou passar 91% das pneumonias; por isso, radiografias diferentes das do treino saem como inconclusivas. Mesmo assim, um resultado negativo não exclui pneumonia.
@@ -179,6 +189,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R11 — imagem de criança com idade de adulto: vai para o módulo adulto, que avisa que nunca viu imagem não quadrada
 - Arquivo: `raio_x/R01_crianca_normal.jpeg` · Idade: **45 anos** · Diagnóstico real: normal (criança)
+- Hospital de origem da imagem: Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; metade B do teste oficial
 - **Módulo:** adulto · **Resultado:** inconclusivo: radiografia diferente das usadas no treino · **Domínio do treino:** fora · **Leitura da rede (não validada, dentro do detalhe):** sem opacidade detectada, 7% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
   - Esta radiografia é diferente das usadas no treino do módulo: fica mais distante delas que 99,8% das radiografias de validação, que vêm do mesmo hospital do treino. Fora desse domínio o desempenho do módulo não é conhecido, por isso o resultado é inconclusivo.
@@ -189,6 +200,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R12 — acerto no adulto (incidência AP)
 - Arquivo: `raio_x/R12_adulto_opacidade_AP_rsna.dcm` *(local)* · Idade: **49 anos** · Diagnóstico real: opacidade pulmonar
+- Hospital de origem da imagem: NIH Clinical Center (Bethesda, EUA), via RSNA Pneumonia Detection Challenge
 - **Módulo:** adulto · **Resultado:** opacidade compatível com pneumonia ou outra anormalidade · **Domínio do treino:** dentro · **Probabilidade:** > 99% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
   - O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar).
@@ -197,6 +209,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R13 — acerto no adulto (incidência PA)
 - Arquivo: `raio_x/R13_adulto_normal_PA_rsna.dcm` *(local)* · Idade: **41 anos** · Diagnóstico real: normal
+- Hospital de origem da imagem: NIH Clinical Center (Bethesda, EUA), via RSNA Pneumonia Detection Challenge
 - **Módulo:** adulto · **Resultado:** sem opacidade detectada · **Domínio do treino:** dentro · **Probabilidade:** < 1% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
 - **Alertas (em destaque):**
   - O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar).
@@ -205,6 +218,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R14 — positivo sem ser pneumonia: por isso a saída diz 'ou outra anormalidade'
 - Arquivo: `raio_x/R14_adulto_outra_doenca_rsna.dcm` *(local)* · Idade: **79 anos** · Diagnóstico real: outra anormalidade (não é pneumonia)
+- Hospital de origem da imagem: NIH Clinical Center (Bethesda, EUA), via RSNA Pneumonia Detection Challenge
 - **Módulo:** adulto · **Resultado:** opacidade compatível com pneumonia ou outra anormalidade · **Domínio do treino:** dentro · **Probabilidade:** 97% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
   - O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar).
@@ -213,6 +227,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R15 — ERRO do modelo (falso negativo) no adulto
 - Arquivo: `raio_x/R15_adulto_falso_negativo_rsna.dcm` *(local)* · Idade: **27 anos** · Diagnóstico real: opacidade pulmonar
+- Hospital de origem da imagem: NIH Clinical Center (Bethesda, EUA), via RSNA Pneumonia Detection Challenge
 - **Módulo:** adulto · **Resultado:** inconclusivo: radiografia diferente das usadas no treino · **Domínio do treino:** fora · **Leitura da rede (não validada, dentro do detalhe):** sem opacidade detectada, 18% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
   - Esta radiografia é diferente das usadas no treino do módulo: fica mais distante delas que 96,4% das radiografias de validação, que vêm do mesmo hospital do treino. Fora desse domínio o desempenho do módulo não é conhecido, por isso o resultado é inconclusivo.
@@ -222,6 +237,7 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R16 — mesma DICOM do R13 com idade digitada diferente da do cabeçalho: alerta
 - Arquivo: `raio_x/R13_adulto_normal_PA_rsna.dcm` *(local)* · Idade: **60 anos** · Diagnóstico real: normal
+- Hospital de origem da imagem: NIH Clinical Center (Bethesda, EUA), via RSNA Pneumonia Detection Challenge
 - **Módulo:** adulto · **Resultado:** sem opacidade detectada · **Domínio do treino:** dentro · **Probabilidade:** < 1% · **Redes:** concordam · **Mapa:** nenhuma evidência localizada
 - **Alertas (em destaque):**
   - O módulo adulto detecta opacidade pulmonar: um resultado positivo também ocorre em outras doenças (61% das radiografias com outras anormalidades ficam acima do limiar).
@@ -231,10 +247,12 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R17 — DICOM marcada como tomografia (CT): análise recusada pelo cabeçalho (7.12)
 - Arquivo: `raio_x/R17_tomografia_sintetica.dcm` · Idade: **4 anos** · Diagnóstico real: —
+- Hospital de origem da imagem: arquivo sintético com os pixels do R02, que vem do Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany
 - **Esperado: mensagem de erro** — "Não é possível analisar: o cabeçalho DICOM indica modalidade CT. A ferramenta só analisa radiografias de tórax."
 
 ### R18 — a radiografia do R02 salva em PNG de 16 bits: lida pela janela de percentis
 - Arquivo: `raio_x/R18_png_16bits.png` · Idade: **4 anos** · Diagnóstico real: pneumonia bacteriana
+- Hospital de origem da imagem: arquivo sintético com os pixels do R02, que vem do Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany
 - **Módulo:** pediátrico · **Resultado:** inconclusivo: radiografia diferente das usadas no treino · **Domínio do treino:** fora · **Leitura da rede (não validada, dentro do detalhe):** padrão compatível com pneumonia, > 99% · **Redes:** concordam · **Mapa:** com evidência
 - **Alertas (em destaque):**
   - Esta radiografia é diferente das usadas no treino do módulo: fica mais distante delas que 98,9% das radiografias de validação, que vêm do mesmo hospital do treino. Fora desse domínio o desempenho do módulo não é conhecido, por isso o resultado é inconclusivo.
@@ -244,28 +262,35 @@ Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) 
 
 ### R19 — arquivo que não é imagem: mensagem de erro
 - Arquivo: `raio_x/R19_nao_e_imagem.png` · Idade: **3 anos** · Diagnóstico real: —
+- Hospital de origem da imagem: nenhum: arquivo sintético para testar a leitura
 - **Esperado: mensagem de erro** — "Arquivo não reconhecido como imagem. Envie uma radiografia em JPEG, PNG ou DICOM."
 
 ### R20 — arquivo vazio: mensagem de erro
 - Arquivo: `raio_x/R20_vazio.png` · Idade: **3 anos** · Diagnóstico real: —
+- Hospital de origem da imagem: nenhum: arquivo sintético para testar a leitura
 - **Esperado: mensagem de erro** — "O arquivo está vazio."
 
 ### R21 — imagem de 400 × 40 px: mensagem de erro
 - Arquivo: `raio_x/R21_pequena_demais.png` · Idade: **3 anos** · Diagnóstico real: —
+- Hospital de origem da imagem: nenhum: arquivo sintético para testar a leitura
 - **Esperado: mensagem de erro** — "Imagem pequena demais (400×40 px): o mínimo é 64 px em cada lado."
 
 ### R22 — não é radiografia: análise recusada pelo portão
 - Arquivo: `raio_x/R22_paisagem_sintetica.png` · Idade: **4 anos** · Diagnóstico real: — (paisagem)
+- Hospital de origem da imagem: nenhum: desenho sintético, não é radiografia
 - **Esperado: mensagem de erro** — "Não é possível analisar: a imagem não parece uma radiografia de tórax. A ferramenta só analisa radiografias de tórax; fotos, paisagens, objetos e outros exames são recusados."
 
 ### R23 — não é radiografia: análise recusada pelo portão
 - Arquivo: `raio_x/R23_veiculo_sintetico.png` · Idade: **4 anos** · Diagnóstico real: — (veículo)
+- Hospital de origem da imagem: nenhum: desenho sintético, não é radiografia
 - **Esperado: mensagem de erro** — "Não é possível analisar: a imagem não parece uma radiografia de tórax. A ferramenta só analisa radiografias de tórax; fotos, paisagens, objetos e outros exames são recusados."
 
 ### R24 — não é radiografia: análise recusada pelo portão
 - Arquivo: `raio_x/R24_planta_sintetica.png` · Idade: **4 anos** · Diagnóstico real: — (planta)
+- Hospital de origem da imagem: nenhum: desenho sintético, não é radiografia
 - **Esperado: mensagem de erro** — "Não é possível analisar: a imagem não parece uma radiografia de tórax. A ferramenta só analisa radiografias de tórax; fotos, paisagens, objetos e outros exames são recusados."
 
 ### R25 — não é radiografia, mesmo em cinza como uma radiografia: análise recusada pelo portão
 - Arquivo: `raio_x/R25_paisagem_cinza.png` · Idade: **4 anos** · Diagnóstico real: — (paisagem em tons de cinza)
+- Hospital de origem da imagem: nenhum: desenho sintético, não é radiografia
 - **Esperado: mensagem de erro** — "Não é possível analisar: a imagem não parece uma radiografia de tórax. A ferramenta só analisa radiografias de tórax; fotos, paisagens, objetos e outros exames são recusados."

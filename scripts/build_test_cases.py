@@ -39,14 +39,9 @@ OUT = PROJECT_ROOT / "casos_teste"
 
 # ------------------------------------------------------------------ cardíaco
 
-LABELS = [  # (campo, rótulo exatamente como na tela)
-    ("age", "Idade (anos)"), ("sex", "Sexo"), ("cp", "Tipo de dor torácica"),
-    ("trestbps", "PA sistólica em repouso (mmHg)"), ("chol", "Colesterol sérico (mg/dL)"),
-    ("fbs", "Glicemia de jejum > 120 mg/dL"), ("restecg", "ECG em repouso"),
-    ("thalach", "FC máxima atingida (bpm)"), ("exang", "Angina no esforço"),
-    ("oldpeak", "Depressão do ST (mm)"), ("slope", "Inclinação do ST no pico"),
-    ("ca", "Vasos principais na fluoroscopia (0–3)"), ("thal", "Cintilografia com tálio"),
-]
+# (campo, rótulo como na tela web, com a unidade que aparece ao lado do campo): mesma fonte da
+# API (`texts.HEART_FIELDS`), para a ficha não divergir da tela (antes eram os rótulos do Streamlit)
+LABELS = [(k, f"{lab} ({un})" if un else lab) for k, (lab, un, _) in TX.HEART_FIELDS.items()]
 INTS = {"age", "sex", "cp", "fbs", "restecg", "exang", "slope", "ca", "thal"}
 
 
@@ -89,18 +84,20 @@ def heart_cases() -> list[dict]:
 
 
 def show_value(field: str, v) -> str:
+    """O valor como na tela web: opção com inicial maiúscula, vírgula decimal."""
     if v is None:
-        return "não informado" if field in ("ca", "thal") else "(deixe em branco)"
+        return "Não informado" if field in ("ca", "thal") else "(deixe em branco)"
     if field == "ca":
         return f"{v} vaso" if v == 1 else f"{v} vasos"  # como a opção da tela (7.11)
     if field in CODES:
-        return CODES[field][v]
-    return str(v).replace(".0", "") if field != "oldpeak" else str(v)
+        name = CODES[field][v]
+        return name[:1].upper() + name[1:]
+    return str(v).replace(".0", "") if field != "oldpeak" else str(v).replace(".", ",")
 
 
 def ficha(case: dict) -> str:
     lines = [f"# Ficha {case['id']} — {case['titulo']}", "",
-             "Preencha na página **Risco cardíaco** e clique em **Estimar o risco**.", "",
+             "Preencha na página **Risco cardíaco** e clique em **Calcular risco**.", "",
              "| campo na tela | valor |", "|---|---|"]
     lines += [f"| {lab} | {show_value(f, case['dados'].get(f))} |" for f, lab in LABELS]
     lines += ["", f"Objetivo do teste: {case['objetivo']}.", ""]
@@ -181,6 +178,24 @@ XRAY = [  # id, arquivo de destino, origem, idade (anos, meses), diagnóstico re
 ]
 
 
+KERMANY_SITE = ("Guangzhou Women and Children's Medical Center (Guangzhou, China), base Kermany; "
+                "metade B do teste oficial")
+RSNA_SITE = "NIH Clinical Center (Bethesda, EUA), via RSNA Pneumonia Detection Challenge"
+
+
+def source_site(name: str) -> str:
+    """Hospital de onde vem a imagem do caso (pelo arquivo; casos que reusam um arquivo herdam)."""
+    if name.endswith("_rsna.dcm"):
+        return RSNA_SITE
+    if name.endswith(".jpeg"):
+        return KERMANY_SITE
+    if name.startswith(("R17", "R18")):
+        return "arquivo sintético com os pixels do R02, que vem do " + KERMANY_SITE.split(";")[0]
+    if name.startswith(("R22", "R23", "R24", "R25")):
+        return "nenhum: desenho sintético, não é radiografia"
+    return "nenhum: arquivo sintético para testar a leitura"
+
+
 def make_source(origin: str, dest: Path) -> bool:
     """Cria o arquivo de teste; devolve False se a origem não existir nesta máquina."""
     if origin.startswith("rsna:"):
@@ -259,15 +274,17 @@ def render_md(heart: list[dict], xray: list[dict]) -> str:
         L += [f"  - {a}" for a in e["alertas"]]
         L += [""]
     L += ["## Raio-X de tórax", "",
-          "Na página **Raio-X de tórax**, envie o arquivo, digite a idade (anos e meses) e "
-          "clique em **Analisar**. Os arquivos marcados *(local)* vêm do RSNA e não vão para o "
+          "Na página **Raio-X**, envie o arquivo, digite a idade (anos e meses) e clique em "
+          "**Analisar radiografia**, com o campo **Hospital** em \"Nenhum (limiar do treino)\". "
+          "Os arquivos marcados *(local)* vêm do RSNA e não vão para o "
           "git; numa cópia sem eles, esses casos não estão disponíveis.", ""]
     for c in xray:
         e = c["esperado"]
         local = " *(local)*" if c["local"] else ""
         L += [f"### {c['id']} — {c['objetivo']}",
               f"- Arquivo: `raio_x/{c['arquivo']}`{local} · Idade: **{c['idade']}** · "
-              f"Diagnóstico real: {c['real']}"]
+              f"Diagnóstico real: {c['real']}",
+              f"- Hospital de origem da imagem: {c['hospital']}"]
         if e is None:
             L += ["- Arquivo ausente nesta máquina.", ""]
             continue
@@ -288,13 +305,14 @@ def render_md(heart: list[dict], xray: list[dict]) -> str:
 
 README = """# Casos de teste manuais da ferramenta
 
-Pasta para testar o app (`streamlit run app/streamlit_app.py`) à mão.
+Pasta para testar a ferramenta à mão (aberta pelo `iniciar.bat`; ver o guia no `README.md` da raiz).
 
 - `cardiaco/`: fichas com os valores a preencher na página **Risco cardíaco**, já com os nomes
   exatos dos campos e das opções da tela.
-- `raio_x/`: radiografias para a página **Raio-X de tórax**. A idade de cada caso está em
+- `raio_x/`: radiografias para a página **Raio-X**. A idade de cada caso está em
   `RESULTADOS_ESPERADOS.md` (alguns casos reusam a mesma imagem com outra idade).
-- `RESULTADOS_ESPERADOS.md`: o que a tela deve mostrar em cada caso (para conferir à mão);
+- `RESULTADOS_ESPERADOS.md`: o que a tela deve mostrar em cada caso (para conferir à mão) e,
+  em cada radiografia, o hospital de onde a imagem vem;
   `resultados_esperados.json`: o mesmo em formato de máquina.
 
 Como usar: abra o app, escolha um caso em `RESULTADOS_ESPERADOS.md`, preencha a ficha ou envie a
@@ -334,7 +352,8 @@ def main() -> int:
     for cid, name, origin, (y, m), real, goal in XRAY:
         dest = OUT / "raio_x" / name
         ok = dest.is_file() if origin is None else make_source(origin, dest)
-        xray.append({"id": cid, "arquivo": name, "idade": fmt_age(y, m), "idade_anos": y,
+        xray.append({"id": cid, "arquivo": name, "hospital": source_site(name),
+                     "idade": fmt_age(y, m), "idade_anos": y,
                      "idade_meses": m, "real": real, "objetivo": goal,
                      "local": name.endswith("_rsna.dcm"),
                      "esperado": xray_expected(xs, dest, y, m) if ok else None})

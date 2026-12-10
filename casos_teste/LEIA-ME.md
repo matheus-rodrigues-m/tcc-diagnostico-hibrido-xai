@@ -1,12 +1,13 @@
 # Casos de teste manuais da ferramenta
 
-Pasta para testar o app (`streamlit run app/streamlit_app.py`) à mão.
+Pasta para testar a ferramenta à mão (aberta pelo `iniciar.bat`; ver o guia no `README.md` da raiz).
 
 - `cardiaco/`: fichas com os valores a preencher na página **Risco cardíaco**, já com os nomes
   exatos dos campos e das opções da tela.
-- `raio_x/`: radiografias para a página **Raio-X de tórax**. A idade de cada caso está em
+- `raio_x/`: radiografias para a página **Raio-X**. A idade de cada caso está em
   `RESULTADOS_ESPERADOS.md` (alguns casos reusam a mesma imagem com outra idade).
-- `RESULTADOS_ESPERADOS.md`: o que a tela deve mostrar em cada caso (para conferir à mão);
+- `RESULTADOS_ESPERADOS.md`: o que a tela deve mostrar em cada caso (para conferir à mão) e,
+  em cada radiografia, o hospital de onde a imagem vem;
   `resultados_esperados.json`: o mesmo em formato de máquina.
 
 Como usar: abra o app, escolha um caso em `RESULTADOS_ESPERADOS.md`, preencha a ficha ou envie a
