@@ -5,7 +5,9 @@ Pasta para testar a ferramenta à mão (aberta pelo `iniciar.bat`; ver o guia no
 - `cardiaco/`: fichas com os valores a preencher na página **Risco cardíaco**, já com os nomes
   exatos dos campos e das opções da tela.
 - `raio_x/`: radiografias para a página **Raio-X**. A idade de cada caso está em
-  `RESULTADOS_ESPERADOS.md` (alguns casos reusam a mesma imagem com outra idade).
+  `RESULTADOS_ESPERADOS.md`. R09–R11 não têm arquivo próprio (usam o do R01 com outra idade),
+  nem o R16 (usa o do R13). Os `.dcm` (R12–R15, R17) são DICOM: o Explorador do Windows não
+  mostra miniatura, mas a ferramenta lê esses arquivos.
 - `RESULTADOS_ESPERADOS.md`: o que a tela deve mostrar em cada caso (para conferir à mão) e,
   em cada radiografia, o hospital de onde a imagem vem;
   `resultados_esperados.json`: o mesmo em formato de máquina.

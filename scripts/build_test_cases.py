@@ -229,12 +229,20 @@ def make_source(origin: str, dest: Path) -> bool:
     return True
 
 
-def xray_expected(svc: XRayService, path: Path, years: int, months: int) -> dict:
+DEMO_SITE = "demo_kermany_b"  # perfil de demonstração aprovado (7.8c, meta 0,95 na 7.13)
+NO_SITE = "Nenhum (limiar do treino)"  # opção vazia do campo Hospital (RaioX.tsx)
+SITE_NAME = json.loads((PROJECT_ROOT / "models" / "hospitais" / f"{DEMO_SITE}_pediatrico.json")
+                       .read_text(encoding="utf-8"))["nome"]
+
+
+def xray_expected(svc: XRayService, path: Path, years: int, months: int,
+                  site: str | None = None) -> dict:
     try:
-        r = svc.predict(path.read_bytes(), years + months / 12)
+        r = svc.predict(path.read_bytes(), years + months / 12, site=site)
     except InferenceError as e:
         return {"erro": str(e)}
     return {"modulo": r.module, "status": r.status, "resultado": r.output_text,
+            "limiar_na_tela": TX.format_probability(r.probability_threshold),
             "leitura_da_rede": r.network_text,
             "dominio": "dentro" if r.domain.inside else "fora",
             "probabilidade": round(r.probability, 4),
@@ -252,6 +260,15 @@ MODULE = {"pediatrico": "pediátrico", "adulto": "adulto"}
 
 def fmt_age(years: int, months: int) -> str:
     return f"{years} anos" + (f" e {months} meses" if months else "")
+
+
+def xray_line(e: dict) -> str:
+    """Resultado e números de um teste de raio-X, como aparecem na tela."""
+    if e["status"] == "inconclusivo":
+        return (f"**Resultado:** {e['resultado']} · **Leitura da rede (não validada, dentro do "
+                f"detalhe):** {e['leitura_da_rede']}, {e['na_tela']}")
+    return (f"**Resultado:** {e['resultado']} · **Probabilidade:** {e['na_tela']} · "
+            f"**Limiar na tela:** {e['limiar_na_tela']}")
 
 
 def render_md(heart: list[dict], xray: list[dict]) -> str:
@@ -274,32 +291,55 @@ def render_md(heart: list[dict], xray: list[dict]) -> str:
         L += [f"  - {a}" for a in e["alertas"]]
         L += [""]
     L += ["## Raio-X de tórax", "",
-          "Na página **Raio-X**, envie o arquivo, digite a idade (anos e meses) e clique em "
-          "**Analisar radiografia**, com o campo **Hospital** em \"Nenhum (limiar do treino)\". "
+          "Na página **Raio-X**, envie o arquivo, digite a idade (anos e meses), escolha no campo "
+          "**Hospital** a opção indicada em cada teste e clique em **Analisar radiografia**. "
+          f"Cada radiografia tem dois testes: **Teste 1** com \"{NO_SITE}\" e **Teste 2** "
+          f"com \"{SITE_NAME}\". No Teste 2, o limiar e a probabilidade passam a ser os da "
+          "validação local desse hospital (recalibrados nos dados dele), por isso os números "
+          "mudam; o detector de domínio e a concordância das redes não mudam. Esse perfil é só "
+          "do módulo pediátrico: nos adultos o resultado fica igual e aparece um alerta a mais. "
+          "Nos casos de erro ou de recusa, a opção do campo Hospital não importa. "
           "Os arquivos marcados *(local)* vêm do RSNA e não vão para o "
           "git; numa cópia sem eles, esses casos não estão disponíveis.", ""]
     for c in xray:
-        e = c["esperado"]
+        e, h = c["esperado"], c["esperado_hospital"]
         local = " *(local)*" if c["local"] else ""
+        reuse = ("" if c["arquivo"].startswith(c["id"]) else
+                 f" (o mesmo do {c['arquivo'][:3]}: este caso não tem arquivo próprio)")
         L += [f"### {c['id']} — {c['objetivo']}",
-              f"- Arquivo: `raio_x/{c['arquivo']}`{local} · Idade: **{c['idade']}** · "
+              f"- Arquivo: `raio_x/{c['arquivo']}`{local}{reuse} · Idade: **{c['idade']}** · "
               f"Diagnóstico real: {c['real']}",
               f"- Hospital de origem da imagem: {c['hospital']}"]
         if e is None:
             L += ["- Arquivo ausente nesta máquina.", ""]
             continue
         if "erro" in e:
-            L += [f"- **Esperado: mensagem de erro** — \"{e['erro']}\"", ""]
+            assert h == e, c["id"]  # a recusa vem antes do hospital
+            L += ["- **Campo Hospital:** qualquer opção (a mensagem é a mesma)",
+                  f"- **Esperado: mensagem de erro** — \"{e['erro']}\"", ""]
             continue
-        prob = (f"**Probabilidade:** {e['na_tela']}" if e["status"] != "inconclusivo" else
-                f"**Leitura da rede (não validada, dentro do detalhe):** {e['leitura_da_rede']}, "
-                f"{e['na_tela']}")
-        L += [f"- **Módulo:** {MODULE[e['modulo']]} · **Resultado:** {e['resultado']} · "
-              f"**Domínio do treino:** {e['dominio']} · {prob} · **Redes:** "
-              f"{'concordam' if e['redes_concordam'] else 'discordam'} · **Mapa:** {e['mapa']}",
-              "- **Alertas (em destaque):**"]
-        L += [f"  - {a}" for a in e["alertas"]] or ["  - nenhum"]
-        L += ["- **Notas (discretas):**"] + [f"  - {n}" for n in e["notas"]] + [""]
+        L += [f"- **Teste 1 — campo Hospital: \"{NO_SITE}\"**",
+              f"  - **Módulo:** {MODULE[e['modulo']]} · {xray_line(e)} · **Domínio do treino:** "
+              f"{e['dominio']} · **Redes:** {'concordam' if e['redes_concordam'] else 'discordam'}"
+              f" · **Mapa:** {e['mapa']}", "  - **Alertas (em destaque):**"]
+        L += [f"    - {a}" for a in e["alertas"]] or ["    - nenhum"]
+        L += ["  - **Notas (discretas):**"]
+        L += [f"    - {n}" for n in e["notas"]] or ["    - nenhuma"]
+        flip = " (**o resultado muda**)" if h["resultado"] != e["resultado"] else ""
+        L += [f"- **Teste 2 — campo Hospital: \"{SITE_NAME}\"**",
+              f"  - {xray_line(h)}{flip}"]
+        changes = []
+        for a in (a for a in h["alertas"] if a not in e["alertas"]):
+            base = next((b for b in e["alertas"] if a.startswith(b)), None)
+            changes.append(f"    - o alerta \"{base.split('.')[0]}\" ganha no fim: "
+                           f"\"{a[len(base):].strip()}\"" if base else f"    - alerta a mais: {a}")
+        changes += [f"    - alerta que some: {a}" for a in e["alertas"] if a not in h["alertas"]
+                    and not any(x.startswith(a) for x in h["alertas"])]
+        changes += [f"    - nota a mais: {n}" for n in h["notas"] if n not in e["notas"]]
+        changes += [f"    - nota que some: {n}" for n in e["notas"] if n not in h["notas"]]
+        L += (["  - Alertas e notas: iguais aos do Teste 1, com estas mudanças:"] + changes
+              if changes else ["  - Alertas e notas: iguais aos do Teste 1"])
+        L += [""]
     return "\n".join(L)
 
 
@@ -310,7 +350,9 @@ Pasta para testar a ferramenta à mão (aberta pelo `iniciar.bat`; ver o guia no
 - `cardiaco/`: fichas com os valores a preencher na página **Risco cardíaco**, já com os nomes
   exatos dos campos e das opções da tela.
 - `raio_x/`: radiografias para a página **Raio-X**. A idade de cada caso está em
-  `RESULTADOS_ESPERADOS.md` (alguns casos reusam a mesma imagem com outra idade).
+  `RESULTADOS_ESPERADOS.md`. R09–R11 não têm arquivo próprio (usam o do R01 com outra idade),
+  nem o R16 (usa o do R13). Os `.dcm` (R12–R15, R17) são DICOM: o Explorador do Windows não
+  mostra miniatura, mas a ferramenta lê esses arquivos.
 - `RESULTADOS_ESPERADOS.md`: o que a tela deve mostrar em cada caso (para conferir à mão) e,
   em cada radiografia, o hospital de onde a imagem vem;
   `resultados_esperados.json`: o mesmo em formato de máquina.
@@ -356,7 +398,9 @@ def main() -> int:
                      "idade": fmt_age(y, m), "idade_anos": y,
                      "idade_meses": m, "real": real, "objetivo": goal,
                      "local": name.endswith("_rsna.dcm"),
-                     "esperado": xray_expected(xs, dest, y, m) if ok else None})
+                     "esperado": xray_expected(xs, dest, y, m) if ok else None,
+                     "esperado_hospital": xray_expected(xs, dest, y, m, DEMO_SITE)
+                     if ok else None})
         print(cid, name, "ok" if ok else "ausente")
     (OUT / "LEIA-ME.md").write_text(README, encoding="utf-8")
     (OUT / "RESULTADOS_ESPERADOS.md").write_text(render_md(heart, xray), encoding="utf-8")

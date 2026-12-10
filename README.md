@@ -185,13 +185,16 @@ Para um hospital real, a validação é feita antes do uso: `python scripts/vali
 
 A pasta [`casos_teste/`](casos_teste/) tem os arquivos e o gabarito
 [`RESULTADOS_ESPERADOS.md`](casos_teste/RESULTADOS_ESPERADOS.md). O gabarito traz o resultado, a
-probabilidade, os alertas e as notas esperados de cada caso. Ele foi gerado na CPU e **sem
-hospital**. Na GPU, a probabilidade pode variar ±1 ponto percentual; os textos são idênticos.
+probabilidade, os alertas e as notas esperados de cada caso. Cada radiografia tem dois testes, e
+cada um diz a opção do campo **Hospital**: o Teste 1 com "Nenhum (limiar do treino)" e o
+Teste 2 com "Hospital de demonstração Kermany (Guangzhou, China)", em que o limiar e a
+probabilidade mudam. O gabarito foi gerado na CPU; na GPU, a probabilidade pode variar ±1 ponto
+percentual, e os textos são idênticos.
 
 Para cada caso: envie o arquivo (ou preencha a ficha), use a idade indicada, compare a tela com o
 gabarito e marque ok ou divergente.
 
-**Raio-X** (arquivos em `casos_teste/raio_x/`, campo Hospital em "Nenhum"):
+**Raio-X** (arquivos em `casos_teste/raio_x/`; faça o Teste 1 e o Teste 2 de cada caso):
 
 | bloco | casos | o que conferir |
 |---|---|---|
