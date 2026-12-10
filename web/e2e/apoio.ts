@@ -14,18 +14,22 @@ export interface CasoRaioX {
   idade_meses: number;
   objetivo: string;
   local: boolean;
-  esperado: {
-    erro?: string;
-    status?: "positivo" | "negativo" | "inconclusivo";
-    resultado?: string;
-    leitura_da_rede?: string;
-    dominio?: "dentro" | "fora";
-    na_tela?: string;
-    redes_concordam?: boolean;
-    mapa?: "com evidência" | "nenhuma evidência localizada";
-    alertas?: string[];
-    notas?: string[];
-  };
+  esperado: EsperadoRaioX;
+  esperado_hospital: EsperadoRaioX; // com o hospital de demonstração Kermany escolhido
+}
+
+export interface EsperadoRaioX {
+  erro?: string;
+  status?: "positivo" | "negativo" | "inconclusivo";
+  resultado?: string;
+  leitura_da_rede?: string;
+  dominio?: "dentro" | "fora";
+  na_tela?: string;
+  redes_concordam?: boolean;
+  mapa?: "com evidência" | "nenhuma evidência localizada";
+  alertas?: string[];
+  notas?: string[];
+  limiar_na_tela?: string;
 }
 
 export interface CasoCardiaco {

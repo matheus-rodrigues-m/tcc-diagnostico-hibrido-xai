@@ -3,13 +3,20 @@ import { expect, test } from "@playwright/test";
 import { abrir, CASOS, CASOS_DIR, maiuscula } from "./apoio";
 
 // Cada caso de casos_teste/resultados_esperados.json, pela tela, como o usuário faria (7.10):
-// envia o arquivo, informa a idade, analisa e confere o que aparece com o esperado.
+// envia o arquivo, informa a idade, escolhe o hospital, analisa e confere o que aparece com o
+// esperado. Teste 1: campo Hospital em "Nenhum"; Teste 2: hospital de demonstração Kermany.
+const TESTES = [
+  { nome: "Teste 1, sem hospital", hospital: "", chave: "esperado" },
+  { nome: "Teste 2, hospital Kermany", hospital: "demo_kermany_b", chave: "esperado_hospital" },
+] as const;
+
 test.describe("raio-X: casos de teste", () => {
-  for (const c of CASOS.raio_x) {
-    test(`${c.id}: ${c.objetivo}`, async ({ page }) => {
+  for (const c of CASOS.raio_x) for (const t of TESTES) {
+    const e = c[t.chave];
+    if (t.hospital && e.erro) continue; // erro e recusa vêm antes do hospital: mesmo texto (gerador confere)
+    test(`${c.id} (${t.nome}): ${c.objetivo}`, async ({ page }) => {
       const arquivo = `${CASOS_DIR}raio_x/${c.arquivo}`;
       test.skip(!existsSync(arquivo), "radiografia do RSNA: só existe na máquina com os dados (não versionada)");
-      const e = c.esperado;
       await abrir(page, "/raio-x");
       await page.locator("#arquivo").setInputFiles(arquivo);
 
@@ -24,6 +31,7 @@ test.describe("raio-X: casos de teste", () => {
       await expect(page.getByText(c.arquivo, { exact: true })).toBeVisible();
       await page.getByLabel("Anos", { exact: true }).fill(String(c.idade_anos));
       if (c.idade_meses) await page.getByLabel("Meses (opcional)").fill(String(c.idade_meses));
+      if (t.hospital) await page.getByLabel("Hospital").selectOption(t.hospital);
       await page.getByRole("button", { name: /Analisar radiografia/ }).click();
 
       const titulo = page.locator("#frase-resultado");
@@ -42,6 +50,7 @@ test.describe("raio-X: casos de teste", () => {
       } else {
         await expect(page.locator("article").getByText(e.na_tela!, { exact: true }).first()).toBeVisible();
       }
+      await expect(page.getByText(`limiar ${e.limiar_na_tela}`, { exact: true })).toBeVisible();
       await expect(page.getByText(e.redes_concordam ? "As 3 redes concordam" : /\d das 3 redes discord/)).toBeVisible();
 
       const notas = page.getByRole("list", { name: "Notas" });
