@@ -452,6 +452,15 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   o resultado se repete.
 - **Reprodutibilidade** — rodar de novo e obter o mesmo resultado.
 - **Determinismo (bit a bit)** — resultados idênticos até o último dígito.
+- **Tipos de validade (ameaças à validade)** — o que pode tornar uma conclusão errada, em quatro
+  grupos (Cook & Campbell 1979; Wohlin et al. 2012):
+  - **de conclusão estatística:** a amostra e a incerteza sustentam a conclusão?
+  - **interna:** o resultado vem do que se afirma, sem vazamento nem escolha feita pelo teste?
+  - **de construto:** o que foi medido é o que se queria medir (por exemplo, opacidade ×
+    pneumonia; enquadramento × pulmão)?
+  - **externa:** o resultado vale em outros hospitais e populações?
+- **Conferência de reprodutibilidade** — checar, sem refazer os experimentos, que ambiente,
+  dados, modelos e resultados gravados são os do trabalho (`scripts/verificar_reprodutibilidade.py`).
 - **Instabilidade numérica** — quando a mesma conta dá resultados bem diferentes conforme a ordem
   das operações, o lote ou o processador (GPU ou CPU). Em ponto flutuante, somar em outra ordem
   muda os últimos dígitos (Goldberg 1991); com números muito grandes, a diferença deixa de ser

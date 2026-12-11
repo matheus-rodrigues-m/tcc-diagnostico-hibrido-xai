@@ -267,4 +267,7 @@ uv sync                              # cria .venv com Python 3.12 e dependência
 uv run python scripts/check_env.py   # verifica bibliotecas e GPU
 uv run pytest                        # testes
 ```
-Instruções completas de reprodutibilidade (download dos dados, ordem dos notebooks, app) serão adicionadas na Fase 8.
+- **Reprodutibilidade** (conferir, refazer as tabelas e figuras, refazer tudo a partir dos dados):
+  [`REPRODUTIBILIDADE.md`](REPRODUTIBILIDADE.md). Conferência em um comando:
+  `uv run python scripts/verificar_reprodutibilidade.py`.
+- **Limitações e ameaças à validade:** [`LIMITACOES_E_AMEACAS.md`](LIMITACOES_E_AMEACAS.md).
