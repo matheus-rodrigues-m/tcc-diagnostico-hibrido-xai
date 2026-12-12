@@ -1,0 +1,83 @@
+{
+  "figuras": [
+    "16_m01",
+    "16_m02",
+    "16_m03",
+    "16_m04",
+    "16_m05",
+    "16_m06",
+    "16_m07"
+  ],
+  "arquivos_lidos": [
+    "data/interim/5c3_margens_teste.csv",
+    "data/interim/kermany_inventory.csv",
+    "data/interim/splits/kermany_splits.csv",
+    "data/processed/gradcam/intervencoes_val.npz",
+    "models/heart/heart_lr.joblib",
+    "models/heart/manifest.json",
+    "reports/metrics/11_pontos_operacao.json",
+    "reports/metrics/13g_duplicatas_phash.csv",
+    "reports/metrics/5c3_teste_final_resumo.json",
+    "reports/tables/04a_calibracao_recalibracao.csv",
+    "reports/tables/05_shap_importancia.csv",
+    "reports/tables/11_contrafactual_resumo.csv",
+    "reports/tables/11_contrafactual_validacao.csv",
+    "reports/tables/11_diagnostico_proporcao.csv",
+    "reports/tables/11_teste_modelos.csv",
+    "reports/tables/11_teste_predicoes.csv",
+    "reports/tables/12_intervencoes.csv",
+    "reports/tables/13f_vindr_predicoes.csv",
+    "reports/tables/13g_vindr_teste_predicoes.csv",
+    "rótulos do VinDr-PCXR (tabela)"
+  ],
+  "conferidos": {
+    "16_m01_calibracao_sexo": [
+      "observado, mulheres: 0,258",
+      "observado, homens: 0,553",
+      "RL, Platt + sexo, mulheres: 0,254"
+    ],
+    "16_m02_shap_rl": [
+      "média |SHAP| de ca: 0,834",
+      "média |SHAP| de thal: 0,635",
+      "média |SHAP| de cp: 0,621"
+    ],
+    "16_m03_roc_pr_kermany": [
+      "AUC EfficientNet-B0: 0,974",
+      "AP EfficientNet-B0: 0,980",
+      "AUC DenseNet-121: 0,976",
+      "AP DenseNet-121: 0,976",
+      "AUC ResNet-50: 0,982",
+      "AP ResNet-50: 0,983"
+    ],
+    "16_m04_atalho_enquadramento": [
+      "especificidade, normais mais largas: 0,42",
+      "EfficientNet-B0, proporção: 0,554"
+    ],
+    "16_m05_contrafactual": [
+      "margem, original: −9,7",
+      "margem, proporção: −1,0",
+      "margem, faixas: −2,7",
+      "margem, proporção inversa: −13,1"
+    ],
+    "16_m06_intervencoes_gradcam": [
+      "especificidade, original: 0,99",
+      "especificidade, proporcao: 0,55",
+      "especificidade, faixas_media: 0,25",
+      "especificidade, faixas_borda: 0,97"
+    ],
+    "16_m07_teste_final_5c": [
+      "AUC leitura 1: 0,768",
+      "AUC leitura 2: 0,823",
+      "AUC metade B, só Kermany: 0,984",
+      "pico na caixa, só Kermany: 0,296"
+    ]
+  },
+  "radiografias": {
+    "16_m05_contrafactual": [
+      "data/raw/chest_xray_kermany/train/NORMAL/NORMAL2-IM-1337-0001.jpeg"
+    ],
+    "16_m06_intervencoes_gradcam": [
+      "data/raw/chest_xray_kermany/train/NORMAL/NORMAL2-IM-0820-0001.jpeg"
+    ]
+  }
+}

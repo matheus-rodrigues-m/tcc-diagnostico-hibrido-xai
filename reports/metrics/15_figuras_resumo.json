@@ -35,11 +35,12 @@
     "15_f05_interface_raio_x_escuro": 17,
     "15_f06_interface_cardiaco_escuro": 17
   },
-  "folga_minima_f01_cm": 0.191,
+  "folga_minima_f01_cm": 0.154,
+  "folga_minima_f02_cm": 0.276,
   "inventario": {
-    "total": 104,
+    "total": 111,
     "dpi": {
-      "300": 101,
+      "300": 108,
       "150": 3
     },
     "abaixo_de_16cm_a_300dpi": [
@@ -67,6 +68,14 @@
     },
     {
       "name": "F01: todo texto a pelo menos 0,15 cm da borda da sua caixa",
+      "ok": true
+    },
+    {
+      "name": "F02: todo texto a pelo menos 0,15 cm da borda da sua caixa",
+      "ok": true
+    },
+    {
+      "name": "F01 e F02: textos das caixas com fonte ≥ 8 pt",
       "ok": true
     },
     {
