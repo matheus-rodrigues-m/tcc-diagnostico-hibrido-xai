@@ -4,6 +4,7 @@ Uso:
     python scripts/prints_versao_1_0.py            # servidor na GPU, como os prints de 2026-12-10
     python scripts/prints_versao_1_0.py --cpu
     python scripts/prints_versao_1_0.py --alta     # só as telas 04 e 14, com o dobro de pixels
+    python scripts/prints_versao_1_0.py --alta --tema claro   # as mesmas, no tema claro
 
 Sobe o servidor local numa porta própria, espera os modelos, chama `prints_versao_1_0.mjs`
 (Playwright + Edge: 21 prints e 2 resumos em PDF em `docs/versao_1_0/`), desliga o servidor e
@@ -11,6 +12,8 @@ monta as comparações lado a lado com a beta (`comparacao_04/05/14.png`). Os pr
 (`docs/versao_beta_streamlit/`, Streamlit) não são refeitos: são o registro do "antes".
 Com `--alta`, grava só as telas 04 e 14 com o dobro de pixels em `docs/versao_1_0/alta_resolucao/`:
 são as capturas da interface das figuras do texto (etapa 8.2), que pedem 300 dpi em 16 cm.
+Com `--tema claro`, as telas saem no tema claro (para documento impresso em fundo branco) e
+vão para `docs/versao_1_0/alta_resolucao_claro/` (com `--alta`) ou `docs/versao_1_0/tema_claro/`.
 Requer o Edge instalado e `npm install` em `web/`.
 """
 
@@ -81,6 +84,8 @@ def main() -> int:
     ap.add_argument("--cpu", action="store_true", help="servidor na CPU (padrão: GPU)")
     ap.add_argument("--alta", action="store_true",
                     help="só as telas 04 e 14, com o dobro de pixels")
+    ap.add_argument("--tema", choices=("escuro", "claro"), default="escuro",
+                    help="tema da interface nas capturas (padrão: escuro, o da ferramenta)")
     args = ap.parse_args()
 
     cmd = [sys.executable, "-m", "tcc_diag.web", "--porta", str(PORTA), "--sem-navegador"]
@@ -89,14 +94,18 @@ def main() -> int:
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         print("servidor:", esperar_modelos())
-        saida, extra = (OUT / "alta_resolucao", ["2", "04,14"]) if args.alta else (OUT, [])
+        escala, telas = ("2", "04,14") if args.alta else ("1", "")
+        if args.tema == "claro":
+            saida = OUT / ("alta_resolucao_claro" if args.alta else "tema_claro")
+        else:
+            saida = OUT / "alta_resolucao" if args.alta else OUT
         saida.mkdir(exist_ok=True)
         subprocess.run(["node", str(PROJECT_ROOT / "scripts" / "prints_versao_1_0.mjs"),
-                        str(saida), str(CASOS), str(PORTA), *extra], check=True)
+                        str(saida), str(CASOS), str(PORTA), escala, telas, args.tema], check=True)
     finally:
         servidor.terminate()
         servidor.wait(timeout=30)
-    if not args.alta:
+    if not args.alta and args.tema == "escuro":
         comparacoes()
     return 0
 

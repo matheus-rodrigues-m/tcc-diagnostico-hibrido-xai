@@ -1,13 +1,15 @@
 // Prints e resumos em PDF da versão 1.0 (docs/versao_1_0/), pela tela real, como os da beta
 // (Playwright + Edge, 1.440 px de largura, página inteira). Chamado por prints_versao_1_0.py,
 // que sobe o servidor; sozinho: node scripts/prints_versao_1_0.mjs <saída> <casos_teste> [porta]
-// [escala] [telas]: escala 2 = o dobro de pixels (figuras do texto a 300 dpi, etapa 8.2); telas =
-// prefixos separados por vírgula (ex.: 04,14); com telas, só essas e sem os resumos em PDF
+// [escala] [telas] [tema]: escala 2 = o dobro de pixels (figuras do texto a 300 dpi, etapa 8.2); telas =
+// prefixos separados por vírgula (ex.: 04,14); com telas, só essas e sem os resumos em PDF;
+// tema = escuro (padrão da ferramenta) ou claro (figuras para impressão em fundo branco)
 import { createRequire } from "node:module";
 
 // o Playwright vem das dependências da interface (web/node_modules)
 const { chromium } = createRequire(new URL("../web/package.json", import.meta.url))("@playwright/test");
-const [out, casos, porta = "8765", escala = "1", filtro = ""] = process.argv.slice(2);
+const [out, casos, porta = "8765", escala = "1", filtro = "", tema = "escuro"] = process.argv.slice(2);
+if (!["escuro", "claro"].includes(tema)) throw new Error(`tema inválido: ${tema}`);
 const so = filtro ? filtro.split(",") : null;
 const BASE = `http://127.0.0.1:${porta}`;
 
@@ -83,9 +85,13 @@ for (const [nome, caminho, preparo, largura = 1440] of TELAS) {
     viewport: { width: largura, height: largura > 500 ? 1000 : 844 },
     deviceScaleFactor: Number(escala),
   });
+  // o index.html aplica o tema guardado antes do primeiro desenho (mesma chave da ferramenta)
+  await ctx.addInitScript((t) => localStorage.setItem("sl.tema", t), tema);
   const p = await ctx.newPage();
   await p.goto(BASE + caminho);
   await prontos(p);
+  const aplicado = await p.evaluate(() => document.documentElement.dataset.tema);
+  if (aplicado !== tema) throw new Error(`tema pedido ${tema}, aplicado ${aplicado}`);
   if (preparo) await preparo(p);
   await p.waitForTimeout(400); // fim das transições
   // o menu de acessibilidade é uma janela sobre a página: só a área visível

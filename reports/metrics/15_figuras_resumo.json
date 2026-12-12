@@ -7,7 +7,9 @@
     "15_f03_auc_dentro_fora",
     "15_f04_vazamento",
     "15_f05_interface_raio_x",
-    "15_f06_interface_cardiaco"
+    "15_f06_interface_cardiaco",
+    "15_f05_interface_raio_x_escuro",
+    "15_f06_interface_cardiaco_escuro"
   ],
   "paleta": {
     "CAT3": [
@@ -23,12 +25,21 @@
   "largura_cm": 16.0,
   "densidade_capturas_dpi": {
     "15_f05_interface_raio_x": 401,
-    "15_f06_interface_cardiaco": 401
+    "15_f06_interface_cardiaco": 401,
+    "15_f05_interface_raio_x_escuro": 401,
+    "15_f06_interface_cardiaco_escuro": 401
   },
+  "luminancia_mediana_capturas": {
+    "15_f05_interface_raio_x": 255,
+    "15_f06_interface_cardiaco": 255,
+    "15_f05_interface_raio_x_escuro": 17,
+    "15_f06_interface_cardiaco_escuro": 17
+  },
+  "folga_minima_f01_cm": 0.191,
   "inventario": {
-    "total": 102,
+    "total": 104,
     "dpi": {
-      "300": 99,
+      "300": 101,
       "150": 3
     },
     "abaixo_de_16cm_a_300dpi": [
@@ -43,13 +54,23 @@
   "arquivos_lidos": [
     "docs/versao_1_0/alta_resolucao/04_raio_x_pneumonia.png",
     "docs/versao_1_0/alta_resolucao/14_cardiaco_resultado.png",
+    "docs/versao_1_0/alta_resolucao_claro/04_raio_x_pneumonia.png",
+    "docs/versao_1_0/alta_resolucao_claro/14_cardiaco_resultado.png",
     "reports/metrics/04b_replicacao_vazamento_resumo.json",
     "reports/metrics/13b_vazamento_resumo.json",
     "reports/tables/14_valores.csv"
   ],
   "checks": [
     {
-      "name": "6 figuras novas no padrão (4 gráficos/diagramas + 2 capturas)",
+      "name": "8 figuras novas no padrão (4 gráficos/diagramas + 2 capturas claras + 2 escuras)",
+      "ok": true
+    },
+    {
+      "name": "F01: todo texto a pelo menos 0,15 cm da borda da sua caixa",
+      "ok": true
+    },
+    {
+      "name": "capturas do texto em tema claro (luminância mediana > 200) e as _escuro em tema escuro (< 60)",
       "ok": true
     },
     {
