@@ -93,7 +93,7 @@
       "fontes": "78b, 712, 78c, 73, 79"
     }
   ],
-  "n_valores": 147,
+  "n_valores": 154,
   "arquivos_lidos": [
     "reports/metrics/01_eda_resumo.json",
     "reports/metrics/03b_cv_aninhada_modelos_resumo.json",
@@ -136,6 +136,7 @@
     "CV corrigida (Nadeau–Bengio)": 43,
     "bootstrap por paciente": 14,
     "Wilson": 11,
+    "média pontual, sem IC": 7,
     "bootstrap (2.5)": 6,
     "DeLong": 6,
     "Wilson (7.8b)": 5,
@@ -157,6 +158,10 @@
     },
     {
       "name": "T02: LR com AUC 0,913 (0,874–0,951)",
+      "ok": true
+    },
+    {
+      "name": "T02: F1 = média dos 30 folds (LR 0,825)",
       "ok": true
     },
     {

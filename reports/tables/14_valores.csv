@@ -19,18 +19,21 @@ tabela,linha,métrica,estimativa,ic_inf,ic_sup,método do IC,fonte
 14_t02,Classe majoritária,Sensibilidade,0.0,,,CV corrigida (Nadeau–Bengio),tab_folds_dummy.csv
 14_t02,Classe majoritária,Especificidade,1.0,,,CV corrigida (Nadeau–Bengio),tab_folds_dummy.csv
 14_t02,Classe majoritária,MCC,0.0,,,CV corrigida (Nadeau–Bengio),tab_folds_dummy.csv
+14_t02,Classe majoritária,F1,0.0,,,"média pontual, sem IC",tab_folds_dummy.csv
 14_t02,Regressão logística,AUC,0.9127700118508942,0.8742576854991675,0.951282338202621,CV corrigida (Nadeau–Bengio),tab_folds_lr.csv
 14_t02,Regressão logística,Brier,0.12175764711861173,0.09795863943578087,0.1455566548014426,CV corrigida (Nadeau–Bengio),tab_folds_lr.csv
 14_t02,Regressão logística,Acurácia,0.8478136200716845,0.7925819430658168,0.9030452970775522,CV corrigida (Nadeau–Bengio),tab_folds_lr.csv
 14_t02,Regressão logística,Sensibilidade,0.7912087912087912,0.7054303951063382,0.8769871873112441,CV corrigida (Nadeau–Bengio),tab_folds_lr.csv
 14_t02,Regressão logística,Especificidade,0.8957107843137256,0.838622505682448,0.9527990629450033,CV corrigida (Nadeau–Bengio),tab_folds_lr.csv
 14_t02,Regressão logística,MCC,0.6979187181160532,0.5847977799126776,0.8110396563194289,CV corrigida (Nadeau–Bengio),tab_folds_lr.csv
+14_t02,Regressão logística,F1,0.8251622260278738,,,"média pontual, sem IC",tab_folds_lr.csv
 14_t02,SVM-RBF,AUC,0.9059799881491057,0.8669586172096951,0.9450013590885163,CV corrigida (Nadeau–Bengio),tab_folds_svm.csv
 14_t02,SVM-RBF,Brier,0.12093828036809672,0.09490791656249375,0.14696864417369968,CV corrigida (Nadeau–Bengio),tab_folds_svm.csv
 14_t02,SVM-RBF,Acurácia,0.8369892473118278,0.7917632735002861,0.8822152211233695,CV corrigida (Nadeau–Bengio),tab_folds_svm.csv
 14_t02,SVM-RBF,Sensibilidade,0.7791208791208792,0.6967433646451965,0.861498393596562,CV corrigida (Nadeau–Bengio),tab_folds_svm.csv
 14_t02,SVM-RBF,Especificidade,0.8861519607843137,0.8362211047980951,0.9360828167705323,CV corrigida (Nadeau–Bengio),tab_folds_svm.csv
 14_t02,SVM-RBF,MCC,0.6763049610885424,0.5831811027144702,0.7694288194626147,CV corrigida (Nadeau–Bengio),tab_folds_svm.csv
+14_t02,SVM-RBF,F1,0.8120569338002235,,,"média pontual, sem IC",tab_folds_svm.csv
 14_t02,SVM-RBF,"P(equivalente à LR, AUC)",0.7332,,,,04_comparacao_campeao.bayes_vs_lr
 14_t02,Random forest,AUC,0.9101816688213747,0.8699869960836591,0.9503763415590903,CV corrigida (Nadeau–Bengio),tab_folds_rf.csv
 14_t02,Random forest,Brier,0.14907442860738385,0.12984525061463212,0.16830360660013557,CV corrigida (Nadeau–Bengio),tab_folds_rf.csv
@@ -38,6 +41,7 @@ tabela,linha,métrica,estimativa,ic_inf,ic_sup,método do IC,fonte
 14_t02,Random forest,Sensibilidade,0.7749084249084249,0.6873772031594814,0.8624396466573685,CV corrigida (Nadeau–Bengio),tab_folds_rf.csv
 14_t02,Random forest,Especificidade,0.8816176470588234,0.8171181978479245,0.9461170962697223,CV corrigida (Nadeau–Bengio),tab_folds_rf.csv
 14_t02,Random forest,MCC,0.6683899456229055,0.5557464387465408,0.7810334524992703,CV corrigida (Nadeau–Bengio),tab_folds_rf.csv
+14_t02,Random forest,F1,0.807719099848503,,,"média pontual, sem IC",tab_folds_rf.csv
 14_t02,Random forest,"P(equivalente à LR, AUC)",0.7923,,,,04_comparacao_campeao.bayes_vs_lr
 14_t02,XGBoost,AUC,0.9056487017884077,0.8627043520241627,0.9485930515526527,CV corrigida (Nadeau–Bengio),tab_folds_xgb.csv
 14_t02,XGBoost,Brier,0.12529117804930837,0.09548025892854545,0.15510209717007128,CV corrigida (Nadeau–Bengio),tab_folds_xgb.csv
@@ -45,6 +49,7 @@ tabela,linha,métrica,estimativa,ic_inf,ic_sup,método do IC,fonte
 14_t02,XGBoost,Sensibilidade,0.7891941391941392,0.710207192096563,0.8681810862917153,CV corrigida (Nadeau–Bengio),tab_folds_xgb.csv
 14_t02,XGBoost,Especificidade,0.8697303921568627,0.8028672965874357,0.9365934877262896,CV corrigida (Nadeau–Bengio),tab_folds_xgb.csv
 14_t02,XGBoost,MCC,0.6690772216361273,0.5726973670558011,0.7654570762164534,CV corrigida (Nadeau–Bengio),tab_folds_xgb.csv
+14_t02,XGBoost,F1,0.8112762362713638,,,"média pontual, sem IC",tab_folds_xgb.csv
 14_t02,XGBoost,"P(equivalente à LR, AUC)",0.5869,,,,04_comparacao_campeao.bayes_vs_lr
 14_t02,LightGBM,AUC,0.9029452165481578,0.8587469548493442,0.9471434782469715,CV corrigida (Nadeau–Bengio),tab_folds_lgbm.csv
 14_t02,LightGBM,Brier,0.12530868767425385,0.0946655528112543,0.1559518225372534,CV corrigida (Nadeau–Bengio),tab_folds_lgbm.csv
@@ -52,6 +57,7 @@ tabela,linha,métrica,estimativa,ic_inf,ic_sup,método do IC,fonte
 14_t02,LightGBM,Sensibilidade,0.7891941391941392,0.6977341676969652,0.8806541106913132,CV corrigida (Nadeau–Bengio),tab_folds_lgbm.csv
 14_t02,LightGBM,Especificidade,0.8672794117647058,0.7973945753840892,0.9371642481453224,CV corrigida (Nadeau–Bengio),tab_folds_lgbm.csv
 14_t02,LightGBM,MCC,0.6675223641688247,0.5597821940342997,0.7752625343033497,CV corrigida (Nadeau–Bengio),tab_folds_lgbm.csv
+14_t02,LightGBM,F1,0.8094253701387413,,,"média pontual, sem IC",tab_folds_lgbm.csv
 14_t02,LightGBM,"P(equivalente à LR, AUC)",0.4879,,,,04_comparacao_campeao.bayes_vs_lr
 14_t02,CatBoost,AUC,0.9081124757595345,0.8693692983633721,0.9468556531556969,CV corrigida (Nadeau–Bengio),tab_folds_cat.csv
 14_t02,CatBoost,Brier,0.1265207146787491,0.10128131520271791,0.15176011415478027,CV corrigida (Nadeau–Bengio),tab_folds_cat.csv
@@ -59,6 +65,7 @@ tabela,linha,métrica,estimativa,ic_inf,ic_sup,método do IC,fonte
 14_t02,CatBoost,Sensibilidade,0.7915750915750916,0.698462665025738,0.8846875181244453,CV corrigida (Nadeau–Bengio),tab_folds_cat.csv
 14_t02,CatBoost,Especificidade,0.8774509803921567,0.807020311740795,0.9478816490435185,CV corrigida (Nadeau–Bengio),tab_folds_cat.csv
 14_t02,CatBoost,MCC,0.6792067262374514,0.5541456418211279,0.8042678106537748,CV corrigida (Nadeau–Bengio),tab_folds_cat.csv
+14_t02,CatBoost,F1,0.8162301477618497,,,"média pontual, sem IC",tab_folds_cat.csv
 14_t02,CatBoost,"P(equivalente à LR, AUC)",0.6649,,,,04_comparacao_campeao.bayes_vs_lr
 14_t03,"Cleveland, fora da amostra · completo",AUC,0.9126,0.902,0.922,bootstrap (2.5),04c.estresse
 14_t03,"Cleveland, fora da amostra · completo, ca e thal apagados",AUC,0.8674,0.855,0.88,bootstrap (2.5),04c.estresse

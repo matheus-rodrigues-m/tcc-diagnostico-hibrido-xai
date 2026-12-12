@@ -5,7 +5,7 @@ Médico". Há três níveis, do mais rápido ao mais completo:
 
 | nível | o que confere | precisa de | tempo |
 |---|---|---|---|
-| 1. Conferir | ambiente, dados (se houver), modelos, as 327 verificações gravadas e a ordem dos 21 pré-registros; 676 testes | só o repositório (dados e modelos são opcionais) | minutos (testes: ~9 min) |
+| 1. Conferir | ambiente, dados (se houver), modelos, as 327 verificações gravadas e a ordem dos 21 pré-registros; 686 testes | só o repositório (dados e modelos são opcionais) | minutos (testes: ~9 min) |
 | 2. Refazer o texto | as 10 tabelas e as 6 figuras finais, a partir dos resultados gravados | só o repositório | ~1 min |
 | 3. Refazer tudo | cada experimento, do download dos dados à ferramenta | dados, GPU e horas de execução | horas de GPU por fase |
 
@@ -22,7 +22,7 @@ Os resultados de cada etapa ficam em `reports/metrics/` (resumos JSON), `reports
 uv sync                                          # Python 3.12 e as versões do uv.lock
 uv run python scripts/check_env.py               # bibliotecas e GPU
 uv run python scripts/verificar_reprodutibilidade.py
-uv run pytest                                    # 676 testes
+uv run pytest                                    # 686 testes
 ```
 
 `verificar_reprodutibilidade.py` (módulo `tcc_diag.reproducibility`) confere:
