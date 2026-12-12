@@ -132,6 +132,8 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   Paulo; Reis et al. 2022): 40.967 imagens, 14 rótulos (entre eles "Pneumonia") extraídos dos
   laudos em português, idade em faixas de 5 anos, acesso credenciado no PhysioNet.
   - **No projeto (5C.1):** candidata a terceira base pediátrica, se houver crianças suficientes.
+    Não foi usada: o discente decidiu em 2026-12-11 que não havia tempo para o
+    credenciamento (D5C.14). Fica como primeiro trabalho futuro.
 - **PERCH (*Pneumonia Etiology Research for Child Health*)** — estudo de pneumonia infantil em 7 países
   (África e Ásia) com radiografias lidas pelo **padrão da OMS**. Os dados não são públicos: o acesso é
   por pedido à Johns Hopkins (NOTAS §2.55).

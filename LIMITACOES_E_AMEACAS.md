@@ -23,7 +23,8 @@ do alcance do TCC).
    validação ficava em AUC 0,999 com ou sem eles (T22, T29, T30). O Grad-CAM continuava plausível
    (T31).
 4. **Os testes foram reaproveitados.** O teste do VinDr foi lido três vezes, sempre por modelos
-   pré-registrados; o BRAX, único conjunto ainda intocado, não foi obtido (T45).
+   pré-registrados. O BRAX, que seria o único conjunto intocado, não será usado no TCC:
+   não houve tempo para o credenciamento (T45; D5C.14).
 5. **No cardíaco, a calibração não se transporta.** Em outros centros a AUC cai (0,71–0,89) e o
    risco é subestimado (CITL até 3,94 na Suíça), e o modelo reduzido só ameniza isso (T2, T19).
 
@@ -50,7 +51,7 @@ Os resultados vêm do que se afirma, sem vazamento nem escolha feita pelo teste?
 | T17 | EDA feita com o conjunto inteiro | mitigada: só descritiva; nenhuma escolha foi feita com ela |
 | T22, T24 | compressão JPEG e tamanho diferentes por classe no Kermany; a validação herda o atalho | mitigada: cache por área (assinatura 0,985 → 0,667); diferença validação × teste relatada |
 | T32 | teste do RSNA consultado em várias comparações | **resolvida** (5.9a–c): 3.000 imagens nunca lidas confirmam os achados |
-| T37, T44, T45 | teste do VinDr e metade B do Kermany relidos por modelos diferentes; uma condição de substituição criada depois de ver a validação | aberta: cada leitura foi pré-registrada; o reúso acumula; a condição só tornou a substituição mais difícil |
+| T37, T44, T45 | teste do VinDr e metade B do Kermany relidos por modelos diferentes; uma condição de substituição criada depois de ver a validação | aberta: cada leitura foi pré-registrada; o reúso acumula; a condição só tornou a substituição mais difícil; sem o BRAX (D5C.14), não há teste intocado para confirmar |
 | T40, T41, T42 | escolhas da 5C com só dois hospitais; recorte do pulmão por adendo; efeito da aumentação muda de sinal | mitigada: candidatos fixados antes, regra de 1 EP, critérios congelados antes de cada leitura |
 | T51, T52 | portão com o teste visto nas três rodadas; meta 0,95 do perfil de demonstração escolhida depois de ver a de 0,90 | aberta: relatado como desvio; as duas versões ficam registradas |
 
@@ -99,3 +100,9 @@ Dados de muitos hospitais (incluindo brasileiros), validação clínica com leit
 regulação (ANVISA, RDC 657/2022 e 751/2022; ISO 13485, IEC 62304, ISO 14971, IEC 62366),
 integração com PACS e prontuário, e monitoramento contínuo em uso. Detalhes em
 `PLANO_DESENVOLVIMENTO.md` ("Caminho até o produto") e `NOTAS_ARTIGO.md` §2.52.
+
+**Primeiro trabalho futuro: a confirmação no BRAX.** A leitura num hospital brasileiro,
+fora do pré-treino da TorchXRayVision, foi pré-registrada (5C.1c, leitura 5), mas não
+foi feita por prazo (D5C.14). O caminho: credenciamento no PhysioNet; contar as crianças
+na planilha; ler os dois modelos uma vez pelo pré-registro já congelado; só depois tentar
+melhorar o modelo (5C.5). Detalhes em `NOTAS_ARTIGO.md` §2.73.

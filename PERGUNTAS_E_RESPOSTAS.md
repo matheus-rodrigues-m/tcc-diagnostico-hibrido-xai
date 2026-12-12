@@ -197,3 +197,159 @@ Sim. Tudo roda dentro de cada partição, com 19 testes contra vazamento
 - **Robustez:** sentinelas, análise por subgrupo, teste de estresse e o *model card* (etapa 2.5).
 - **Imagens:** teste intocado, bootstrap, DeLong, McNemar, validação externa no RSNA e validação do
   Grad-CAM.
+
+---
+
+## Sessão 2 — 2026-12-10 (depois dos testes manuais da versão 1.0; antes e durante a etapa 8.1)
+
+Respostas dadas no dia, com a fonte de cada número. Os termos estão no `GLOSSARIO.md`.
+
+### Os dois módulos de raio-X
+
+**18. Por que há um módulo pediátrico e um adulto? O que é opacidade pulmonar?**
+
+- **Dados diferentes:** só existem bases separadas.
+  - O Kermany tem crianças de 1 a 5 anos, rotuladas como "pneumonia".
+  - O RSNA tem adultos, rotulados como "opacidade pulmonar".
+- **Anatomia diferente:** o tórax da criança não é o do adulto.
+- **Cada modelo falha fora da sua população:**
+  - o módulo adulto aplicado a crianças acertou só 29% das sadias (especificidade 0,290);
+  - o pediátrico aplicado a adultos passou a separar as imagens pela incidência (AP ou PA), e não
+    pela doença.
+- **Opacidade pulmonar** é uma área do pulmão mais branca que o normal. Pneumonia causa opacidade,
+  mas edema, tumor e atelectasia também causam. Por isso o positivo do adulto diz "pneumonia ou
+  outra anormalidade".
+
+**19. Como as 3 EfficientNet-B0 "votam"? Por que essa rede?**
+
+- **Não é voto por maioria.** É a mesma rede treinada 3 vezes, com sementes diferentes:
+  - a ferramenta tira a média das 3 margens e converte essa média em probabilidade
+    (`src/tcc_diag/vision/artifact.py`);
+  - a concordância das 3 aparece à parte, como sinal de incerteza.
+- **Por que a EfficientNet-B0 (etapa 5.3, `reports/tables/10_escolha_arquitetura.csv`):**
+
+  | rede | AUC de validação |
+  |---|---|
+  | EfficientNet-B0 | 0,9991 |
+  | DenseNet-121 | 0,9991 (empate estatístico) |
+  | ResNet-50 | 0,9984 (abaixo do limiar de 1 EP) |
+
+- **Desempate:** pela regra de simplicidade, venceu a de menos parâmetros (EfficientNet 4,0 M;
+  DenseNet 7,0 M). Também é a mais leve para a GPU de 4 GB.
+
+**20. O que é o detector de domínio? É ver se a radiografia tem a formatação do hospital do treino?**
+
+- É mais do que formatação. O detector olha o que a própria rede "vê" nas camadas intermediárias
+  (blocos 3 e 4).
+- Mede a distância de Mahalanobis entre essas características e as das imagens de treino.
+- Se a distância passa do percentil 95 da validação, a imagem sai como **fora do domínio**, e o
+  resultado, como inconclusivo.
+- Assim ele capta aparelho, contraste, processamento, posicionamento e população, inclusive o que o
+  olho não vê. No VinDr, 93% das imagens saíram como fora do domínio (etapas 7.8b, D7.32).
+
+**21. O que é probabilidade calibrada?**
+
+- É uma probabilidade que vale como frequência: quando o modelo diz 30%, cerca de 30% desses casos
+  são positivos.
+- As redes tendem a ser confiantes demais. A correção (*temperature scaling*) foi ajustada na
+  validação.
+- Vale só na população onde foi medida. Em outro hospital pode não valer, e a tela avisa.
+
+### Métricas
+
+**22. O que significam AUC, sensibilidade e especificidade? Um exemplo curto.**
+
+Imagine 100 crianças: 40 com pneumonia e 60 sadias.
+
+- **Sensibilidade: dos doentes, quantos o modelo pega?** Acusou pneumonia em 36 das 40:
+  36 ÷ 40 = 0,90. Sensibilidade baixa é doente mandado para casa. No VinDr foi 0,088: de cada 100
+  pneumonias, o modelo pegou 9.
+- **Especificidade: dos sadios, quantos ele libera corretamente?** Disse "sem pneumonia" para 51
+  das 60: 51 ÷ 60 = 0,85. Especificidade baixa é alarme falso, com exames e antibióticos
+  desnecessários.
+- **A troca entre as duas:** o limiar decide a partir de que nota a resposta é "pneumonia". Com o
+  limiar baixo, o modelo pega todos os doentes e dá muitos alarmes falsos; com o alto, o contrário.
+  No caso R06 com o hospital Kermany, o limiar local subiu: a especificidade foi de 0,855 para 0,97
+  e a sensibilidade caiu de 0,985 para 0,90. Esse era o perfil com meta 0,90; depois da 7.13, com
+  meta 0,95, a sensibilidade é 0,95 e a especificidade continua 0,97 (NOTAS §2.69).
+- **AUC: o modelo sabe separar doentes de sadios, qualquer que seja o limiar?** Sorteie uma criança
+  doente e uma sadia: a AUC é a chance de a doente receber a nota maior.
+  - Com 0,99, o modelo ordena quase perfeitamente, e basta escolher bem o limiar.
+  - Com 0,50, é cara ou coroa.
+  - No VinDr foi cerca de 0,70: nenhum limiar dá, ao mesmo tempo, boa sensibilidade e boa
+    especificidade.
+
+### Módulo cardíaco
+
+**23. Há dados que comprovem a escolha da regressão logística? Estão registrados?**
+
+Sim, versionados: `reports/tables/03b_cv_aninhada_modelos.csv` (tabela principal),
+`04_teste_t_corrigido_pares.csv` e `04_bayes_rope_vs_lr.csv` (comparações), `reports/metrics/tab_*`
+(por partição) e os notebooks 03b e 04. Validação cruzada aninhada, 10 partições × 3 repetições:
+
+| modelo | AUC média |
+|---|---|
+| Regressão logística | 0,913 |
+| Random forest | 0,910 |
+| CatBoost | 0,908 |
+| SVM | 0,906 |
+| XGBoost | 0,906 |
+| LightGBM | 0,903 |
+| Dummy (referência) | 0,500 |
+
+- **Ressalva:** a logística não "ganhou de lavada". Os modelos são estatisticamente equivalentes
+  (diferenças de AUC abaixo de 0,01, com IC que cruza zero).
+- Ela foi escolhida por ter a maior média e ser a mais simples e interpretável. Na análise
+  bayesiana, a chance de outro modelo superá-la por mais de 0,01 de AUC é de no máximo 6%.
+
+**24. A validação só no Cleveland e a queda da AUC em outras bases estão registradas?**
+
+Sim: `reports/tables/04c_estresse_ausentes_centros.csv`, `models/heart/model_card.md` e o notebook 04c.
+
+| base | AUC |
+|---|---|
+| Cleveland | 0,913 |
+| Hungria | 0,893 |
+| VA Long Beach | 0,705 |
+| Suíça | 0,729 |
+
+- **Ressalva:** nessas bases quase sempre faltam os exames mais importantes. A fluoroscopia falta
+  em 96–99% dos pacientes, e a cintilografia em 42–90%. A prevalência também muda muito (Suíça 93%).
+  Parte da queda vem disso, não só da mudança de hospital.
+
+### Metas
+
+**25. "11 das 13 metas foram atingidas": o que faltou e que atalho foi esse?**
+
+Faltou a rede errar menos as crianças **sem** pneumonia do teste oficial do Kermany (624 imagens:
+390 pneumonias, 234 normais). As pneumonias ela acertou quase todas.
+
+- **Sensibilidade 0,992:** 387 de 390, acima da meta de 0,95.
+- **Especificidade 0,714:** 167 de 234 normais; chamou 67 crianças saudáveis de pneumonia. A meta,
+  0,80, pedia 188 acertos: faltaram cerca de 21.
+- **Acurácia 0,888:** 554 de 624. A meta, 0,90, pedia 562: faltaram 8, pelos mesmos falsos
+  positivos.
+
+**O atalho de enquadramento (T29).** A rede recebe as radiografias esticadas para um quadrado.
+- Ao esticar, a proporção original fica gravada na forma do tórax: uma imagem larga vira um tórax
+  "achatado".
+- No treino do Kermany, as pneumonias eram em geral mais largas que as normais. A rede aprendeu
+  "tórax achatado = pneumonia".
+- No teste oficial, as normais vieram mais largas que as normais do treino, e a rede chamou muitas
+  delas de pneumonia.
+- **A prova é por intervenção:**
+  - recortar as normais da validação até a proporção das pneumonias derrubou a especificidade de
+    0,99 para 0,55;
+  - no próprio teste, a especificidade cai de 0,92 nas normais mais estreitas para 0,42 nas mais
+    largas.
+- A validação interna não mostrava nada disso (especificidade 0,99): treino e validação tinham o
+  mesmo enquadramento. Havia um segundo atalho parecido, o das bordas laterais lisas (T30).
+
+**Como as metas foram atingidas.**
+- Duas remediações com aumentação (5.4b e 5.4c) reduziram a dependência pela metade, mas não
+  passaram no critério pré-registrado.
+- O que funcionou foi a adaptação local (5.9b): a metade A do teste oficial entrou no treino. Na
+  metade B, nunca vista, a especificidade foi 0,855 e a acurácia 0,936. É o módulo pediátrico da
+  ferramenta.
+- **Ressalva:** isso é adaptação ao mesmo hospital, não generalização. No VinDr o módulo continua
+  reprovado; por isso existe o detector de domínio.

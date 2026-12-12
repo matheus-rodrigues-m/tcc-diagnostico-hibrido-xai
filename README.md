@@ -271,3 +271,6 @@ uv run pytest                        # testes
   [`REPRODUTIBILIDADE.md`](REPRODUTIBILIDADE.md). Conferência em um comando:
   `uv run python scripts/verificar_reprodutibilidade.py`.
 - **Limitações e ameaças à validade:** [`LIMITACOES_E_AMEACAS.md`](LIMITACOES_E_AMEACAS.md).
+- **Para escrever o texto:** [`NOTAS_ARTIGO.md`](NOTAS_ARTIGO.md) (métodos e resultados por etapa,
+  ameaças, diário), [`PERGUNTAS_E_RESPOSTAS.md`](PERGUNTAS_E_RESPOSTAS.md) (dúvidas do discente e
+  respostas, com a fonte de cada número) e [`GLOSSARIO.md`](GLOSSARIO.md).

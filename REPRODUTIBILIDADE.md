@@ -83,7 +83,7 @@ Nenhuma imagem vai para o git. As bases são baixadas e conferidas por SHA-256 p
 | VinDr-PCXR | hospital novo do pediátrico (5.9d, 5.9e, 5C) | PhysioNet, `vindr-pcxr` 1.0.0 | conta no PhysioNet e termo de uso assinado (*Restricted Health Data Use Agreement*); **imagens, rótulos por imagem e predições por imagem não vão para o git** | `scripts/download_vindr_pcxr.py --user SEU_USUARIO` (pede a senha; confere o SHA256SUMS oficial) |
 | Caltech-101 e *Intel Image Classification* | não radiografias do portão (7.12) | data.caltech.edu (Caltech-101); Kaggle (Intel: `seg_train`, `seg_test`, `seg_pred`) | aberto | extrair em `data/raw/nao_radiografia/caltech101/caltech-101/` e `data/raw/nao_radiografia/intel/` |
 | Pesos pré-treinados | ImageNet (torchvision) e TorchXRayVision (5C: DenseNet "all" e PSPNet) | baixados pelas próprias bibliotecas | aberto | ficam em `models/pretrained/`; o SHA-256 da TorchXRayVision é conferido ao carregar |
-| BRAX | 5C.1b, previsto | PhysioNet, credenciamento | **não obtido**: nenhum resultado usa o BRAX | — |
+| BRAX | 5C.1b, não feita (D5C.14) | PhysioNet, credenciamento | **não usado no TCC** (sem tempo para o credenciamento): nenhum resultado usa o BRAX | — |
 
 Divisões e manifestos pequenos são versionados (`data/interim/splits/`, `configs/data_manifest.json`),
 exceto os que trazem rótulos por imagem do VinDr (refeitos de forma determinística pelo código).
@@ -130,7 +130,8 @@ SHA-256, e a ferramenta recusa um arquivo diferente do treinado.
 - **Dados que não estão no repositório:** quem não tiver acesso ao RSNA (regras da competição) ou
   ao VinDr-PCXR (PhysioNet) não consegue refazer as etapas que os usam, mas consegue conferir os
   resultados gravados (níveis 1 e 2).
-- **BRAX:** o acesso não saiu; a leitura prevista (5C.3, leitura 5) não foi feita.
+- **BRAX:** ficou fora do TCC por prazo (D5C.14); a leitura 5 do pré-registro da 5C.1c,
+  que era condicional, não foi feita.
 - **Testes de interface:** as capturas de referência da regressão visual valem para o Edge no
   Windows (fontes e antisserrilhado mudam entre sistemas).
 

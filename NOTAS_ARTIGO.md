@@ -2638,6 +2638,27 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 - **Um teste achou ameaças esquecidas:** a conferência de que toda ameaça das NOTAS está no documento acusou T12 e T14 de fora na primeira versão.
 - **Mensagem para o artigo:** reprodutibilidade não é só publicar o código. É dizer ao leitor o que ele consegue conferir sem refazer nada, e deixar a ordem pré-registro → leitura verificável por máquina.
 
+### 2.73 Encerramento sem o BRAX (Fase 8 encerrada; D5C.14)
+- **Decisão:** no gate da 8.3 (2026-12-11), o discente encerrou a Fase 8 e decidiu que não há tempo
+  para obter o BRAX. O acesso pede curso CITI, referência do orientador e análise do PhysioNet, de
+  1 a 4 semanas no total.
+- **O que deixa de ser feito:**
+  - a conferência das crianças na planilha (5C.1b);
+  - a leitura 5 do pré-registro da 5C.1c: os dois modelos Lj no BRAX, confirmatória só com
+    pelo menos 30 pneumonias;
+  - o ciclo de melhoria da 5C.5, que só poderia ser testado no BRAX.
+- **O que não muda:** nenhum resultado, tabela ou figura usa o BRAX. A leitura 5 era condicional
+  desde o pré-registro, então deixá-la de lado não é desvio do protocolo. As conclusões da 5C.3
+  ficam como estão: H1 confirmada (AUC 0,768) e o modelo novo não substitui o `coorte_54c`.
+- **O que fica mais fraco:** a evidência de hospital novo continua num só teste pediátrico externo,
+  o do VinDr, já lido três vezes por modelos pré-registrados (T45). Sem um conjunto intocado,
+  nenhuma melhoria feita depois da 5C.3 pode ser medida sem o viés do reúso (Dwork et al. 2015).
+- **Para o artigo:**
+  - declarar nas limitações que a confirmação num terceiro hospital, brasileiro, foi planejada e
+    pré-registrada, mas não feita por prazo;
+  - propor como primeiro trabalho futuro: contar as crianças do BRAX na planilha; ler os dois
+    modelos Lj uma vez, pelo pré-registro já congelado; só depois abrir o ciclo de melhoria.
+
 ---
 
 ## 3. Ameaças à validade (lista corrente)
@@ -2694,7 +2715,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | T48 | Acessibilidade (7.9): a conformidade foi verificada por ferramenta automática (axe-core), teclado e inspeção, sem leitor de tela (NVDA, JAWS) e sem usuários com deficiência; ferramentas automáticas acham só parte dos problemas; no celular com texto a 200% a página ainda rola na horizontal | Auditoria reproduzível (`npm run auditar`) e tabela critério a critério; revisão manual das regras incompletas; teste com leitor de tela na auditoria da 7.11; avaliação com usuários como trabalho futuro |
 | T47 | Perfil na ferramenta (7.8c.2): a escolha do hospital é do usuário e fica lembrada no navegador, então um hospital errado aplica o limiar errado; o monitoramento zera quando a ferramenta é fechada, e uma sessão curta pode nunca fechar uma janela de 100 exames; os perfis instalados são demonstrações, não hospitais reais | O hospital usado aparece em todo resultado e a ajuda do formulário diz o que vai acontecer; perfil preso ao SHA-256 do modelo; monitoramento sem gravar dados por decisão de privacidade (D7.18), com persistência como trabalho futuro do caminho até o produto; demonstrações nomeadas como tal |
 | T46 | Validação local (7.8c.1): as demonstrações não são hospitais reais (a metade B é o teste do próprio módulo, já lido; o VinDr não tem ID de paciente, então cada imagem conta como paciente e o IC fica estreito); o piso de 100/100 vem da literatura de modelos de regressão, não de redes; a sensibilidade-alvo de 0,90 é a mesma para todos os hospitais; o limiar local muda o comportamento do módulo no hospital de origem | Regra congelada antes de qualquer dado; ponto de operação por validação cruzada; demonstrações relatadas como ilustração do procedimento; escolha da sensibilidade-alvo e uso do perfil na ferramenta decididos na 7.8c.2; perfil preso ao SHA-256 do módulo |
-| T45 | Leitura única (5C.3): o teste do VinDr já foi lido três vezes (5.9d, 5.9e, 5C.3), sempre por modelos pré-registrados, mas o reúso acumula; o recorte tira o abdome da entrada, então a comparação do Grad-CAM com modelos de imagem inteira não é igual; a segmentação falha mais nas pneumonias (87% contra 98% plausíveis); rótulo de um radiologista; o BRAX (único teste ainda intocado) não foi lido | Cada leitura com pré-registro e SHA-256; o teste do VinDr passa a ser tratado como gasto (nenhuma nova escolha pode usá-lo; Dwork et al. 2015); AUC só nas plausíveis igual; ressalva do recorte registrada junto do Grad-CAM; BRAX fica como única confirmação possível |
+| T45 | Leitura única (5C.3): o teste do VinDr já foi lido três vezes (5.9d, 5.9e, 5C.3), sempre por modelos pré-registrados, mas o reúso acumula; o recorte tira o abdome da entrada, então a comparação do Grad-CAM com modelos de imagem inteira não é igual; a segmentação falha mais nas pneumonias (87% contra 98% plausíveis); rótulo de um radiologista; o BRAX (único teste ainda intocado) não foi lido | Cada leitura com pré-registro e SHA-256; o teste do VinDr passa a ser tratado como gasto (nenhuma nova escolha pode usá-lo; Dwork et al. 2015); AUC só nas plausíveis igual; ressalva do recorte registrada junto do Grad-CAM; BRAX fica como única confirmação possível, mas não será usado no TCC (D5C.14): limitação definitiva |
 | T44 | Teste final (5C.1c): a condição S4 de substituição foi criada depois de ver o limiar da 5C.2e na validação; o teste do VinDr e a metade B já foram lidos por outros modelos; a régua (aprovado/parcial/reprovado) foi herdada da 5.9d, sem justificativa clínica própria | S4 só torna a substituição mais difícil (conservadora) e foi congelada antes de qualquer leitura de teste; nenhuma escolha da 5C olhou esses testes; régua mantida para comparar com a EfficientNet; desfecho provável registrado antes da leitura |
 | T37 | Adaptação ao VinDr: teste já lido na 5.9d (para outros modelos); divisão por imagem sem ID de paciente; rótulo de um radiologista; pHash ≤ 4 com falsos positivos | Resultado relatado como 'com adaptação local' e a 5.9d continua sendo o de generalização; escolhas só na validação; análise sem duplicatas como principal (regra pré-registrada) e com todas as imagens também relatada (§2.37) |
 | T28 | Instabilidade de predição: 0,9–1,7% das imagens trocam de classe entre sementes, algumas com p > 0,99 num dos modelos | Calibração e limiar na validação (5.4); ensemble de sementes descritivo; zona de incerteza na interface; declarar que o modelo distribuído é uma de várias realizações possíveis |
@@ -2849,6 +2870,7 @@ Consolidação sem treinos novos: o que a Fase 5 estabeleceu, em ordem de import
 | 7.8 | 2026-12-04 | Aplicação web com as 4 telas sobre a API local; alertas com nível (D7.24); erro 500 da pré-visualização corrigido (D7.25); defeitos de layout no celular e no painel estreito achados ao renderizar; 44 testes da interface (§2.49) |
 | 7.8b | 2026-12-04 | Detector de radiografia fora do domínio (Mahalanobis na penúltima camada) pré-registrado e **reprovado** (VinDr 0,4% marcado, AUC 0,576; crianças no adulto 7,1%); regra pré-registrada aplicada: negativo do pediátrico vira inconclusivo (D7.30); exploratório: blocos 3–4 separam os hospitais (AUC 0,98), a última camada não (0,50) (§2.50) |
 | 7.8b (2ª rodada) | 2026-12-04 | Detector nos blocos 3–4 pré-registrado com a mesma régua e conferido em imagens fora da escolha: **aprovado** nos dois módulos (teste do VinDr 92,9% marcado, AUC 0,978; falsos negativos marcados 95,5%; adultos do RSNA 95,5%; Kermany B 4,2%; crianças no adulto 93,9%; RSNA no adulto 7,9%); instalado e decidindo (D7.32): pneumonias do VinDr mostradas como negativo caem de 91% para 4,1%; o negativo dentro do domínio volta; exploratório: o detector também reage à leitura do arquivo (Kermany em 16 bits 56% marcado, T39) (§2.51) |
+| Fase 8 encerrada | 2026-12-11 | Gate da 8.3 aprovado. O BRAX fica fora do TCC por prazo (D5C.14): a 5C.1b, a 5C.5 e a leitura 5 do pré-registro não são feitas, e a T45 vira limitação definitiva. Perguntas e respostas de 2026-12-10 registradas em `PERGUNTAS_E_RESPOSTAS.md` (sessão 2) (§2.73) |
 | 8.3 | 2026-12-11 | Reprodutibilidade em três níveis e conferência automática (ambiente, dados, modelos, 327 verificações, 21 pré-registros em ordem); limitações por tipo de validade, com estado, cobertura das 54 ameaças conferida por teste (§2.72; D8.3) |
 | 8.2 | 2026-12-10 | Figuras (D8.2): padrão único (16 cm, 300 dpi + PDF, vírgula, paleta validada por cálculo); 6 figuras novas, entre elas a F03 (AUC dentro × fora do hospital de origem) e as capturas da interface em alta resolução; inventário das 102 figuras (§2.71; T54) |
 | 8.1 | 2026-12-10 | Tabelas finais (D8.1): 10 tabelas em CSV e LaTeX geradas dos resumos gravados, 147 números com IC, método e origem; IC corrigido para todas as métricas da CV do cardíaco; Wilson e Hanley–McNeil só onde faltava IC; 11 de 13 metas atingidas (§2.70; T53) |
