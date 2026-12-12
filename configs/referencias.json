@@ -1,0 +1,927 @@
+{
+  "_sobre": "Lista-semente das referências do projeto (etapa 8.4, D8.4). Cada entrada tem a chave como é citada nos documentos e um identificador para conferência: doi (Crossref ou DataCite), dblp (título, para trabalhos de conferência sem DOI), busca (título no Crossref) ou manual (referência montada à mão, com o link conferido). Os metadados buscados ficam em configs/referencias_metadados.json e o REFERENCIAS.md é gerado por scripts/montar_referencias.py.",
+  "bibliografia": [
+    {
+      "chave": "Abgrall et al. 2024",
+      "doi": "10.1186/s13054-024-05005-y",
+      "nota": "explicabilidade para clínicos; tabela de boas práticas",
+      "explore": "Referências na Proposta de Trabalho/13054_2024_Article_5005.pdf"
+    },
+    {
+      "chave": "Adebayo et al. 2018",
+      "titulo": "Sanity Checks for Saliency Maps",
+      "nota": "testes de sanidade dos mapas de saliência (5.5)"
+    },
+    {
+      "chave": "Ahmadian et al. 2025",
+      "doi": "10.3390/a18120771",
+      "nota": "predição cardíaca auditada (2.x, 3.x)",
+      "explore": "Referências na Proposta de Trabalho/algorithms-18-00771.pdf"
+    },
+    {
+      "chave": "Akiba et al. 2019",
+      "doi": "10.1145/3292500.3330701",
+      "nota": "Optuna"
+    },
+    {
+      "chave": "Alsabhan & Alfadhly 2025",
+      "doi": "10.1038/s41598-025-09423-y",
+      "nota": "predição cardíaca auditada",
+      "explore": "Referências na Proposta de Trabalho/s41598-025-09423-y.pdf"
+    },
+    {
+      "chave": "Altman & Bland 1994",
+      "doi": "10.1136/bmj.308.6943.1552",
+      "nota": "sensibilidade e especificidade",
+      "explore": "6. Métricas de Avaliação Médica/altman1994.pdf"
+    },
+    {
+      "chave": "Ambroise & McLachlan 2002",
+      "doi": "10.1073/pnas.102102699",
+      "nota": "viés de seleção de variáveis fora da validação cruzada"
+    },
+    {
+      "chave": "Amershi et al. 2019",
+      "doi": "10.1145/3290605.3300233",
+      "nota": "diretrizes de interação humano-IA"
+    },
+    {
+      "chave": "Apley & Zhu 2020",
+      "doi": "10.1111/rssb.12377",
+      "nota": "ALE (3.5)"
+    },
+    {
+      "chave": "Benavoli et al. 2017",
+      "nota": "testes bayesianos com ROPE (2.3)",
+      "manual": "BENAVOLI, A. *et al.* Time for a change: a tutorial for comparing multiple classifiers through Bayesian analysis. **Journal of Machine Learning Research**, v. 18, n. 77, p. 1-36, 2017. Disponível em: https://jmlr.org/papers/v18/16-305.html. Acesso em: {acesso}.",
+      "conferido_na_web": "página do JMLR (18(77):1-36, 2017)",
+      "conferir": "https://jmlr.org/papers/v18/16-305.html"
+    },
+    {
+      "chave": "Bergsma 2013",
+      "doi": "10.1016/j.jkss.2012.10.002",
+      "nota": "V de Cramér corrigido (1.1)"
+    },
+    {
+      "chave": "Bergstra et al. 2011",
+      "titulo": "Algorithms for Hyper-Parameter Optimization",
+      "nota": "TPE"
+    },
+    {
+      "chave": "Bouckaert & Frank 2004",
+      "doi": "10.1007/978-3-540-24775-3_3",
+      "nota": "teste t corrigido"
+    },
+    {
+      "chave": "Breiman 2001",
+      "doi": "10.1023/A:1010933404324",
+      "nota": "random forest; no texto, Breiman (2001a)",
+      "explore": "2. Machine Learning Tabular e Algoritmos de Boosting/A_1010933404324.pdf",
+      "ano_letra": "a"
+    },
+    {
+      "chave": "Breiman 2001b",
+      "doi": "10.1214/ss/1009213726",
+      "nota": "as duas culturas; efeito Rashomon",
+      "ano_letra": "b"
+    },
+    {
+      "chave": "Brown, Cai & DasGupta 2001",
+      "doi": "10.1214/ss/1009213286",
+      "nota": "intervalos para proporções (Wilson)"
+    },
+    {
+      "chave": "Buriboev et al. 2025",
+      "doi": "10.3390/s25133976",
+      "nota": "pneumonia auditada (CLAHE)",
+      "explore": "Referências na Proposta de Trabalho/sensors-25-03976.pdf"
+    },
+    {
+      "chave": "Carriero et al. 2025",
+      "doi": "10.1186/s41512-025-00213-8",
+      "nota": "limites da leitura causal de explicações",
+      "explore": "Referências na Proposta de Trabalho/41512_2025_Article_213.pdf"
+    },
+    {
+      "chave": "Cawley & Talbot 2010",
+      "titulo": "On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation",
+      "nota": "validação aninhada"
+    },
+    {
+      "chave": "Chen & Guestrin 2016",
+      "doi": "10.1145/2939672.2939785",
+      "nota": "XGBoost",
+      "explore": "2. Machine Learning Tabular e Algoritmos de Boosting/1603.02754v3.pdf"
+    },
+    {
+      "chave": "Cherian et al. 2005",
+      "nota": "padrão da OMS; concordância entre leitores (5C.4)",
+      "manual": "CHERIAN, T. *et al.* Standardized interpretation of paediatric chest radiographs for the diagnosis of pneumonia in epidemiological studies. **Bulletin of the World Health Organization**, v. 83, n. 5, p. 353-359, 2005. Disponível em: https://europepmc.org/article/PMC/PMC2626240. Acesso em: {acesso}.",
+      "conferido_na_web": "Europe PMC, PMC2626240 (Bull. WHO 83(5):353-359, 2005)"
+    },
+    {
+      "chave": "Chicco & Jurman 2020",
+      "doi": "10.1186/s12864-019-6413-7",
+      "nota": "MCC",
+      "explore": "6. Métricas de Avaliação Médica/s12864-019-6413-7.pdf"
+    },
+    {
+      "chave": "Cinà et al. 2022",
+      "nota": "limites da explicabilidade; versão lida (arXiv). Publicado depois em Diagnostic and Prognostic Research, v. 9, art. 24, 2025, DOI: https://doi.org/10.1186/s41512-025-00209-4 (conferido no OpenAlex)",
+      "explore": "Referências na Proposta de Trabalho/[2206.15363] Why we do need Explainable AI for Healthcare.pdf",
+      "manual": "CINÀ, G. *et al.* Why we do need explainable AI for healthcare. **arXiv**, 2022. Preprint arXiv:2206.15363. Disponível em: https://arxiv.org/abs/2206.15363. Acesso em: {acesso}.",
+      "conferir": "https://arxiv.org/abs/2206.15363"
+    },
+    {
+      "chave": "Cleveland & McGill 1984",
+      "doi": "10.1080/01621459.1984.10478080",
+      "nota": "percepção gráfica (8.2)"
+    },
+    {
+      "chave": "Cohen et al. 2022",
+      "titulo": "TorchXRayVision: A library of chest X-ray datasets and models",
+      "nota": "TorchXRayVision (5C)"
+    },
+    {
+      "chave": "Collins et al. 2016",
+      "doi": "10.1002/sim.6787",
+      "nota": "tamanho de amostra da validação externa (7.8c)"
+    },
+    {
+      "chave": "Collins et al. 2024",
+      "doi": "10.1136/bmj-2023-078378",
+      "nota": "TRIPOD+AI"
+    },
+    {
+      "chave": "Cook & Campbell 1979",
+      "manual": "COOK, T. D.; CAMPBELL, D. T. **Quasi-experimentation**: design & analysis issues for field settings. Boston: Houghton Mifflin, 1979.",
+      "conferir": "https://openlibrary.org/search.json?q=Quasi-experimentation+design+analysis+issues+field+settings+Cook+Campbell",
+      "nota": "tipos de validade (8.3)",
+      "conferido_na_web": "Open Library (Houghton Mifflin, Boston, 1979)"
+    },
+    {
+      "chave": "Corani & Benavoli 2015",
+      "doi": "10.1007/s10994-015-5486-z",
+      "nota": "teste bayesiano correlacionado com ROPE"
+    },
+    {
+      "chave": "Cortes & Vapnik 1995",
+      "doi": "10.1007/BF00994018",
+      "nota": "SVM",
+      "explore": "2. Machine Learning Tabular e Algoritmos de Boosting/BF00994018.pdf"
+    },
+    {
+      "chave": "DeGrave, Janizek & Lee 2021",
+      "doi": "10.1038/s42256-021-00338-7",
+      "nota": "atalhos em redes de COVID-19 (5C.2c)"
+    },
+    {
+      "chave": "DeLong et al. 1988",
+      "doi": "10.2307/2531595",
+      "nota": "comparação de AUCs"
+    },
+    {
+      "chave": "Demšar 2006",
+      "titulo": "Statistical Comparisons of Classifiers over Multiple Data Sets",
+      "nota": "Friedman e Nemenyi"
+    },
+    {
+      "chave": "Detrano et al. 1989",
+      "doi": "10.1016/0002-9149(89)90524-9",
+      "nota": "artigo original do Cleveland",
+      "explore": "5. Datasets Benchmark/1-s2.0-0002914989905249-main.pdf"
+    },
+    {
+      "chave": "DeVries & Taylor 2017",
+      "titulo": "Improved Regularization of Convolutional Neural Networks with Cutout",
+      "nota": "Cutout (5.4b, 5.4c)"
+    },
+    {
+      "chave": "Diamond & Forrester 1979",
+      "doi": "10.1056/NEJM197906143002402",
+      "nota": "probabilidade pré-teste"
+    },
+    {
+      "chave": "Dwork et al. 2015",
+      "doi": "10.1126/science.aaa9375",
+      "nota": "reúso do conjunto de teste (T45)"
+    },
+    {
+      "chave": "Ennab et al. 2025",
+      "busca": "Enhancing Pneumonia Diagnosis Through AI Interpretability: Comparative Analysis of Pixel-Level Interpretability and Grad-CAM on X-ray Imaging With VGG19",
+      "nota": "pneumonia auditada",
+      "explore": "Referências na Proposta de Trabalho/Enhancing_Pneumonia_Diagnosis_Through_AI_Interpretability_Comparative_Analysis_of_Pixel-Level_Interpretability_and_Grad-CAM_on_X-ray_Imaging_With_VGG19.pdf"
+    },
+    {
+      "chave": "Ewald 2006",
+      "doi": "10.1016/j.jclinepi.2005.11.025",
+      "nota": "limiar escolhido depois de ver os dados"
+    },
+    {
+      "chave": "Fawcett 2006",
+      "doi": "10.1016/j.patrec.2005.10.010",
+      "nota": "curva ROC",
+      "explore": "6. Métricas de Avaliação Médica/fawcett2006.pdf"
+    },
+    {
+      "chave": "Fei-Fei, Fergus & Perona 2004",
+      "doi": "10.1109/CVPR.2004.383",
+      "nota": "Caltech-101 (7.12)",
+      "manual": "FEI-FEI, L.; FERGUS, R.; PERONA, P. Learning generative visual models from few training examples: an incremental Bayesian approach tested on 101 object categories. *In*: CONFERENCE ON COMPUTER VISION AND PATTERN RECOGNITION WORKSHOP, 2004. **Proceedings** [...]. IEEE, 2004. p. 178. DOI: https://doi.org/10.1109/CVPR.2004.383.",
+      "conferido_na_web": "Crossref (DOI; evento \"2004 Conference on Computer Vision and Pattern Recognition Workshop\")"
+    },
+    {
+      "chave": "Gardner & Altman 1986",
+      "doi": "10.1136/bmj.292.6522.746",
+      "nota": "IC em vez de valor-p (8.1)"
+    },
+    {
+      "chave": "Geirhos et al. 2020",
+      "doi": "10.1038/s42256-020-00257-z",
+      "nota": "aprendizado por atalho"
+    },
+    {
+      "chave": "Gelman & Loken 2013",
+      "manual": "GELMAN, A.; LOKEN, E. **The garden of forking paths**: why multiple comparisons can be a problem, even when there is no \"fishing expedition\" or \"p-hacking\" and the research hypothesis was posited ahead of time. New York: Columbia University, Department of Statistics, 2013. Manuscrito. Disponível em: http://www.stat.columbia.edu/~gelman/research/unpublished/p_hacking.pdf. Acesso em: {acesso}.",
+      "conferir": "http://www.stat.columbia.edu/~gelman/research/unpublished/p_hacking.pdf",
+      "nota": "escolhas depois de ver os dados (T42)"
+    },
+    {
+      "chave": "Geman et al. 1992",
+      "doi": "10.1162/neco.1992.4.1.1",
+      "nota": "viés e variância"
+    },
+    {
+      "chave": "Ghorbani et al. 2019",
+      "doi": "10.1609/aaai.v33i01.33013681",
+      "nota": "fragilidade das interpretações"
+    },
+    {
+      "chave": "Goldberg 1991",
+      "doi": "10.1145/103162.103163",
+      "nota": "aritmética de ponto flutuante (7.12)"
+    },
+    {
+      "chave": "Goodfellow, Bengio & Courville 2016",
+      "manual": "GOODFELLOW, I.; BENGIO, Y.; COURVILLE, A. **Deep learning**. [S. l.]: MIT Press, 2016. Disponível em: https://www.deeplearningbook.org. Acesso em: {acesso}.",
+      "conferir": "https://www.deeplearningbook.org/",
+      "nota": "livro-texto de redes profundas",
+      "explore": "1. Visão Computacional e Deep Learning (Transfer Learning e Redes Neurais Convolucionais)/Deep_Learning_Book_Pages.txt",
+      "conferido_na_web": "Open Library e página do livro (MIT Press, 2016)"
+    },
+    {
+      "chave": "Gulrajani & Lopez-Paz 2021",
+      "titulo": "In Search of Lost Domain Generalization",
+      "nota": "generalização de domínio (5C)"
+    },
+    {
+      "chave": "Guo et al. 2017",
+      "titulo": "On Calibration of Modern Neural Networks",
+      "nota": "temperature scaling"
+    },
+    {
+      "chave": "Hanley & McNeil 1982",
+      "doi": "10.1148/radiology.143.1.7063747",
+      "nota": "IC da AUC (8.1)"
+    },
+    {
+      "chave": "Hastie, Tibshirani & Friedman 2009",
+      "doi": "10.1007/978-0-387-84858-7",
+      "edicao": "2. ed.",
+      "local": "New York",
+      "nota": "viés e variância (2.5c)"
+    },
+    {
+      "chave": "Hawkins et al. 2003",
+      "doi": "10.1021/ci025626i",
+      "nota": "teste fixo × validação cruzada com n pequeno"
+    },
+    {
+      "chave": "He et al. 2016",
+      "doi": "10.1109/CVPR.2016.90",
+      "nota": "ResNet",
+      "explore": "1. Visão Computacional e Deep Learning (Transfer Learning e Redes Neurais Convolucionais)/1512.03385v1.pdf"
+    },
+    {
+      "chave": "Hendrycks & Gimpel 2017",
+      "nota": "detecção fora da distribuição (7.12)",
+      "manual": "HENDRYCKS, D.; GIMPEL, K. A baseline for detecting misclassified and out-of-distribution examples in neural networks. *In*: INTERNATIONAL CONFERENCE ON LEARNING REPRESENTATIONS, 2017. **Proceedings** [...]. 2017. Disponível em: https://arxiv.org/abs/1610.02136. Acesso em: {acesso}.",
+      "conferido_na_web": "arXiv 1610.02136 (\"Published as a conference paper at ICLR 2017\")"
+    },
+    {
+      "chave": "Hendrycks, Mazeika & Dietterich 2019",
+      "nota": "outlier exposure (7.12)",
+      "manual": "HENDRYCKS, D.; MAZEIKA, M.; DIETTERICH, T. Deep anomaly detection with outlier exposure. *In*: INTERNATIONAL CONFERENCE ON LEARNING REPRESENTATIONS, 2019. **Proceedings** [...]. 2019. Disponível em: https://arxiv.org/abs/1812.04606. Acesso em: {acesso}.",
+      "conferido_na_web": "arXiv 1812.04606 (\"ICLR 2019\")"
+    },
+    {
+      "chave": "Holm 1979",
+      "nota": "correção para comparações múltiplas",
+      "manual": "HOLM, S. A simple sequentially rejective multiple test procedure. **Scandinavian Journal of Statistics**, v. 6, p. 65-70, 1979.",
+      "conferido_na_web": "OpenAlex (Scand. J. Stat. 6:65-70, 1979)"
+    },
+    {
+      "chave": "Huang et al. 2017",
+      "doi": "10.1109/CVPR.2017.243",
+      "nota": "DenseNet",
+      "explore": "1. Visão Computacional e Deep Learning (Transfer Learning e Redes Neurais Convolucionais)/1608.06993v5.pdf"
+    },
+    {
+      "chave": "Ke et al. 2017",
+      "titulo": "LightGBM: A Highly Efficient Gradient Boosting Decision Tree",
+      "nota": "LightGBM",
+      "explore": "2. Machine Learning Tabular e Algoritmos de Boosting/NIPS-2017-lightgbm-a-highly-efficient-gradient-boosting-decision-tree-Paper.pdf"
+    },
+    {
+      "chave": "Kermany et al. 2018",
+      "doi": "10.1016/j.cell.2018.02.010",
+      "nota": "base pediátrica de radiografias",
+      "explore": "5. Datasets Benchmark/PIIS0092867418301545.pdf"
+    },
+    {
+      "chave": "Kindermans et al. 2019",
+      "doi": "10.1007/978-3-030-28954-6_14",
+      "nota": "fragilidade dos mapas de saliência"
+    },
+    {
+      "chave": "Kish 1965",
+      "manual": "KISH, L. **Survey sampling**. New York: John Wiley & Sons, 1965.",
+      "conferir": "https://openlibrary.org/search.json?q=Survey+sampling+Kish",
+      "nota": "tamanho efetivo da amostra (3.4)",
+      "conferido_na_web": "Open Library (J. Wiley, New York, 1965)"
+    },
+    {
+      "chave": "Kolesnikov et al. 2020",
+      "doi": "10.1007/978-3-030-58558-7_29",
+      "nota": "BiT; cabeça iniciada com zeros"
+    },
+    {
+      "chave": "Kuhn & Johnson 2013",
+      "doi": "10.1007/978-1-4614-6849-3",
+      "local": "New York",
+      "nota": "livro-base de modelagem",
+      "explore": "applied-predictive-modeling-max-kuhn-kjell-johnson_1518.pdf"
+    },
+    {
+      "chave": "Kundu et al. 2021",
+      "doi": "10.1371/journal.pone.0256630",
+      "nota": "pneumonia auditada",
+      "explore": "Referências na Proposta de Trabalho/journal.pone.0256630.pdf"
+    },
+    {
+      "chave": "Ledoit & Wolf 2004",
+      "doi": "10.1016/S0047-259X(03)00096-4",
+      "nota": "encolhimento da covariância (7.8b)"
+    },
+    {
+      "chave": "Lee et al. 2018",
+      "titulo": "A Simple Unified Framework for Detecting Out-of-Distribution Samples and Adversarial Attacks",
+      "nota": "Mahalanobis nas características da rede (7.8b)"
+    },
+    {
+      "chave": "Lian et al. 2021",
+      "doi": "10.1109/TMI.2021.3070847",
+      "nota": "ChestX-Det (5C.2c)"
+    },
+    {
+      "chave": "Loshchilov & Hutter 2019",
+      "nota": "AdamW; a página do arXiv registra \"Published as a conference paper at ICLR 2019\"",
+      "manual": "LOSHCHILOV, I.; HUTTER, F. Decoupled weight decay regularization. *In*: INTERNATIONAL CONFERENCE ON LEARNING REPRESENTATIONS, 2019. **Proceedings** [...]. 2019. Disponível em: https://arxiv.org/abs/1711.05101. Acesso em: {acesso}.",
+      "conferir": "https://arxiv.org/abs/1711.05101"
+    },
+    {
+      "chave": "Lundberg & Lee 2017",
+      "titulo": "A Unified Approach to Interpreting Model Predictions",
+      "nota": "SHAP",
+      "explore": "3. Explicabilidade e Interpretabilidade (XAI)/1705.07874v2.pdf"
+    },
+    {
+      "chave": "Lundberg et al. 2020",
+      "doi": "10.1038/s42256-019-0138-9",
+      "nota": "TreeSHAP",
+      "explore": "3. Explicabilidade e Interpretabilidade (XAI)/lundberg2020.pdf"
+    },
+    {
+      "chave": "Machado, Oliveira & Fernandes 2009",
+      "doi": "10.1109/TVCG.2009.113",
+      "nota": "simulação de daltonismo (7.7)"
+    },
+    {
+      "chave": "Micikevicius et al. 2018",
+      "nota": "precisão mista",
+      "manual": "MICIKEVICIUS, P. *et al.* Mixed precision training. *In*: INTERNATIONAL CONFERENCE ON LEARNING REPRESENTATIONS, 2018. **Proceedings** [...]. 2018. Disponível em: https://arxiv.org/abs/1710.03740. Acesso em: {acesso}.",
+      "conferido_na_web": "arXiv 1710.03740 (\"Published as a conference paper at ICLR 2018\")"
+    },
+    {
+      "chave": "Milani Fard et al. 2016",
+      "titulo": "Launch and Iterate: Reducing Prediction Churn",
+      "nota": "instabilidade de predição (5.3)"
+    },
+    {
+      "chave": "Mitchell et al. 2019",
+      "doi": "10.1145/3287560.3287596",
+      "nota": "model cards"
+    },
+    {
+      "chave": "Molnar 2025",
+      "manual": "MOLNAR, C. **Interpretable machine learning**: a guide for making black box models explainable. 3. ed. 2025. Disponível em: https://christophm.github.io/interpretable-ml-book/. Acesso em: {acesso}.",
+      "conferir": "https://christophm.github.io/interpretable-ml-book/",
+      "nota": "livro on-line de explicabilidade (3.ª edição, de 2025-03-11, conferida no CHANGELOG da cópia em explore/)",
+      "explore": "3. Explicabilidade e Interpretabilidade (XAI)/interpretable-ml-book-master.zip"
+    },
+    {
+      "chave": "Nadeau & Bengio 2003",
+      "doi": "10.1023/A:1024068626366",
+      "nota": "teste t corrigido; IC corrigido (8.1)"
+    },
+    {
+      "chave": "Nissa et al. 2024",
+      "doi": "10.3390/computation12010015",
+      "nota": "predição cardíaca auditada",
+      "explore": "Referências na Proposta de Trabalho/computation-12-00015.pdf"
+    },
+    {
+      "chave": "Ojala & Garriga 2010",
+      "titulo": "Permutation Tests for Studying Classifier Performance",
+      "nota": "testes de permutação"
+    },
+    {
+      "chave": "Peduzzi et al. 1996",
+      "doi": "10.1016/S0895-4356(96)00236-3",
+      "nota": "eventos por variável"
+    },
+    {
+      "chave": "Pham et al. 2023",
+      "doi": "10.1038/s41597-023-02102-5",
+      "nota": "artigo do VinDr-PCXR"
+    },
+    {
+      "chave": "Pineau et al. 2021",
+      "nota": "lista de reprodutibilidade (8.3)",
+      "manual": "PINEAU, J. *et al.* Improving reproducibility in machine learning research (a report from the NeurIPS 2019 Reproducibility Program). **Journal of Machine Learning Research**, v. 22, n. 164, p. 1-20, 2021. Disponível em: https://jmlr.org/papers/v22/20-303.html. Acesso em: {acesso}.",
+      "conferido_na_web": "página do JMLR (22(164):1-20, 2021)",
+      "conferir": "https://jmlr.org/papers/v22/20-303.html"
+    },
+    {
+      "chave": "Platt 2000",
+      "titulo": "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods",
+      "nota": "recalibração de Platt",
+      "manual": "PLATT, J. C. Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. *In*: SMOLA, A. J. *et al.* (ed.). **Advances in large margin classifiers**. [S. l.]: MIT Press, 2000. p. 61-74.",
+      "conferido_na_web": "OpenAlex (capítulo) e Open Library (Advances in Large Margin Classifiers, org. Smola, MIT Press, 2000)"
+    },
+    {
+      "chave": "Prokhorenkova et al. 2018",
+      "titulo": "CatBoost: unbiased boosting with categorical features",
+      "nota": "CatBoost",
+      "explore": "2. Machine Learning Tabular e Algoritmos de Boosting/1706.09516v5.pdf"
+    },
+    {
+      "chave": "Reis et al. 2022",
+      "doi": "10.1038/s41597-022-01608-8",
+      "nota": "BRAX (não usado; D5C.14)"
+    },
+    {
+      "chave": "Ribeiro, Singh & Guestrin 2016",
+      "doi": "10.1145/2939672.2939778",
+      "nota": "LIME",
+      "explore": "3. Explicabilidade e Interpretabilidade (XAI)/1602.04938v3.pdf"
+    },
+    {
+      "chave": "Riley et al. 2020",
+      "doi": "10.1136/bmj.m441",
+      "nota": "tamanho de amostra de modelos de predição"
+    },
+    {
+      "chave": "Rougier, Droettboom & Bourne 2014",
+      "doi": "10.1371/journal.pcbi.1003833",
+      "nota": "regras para figuras (8.2)"
+    },
+    {
+      "chave": "Salehi et al. 2021",
+      "doi": "10.1259/bjr.20201263",
+      "nota": "pneumonia auditada",
+      "explore": "Referências na Proposta de Trabalho/bjr.20201263.pdf"
+    },
+    {
+      "chave": "Sculley et al. 2015",
+      "titulo": "Hidden Technical Debt in Machine Learning Systems",
+      "nota": "dívida técnica em sistemas de ML",
+      "explore": "7. Arquitetura de Software e Interfaces para Sistemas Médicos/NIPS-2015-hidden-technical-debt-in-machine-learning-systems-Paper.pdf"
+    },
+    {
+      "chave": "Sebastian & Ankayarkanni 2025",
+      "doi": "10.3390/diagnostics15162041",
+      "nota": "pneumonia auditada",
+      "explore": "Referências na Proposta de Trabalho/diagnostics-15-02041-v2.pdf"
+    },
+    {
+      "chave": "Selvaraju et al. 2017",
+      "doi": "10.1109/ICCV.2017.74",
+      "nota": "Grad-CAM"
+    },
+    {
+      "chave": "Shih et al. 2019",
+      "doi": "10.1148/ryai.2019180041",
+      "nota": "anotações do RSNA",
+      "explore": "5. Datasets Benchmark/shih-et-al-2019-augmenting-the-national-institutes-of-health-chest-radiograph-dataset-with-expert-annotations-of.pdf"
+    },
+    {
+      "chave": "Shorten & Khoshgoftaar 2019",
+      "doi": "10.1186/s40537-019-0197-0",
+      "nota": "revisão de aumentação de dados",
+      "explore": "4. Engenharia e Pré-Processamento de Dados/s40537-019-0197-0.pdf"
+    },
+    {
+      "chave": "Steyerberg 2019",
+      "doi": "10.1007/978-3-030-16399-0",
+      "edicao": "2. ed.",
+      "local": "Cham",
+      "nota": "modelos de predição clínica; recalibração (7.8c)"
+    },
+    {
+      "chave": "Summers & Dinneen 2021",
+      "titulo": "Nondeterminism and Instability in Neural Network Optimization",
+      "nota": "instabilidade entre sementes (5.3)"
+    },
+    {
+      "chave": "Sun & Xu 2014",
+      "doi": "10.1109/LSP.2014.2337313",
+      "nota": "DeLong rápido"
+    },
+    {
+      "chave": "Tan & Le 2019",
+      "titulo": "EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks",
+      "nota": "EfficientNet",
+      "explore": "1. Visão Computacional e Deep Learning (Transfer Learning e Redes Neurais Convolucionais)/1905.11946v5.pdf"
+    },
+    {
+      "chave": "Tejani et al. 2024",
+      "doi": "10.1148/ryai.240300",
+      "nota": "CLAIM 2024",
+      "tambem": [
+        "CLAIM 2024"
+      ]
+    },
+    {
+      "chave": "Tukey 1977",
+      "manual": "TUKEY, J. W. **Exploratory data analysis**. Reading, MA: Addison-Wesley, 1977.",
+      "conferir": "https://openlibrary.org/search.json?q=Exploratory+data+analysis+Tukey",
+      "nota": "cercas do boxplot (1.1)",
+      "conferido_na_web": "Open Library (Addison-Wesley, Reading, MA; 1970 é a edição preliminar)"
+    },
+    {
+      "chave": "Upadhyayula & Pothugunta 2025",
+      "doi": "10.1101/2025.08.03.25332878",
+      "nota": "predição cardíaca auditada (vazamento)",
+      "explore": "Referências na Proposta de Trabalho/2025.08.03.25332878.full.pdf"
+    },
+    {
+      "chave": "Van Calster et al. 2019",
+      "doi": "10.1186/s12916-019-1466-7",
+      "nota": "calibração"
+    },
+    {
+      "chave": "Varma & Simon 2006",
+      "doi": "10.1186/1471-2105-7-91",
+      "nota": "viés de escolher e avaliar nos mesmos dados"
+    },
+    {
+      "chave": "Vergouwe et al. 2005",
+      "doi": "10.1016/j.jclinepi.2004.06.017",
+      "nota": "tamanho de amostra da validação externa (7.8c)"
+    },
+    {
+      "chave": "Wang et al. 2017",
+      "doi": "10.1109/CVPR.2017.369",
+      "nota": "NIH ChestX-ray14 (origem das imagens do RSNA)"
+    },
+    {
+      "chave": "Wilson 1927",
+      "doi": "10.1080/01621459.1927.10502953",
+      "nota": "intervalo de Wilson (8.1)"
+    },
+    {
+      "chave": "Wohlin et al. 2012",
+      "doi": "10.1007/978-3-642-29044-2",
+      "local": "Berlin",
+      "nota": "ameaças à validade (8.3)"
+    },
+    {
+      "chave": "Yeo & Johnson 2000",
+      "doi": "10.1093/biomet/87.4.954",
+      "nota": "transformação Yeo-Johnson",
+      "manual": "YEO, I.-K.; JOHNSON, R. A. A new family of power transformations to improve normality or symmetry. **Biometrika**, v. 87, n. 4, p. 954-959, 2000. DOI: https://doi.org/10.1093/biomet/87.4.954.",
+      "conferido_na_web": "Crossref (DOI) e Semantic Scholar (o Crossref omite o segundo autor)"
+    },
+    {
+      "chave": "Youden 1950",
+      "doi": "10.1002/1097-0142(1950)3:1<32::AID-CNCR2820030106>3.0.CO;2-3",
+      "nota": "índice de Youden"
+    },
+    {
+      "chave": "Youssef et al. 2023",
+      "doi": "10.1038/s41591-023-02540-z",
+      "nota": "validação local recorrente (7.8c)"
+    },
+    {
+      "chave": "Zech et al. 2018",
+      "doi": "10.1371/journal.pmed.1002683",
+      "nota": "generalização entre hospitais"
+    },
+    {
+      "chave": "Zeiler & Fergus 2014",
+      "doi": "10.1007/978-3-319-10590-1_53",
+      "nota": "visualização de CNNs; oclusão"
+    },
+    {
+      "chave": "Zhang et al. 2017",
+      "nota": "redes decoram rótulos aleatórios (5.1); a página do arXiv registra \"Published in ICLR 2017\"",
+      "manual": "ZHANG, C. *et al.* Understanding deep learning requires rethinking generalization. *In*: INTERNATIONAL CONFERENCE ON LEARNING REPRESENTATIONS, 2017. **Proceedings** [...]. 2017. Disponível em: https://arxiv.org/abs/1611.03530. Acesso em: {acesso}.",
+      "conferir": "https://arxiv.org/abs/1611.03530"
+    },
+    {
+      "chave": "Zhang et al. 2020",
+      "doi": "10.1109/TMI.2020.2973595",
+      "nota": "aumentação empilhada para hospitais não vistos (5C.2d)"
+    },
+    {
+      "chave": "Zhao et al. 2017",
+      "doi": "10.1109/CVPR.2017.660",
+      "nota": "PSPNet (5C.2c)"
+    },
+    {
+      "chave": "Zhong et al. 2020",
+      "doi": "10.1609/aaai.v34i07.7000",
+      "nota": "random erasing (5.4b, 5.4c)"
+    },
+    {
+      "chave": "Zuiderveld 1994",
+      "doi": "10.1016/B978-0-12-336156-1.50061-6",
+      "nota": "CLAHE (4.3, 5.2)",
+      "explore": "4. Engenharia e Pré-Processamento de Dados/zuiderveld1994.pdf",
+      "manual": "ZUIDERVELD, K. Contrast limited adaptive histogram equalization. *In*: HECKBERT, P. S. (ed.). **Graphics gems IV**. Elsevier, 1994. p. 474-485. DOI: https://doi.org/10.1016/B978-0-12-336156-1.50061-6.",
+      "conferido_na_web": "Crossref (DOI, p. 474-485) e Open Library (Graphics Gems IV, org. Paul Heckbert)"
+    },
+    {
+      "chave": "Goldberger et al. 2000",
+      "doi": "10.1161/01.CIR.101.23.e215",
+      "nota": "PhysioNet (citação pedida pelos termos de uso do VinDr-PCXR)"
+    },
+    {
+      "chave": "Paszke et al. 2019",
+      "titulo": "PyTorch: An Imperative Style, High-Performance Deep Learning Library",
+      "nota": "PyTorch"
+    },
+    {
+      "chave": "Pedregosa et al. 2011",
+      "nota": "scikit-learn",
+      "manual": "PEDREGOSA, F. *et al.* Scikit-learn: machine learning in Python. **Journal of Machine Learning Research**, v. 12, n. 85, p. 2825-2830, 2011. Disponível em: https://jmlr.org/papers/v12/pedregosa11a.html. Acesso em: {acesso}.",
+      "conferido_na_web": "página do JMLR (12(85):2825-2830, 2011)",
+      "conferir": "https://jmlr.org/papers/v12/pedregosa11a.html"
+    },
+    {
+      "chave": "Harris et al. 2020",
+      "doi": "10.1038/s41586-020-2649-2",
+      "nota": "NumPy"
+    },
+    {
+      "chave": "Virtanen et al. 2020",
+      "doi": "10.1038/s41592-019-0686-2",
+      "nota": "SciPy"
+    },
+    {
+      "chave": "Hunter 2007",
+      "doi": "10.1109/MCSE.2007.55",
+      "nota": "matplotlib"
+    },
+    {
+      "chave": "McKinney 2010",
+      "doi": "10.25080/Majora-92bf1922-00a",
+      "nota": "pandas"
+    },
+    {
+      "chave": "Seabold & Perktold 2010",
+      "doi": "10.25080/Majora-92bf1922-011",
+      "nota": "statsmodels"
+    },
+    {
+      "chave": "Waskom 2021",
+      "doi": "10.21105/joss.03021",
+      "nota": "seaborn"
+    },
+    {
+      "chave": "Terpilowski 2019",
+      "doi": "10.21105/joss.01169",
+      "nota": "scikit-posthocs"
+    },
+    {
+      "chave": "Lemaître, Nogueira & Aridas 2017",
+      "nota": "imbalanced-learn (SMOTE, replicação do vazamento)",
+      "manual": "LEMAÎTRE, G.; NOGUEIRA, F.; ARIDAS, C. K. Imbalanced-learn: a Python toolbox to tackle the curse of imbalanced datasets in machine learning. **Journal of Machine Learning Research**, v. 18, n. 17, p. 1-5, 2017. Disponível em: https://jmlr.org/papers/v18/16-365.html. Acesso em: {acesso}.",
+      "conferido_na_web": "página do JMLR (18(17):1-5, 2017)",
+      "conferir": "https://jmlr.org/papers/v18/16-365.html"
+    },
+    {
+      "chave": "Kluyver et al. 2016",
+      "doi": "10.3233/978-1-61499-649-1-87",
+      "nota": "Jupyter",
+      "manual": "KLUYVER, T. *et al.* Jupyter Notebooks: a publishing format for reproducible computational workflows. *In*: INTERNATIONAL CONFERENCE ON ELECTRONIC PUBLISHING, 2016. **Positioning and power in academic publishing**: players, agents and agendas. IOS Press, 2016. p. 87-90. DOI: https://doi.org/10.3233/978-1-61499-649-1-87.",
+      "conferido_na_web": "Crossref (DOI e livro) e Semantic Scholar (evento, autores e p. 87-90)"
+    }
+  ],
+  "dados": [
+    {
+      "chave": "Janosi et al. 1989",
+      "doi": "10.24432/C52P4X",
+      "manual": "JANOSI, A. *et al.* **Heart Disease**. UCI Machine Learning Repository, 1989. Conjunto de dados. DOI: https://doi.org/10.24432/C52P4X.",
+      "conferido_na_web": "DataCite e página da UCI (citação recomendada: Janosi, Steinbrunn, Pfisterer e Detrano, 1989; doação em 1988)",
+      "nota": "UCI Heart Disease (Cleveland e outros 3 centros); módulo cardíaco; a UCI pede a citação com o ano de 1989 (doada em 1988)",
+      "acesso": "aberto; CC BY 4.0"
+    },
+    {
+      "chave": "Kermany, Zhang & Goldbaum 2018",
+      "doi": "10.17632/rscbjbr9sj.2",
+      "nota": "Chest X-Ray (Kermany): radiografias pediátricas; usada pela cópia do Kaggle paultimothymooney/chest-xray-pneumonia",
+      "acesso": "aberto; CC BY 4.0",
+      "manual": "KERMANY, D.; ZHANG, K.; GOLDBAUM, M. **Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images for Classification**. Versão 2. Mendeley Data, 2018. Conjunto de dados. DOI: https://doi.org/10.17632/rscbjbr9sj.2.",
+      "conferido_na_web": "DataCite (DOI) e página do Mendeley Data (três autores; o DataCite registra só o primeiro)"
+    },
+    {
+      "chave": "Pham et al. 2022",
+      "doi": "10.13026/k8qc-na36",
+      "nota": "VinDr-PCXR 1.0.0 (PhysioNet): hospital novo do módulo pediátrico",
+      "acesso": "conta no PhysioNet e termo de uso (Restricted Health Data Use Agreement 1.5.0)"
+    },
+    {
+      "chave": "Reis 2022",
+      "busca_datacite": "BRAX, a Brazilian labeled chest X-ray dataset",
+      "nota": "BRAX (PhysioNet): previsto, não usado (D5C.14)",
+      "acesso": "credenciamento no PhysioNet (Credentialed Health Data License 1.5.0)"
+    },
+    {
+      "chave": "Li et al. 2022",
+      "doi": "10.22002/D1.20086",
+      "nota": "Caltech-101 (versão do CaltechDATA): não radiografias do portão (7.12)",
+      "acesso": "aberto"
+    },
+    {
+      "chave": "RSNA 2018",
+      "manual": "RADIOLOGICAL SOCIETY OF NORTH AMERICA. **RSNA Pneumonia Detection Challenge**. Kaggle, 2018. Competição e conjunto de dados. Disponível em: https://www.kaggle.com/c/rsna-pneumonia-detection-challenge. Acesso em: {acesso}.",
+      "conferir": "https://www.kaggle.com/c/rsna-pneumonia-detection-challenge",
+      "nota": "validação externa e módulo adulto",
+      "acesso": "aceitar as regras da competição; imagens não podem ser redistribuídas"
+    },
+    {
+      "chave": "RSNA 2018b",
+      "manual": "RADIOLOGICAL SOCIETY OF NORTH AMERICA. **RSNA Pneumonia Detection Challenge (2018)**: mapeamento para o NIH ChestX-ray14, anotações adjudicadas e DICOMs. RSNA, 2018. Disponível em: https://www.rsna.org/rsnai/ai-image-challenge/rsna-pneumonia-detection-challenge-2018. Acesso em: {acesso}.",
+      "conferir": "https://www.rsna.org/rsnai/ai-image-challenge/rsna-pneumonia-detection-challenge-2018",
+      "nota": "pacientes reais e teste novo do adulto (5.9a)",
+      "acesso": "download manual pela página da RSNA"
+    },
+    {
+      "chave": "Bansal 2018",
+      "manual": "BANSAL, P. **Intel Image Classification**: image scene classification of multiclass. Kaggle, 2018. Conjunto de dados. Disponível em: https://www.kaggle.com/datasets/puneet6060/intel-image-classification. Acesso em: {acesso}.",
+      "conferir": "https://www.kaggle.com/datasets/puneet6060/intel-image-classification",
+      "nota": "paisagens como não radiografias do portão (7.12)",
+      "acesso": "aberto (conta no Kaggle)"
+    },
+    {
+      "chave": "Kaggle heart.csv",
+      "manual": "HEART disease dataset. Kaggle, 2019. Conjunto de dados publicado pelo usuário johnsmith88. Disponível em: https://www.kaggle.com/datasets/johnsmith88/heart-disease-dataset. Acesso em: {acesso}.",
+      "conferir": "https://www.kaggle.com/datasets/johnsmith88/heart-disease-dataset",
+      "nota": "só para replicar o vazamento da literatura (2.6): é o Cleveland com 723 duplicatas",
+      "acesso": "conta no Kaggle"
+    }
+  ],
+  "normas": [
+    {
+      "chave": "W3C 2023",
+      "manual": "WORLD WIDE WEB CONSORTIUM. **Web Content Accessibility Guidelines (WCAG) 2.2**. W3C, 2023. Recomendação W3C. Disponível em: https://www.w3.org/TR/WCAG22/. Acesso em: {acesso}.",
+      "conferir": "https://www.w3.org/TR/WCAG22/",
+      "nota": "acessibilidade da interface (7.9, 7.11)"
+    },
+    {
+      "chave": "W3C 2023b",
+      "manual": "WORLD WIDE WEB CONSORTIUM. **Understanding WCAG 2.2**. W3C, 2023. Disponível em: https://www.w3.org/WAI/WCAG22/Understanding/. Acesso em: {acesso}.",
+      "conferir": "https://www.w3.org/WAI/WCAG22/Understanding/",
+      "nota": "critérios 1.4.4, 1.4.10, 1.4.12, 2.1.4, 2.4.11, 2.5.8 (7.9)"
+    },
+    {
+      "chave": "NEMA PS3.3",
+      "manual": "NATIONAL ELECTRICAL MANUFACTURERS ASSOCIATION. **Digital Imaging and Communications in Medicine (DICOM)**: PS3.3, information object definitions. NEMA, [2025]. Disponível em: https://dicom.nema.org/medical/dicom/current/output/html/part03.html. Acesso em: {acesso}.",
+      "conferir": "https://dicom.nema.org/medical/dicom/current/output/html/part03.html",
+      "nota": "campos Modality e Body Part Examined do portão (7.12)"
+    },
+    {
+      "chave": "ABNT 2024",
+      "manual": "ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **NBR 14724**: informação e documentação: trabalhos acadêmicos: apresentação. Rio de Janeiro: ABNT, 2024.",
+      "nota": "apresentação do TCC; figuras sem título interno (8.2)",
+      "conferido_na_web": "edição vigente em guias de bibliotecas universitárias (NBR 14724, 4.ª ed., 16 dez. 2024; NBR 6023, 3.ª ed., 21 maio 2025)"
+    },
+    {
+      "chave": "ABNT 2025",
+      "manual": "ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. **NBR 6023**: informação e documentação: referências: elaboração. Rio de Janeiro: ABNT, 2025.",
+      "nota": "formato deste documento (8.4)",
+      "conferido_na_web": "edição vigente em guias de bibliotecas universitárias (NBR 14724, 4.ª ed., 16 dez. 2024; NBR 6023, 3.ª ed., 21 maio 2025)"
+    },
+    {
+      "chave": "Brasil 2022a",
+      "manual": "BRASIL. Agência Nacional de Vigilância Sanitária. Resolução de Diretoria Colegiada - RDC nº 657, de 24 de março de 2022. Dispõe sobre a regularização de software como dispositivo médico (Software as a Medical Device - SaMD). **Diário Oficial da União**: n. 61, Brasília, DF, 30 mar. 2022. Disponível em: https://www.in.gov.br/en/web/dou/-/resolucao-de-diretoria-colegiada-rdc-n-657-de-24-de-marco-de-2022-389603457. Acesso em: {acesso}.",
+      "conferir": "https://www.in.gov.br/en/web/dou/-/resolucao-de-diretoria-colegiada-rdc-n-657-de-24-de-marco-de-2022-389603457",
+      "nota": "caminho até o produto (regulação)",
+      "conferido_na_web": "texto compilado e perguntas e respostas da ANVISA (DOU n. 61, de 30 mar. 2022)"
+    },
+    {
+      "chave": "Brasil 2022b",
+      "manual": "BRASIL. Agência Nacional de Vigilância Sanitária. Resolução de Diretoria Colegiada - RDC nº 751, de 15 de setembro de 2022. Dispõe sobre a classificação de risco, os regimes de notificação e de registro, e os requisitos de rotulagem e instruções de uso de dispositivos médicos. **Diário Oficial da União**: seção 1, Brasília, DF, n. 180, p. 172, 21 set. 2022. Disponível em: https://www.in.gov.br/en/web/dou/-/resolucao-de-diretoria-colegiada-rdc-n-751-de-15-de-setembro-de-2022-430797145. Acesso em: {acesso}.",
+      "conferir": "https://www.in.gov.br/en/web/dou/-/resolucao-de-diretoria-colegiada-rdc-n-751-de-15-de-setembro-de-2022-430797145",
+      "nota": "caminho até o produto (regulação)",
+      "conferido_na_web": "texto compilado da ANVISA (DOU n. 180, seção 1, p. 172, de 21 set. 2022)"
+    },
+    {
+      "chave": "ISO 13485",
+      "manual": "INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. **ISO 13485:2016**: medical devices: quality management systems: requirements for regulatory purposes. [S. l.]: ISO, 2016.",
+      "conferir": "https://committee.iso.org/standard/59752.html",
+      "nota": "caminho até o produto",
+      "conferido_na_web": "páginas oficiais da ISO (iso.org barra robôs)"
+    },
+    {
+      "chave": "IEC 62304",
+      "manual": "INTERNATIONAL ELECTROTECHNICAL COMMISSION. **IEC 62304:2006+AMD1:2015**: medical device software: software life cycle processes. [S. l.]: IEC, 2015.",
+      "conferir": "https://webstore.iec.ch/en/publication/22794",
+      "nota": "caminho até o produto"
+    },
+    {
+      "chave": "ISO 14971",
+      "manual": "INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. **ISO 14971:2019**: medical devices: application of risk management to medical devices. [S. l.]: ISO, 2019.",
+      "conferir": "https://committee.iso.org/standard/72704.html",
+      "nota": "caminho até o produto",
+      "conferido_na_web": "páginas oficiais da ISO (iso.org barra robôs)"
+    },
+    {
+      "chave": "IEC 62366",
+      "manual": "INTERNATIONAL ELECTROTECHNICAL COMMISSION. **IEC 62366-1:2015+AMD1:2020**: medical devices: part 1: application of usability engineering to medical devices. [S. l.]: IEC, 2020.",
+      "conferir": "https://webstore.iec.ch/en/publication/67220",
+      "nota": "caminho até o produto"
+    }
+  ],
+  "web": [
+    {
+      "chave": "Nielsen 1994",
+      "manual": "NIELSEN, J. **10 usability heuristics for user interface design**. Nielsen Norman Group, 24 abr. 1994. Disponível em: https://www.nngroup.com/articles/ten-usability-heuristics/. Acesso em: {acesso}.",
+      "conferir": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+      "nota": "auditoria de UX (7.11)",
+      "conferido_na_web": "página da Nielsen Norman Group (publicado em 24 abr. 1994)"
+    },
+    {
+      "chave": "Ottosson 2020",
+      "manual": "OTTOSSON, B. **A perceptual color space for image processing**. 2020. Disponível em: https://bottosson.github.io/posts/oklab/. Acesso em: {acesso}.",
+      "conferir": "https://bottosson.github.io/posts/oklab/",
+      "nota": "OKLab, base dos tokens de cor (7.7)"
+    },
+    {
+      "chave": "NV Access",
+      "manual": "NV ACCESS. **NVDA**: NonVisual Desktop Access. Leitor de tela. NV Access, [2025]. Disponível em: https://www.nvaccess.org/. Acesso em: {acesso}.",
+      "conferir": "https://www.nvaccess.org/",
+      "nota": "roteiro com leitor de tela (7.9)"
+    },
+    {
+      "chave": "Deque Systems",
+      "manual": "DEQUE SYSTEMS. **axe-core**: accessibility engine for automated web UI testing. Versão 4. Deque Systems, [2025]. Disponível em: https://github.com/dequelabs/axe-core. Acesso em: {acesso}.",
+      "conferir": "https://github.com/dequelabs/axe-core",
+      "nota": "testes automáticos de acessibilidade (7.9, 7.10)"
+    },
+    {
+      "chave": "Braille Institute",
+      "manual": "BRAILLE INSTITUTE OF AMERICA. **Atkinson Hyperlegible Next**. Fonte tipográfica. Braille Institute, [2025]. Disponível em: https://www.brailleinstitute.org/freefont/. Acesso em: {acesso}.",
+      "conferir": "https://www.brailleinstitute.org/freefont/",
+      "nota": "fonte para baixa visão (7.7)"
+    },
+    {
+      "chave": "PhysioNet DUA",
+      "manual": "PHYSIONET. **PhysioNet Restricted Health Data License 1.5.0**. PhysioNet, [2024]. Disponível em: https://physionet.org/about/licenses/physionet-restricted-health-data-license-150/. Acesso em: {acesso}.",
+      "conferir": "https://physionet.org/about/licenses/physionet-restricted-health-data-license-150/",
+      "nota": "termo assinado para o VinDr-PCXR em 2026-11-30 (nas NOTAS chamado de Restricted Health Data Use Agreement 1.5.0)"
+    },
+    {
+      "chave": "Kuhn & Johnson 2019",
+      "manual": "KUHN, M.; JOHNSON, K. **Feature engineering and selection**: a practical approach for predictive models. [S. l.]: Chapman and Hall/CRC, 2019. Disponível em: http://feat.engineering. Acesso em: {acesso}.",
+      "conferir": "http://feat.engineering/",
+      "nota": "leitura de apoio (só em explore/, não citada nos documentos)",
+      "explore": "4. Engenharia e Pré-Processamento de Dados/Links - Feature Engineering and Selection A Practical Approach for Predictive Models.txt",
+      "conferido_na_web": "Open Library (Chapman and Hall/CRC, 2019) e página do livro"
+    }
+  ],
+  "explore_fora": {
+    "PROPOSTA-TRABALHO-TCCI.pdf": "proposta do próprio TCC I (não é referência)",
+    "7. Arquitetura de Software e Interfaces para Sistemas Médicos/3290605.3300334.pdf": "DOI 10.1145/3290605.3300334; não citado nos documentos (pendência opcional: trocar por Amershi et al. 2019)",
+    "Referências na Proposta de Trabalho/Comparison_of_Xgboost_Random_Forest_and_Logistic_R.pdf": "da proposta do TCC I; não citado nos documentos",
+    "Referências na Proposta de Trabalho/1602.04938v3.pdf": "cópia do LIME (Ribeiro, Singh & Guestrin 2016)",
+    "Referências na Proposta de Trabalho/1705.07874v2.pdf": "cópia do SHAP (Lundberg & Lee 2017)",
+    "5. Datasets Benchmark/links.txt": "links do Kaggle (Kermany, RSNA) e da UCI; ver Conjuntos de dados",
+    "3. Explicabilidade e Interpretabilidade (XAI)/link_interpretable-ml-book.txt": "link do livro de Molnar",
+    "5. Datasets Benchmark/heart+disease.zip": "`Janosi et al. 1989` (arquivo da UCI)",
+    "5. Datasets Benchmark/heart+disease/": "`Janosi et al. 1989` (arquivos da UCI extraídos: dados e documentação dos 4 centros)",
+    "3. Explicabilidade e Interpretabilidade (XAI)/interpretable-ml-book-master/": "`Molnar 2025` (repositório do livro, extraído)"
+  }
+}

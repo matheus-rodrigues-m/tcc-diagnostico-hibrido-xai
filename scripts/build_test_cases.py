@@ -372,7 +372,7 @@ Para regenerar tudo: `python scripts/build_test_cases.py`.
 
 ## Origem e licenças
 - Fichas cardíacas: pacientes do *Heart Disease* (Cleveland), UCI Machine Learning Repository
-  (Janosi, Steinbrunn, Pfisterer, Detrano, 1988), CC BY 4.0; C06–C08 são variações sintéticas.
+  (Janosi, Steinbrunn, Pfisterer, Detrano, 1989), CC BY 4.0; C06–C08 são variações sintéticas.
 - Radiografias pediátricas (R01–R11): Kermany, Zhang & Goldbaum (2018), *Labeled Optical
   Coherence Tomography (OCT) and Chest X-Ray Images for Classification*, Mendeley Data, v2,
   CC BY 4.0. Pacientes do teste oficial (metade B), que o módulo não viu no treino.

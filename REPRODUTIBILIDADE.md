@@ -61,6 +61,10 @@ Saídas: `reports/tables/14_t01…14_t10` (CSV e LaTeX em `reports/tables/latex/
 (PNG a 300 dpi e PDF). As capturas da interface vêm de `docs/versao_1_0/alta_resolucao/`, que se
 refaz com `uv run python scripts/prints_versao_1_0.py --alta` (precisa dos modelos e do Edge).
 
+A lista de referências (`REFERENCIAS.md`, etapa 8.4) também é gerada: `uv run python
+scripts/montar_referencias.py` refaz o documento a partir do cache de metadados, sem internet;
+com `--buscar`, consulta de novo o Crossref, o DataCite, o OpenAlex e as páginas e regrava o cache.
+
 ## 3. Refazer tudo
 
 ### 3.1 Máquina usada

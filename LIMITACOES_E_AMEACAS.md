@@ -1,6 +1,6 @@
 # Limitações e ameaças à validade
 
-Síntese das 54 ameaças registradas ao longo do trabalho (`NOTAS_ARTIGO.md` §3, T1–T54, com a
+Síntese das 55 ameaças registradas ao longo do trabalho (`NOTAS_ARTIGO.md` §3, T1–T55, com a
 mitigação detalhada de cada uma). Elas estão agrupadas pelos quatro tipos clássicos de validade
 (Cook & Campbell 1979, na forma usada por Wohlin et al. 2012), mais as limitações de engenharia e
 de uso.
@@ -93,6 +93,7 @@ O que limita a ferramenta como software e a sua avaliação com pessoas.
 | T49 | referências visuais valem para o Edge no Windows; testes ponta a ponta na CPU | mitigada: paridade CPU × GPU conferida na 6.2 |
 | T18, T33 | comparações com a literatura misturam populações, arquivos e protocolos | mitigada: comparação direta só com trabalhos no mesmo conjunto e protocolo; tabela com a coluna "protocolo" (T08) |
 | T54 | as 96 figuras dos notebooks não seguem o padrão das figuras finais | mitigada: inventário com a maior largura a 300 dpi; as figuras centrais são as 6 novas |
+| T55 | referências conferidas pela máquina só por primeiro autor e ano; 47 montadas à mão | mitigada: o documento gerado foi lido entrada a entrada; cada entrada à mão registra a fonte conferida |
 
 ## Fora do escopo do TCC (o que separa a ferramenta de um produto)
 

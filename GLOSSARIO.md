@@ -461,6 +461,18 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   - **de construto:** o que foi medido é o que se queria medir (por exemplo, opacidade ×
     pneumonia; enquadramento × pulmão)?
   - **externa:** o resultado vale em outros hospitais e populações?
+- **DOI (*Digital Object Identifier*)** — identificador permanente de um artigo, livro ou conjunto de
+  dados (ex.: `10.1016/j.cell.2018.02.010`); `https://doi.org/` + DOI sempre leva ao documento.
+  A ABNT pede o DOI na referência sempre que ele existe.
+- **Crossref, DataCite e OpenAlex** — bases públicas de metadados bibliográficos. O Crossref
+  registra os DOIs de artigos e livros; o DataCite, os de conjuntos de dados (PhysioNet, Mendeley,
+  UCI); o OpenAlex indexa também trabalhos de conferência sem DOI (NeurIPS, ICML, ICLR).
+  - **No projeto (8.4):** conferem cada referência do `REFERENCIAS.md`.
+- **Referência (ABNT NBR 6023)** — a forma padronizada de descrever uma obra na lista final do
+  texto: autor, título, publicação, data e DOI ou link. A edição vigente é a de 2025. Só entra na
+  lista o que foi citado no texto.
+- **Mermaid** — linguagem que transforma texto em diagrama (fluxogramas, sequências); o GitHub
+  desenha os diagramas direto no README.
 - **Conferência de reprodutibilidade** — checar, sem refazer os experimentos, que ambiente,
   dados, modelos e resultados gravados são os do trabalho (`scripts/verificar_reprodutibilidade.py`).
 - **Instabilidade numérica** — quando a mesma conta dá resultados bem diferentes conforme a ordem
@@ -1271,7 +1283,7 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
   equívoca.
 - **Goodfellow, Bengio & Courville (2016)** — *Deep Learning*. Livro-texto de redes profundas
   (early stopping, depuração).
-- **Molnar** — *Interpretable Machine Learning*. Livro on-line sobre explicabilidade (SHAP, LIME,
+- **Molnar (2025)** — *Interpretable Machine Learning*, 3.ª edição. Livro on-line sobre explicabilidade (SHAP, LIME,
   ALE, Grad-CAM).
 - **Sculley et al. (2015)** — dívida técnica em sistemas de ML.
 - **Varma & Simon (2006); Cawley & Talbot (2010)** — o otimismo de escolher e avaliar nos mesmos
@@ -1279,7 +1291,7 @@ explicados para quem não é da área. Quando ajuda, há uma nota **no projeto**
 - **Ambroise & McLachlan (2002)** — o viés de selecionar variáveis fora da validação cruzada.
 - **Fawcett (2006)** — a curva ROC.
 - **Chicco & Jurman (2020)** — o MCC.
-- **Altman & Bland** — intervalos de confiança para sensibilidade e especificidade.
+- **Altman & Bland (1994)** — intervalos de confiança para sensibilidade e especificidade.
 - **Nadeau & Bengio (2003); Bouckaert & Frank (2004)** — o teste t corrigido.
 - **Corani & Benavoli (2015)** — o teste bayesiano com ROPE.
 - **Demšar (2006)** — Friedman e Nemenyi.
