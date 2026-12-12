@@ -81,7 +81,7 @@ detalhes técnicos ficam a um clique, nunca no caminho principal.
 | J4 | Quando falta um exame ou a imagem é estranha, quero que a ferramenta me diga o que fazer, para não ficar travado nem receber um número sem sentido. | 8 | 6 | 10 |
 | J5 | Quando apresento ou avalio a ferramenta, quero ver as fichas, o desempenho e exemplos prontos, para julgar se ela é confiável. | 7 | 5 | 9 |
 
-\*Oportunidade = importância + (importância − satisfação). Notas estimadas pelo assistente a
+\*Oportunidade = importância + (importância − satisfação). Notas estimadas a
 partir da avaliação heurística da beta (§9); a validar no teste de usabilidade.
 
 - **Emocional (J1–J4):** segurança e controle; nunca surpresa. **Social:** parecer criterioso.

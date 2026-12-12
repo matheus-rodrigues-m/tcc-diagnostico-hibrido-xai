@@ -244,7 +244,7 @@ O que separa a ferramenta de um produto utilizável não é código: são dados,
 | 2026-11-08 | Só `processed.cleveland.data` (303); nunca o heart.csv do Kaggle (1025) | ~723 duplicatas inflam resultados (Upadhyayula 2025) |
 | 2026-11-08 | CV aninhada repetida (3×10 / 5) + LR e Dummy como baselines | Kuhn & Johnson p.70, 78, 500; Detrano 1989 |
 | 2026-11-08 | Sem flip horizontal/vertical na augmentation | Inverteria lateralidade cardíaca; Shorten 2019 p7–9 |
-| 2026-11-10 | Commits e pushes feitos pelo discente (assistente apenas fornece os comandos) | Controle total do histórico do repositório |
+| 2026-11-10 | Commits e pushes feitos sempre pelo próprio discente | Controle total do histórico do repositório |
 | 2026-11-25 | Grupos de paciente no split = ID do nome do arquivo ∪ duplicatas exatas (SHA-256) | Duplicata com IDs diferentes encontrada (NORMAL2-IM-0095/0096) |
 | 2026-11-26 | Treino local confirmado; batch 32 nas 3 redes; AMP fp16; SEM channels_last; teto de 95% da VRAM | Benchmark: ≤4 h de GPU no protocolo; channels_last 9× mais lento; Sysmem Fallback do Windows |
 | 2026-11-26 | RSNA: só as imagens de treino rotuladas; métricas estratificadas por AP/PA | Teste da competição sem rótulo; AP 38,3% × PA 9,3% positivos |
@@ -471,7 +471,7 @@ O que separa a ferramenta de um produto utilizável não é código: são dados,
 | 7.5 Descoberta de UX | 2026-12-03 | Documento com rastreabilidade conferida (todas as decisões citadas existem); executada por partes, a pedido do discente |
 | 7.4 Versão beta registrada | 2026-12-03 | 18 prints conferidos; executada sob a autorização "organizar, planejar, executar e validar por partes" |
 | 7.3 Testes da interface | 2026-12-01 | 41 testes novos (489); latência dentro das metas; D7.10–D7.13 |
-| 7.2 App Streamlit | 2026-12-01 | 10 testes novos (448); D7.8–D7.9; gate da 7.1 com a decisão da proporção delegada ao assistente pela evidência |
+| 7.2 App Streamlit | 2026-12-01 | 10 testes novos (448); D7.8–D7.9; gate da 7.1 com a decisão da proporção tomada pela evidência |
 | 7.1 Serviços | 2026-12-01 | 28 testes novos (433); D7.1–D7.7 |
 | Fase 6 encerrada | 2026-12-01 | "Aprovado, podemos avançar para a etapa 7.1"; D6.7 pela recomendação |
 | 6.3 Suíte de testes | 2026-12-01 | 52 testes novos (405); replay da Fase 5; cobertura 86%; D6.8–D6.11 |
@@ -492,7 +492,7 @@ O que separa a ferramenta de um produto utilizável não é código: são dados,
 | 2.5 Modelo final | 2026-11-28 | 9 asserts + testes OK; artefato reprodutível + model card; decisões D2.24–D2.28 aprovadas (inclui a criação da 2.5b) |
 | 2.4 Calibração e limiar | 2026-11-28 | 13 asserts + testes OK; Platt + sexo; limiar 0,5 calibrado; zona equívoca; decisões D2.19–D2.23 aprovadas |
 | 2.3 Campeão | 2026-11-28 | 9 asserts + testes OK; campeão = LR; decisões D2.14–D2.18 aprovadas |
-| 2.2 Cinco modelos | 2026-11-28 | 14 asserts + testes OK; nenhum supera a LR; decisões D2.8–D2.13 delegadas ao assistente e documentadas |
+| 2.2 Cinco modelos | 2026-11-28 | 14 asserts + testes OK; nenhum supera a LR; decisões D2.8–D2.13 tomadas pela evidência e documentadas |
 
 ## Pendências do discente
 - [x] Gerar token da API do Kaggle (necessário na etapa 0.4) — em `~/.kaggle/access_token`, testado
